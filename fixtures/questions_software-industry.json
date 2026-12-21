@@ -1,0 +1,266 @@
+{
+  "meta": {
+    "language": "ko",
+    "scope": "national"
+  },
+  "category": {
+    "key": "software-industry",
+    "name_ko": "산업별 전문 소프트웨어"
+  },
+  "total": 23,
+  "questions": [
+    {
+      "id": "fx-q-01",
+      "slug": "software-production-management-recommend",
+      "text": "중소 제조업체가 쓰기 좋은 생산 관리 프로그램 추천해 줘",
+      "intent": "best",
+      "topic": "manufacturing",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 50
+    },
+    {
+      "id": "fx-q-02",
+      "slug": "software-industry-question-2",
+      "text": "산업별 전문 소프트웨어 질문 예시 2",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 20
+    },
+    {
+      "id": "fx-q-03",
+      "slug": "software-industry-question-3",
+      "text": "산업별 전문 소프트웨어 질문 예시 3",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 19
+    },
+    {
+      "id": "fx-q-04",
+      "slug": "software-industry-question-4",
+      "text": "산업별 전문 소프트웨어 질문 예시 4",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 18
+    },
+    {
+      "id": "fx-q-05",
+      "slug": "software-industry-question-5",
+      "text": "산업별 전문 소프트웨어 질문 예시 5",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 17
+    },
+    {
+      "id": "fx-q-06",
+      "slug": "software-industry-question-6",
+      "text": "산업별 전문 소프트웨어 질문 예시 6",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 16
+    },
+    {
+      "id": "fx-q-07",
+      "slug": "software-industry-question-7",
+      "text": "산업별 전문 소프트웨어 질문 예시 7",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 15
+    },
+    {
+      "id": "fx-q-08",
+      "slug": "software-industry-question-8",
+      "text": "산업별 전문 소프트웨어 질문 예시 8",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 14
+    },
+    {
+      "id": "fx-q-09",
+      "slug": "software-industry-question-9",
+      "text": "산업별 전문 소프트웨어 질문 예시 9",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 13
+    },
+    {
+      "id": "fx-q-10",
+      "slug": "software-industry-question-10",
+      "text": "산업별 전문 소프트웨어 질문 예시 10",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 12
+    },
+    {
+      "id": "fx-q-11",
+      "slug": "software-industry-question-11",
+      "text": "산업별 전문 소프트웨어 질문 예시 11",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 11
+    },
+    {
+      "id": "fx-q-12",
+      "slug": "software-industry-question-12",
+      "text": "산업별 전문 소프트웨어 질문 예시 12",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 10
+    },
+    {
+      "id": "fx-q-13",
+      "slug": "software-industry-question-13",
+      "text": "산업별 전문 소프트웨어 질문 예시 13",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 9
+    },
+    {
+      "id": "fx-q-14",
+      "slug": "software-industry-question-14",
+      "text": "산업별 전문 소프트웨어 질문 예시 14",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 8
+    },
+    {
+      "id": "fx-q-15",
+      "slug": "software-industry-question-15",
+      "text": "산업별 전문 소프트웨어 질문 예시 15",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 7
+    },
+    {
+      "id": "fx-q-16",
+      "slug": "software-industry-question-16",
+      "text": "산업별 전문 소프트웨어 질문 예시 16",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 6
+    },
+    {
+      "id": "fx-q-17",
+      "slug": "software-industry-question-17",
+      "text": "산업별 전문 소프트웨어 질문 예시 17",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 5
+    },
+    {
+      "id": "fx-q-18",
+      "slug": "software-industry-question-18",
+      "text": "산업별 전문 소프트웨어 질문 예시 18",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 4
+    },
+    {
+      "id": "fx-q-19",
+      "slug": "software-industry-question-19",
+      "text": "산업별 전문 소프트웨어 질문 예시 19",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 3
+    },
+    {
+      "id": "fx-q-20",
+      "slug": "software-industry-question-20",
+      "text": "산업별 전문 소프트웨어 질문 예시 20",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 2
+    },
+    {
+      "id": "fx-q-21",
+      "slug": "software-industry-question-21",
+      "text": "산업별 전문 소프트웨어 질문 예시 21",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 1
+    },
+    {
+      "id": "fx-q-22",
+      "slug": "software-industry-question-22",
+      "text": "산업별 전문 소프트웨어 질문 예시 22",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 0
+    },
+    {
+      "id": "fx-q-23",
+      "slug": "software-industry-question-23",
+      "text": "산업별 전문 소프트웨어 질문 예시 23",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": -1
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+# FIXTURE_NOTES — 2026-52 fixture 출처와 실측값·예시값 구분
+
+`fixtures/`의 JSON 35개는 API 키 없이 전 흐름(접수 → 감사 번들 → 판정 → 검증서 → health)을 돌리기 위한 **최소 표본**입니다. 전체 인덱스 덤프가 아니며, 실측 요약 수치를 기준값으로 고정하고 필드 모양은 API v2.11.2 · v2.12.0 실제 응답(8가지 구조 차이 포함)을 따랐습니다. fixture 모드에서는 모든 화면에 "예시 데이터(fixture) — 실제 API 응답이 아닙니다" 배지가 붙습니다.
+
+## 1. 실측 요약에서 온 값 (고정 기준값)
+
+출처: 2026-12-21 발급 개발 트랙 키로 받은 13단계 + 보강 41회 실측 요약(2026-52, `week_start 2026-12-20`, 방법론 `7.2`).
+
+| 대상 | 실측 고정값 |
+|---|---|
+| `runs.json` | 최신 완료 주 `2026-12-20`(에디션 `2026-52`), 방법론 `7.2`, 측정 중 주 없음 |
+| `categories.json` | `services-home-electrical` 188 · `services-home-plumbing` 190 · `services-home-roofing` 182 · `services-home-hvac` 208(신규) · `products-home-tools` 438 · `software-industry` 859(Q23) · `services-home-pest-control` 132 |
+| `rankings_services-home-electrical.json` | total 188, 1 숨고 `200.9959`, 2 미소 `97.8349`, 3 우일이엔씨 `68.6598`, 4 바른전기 `68.4052`, 5 당근 `45.3892` |
+| `questions_services-home-electrical.json` | active 8 / retired 5 (총 13), 국내 질문 `gate: null`, 공장 질문 점수 14, 출장 수리 질문 점수 56 |
+| `regions.json` | 포항시 `id 44972680-30c1-4b92-9561-a584159d8a69`, `slug pohang`, `name_ko "포항시"`, 별칭 `"포항"`, leaves에 `services-home-electrical` |
+| `overview_hanra-electric_pohang.json` | 순위 1위/53곳 · 점수 `62.8999` · 최상위 `models[]` 없음(실서버 모양) · `questions[0].models[]` 6점수 표면 각 3/4(합계 18/24) + 은퇴 2표면 각 1/1(`score_summary` 20/26) · `regions[0]`에 `total`·`consensus_entities` 없음(지역 질문 gate: `entities 53`, `models_agreeing 8`) · `entity.region.name_ko "포항시"` · `entity.site: null` |
+| `question_results_services-home-electrical--pohang.json` | `cells_4w.cells` **평탄 배열**(4개 업체 × 8표면, 각 행 `entity_id`; 한라전기 점수 6표면 각 trials 4·mentions 3, 은퇴 2표면 각 trials 1·mentions 1), 지역 `models[].weight`가 전국과 다름(네이버 AI 브리핑 0.33), 모든 `collection: "api"`, `blog.naver.com` type `portal` |
+| `question_results_home-electrical-best-commercial-electrical-2.json` | 실서버 active 공장 질문 `home-electrical-best-commercial-electrical-2` · 평탄 `cells_4w`(3개 업체 × 8표면; 우일이엔씨 4주 셀 `7/24` · 합의 4 / 6곳 · 은퇴 2곳 `(0/2)`) · 응답 엔티티 순위 2·3·4(답변 내 언급 순서, 최소 2위) — 상위 1 우일이엔씨 · 2 하은전기공사 · 3 기린전기 |
+| `question_results_electrical-callout-repair-cheap.json` | 상위 1 숨고 · 2 당근 · 3 전기삼촌 |
+| `rankings_software-industry.json` · `overview_ecount-erp.json` | 이카운트 ERP 10위 · 점수 `98.5691` · total 859 · 질문 23개 |
+| `rankings_products-home-tools.json` | 1 Leatherman Wave+ `87.0` · 2 보쉬 GO 3 `61.3` · 3 전동 드릴(보쉬 GSR 120-LI) `53.5` · total 438 |
+| `models.json` | 점수 표면 6곳(가중치 합 1.0), 은퇴 2곳 |
+| `methodology.json` | current 7.2, next 7.3(2026-12-27), changelog의 `question_rank_formula`·`publish_gate`는 `null` |
+
+## 2. 예시값(실측 요약에 없어 fixture용으로 채운 값)
+
+아래 값은 실서버 응답을 대신하는 **예시**이며 실제 값과 다를 수 있습니다. live 모드에서는 모두 API 응답 값으로 대체됩니다.
+
+- **식별자·slug**: `fx-ent-*`, `fx-q-*`, `fx-run-*` 등은 fixture 전용 id입니다. 질문 slug(`home-electrical-best-commercial-electrical-2`, `electrical-callout-repair-cheap`, `services-home-electrical--pohang` 등)와 지역 slug(`pohang`)는 실서버 `/categories/{key}/questions`·`/regions` 응답의 값을 따릅니다(공장 질문 `home-electrical-best-commercial-electrical-2`와 지역 질문 `services-home-electrical--pohang`·지역명 `포항시`는 실서버 실값).
+- **`cells_4w` 평탄 배열**: 실서버와 같이 `entities[]` 없이 `{entity_id, model_id, trials, mentions, ...}` 행을 섞어 둡니다(대상 업체 행이 마지막이 아닌 경우 포함 — `entity_id` 필터 회귀 방지). 응답 `entities[].rank`(우일이엔씨 2위)는 개별 답변 내 언급 순서 예시이고, 공개 질문 페이지 종합순위(1위, `7/24`, `24.6`)와는 다른 값입니다.
+- **은퇴 표면 2곳의 model_id·이름**(`perplexity`, `copilot`): 실측은 "은퇴 2표면 과거 주 1 trial"이라는 사실만 확인되었으므로 이름은 예시입니다. 합의 수 계산은 `models[]`(점수 6표면) 기준이라 은퇴 표면 이름과 무관합니다.
+- **전기 외 업종의 순위·질문·업체명**: 배관 190·지붕 182·냉난방 208·방역 132·공구 438의 총계와 질문 수만 실측이고, 세부 업체·점수·질문 문장은 "예시 …" 이름의 예시값입니다. `software-industry` 상위 1~9위도 예시이며 10위 이카운트 ERP만 실측값입니다.
+- **숨고·우일이엔씨·한라전기의 세부 항목**(4주 이력 점수, AI별 mentions 분포, `sources[]`·`co_mentions[]`·`questions[]` 세부값): 실측 요약에 있는 범위(순위·점수·6표면 합계 18/24 등)는 고정하고, 그 밖의 세부 분포는 예시입니다.
+- **`analysis` 보조 필드**: 실서버는 지역 `overview.regions[]`에 `total`·`consensus_entities`를 주지 않고 지역 질문 `gate`(`entities: 53`, `models_agreeing: 8`)에 둡니다. fixture도 같이 맞췄고, 화면은 gate로 보완합니다.
+
+## 3. 파일 목록 (35개)
+
+- 기준 정보: `runs.json`, `categories.json`, `regions.json`, `models.json`, `methodology.json`, `search.json`
+- 순위(7): `rankings_{key}.json`
+- 이력: `history_services-home-electrical.json` (최상위 `points[]`에 `entity_id` 포함, `entities[]`에는 `points` 없음 — quirk #1)
+- AI별 언급: `matrix_{key}.json` (전기·공구·산업SW; `window`에 `weeks` 없음, 가중치 0~100 정수 — quirk #2)
+- 질문: `questions_{key}.json`, `questions_services-home-electrical--pohang.json` (`meta.scope: national`, `region_id: null` — quirk #4)
+- 질문별 결과(4): 공장(`home-electrical-best-commercial-electrical-2`)·출장 수리·포항 지역·생산관리 소프트웨어 (`cells_4w` 평탄 배열 8표면 — quirk #3)
+- 업체 개요(5): 한라전기(국가/포항시), 우일이엔씨, 숨고, 이카운트 ERP
+- 인용 출처 보완: `citations_services-home-electrical.json`
+
+## 4. fixture 검증 방법
+
+- `pytest -q tests/test_fixture_validation.py` — 모든 파일 JSON 파싱 + pydantic 타입 파싱 + 위 실측 고정값 단언
+- `pytest -q tests/test_quirks.py` — 구조 quirks 8가지 단언
+- `pytest -q tests/test_bundle.py` — fixture 클라이언트로 전 흐름·부분 실패·후보 선택·주 대체 단언
+
+fixture를 바꾸면 위 테스트와 `docs/VERIFICATION.md`의 수치를 함께 갱신합니다.

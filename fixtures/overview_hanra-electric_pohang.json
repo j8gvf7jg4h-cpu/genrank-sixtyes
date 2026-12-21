@@ -1,0 +1,216 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "entity": {
+    "id": "fx-ent-hanra",
+    "slug": "hanra-electric",
+    "name": "한라전기",
+    "type": "business",
+    "aliases": [
+      "한라전기공사"
+    ],
+    "website": null,
+    "region_id": "44972680-30c1-4b92-9561-a584159d8a69",
+    "parent_entity_id": null,
+    "description": null,
+    "region": {
+      "id": "44972680-30c1-4b92-9561-a584159d8a69",
+      "slug": "pohang",
+      "level": "sigungu",
+      "parent_id": "fx-region-gyeongsangbuk",
+      "name_ko": "포항시",
+      "name_en": "Pohang"
+    },
+    "parent": {
+      "id": "fx-ent-hanra-national",
+      "slug": "hanra-electric-national",
+      "name": "한라전기"
+    },
+    "score_summary": {
+      "inclusion_rate_4w": 0.7692307692,
+      "trials_4w": 26,
+      "mentions_4w": 20,
+      "questions": 1
+    },
+    "site": null
+  },
+  "categories": [
+    {
+      "key": "services-home-electrical",
+      "name_ko": "전기 공사업체",
+      "rank": 1,
+      "total": 53,
+      "score": 62.8999,
+      "mentions_4w": 20,
+      "questions": 1
+    }
+  ],
+  "questions": [
+    {
+      "slug": "services-home-electrical--pohang",
+      "text": "포항에서 전기 공사 잘하는 업체 추천해 줘",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.7692,
+      "mean_rank": 1.0,
+      "models": [
+        {
+          "model_id": "chatgpt",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 1.0,
+          "cited": 1
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 1.0,
+          "cited": null
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 1.0,
+          "cited": null
+        },
+        {
+          "model_id": "claude",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 1.0,
+          "cited": null
+        },
+        {
+          "model_id": "gemini",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 1.0,
+          "cited": null
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 1.0,
+          "cited": null
+        },
+        {
+          "model_id": "perplexity",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 1.0,
+          "cited": null
+        },
+        {
+          "model_id": "copilot",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 1.0,
+          "cited": null
+        }
+      ]
+    }
+  ],
+  "co_mentions": [
+    {
+      "id": "fx-ent-dongnam",
+      "slug": "dongnam-electric",
+      "name": "동남계전 전기공사",
+      "answers": 6,
+      "questions": 1,
+      "surfaces": 3
+    },
+    {
+      "id": "fx-ent-seongwoo",
+      "slug": "seongwoo-electric",
+      "name": "성우계전",
+      "answers": 5,
+      "questions": 1,
+      "surfaces": 3
+    },
+    {
+      "id": "fx-ent-daekyung",
+      "slug": "daekyung-powertech",
+      "name": "대경파워텍",
+      "answers": 4,
+      "questions": 1,
+      "surfaces": 2
+    },
+    {
+      "id": "fx-ent-daesung",
+      "slug": "daesung-electric",
+      "name": "대성사",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    }
+  ],
+  "sources": [
+    {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "answers": 5,
+      "questions": 1,
+      "surfaces": 3
+    },
+    {
+      "domain": "pohang-news.example",
+      "type": "media",
+      "answers": 3,
+      "questions": 1,
+      "surfaces": 2
+    }
+  ],
+  "regions": [
+    {
+      "region_id": "44972680-30c1-4b92-9561-a584159d8a69",
+      "region_slug": "pohang",
+      "category_key": "services-home-electrical",
+      "question_id": "fx-q-pohang-01",
+      "rank": 1,
+      "score": 62.8999,
+      "week_start": "2026-12-20"
+    }
+  ],
+  "trend": [
+    {
+      "category": {
+        "key": "services-home-electrical",
+        "name_ko": "전기 공사업체"
+      },
+      "points": [
+        {
+          "week_start": "2026-11-29",
+          "methodology_version": "7.1",
+          "rank": 1,
+          "total": 53
+        },
+        {
+          "week_start": "2026-12-06",
+          "methodology_version": "7.2",
+          "rank": 1,
+          "total": 53
+        },
+        {
+          "week_start": "2026-12-13",
+          "methodology_version": "7.2",
+          "rank": 1,
+          "total": 53
+        },
+        {
+          "week_start": "2026-12-20",
+          "methodology_version": "7.2",
+          "rank": 1,
+          "total": 53
+        }
+      ]
+    }
+  ],
+  "runs": [],
+  "partial": []
+}

@@ -1,0 +1,248 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "total": 7,
+  "categories": [
+    {
+      "key": "services-home-electrical",
+      "name_ko": "전기 공사업체",
+      "name_en": "Electrical contractors",
+      "level": 2,
+      "geo_mode": "city",
+      "parent_key": "services-home",
+      "questions": 8,
+      "regional_questions": 24,
+      "brands": 188,
+      "leaders": [
+        {
+          "id": "fx-ent-sugo",
+          "slug": "soomgo",
+          "name": "숨고",
+          "rank": 1,
+          "score": 200.9959
+        },
+        {
+          "id": "fx-ent-miso",
+          "slug": "miso-electric",
+          "name": "미소",
+          "rank": 2,
+          "score": 97.8349
+        },
+        {
+          "id": "fx-ent-wool",
+          "slug": "wool-enc",
+          "name": "우일이엔씨",
+          "rank": 3,
+          "score": 68.6598
+        }
+      ]
+    },
+    {
+      "key": "services-home-plumbing",
+      "name_ko": "배관 및 수도 설비업체",
+      "name_en": "Plumbing and water service",
+      "level": 2,
+      "geo_mode": "city",
+      "parent_key": "services-home",
+      "questions": 8,
+      "regional_questions": 24,
+      "brands": 190,
+      "leaders": [
+        {
+          "id": "fx-ent-plumb-1",
+          "slug": "plumbing-example-1",
+          "name": "예시 배관업체 1",
+          "rank": 1,
+          "score": 120.4
+        },
+        {
+          "id": "fx-ent-plumb-2",
+          "slug": "plumbing-example-2",
+          "name": "예시 배관업체 2",
+          "rank": 2,
+          "score": 84.2
+        },
+        {
+          "id": "fx-ent-plumb-3",
+          "slug": "plumbing-example-3",
+          "name": "예시 배관업체 3",
+          "rank": 3,
+          "score": 61.0
+        }
+      ]
+    },
+    {
+      "key": "services-home-roofing",
+      "name_ko": "지붕 공사업체",
+      "name_en": "Roofing contractors",
+      "level": 2,
+      "geo_mode": "city",
+      "parent_key": "services-home",
+      "questions": 8,
+      "regional_questions": 24,
+      "brands": 182,
+      "leaders": [
+        {
+          "id": "fx-ent-roof-1",
+          "slug": "roofing-example-1",
+          "name": "예시 지붕업체 1",
+          "rank": 1,
+          "score": 110.0
+        },
+        {
+          "id": "fx-ent-roof-2",
+          "slug": "roofing-example-2",
+          "name": "예시 지붕업체 2",
+          "rank": 2,
+          "score": 72.5
+        },
+        {
+          "id": "fx-ent-roof-3",
+          "slug": "roofing-example-3",
+          "name": "예시 지붕업체 3",
+          "rank": 3,
+          "score": 55.1
+        }
+      ]
+    },
+    {
+      "key": "services-home-hvac",
+      "name_ko": "냉난방 및 에어컨 설치업체",
+      "name_en": "Heating and air conditioning installation",
+      "level": 2,
+      "geo_mode": "city",
+      "parent_key": "services-home",
+      "questions": 8,
+      "regional_questions": 24,
+      "brands": 208,
+      "is_new": true,
+      "leaders": [
+        {
+          "id": "fx-ent-hvac-1",
+          "slug": "hvac-example-1",
+          "name": "예시 냉난방업체 1",
+          "rank": 1,
+          "score": 130.2
+        },
+        {
+          "id": "fx-ent-hvac-2",
+          "slug": "hvac-example-2",
+          "name": "예시 냉난방업체 2",
+          "rank": 2,
+          "score": 90.1
+        },
+        {
+          "id": "fx-ent-hvac-3",
+          "slug": "hvac-example-3",
+          "name": "예시 냉난방업체 3",
+          "rank": 3,
+          "score": 66.4
+        }
+      ]
+    },
+    {
+      "key": "products-home-tools",
+      "name_ko": "공구 및 DIY 장비",
+      "name_en": "Tools and DIY equipment",
+      "level": 2,
+      "geo_mode": "country",
+      "parent_key": "products-home",
+      "questions": 8,
+      "regional_questions": 0,
+      "brands": 438,
+      "leaders": [
+        {
+          "id": "fx-ent-leatherman",
+          "slug": "leatherman-wave-plus",
+          "name": "Leatherman Wave+",
+          "rank": 1,
+          "score": 87.0
+        },
+        {
+          "id": "fx-ent-bosch-go3",
+          "slug": "bosch-go-3",
+          "name": "보쉬 GO 3",
+          "rank": 2,
+          "score": 61.3
+        },
+        {
+          "id": "fx-ent-bosch-drill",
+          "slug": "bosch-gsr-120-li",
+          "name": "전동 드릴(보쉬 GSR 120-LI)",
+          "rank": 3,
+          "score": 53.5
+        }
+      ]
+    },
+    {
+      "key": "software-industry",
+      "name_ko": "산업별 전문 소프트웨어",
+      "name_en": "Industry-specific software",
+      "level": 1,
+      "geo_mode": "country",
+      "parent_key": null,
+      "questions": 23,
+      "regional_questions": 0,
+      "brands": 859,
+      "leaders": [
+        {
+          "id": "fx-ent-sw-1",
+          "slug": "software-example-1",
+          "name": "예시 산업SW 1",
+          "rank": 1,
+          "score": 150.0
+        },
+        {
+          "id": "fx-ent-sw-2",
+          "slug": "software-example-2",
+          "name": "예시 산업SW 2",
+          "rank": 2,
+          "score": 131.2
+        },
+        {
+          "id": "fx-ent-sw-3",
+          "slug": "software-example-3",
+          "name": "예시 산업SW 3",
+          "rank": 3,
+          "score": 118.4
+        }
+      ]
+    },
+    {
+      "key": "services-home-pest-control",
+      "name_ko": "방역·소독업체",
+      "name_en": "Pest control",
+      "level": 2,
+      "geo_mode": "city",
+      "parent_key": "services-home",
+      "questions": 8,
+      "regional_questions": 24,
+      "brands": 132,
+      "leaders": [
+        {
+          "id": "fx-ent-pest-1",
+          "slug": "pest-example-1",
+          "name": "예시 방역업체 1",
+          "rank": 1,
+          "score": 95.0
+        },
+        {
+          "id": "fx-ent-pest-2",
+          "slug": "pest-example-2",
+          "name": "예시 방역업체 2",
+          "rank": 2,
+          "score": 70.2
+        },
+        {
+          "id": "fx-ent-pest-3",
+          "slug": "pest-example-3",
+          "name": "예시 방역업체 3",
+          "rank": 3,
+          "score": 51.0
+        }
+      ]
+    }
+  ]
+}

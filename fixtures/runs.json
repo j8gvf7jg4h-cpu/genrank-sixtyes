@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "runs": [
+    {
+      "id": "fx-run-ko-2026-12-20-national",
+      "week_start": "2026-12-20",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "weekly",
+      "status": "completed",
+      "questions_total": 6549,
+      "questions_completed": 6549,
+      "started_at": "2026-12-20T00:05:00+09:00",
+      "completed_at": "2026-12-20T03:40:00+09:00"
+    },
+    {
+      "id": "fx-run-ko-2026-12-20-regional",
+      "week_start": "2026-12-20",
+      "scope": "regional",
+      "language": "ko",
+      "trigger_type": "weekly",
+      "status": "completed",
+      "questions_total": 1200,
+      "questions_completed": 1200,
+      "started_at": "2026-12-20T00:10:00+09:00",
+      "completed_at": "2026-12-20T04:10:00+09:00"
+    },
+    {
+      "id": "fx-run-ko-2026-12-13-national",
+      "week_start": "2026-12-13",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "weekly",
+      "status": "completed",
+      "questions_total": 6549,
+      "questions_completed": 6549,
+      "started_at": "2026-12-13T00:05:00+09:00",
+      "completed_at": "2026-12-13T03:30:00+09:00"
+    }
+  ]
+}

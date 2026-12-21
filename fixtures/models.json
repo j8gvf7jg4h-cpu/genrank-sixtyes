@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "models": [
+    {
+      "model_id": "chatgpt",
+      "name": "ChatGPT",
+      "provider": "OpenAI",
+      "weight": 0.25,
+      "effective_from": "2026-12-06",
+      "web_search": false,
+      "collection": "api"
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "name": "네이버 AI 브리핑",
+      "provider": "Naver",
+      "weight": 0.2,
+      "effective_from": "2026-12-06",
+      "web_search": true,
+      "collection": "serp"
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "name": "네이버 AI탭",
+      "provider": "Naver",
+      "weight": 0.15,
+      "effective_from": "2026-12-06",
+      "web_search": true,
+      "collection": "serp"
+    },
+    {
+      "model_id": "claude",
+      "name": "Claude",
+      "provider": "Anthropic",
+      "weight": 0.15,
+      "effective_from": "2026-12-06",
+      "web_search": false,
+      "collection": "api"
+    },
+    {
+      "model_id": "gemini",
+      "name": "Gemini",
+      "provider": "Google",
+      "weight": 0.15,
+      "effective_from": "2026-12-06",
+      "web_search": false,
+      "collection": "api"
+    },
+    {
+      "model_id": "google_ai_overview",
+      "name": "구글 AI 개요",
+      "provider": "Google",
+      "weight": 0.1,
+      "effective_from": "2026-12-06",
+      "web_search": true,
+      "collection": "serp"
+    }
+  ],
+  "retired": [
+    {
+      "model_id": "perplexity",
+      "name": "Perplexity",
+      "provider": "Perplexity",
+      "retired_at": "2026-12-06"
+    },
+    {
+      "model_id": "copilot",
+      "name": "Microsoft Copilot",
+      "provider": "Microsoft",
+      "retired_at": "2026-12-06"
+    }
+  ]
+}

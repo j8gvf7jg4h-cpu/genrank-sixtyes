@@ -1,0 +1,22 @@
+# 비밀 — 환경변수 파일은 커밋하지 않는다 (.env.example만 예외)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 테스트·도구 캐시
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS·편집기
+.DS_Store
+.idea/
+.vscode/

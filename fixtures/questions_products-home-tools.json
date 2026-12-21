@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "language": "ko",
+    "scope": "national"
+  },
+  "category": {
+    "key": "products-home-tools",
+    "name_ko": "공구 및 DIY 장비"
+  },
+  "total": 8,
+  "questions": [
+    {
+      "id": "fx-q-01",
+      "slug": "tools-question-1",
+      "text": "공구 및 DIY 장비 질문 예시 1",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 10
+    },
+    {
+      "id": "fx-q-02",
+      "slug": "tools-question-2",
+      "text": "공구 및 DIY 장비 질문 예시 2",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 9
+    },
+    {
+      "id": "fx-q-03",
+      "slug": "tools-question-3",
+      "text": "공구 및 DIY 장비 질문 예시 3",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 8
+    },
+    {
+      "id": "fx-q-04",
+      "slug": "tools-question-4",
+      "text": "공구 및 DIY 장비 질문 예시 4",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 7
+    },
+    {
+      "id": "fx-q-05",
+      "slug": "tools-question-5",
+      "text": "공구 및 DIY 장비 질문 예시 5",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 6
+    },
+    {
+      "id": "fx-q-06",
+      "slug": "tools-question-6",
+      "text": "공구 및 DIY 장비 질문 예시 6",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 5
+    },
+    {
+      "id": "fx-q-07",
+      "slug": "tools-question-7",
+      "text": "공구 및 DIY 장비 질문 예시 7",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 4
+    },
+    {
+      "id": "fx-q-08",
+      "slug": "tools-question-8",
+      "text": "공구 및 DIY 장비 질문 예시 8",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 3
+    }
+  ]
+}

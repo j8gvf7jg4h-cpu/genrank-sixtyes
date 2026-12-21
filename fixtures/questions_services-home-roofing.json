@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "language": "ko",
+    "scope": "national"
+  },
+  "category": {
+    "key": "services-home-roofing",
+    "name_ko": "지붕 공사업체"
+  },
+  "total": 8,
+  "questions": [
+    {
+      "id": "fx-q-01",
+      "slug": "roofing-question-1",
+      "text": "지붕 공사업체 질문 예시 1",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 10
+    },
+    {
+      "id": "fx-q-02",
+      "slug": "roofing-question-2",
+      "text": "지붕 공사업체 질문 예시 2",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 9
+    },
+    {
+      "id": "fx-q-03",
+      "slug": "roofing-question-3",
+      "text": "지붕 공사업체 질문 예시 3",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 8
+    },
+    {
+      "id": "fx-q-04",
+      "slug": "roofing-question-4",
+      "text": "지붕 공사업체 질문 예시 4",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 7
+    },
+    {
+      "id": "fx-q-05",
+      "slug": "roofing-question-5",
+      "text": "지붕 공사업체 질문 예시 5",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 6
+    },
+    {
+      "id": "fx-q-06",
+      "slug": "roofing-question-6",
+      "text": "지붕 공사업체 질문 예시 6",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 5
+    },
+    {
+      "id": "fx-q-07",
+      "slug": "roofing-question-7",
+      "text": "지붕 공사업체 질문 예시 7",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 4
+    },
+    {
+      "id": "fx-q-08",
+      "slug": "roofing-question-8",
+      "text": "지붕 공사업체 질문 예시 8",
+      "intent": "best",
+      "topic": "general",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 3
+    }
+  ]
+}

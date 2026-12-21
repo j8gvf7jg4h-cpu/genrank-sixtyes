@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "language": "ko"
+  },
+  "week_start": "2026-12-20",
+  "weeks": [
+    "2026-12-20",
+    "2026-12-13"
+  ],
+  "answers": [
+    {
+      "model_id": "chatgpt",
+      "asked": 120,
+      "answers": 118,
+      "cited_answers": 90
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "asked": 120,
+      "answers": 118,
+      "cited_answers": 90
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "asked": 120,
+      "answers": 118,
+      "cited_answers": 90
+    },
+    {
+      "model_id": "claude",
+      "asked": 120,
+      "answers": 118,
+      "cited_answers": 90
+    },
+    {
+      "model_id": "gemini",
+      "asked": 120,
+      "answers": 118,
+      "cited_answers": 90
+    },
+    {
+      "model_id": "google_ai_overview",
+      "asked": 120,
+      "answers": 118,
+      "cited_answers": 90
+    }
+  ],
+  "types": [
+    {
+      "type": "portal",
+      "by_model": []
+    },
+    {
+      "type": "media",
+      "by_model": []
+    }
+  ],
+  "domains": [
+    {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "responses": 40,
+      "questions": 12,
+      "models": 4,
+      "by_model": [],
+      "urls": [
+        {
+          "url": "https://blog.naver.com/example",
+          "title": "후기",
+          "responses": 12
+        }
+      ]
+    },
+    {
+      "domain": "news.example.kr",
+      "type": "media",
+      "responses": 22,
+      "questions": 8,
+      "models": 3,
+      "by_model": [],
+      "urls": [
+        {
+          "url": "https://news.example.kr/a",
+          "title": "기사",
+          "responses": 8
+        }
+      ]
+    },
+    {
+      "domain": "cafe.example.com",
+      "type": "community",
+      "responses": 15,
+      "questions": 6,
+      "models": 3,
+      "by_model": [],
+      "urls": []
+    },
+    {
+      "domain": "directory.example",
+      "type": "directory",
+      "responses": 11,
+      "questions": 5,
+      "models": 2,
+      "by_model": [],
+      "urls": []
+    },
+    {
+      "domain": "data.go.kr",
+      "type": "public",
+      "responses": 6,
+      "questions": 3,
+      "models": 2,
+      "by_model": [],
+      "urls": []
+    }
+  ]
+}

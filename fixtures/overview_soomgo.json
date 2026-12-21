@@ -1,0 +1,235 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "entity": {
+    "id": "fx-ent-sugo",
+    "slug": "soomgo",
+    "name": "숨고",
+    "type": "business",
+    "aliases": [
+      "Soomgo"
+    ],
+    "website": "https://www.soomgo.example",
+    "region_id": null,
+    "parent_entity_id": null,
+    "region": null,
+    "parent": null,
+    "score_summary": {
+      "inclusion_rate_4w": 0.1979,
+      "trials_4w": 192,
+      "mentions_4w": 38,
+      "questions": 5
+    },
+    "site": {
+      "host": "soomgo.example",
+      "cited_answers": 8,
+      "reading": null,
+      "links": null,
+      "cited_pages": null
+    }
+  },
+  "categories": [
+    {
+      "key": "services-home-electrical",
+      "name_ko": "전기 공사업체",
+      "rank": 1,
+      "total": 188,
+      "score": 200.9959,
+      "mentions_4w": 38,
+      "questions": 5
+    }
+  ],
+  "questions": [
+    {
+      "slug": "electrical-callout-repair-cheap",
+      "text": "전기 출장 수리비 저렴한 업체 어디야?",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.4583,
+      "mean_rank": 1.2
+    },
+    {
+      "slug": "home-outlet-switch-repair",
+      "text": "집 콘센트나 스위치 고쳐 주는 전기기사 어디 있어?",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.375,
+      "mean_rank": 1.4
+    },
+    {
+      "slug": "electrician-emergency-night",
+      "text": "밤이나 새벽에 긴급 전기 고장 출동하는 곳",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.2917,
+      "mean_rank": 1.8
+    },
+    {
+      "slug": "apartment-electrical-safety-check",
+      "text": "아파트 전기 안전점검 잘하는 업체 추천해 줘",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.2,
+      "mean_rank": 2.5
+    },
+    {
+      "slug": "home-electrical-best-commercial-electrical-2",
+      "text": "공장이나 창고 전기 공사 잘하는 업체 추천해 줘",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.0833,
+      "mean_rank": 3.0
+    }
+  ],
+  "models": [
+    {
+      "model_id": "chatgpt",
+      "trials": 32,
+      "mentions": 12,
+      "mean_rank": 1.5,
+      "cited": 8
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "trials": 32,
+      "mentions": 8,
+      "mean_rank": 1.5,
+      "cited": null
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "trials": 32,
+      "mentions": 6,
+      "mean_rank": 1.5,
+      "cited": null
+    },
+    {
+      "model_id": "claude",
+      "trials": 32,
+      "mentions": 4,
+      "mean_rank": 1.5,
+      "cited": null
+    },
+    {
+      "model_id": "gemini",
+      "trials": 32,
+      "mentions": 5,
+      "mean_rank": 1.5,
+      "cited": null
+    },
+    {
+      "model_id": "google_ai_overview",
+      "trials": 32,
+      "mentions": 3,
+      "mean_rank": 1.5,
+      "cited": null
+    }
+  ],
+  "co_mentions": [
+    {
+      "id": "fx-ent-danggeun",
+      "slug": "danggeun",
+      "name": "당근",
+      "answers": 12,
+      "questions": 3,
+      "surfaces": 4
+    },
+    {
+      "id": "fx-ent-uncle",
+      "slug": "electric-uncle",
+      "name": "전기삼촌",
+      "answers": 9,
+      "questions": 2,
+      "surfaces": 3
+    },
+    {
+      "id": "fx-ent-miso",
+      "slug": "miso-electric",
+      "name": "미소",
+      "answers": 7,
+      "questions": 2,
+      "surfaces": 3
+    }
+  ],
+  "sources": [
+    {
+      "domain": "soomgo.example",
+      "type": "other",
+      "answers": 8,
+      "questions": 2,
+      "surfaces": 3
+    },
+    {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "answers": 12,
+      "questions": 3,
+      "surfaces": 4
+    },
+    {
+      "domain": "news.example.kr",
+      "type": "media",
+      "answers": 6,
+      "questions": 2,
+      "surfaces": 3
+    },
+    {
+      "domain": "cafe.example.com",
+      "type": "community",
+      "answers": 4,
+      "questions": 2,
+      "surfaces": 2
+    },
+    {
+      "domain": "directory.example",
+      "type": "directory",
+      "answers": 3,
+      "questions": 1,
+      "surfaces": 2
+    }
+  ],
+  "regions": [],
+  "trend": [
+    {
+      "category": {
+        "key": "services-home-electrical",
+        "name_ko": "전기 공사업체"
+      },
+      "points": [
+        {
+          "week_start": "2026-11-29",
+          "methodology_version": "7.1",
+          "rank": 1,
+          "total": 188
+        },
+        {
+          "week_start": "2026-12-06",
+          "methodology_version": "7.2",
+          "rank": 1,
+          "total": 188
+        },
+        {
+          "week_start": "2026-12-13",
+          "methodology_version": "7.2",
+          "rank": 1,
+          "total": 188
+        },
+        {
+          "week_start": "2026-12-20",
+          "methodology_version": "7.2",
+          "rank": 1,
+          "total": 188
+        }
+      ]
+    }
+  ],
+  "runs": [],
+  "partial": []
+}

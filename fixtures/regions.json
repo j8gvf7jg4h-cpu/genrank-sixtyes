@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "language": "ko"
+  },
+  "regions": [
+    {
+      "id": "44972680-30c1-4b92-9561-a584159d8a69",
+      "slug": "pohang",
+      "level": "sigungu",
+      "parent_id": "fx-region-gyeongsangbuk",
+      "name_ko": "포항시",
+      "name_en": "Pohang",
+      "aliases": [
+        "포항"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-gyeongsangbuk",
+      "slug": "gyeongsangbuk-do",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "경상북도",
+      "name_en": "Gyeongsangbuk-do",
+      "aliases": [
+        "경북"
+      ],
+      "leaves": []
+    },
+    {
+      "id": "fx-region-seoul",
+      "slug": "seoul",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "서울",
+      "name_en": "Seoul",
+      "aliases": [],
+      "leaves": []
+    },
+    {
+      "id": "fx-region-busan",
+      "slug": "busan",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "부산",
+      "name_en": "Busan",
+      "aliases": [],
+      "leaves": []
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "category": {
+    "key": "products-home-tools",
+    "name_ko": "공구 및 DIY 장비"
+  },
+  "week_start": "2026-12-20",
+  "previous_week": "2026-12-13",
+  "methodology_version": "7.2",
+  "total": 438,
+  "offset": 0,
+  "rankings": [
+    {
+      "id": "fx-ent-leatherman",
+      "slug": "leatherman-wave-plus",
+      "name": "Leatherman Wave+",
+      "rank": 1,
+      "score": 87.0,
+      "previous_rank": 1
+    },
+    {
+      "id": "fx-ent-bosch-go3",
+      "slug": "bosch-go-3",
+      "name": "보쉬 GO 3",
+      "rank": 2,
+      "score": 61.3,
+      "previous_rank": 2
+    },
+    {
+      "id": "fx-ent-bosch-drill",
+      "slug": "bosch-gsr-120-li",
+      "name": "전동 드릴(보쉬 GSR 120-LI)",
+      "rank": 3,
+      "score": 53.5,
+      "previous_rank": 4
+    },
+    {
+      "id": "fx-ent-stanley",
+      "slug": "stanley-12v-driver",
+      "name": "스탠리 12V 드라이버",
+      "rank": 4,
+      "score": 41.2,
+      "previous_rank": 3
+    },
+    {
+      "id": "fx-ent-toolbox",
+      "slug": "toolbox-basic",
+      "name": "가정용 공구세트",
+      "rank": 5,
+      "score": 36.0,
+      "previous_rank": null
+    }
+  ]
+}

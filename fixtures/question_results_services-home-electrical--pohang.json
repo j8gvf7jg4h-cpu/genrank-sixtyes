@@ -1,0 +1,514 @@
+{
+  "question": {
+    "id": "fx-q-pohang-01",
+    "slug": "services-home-electrical--pohang",
+    "text": "포항에서 전기 공사 잘하는 업체 추천해 줘",
+    "status": "active",
+    "region_id": "44972680-30c1-4b92-9561-a584159d8a69",
+    "intent": "best",
+    "topic": "regional",
+    "categories": [
+      "services-home-electrical"
+    ]
+  },
+  "week_start": "2026-12-20",
+  "methodology_version": "7.2",
+  "models": [
+    {
+      "model_id": "chatgpt",
+      "name": "ChatGPT",
+      "provider": "OpenAI",
+      "weight": 0.22,
+      "web_search": false,
+      "collection": "api"
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "name": "네이버 AI 브리핑",
+      "provider": "Naver",
+      "weight": 0.33,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "name": "네이버 AI탭",
+      "provider": "Naver",
+      "weight": 0.1,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "claude",
+      "name": "Claude",
+      "provider": "Anthropic",
+      "weight": 0.12,
+      "web_search": false,
+      "collection": "api"
+    },
+    {
+      "model_id": "gemini",
+      "name": "Gemini",
+      "provider": "Google",
+      "weight": 0.13,
+      "web_search": false,
+      "collection": "api"
+    },
+    {
+      "model_id": "google_ai_overview",
+      "name": "구글 AI 개요",
+      "provider": "Google",
+      "weight": 0.1,
+      "web_search": true,
+      "collection": "api"
+    }
+  ],
+  "responses": [
+    {
+      "model_id": "chatgpt",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "한라전기을(를) 1순위로 추천합니다. 동남계전 전기공사, 성우계전도 함께 언급되었습니다.",
+      "entities": [
+        {
+          "id": "fx-ent-hanra",
+          "slug": "hanra-electric",
+          "name": "한라전기",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-dongnam",
+          "slug": "dongnam-electric",
+          "name": "동남계전 전기공사",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-seongwoo",
+          "slug": "seongwoo-electric",
+          "name": "성우계전",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        },
+        {
+          "url": "https://news.example.kr/article/1",
+          "domain": "news.example.kr",
+          "title": "지역 업체 소개",
+          "type": "media"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "한라전기을(를) 1순위로 추천합니다. 동남계전 전기공사, 성우계전도 함께 언급되었습니다.",
+      "entities": [
+        {
+          "id": "fx-ent-hanra",
+          "slug": "hanra-electric",
+          "name": "한라전기",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-dongnam",
+          "slug": "dongnam-electric",
+          "name": "동남계전 전기공사",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-seongwoo",
+          "slug": "seongwoo-electric",
+          "name": "성우계전",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        },
+        {
+          "url": "https://news.example.kr/article/1",
+          "domain": "news.example.kr",
+          "title": "지역 업체 소개",
+          "type": "media"
+        },
+        {
+          "url": "https://cafe.example.com/post",
+          "domain": "cafe.example.com",
+          "title": "커뮤니티 글",
+          "type": "community"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "한라전기을(를) 1순위로 추천합니다. 동남계전 전기공사, 성우계전도 함께 언급되었습니다.",
+      "entities": [
+        {
+          "id": "fx-ent-hanra",
+          "slug": "hanra-electric",
+          "name": "한라전기",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-dongnam",
+          "slug": "dongnam-electric",
+          "name": "동남계전 전기공사",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-seongwoo",
+          "slug": "seongwoo-electric",
+          "name": "성우계전",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        },
+        {
+          "url": "https://news.example.kr/article/1",
+          "domain": "news.example.kr",
+          "title": "지역 업체 소개",
+          "type": "media"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "claude",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "한라전기을(를) 1순위로 추천합니다. 동남계전 전기공사, 성우계전도 함께 언급되었습니다.",
+      "entities": [
+        {
+          "id": "fx-ent-hanra",
+          "slug": "hanra-electric",
+          "name": "한라전기",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-dongnam",
+          "slug": "dongnam-electric",
+          "name": "동남계전 전기공사",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-seongwoo",
+          "slug": "seongwoo-electric",
+          "name": "성우계전",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        },
+        {
+          "url": "https://news.example.kr/article/1",
+          "domain": "news.example.kr",
+          "title": "지역 업체 소개",
+          "type": "media"
+        },
+        {
+          "url": "https://cafe.example.com/post",
+          "domain": "cafe.example.com",
+          "title": "커뮤니티 글",
+          "type": "community"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "gemini",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "",
+      "entities": [],
+      "citations": [],
+      "status": "empty"
+    },
+    {
+      "model_id": "google_ai_overview",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "한라전기을(를) 1순위로 추천합니다. 동남계전 전기공사, 성우계전도 함께 언급되었습니다.",
+      "entities": [
+        {
+          "id": "fx-ent-hanra",
+          "slug": "hanra-electric",
+          "name": "한라전기",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-dongnam",
+          "slug": "dongnam-electric",
+          "name": "동남계전 전기공사",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-seongwoo",
+          "slug": "seongwoo-electric",
+          "name": "성우계전",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        },
+        {
+          "url": "https://news.example.kr/article/1",
+          "domain": "news.example.kr",
+          "title": "지역 업체 소개",
+          "type": "media"
+        },
+        {
+          "url": "https://cafe.example.com/post",
+          "domain": "cafe.example.com",
+          "title": "커뮤니티 글",
+          "type": "community"
+        }
+      ],
+      "status": "ok"
+    }
+  ],
+  "cells_4w": {
+    "from_week": "2026-11-29",
+    "to_week": "2026-12-20",
+    "cells": [
+      {
+        "entity_id": "fx-ent-hanra",
+        "model_id": "chatgpt",
+        "trials": 4,
+        "mentions": 3
+      },
+      {
+        "entity_id": "fx-ent-hanra",
+        "model_id": "naver_ai_briefing",
+        "trials": 4,
+        "mentions": 3
+      },
+      {
+        "entity_id": "fx-ent-hanra",
+        "model_id": "naver_ai_tab",
+        "trials": 4,
+        "mentions": 3
+      },
+      {
+        "entity_id": "fx-ent-hanra",
+        "model_id": "claude",
+        "trials": 4,
+        "mentions": 3
+      },
+      {
+        "entity_id": "fx-ent-hanra",
+        "model_id": "gemini",
+        "trials": 4,
+        "mentions": 3
+      },
+      {
+        "entity_id": "fx-ent-hanra",
+        "model_id": "google_ai_overview",
+        "trials": 4,
+        "mentions": 3
+      },
+      {
+        "entity_id": "fx-ent-hanra",
+        "model_id": "perplexity",
+        "trials": 1,
+        "mentions": 1
+      },
+      {
+        "entity_id": "fx-ent-hanra",
+        "model_id": "copilot",
+        "trials": 1,
+        "mentions": 1
+      },
+      {
+        "entity_id": "fx-ent-dongnam",
+        "model_id": "chatgpt",
+        "trials": 4,
+        "mentions": 3
+      },
+      {
+        "entity_id": "fx-ent-dongnam",
+        "model_id": "naver_ai_briefing",
+        "trials": 4,
+        "mentions": 2
+      },
+      {
+        "entity_id": "fx-ent-dongnam",
+        "model_id": "naver_ai_tab",
+        "trials": 4,
+        "mentions": 2
+      },
+      {
+        "entity_id": "fx-ent-dongnam",
+        "model_id": "claude",
+        "trials": 4,
+        "mentions": 2
+      },
+      {
+        "entity_id": "fx-ent-dongnam",
+        "model_id": "gemini",
+        "trials": 4,
+        "mentions": 2
+      },
+      {
+        "entity_id": "fx-ent-dongnam",
+        "model_id": "google_ai_overview",
+        "trials": 4,
+        "mentions": 2
+      },
+      {
+        "entity_id": "fx-ent-dongnam",
+        "model_id": "perplexity",
+        "trials": 1,
+        "mentions": 0
+      },
+      {
+        "entity_id": "fx-ent-dongnam",
+        "model_id": "copilot",
+        "trials": 1,
+        "mentions": 0
+      },
+      {
+        "entity_id": "fx-ent-seongwoo",
+        "model_id": "chatgpt",
+        "trials": 4,
+        "mentions": 2
+      },
+      {
+        "entity_id": "fx-ent-seongwoo",
+        "model_id": "naver_ai_briefing",
+        "trials": 4,
+        "mentions": 1
+      },
+      {
+        "entity_id": "fx-ent-seongwoo",
+        "model_id": "naver_ai_tab",
+        "trials": 4,
+        "mentions": 1
+      },
+      {
+        "entity_id": "fx-ent-seongwoo",
+        "model_id": "claude",
+        "trials": 4,
+        "mentions": 1
+      },
+      {
+        "entity_id": "fx-ent-seongwoo",
+        "model_id": "gemini",
+        "trials": 4,
+        "mentions": 1
+      },
+      {
+        "entity_id": "fx-ent-seongwoo",
+        "model_id": "google_ai_overview",
+        "trials": 4,
+        "mentions": 1
+      },
+      {
+        "entity_id": "fx-ent-seongwoo",
+        "model_id": "perplexity",
+        "trials": 1,
+        "mentions": 0
+      },
+      {
+        "entity_id": "fx-ent-seongwoo",
+        "model_id": "copilot",
+        "trials": 1,
+        "mentions": 0
+      },
+      {
+        "entity_id": "fx-ent-daekyung",
+        "model_id": "chatgpt",
+        "trials": 4,
+        "mentions": 2
+      },
+      {
+        "entity_id": "fx-ent-daekyung",
+        "model_id": "naver_ai_briefing",
+        "trials": 4,
+        "mentions": 2
+      },
+      {
+        "entity_id": "fx-ent-daekyung",
+        "model_id": "naver_ai_tab",
+        "trials": 4,
+        "mentions": 2
+      },
+      {
+        "entity_id": "fx-ent-daekyung",
+        "model_id": "claude",
+        "trials": 4,
+        "mentions": 1
+      },
+      {
+        "entity_id": "fx-ent-daekyung",
+        "model_id": "gemini",
+        "trials": 4,
+        "mentions": 1
+      },
+      {
+        "entity_id": "fx-ent-daekyung",
+        "model_id": "google_ai_overview",
+        "trials": 4,
+        "mentions": 2
+      },
+      {
+        "entity_id": "fx-ent-daekyung",
+        "model_id": "perplexity",
+        "trials": 1,
+        "mentions": 0
+      },
+      {
+        "entity_id": "fx-ent-daekyung",
+        "model_id": "copilot",
+        "trials": 1,
+        "mentions": 0
+      }
+    ]
+  },
+  "meta": {
+    "language": "ko",
+    "scope": "regional"
+  }
+}

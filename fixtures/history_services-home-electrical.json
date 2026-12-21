@@ -1,0 +1,332 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "category": {
+    "key": "services-home-electrical",
+    "name_ko": "전기 공사업체"
+  },
+  "weeks": [
+    {
+      "week_start": "2026-11-29",
+      "methodology_version": "7.1"
+    },
+    {
+      "week_start": "2026-12-06",
+      "methodology_version": "7.2"
+    },
+    {
+      "week_start": "2026-12-13",
+      "methodology_version": "7.2"
+    },
+    {
+      "week_start": "2026-12-20",
+      "methodology_version": "7.2"
+    }
+  ],
+  "entities": [
+    {
+      "id": "fx-ent-sugo",
+      "slug": "soomgo",
+      "name": "숨고",
+      "current_rank": 1
+    },
+    {
+      "id": "fx-ent-miso",
+      "slug": "miso-electric",
+      "name": "미소",
+      "current_rank": 2
+    },
+    {
+      "id": "fx-ent-wool",
+      "slug": "wool-enc",
+      "name": "우일이엔씨",
+      "current_rank": 3
+    },
+    {
+      "id": "fx-ent-bareun",
+      "slug": "bareun-electric",
+      "name": "바른전기",
+      "current_rank": 4
+    },
+    {
+      "id": "fx-ent-danggeun",
+      "slug": "danggeun",
+      "name": "당근",
+      "current_rank": 5
+    },
+    {
+      "id": "fx-ent-kea",
+      "slug": "kea",
+      "name": "한국전기공사협회",
+      "current_rank": 6
+    },
+    {
+      "id": "fx-ent-uncle",
+      "slug": "electric-uncle",
+      "name": "전기삼촌",
+      "current_rank": 7
+    },
+    {
+      "id": "fx-ent-edison",
+      "slug": "edison-enc",
+      "name": "에디슨이앤씨",
+      "current_rank": 8
+    },
+    {
+      "id": "fx-ent-kesco",
+      "slug": "kesco",
+      "name": "KESCO",
+      "current_rank": 9
+    },
+    {
+      "id": "fx-ent-haneun",
+      "slug": "haneun-electric",
+      "name": "하은전기공사",
+      "current_rank": 10
+    }
+  ],
+  "points": [
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "fx-ent-sugo",
+      "rank": 1,
+      "score": 200.4
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "fx-ent-sugo",
+      "rank": 1,
+      "score": 200.7
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "fx-ent-sugo",
+      "rank": 1,
+      "score": 200.9
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "fx-ent-sugo",
+      "rank": 1,
+      "score": 200.9959
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "fx-ent-miso",
+      "rank": 2,
+      "score": 97.1
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "fx-ent-miso",
+      "rank": 2,
+      "score": 97.4
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "fx-ent-miso",
+      "rank": 2,
+      "score": 97.6
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "fx-ent-miso",
+      "rank": 2,
+      "score": 97.8349
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "fx-ent-wool",
+      "rank": 3,
+      "score": 68.1
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "fx-ent-wool",
+      "rank": 3,
+      "score": 68.3
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "fx-ent-wool",
+      "rank": 3,
+      "score": 68.5
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "fx-ent-wool",
+      "rank": 3,
+      "score": 68.6598
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "fx-ent-bareun",
+      "rank": 4,
+      "score": 67.9
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "fx-ent-bareun",
+      "rank": 4,
+      "score": 68.1
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "fx-ent-bareun",
+      "rank": 4,
+      "score": 68.2
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "fx-ent-bareun",
+      "rank": 4,
+      "score": 68.4052
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "fx-ent-danggeun",
+      "rank": 17,
+      "score": 10.2
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "fx-ent-danggeun",
+      "rank": 12,
+      "score": 22.5
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "fx-ent-danggeun",
+      "rank": 8,
+      "score": 34.1
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "fx-ent-danggeun",
+      "rank": 5,
+      "score": 45.3892
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "fx-ent-kea",
+      "rank": 5,
+      "score": 39.2
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "fx-ent-kea",
+      "rank": 6,
+      "score": 38.7
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "fx-ent-kea",
+      "rank": 6,
+      "score": 38.5
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "fx-ent-kea",
+      "rank": 6,
+      "score": 38.3
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "fx-ent-uncle",
+      "rank": 7,
+      "score": 35.0
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "fx-ent-uncle",
+      "rank": 5,
+      "score": 40.1
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "fx-ent-uncle",
+      "rank": 5,
+      "score": 39.4
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "fx-ent-uncle",
+      "rank": 7,
+      "score": 38.3
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "fx-ent-edison",
+      "rank": 15,
+      "score": 12.0
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "fx-ent-edison",
+      "rank": 14,
+      "score": 14.2
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "fx-ent-edison",
+      "rank": 10,
+      "score": 24.6
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "fx-ent-edison",
+      "rank": 8,
+      "score": 33.1
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "fx-ent-kesco",
+      "rank": 8,
+      "score": 33.5
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "fx-ent-kesco",
+      "rank": 7,
+      "score": 35.2
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "fx-ent-kesco",
+      "rank": 7,
+      "score": 35.0
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "fx-ent-kesco",
+      "rank": 9,
+      "score": 27.5
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "fx-ent-haneun",
+      "rank": 6,
+      "score": 38.1
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "fx-ent-haneun",
+      "rank": 8,
+      "score": 34.8
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "fx-ent-haneun",
+      "rank": 9,
+      "score": 30.2
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "fx-ent-haneun",
+      "rank": 10,
+      "score": 27.5
+    }
+  ]
+}

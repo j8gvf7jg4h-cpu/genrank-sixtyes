@@ -1,0 +1,185 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "entity": {
+    "id": "fx-ent-ecount",
+    "slug": "ecount-erp",
+    "name": "이카운트 ERP",
+    "type": "business",
+    "aliases": [
+      "이카운트",
+      "Ecount ERP"
+    ],
+    "website": "https://www.ecount.example",
+    "region_id": null,
+    "parent_entity_id": null,
+    "region": null,
+    "parent": null,
+    "score_summary": {
+      "inclusion_rate_4w": 0.75,
+      "trials_4w": 32,
+      "mentions_4w": 24,
+      "questions": 5
+    },
+    "site": {
+      "host": "ecount.example",
+      "cited_answers": 5,
+      "reading": null,
+      "links": null,
+      "cited_pages": null
+    }
+  },
+  "categories": [
+    {
+      "key": "software-industry",
+      "name_ko": "산업별 전문 소프트웨어",
+      "rank": 10,
+      "total": 859,
+      "score": 98.5691,
+      "mentions_4w": 24,
+      "questions": 5
+    }
+  ],
+  "questions": [
+    {
+      "slug": "software-production-management-recommend",
+      "text": "중소 제조업체가 쓰기 좋은 생산 관리 프로그램 추천해 줘",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.5,
+      "mean_rank": 1.2
+    }
+  ],
+  "models": [
+    {
+      "model_id": "chatgpt",
+      "trials": 32,
+      "mentions": 10,
+      "mean_rank": 1.6,
+      "cited": 5
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "trials": 32,
+      "mentions": 5,
+      "mean_rank": 1.6,
+      "cited": null
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "trials": 32,
+      "mentions": 3,
+      "mean_rank": 1.6,
+      "cited": null
+    },
+    {
+      "model_id": "claude",
+      "trials": 32,
+      "mentions": 3,
+      "mean_rank": 1.6,
+      "cited": null
+    },
+    {
+      "model_id": "gemini",
+      "trials": 32,
+      "mentions": 2,
+      "mean_rank": 1.6,
+      "cited": null
+    },
+    {
+      "model_id": "google_ai_overview",
+      "trials": 32,
+      "mentions": 1,
+      "mean_rank": 1.6,
+      "cited": null
+    }
+  ],
+  "co_mentions": [
+    {
+      "id": "fx-ent-ksystem",
+      "slug": "ksystem-ace",
+      "name": "K-System Ace",
+      "answers": 10,
+      "questions": 3,
+      "surfaces": 4
+    },
+    {
+      "id": "fx-ent-eolmaeyo",
+      "slug": "eolmaeyo-erp",
+      "name": "얼마에요 ERP",
+      "answers": 8,
+      "questions": 2,
+      "surfaces": 3
+    }
+  ],
+  "sources": [
+    {
+      "domain": "ecount.example",
+      "type": "other",
+      "answers": 5,
+      "questions": 2,
+      "surfaces": 2
+    },
+    {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "answers": 7,
+      "questions": 2,
+      "surfaces": 3
+    },
+    {
+      "domain": "news.example.kr",
+      "type": "media",
+      "answers": 4,
+      "questions": 1,
+      "surfaces": 2
+    },
+    {
+      "domain": "wiki.example.org",
+      "type": "reference",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    }
+  ],
+  "regions": [],
+  "trend": [
+    {
+      "category": {
+        "key": "software-industry",
+        "name_ko": "산업별 전문 소프트웨어"
+      },
+      "points": [
+        {
+          "week_start": "2026-11-29",
+          "methodology_version": "7.1",
+          "rank": 10,
+          "total": 859
+        },
+        {
+          "week_start": "2026-12-06",
+          "methodology_version": "7.2",
+          "rank": 10,
+          "total": 859
+        },
+        {
+          "week_start": "2026-12-13",
+          "methodology_version": "7.2",
+          "rank": 10,
+          "total": 859
+        },
+        {
+          "week_start": "2026-12-20",
+          "methodology_version": "7.2",
+          "rank": 10,
+          "total": 859
+        }
+      ]
+    }
+  ],
+  "runs": [],
+  "partial": []
+}

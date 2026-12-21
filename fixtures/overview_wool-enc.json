@@ -1,0 +1,226 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "entity": {
+    "id": "fx-ent-wool",
+    "slug": "wool-enc",
+    "name": "우일이엔씨",
+    "type": "business",
+    "aliases": [
+      "우일"
+    ],
+    "website": "https://www.wooil-electric.example",
+    "region_id": null,
+    "parent_entity_id": null,
+    "region": null,
+    "parent": null,
+    "score_summary": {
+      "inclusion_rate_4w": 0.1146,
+      "trials_4w": 192,
+      "mentions_4w": 22,
+      "questions": 3
+    },
+    "site": {
+      "host": "wooil-electric.example",
+      "cited_answers": 2,
+      "reading": null,
+      "links": null,
+      "cited_pages": null
+    }
+  },
+  "categories": [
+    {
+      "key": "services-home-electrical",
+      "name_ko": "전기 공사업체",
+      "rank": 3,
+      "total": 188,
+      "score": 68.6598,
+      "mentions_4w": 22,
+      "questions": 3
+    }
+  ],
+  "questions": [
+    {
+      "slug": "home-electrical-best-commercial-electrical-2",
+      "text": "공장이나 창고 전기 공사 잘하는 업체 추천해 줘",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.375,
+      "mean_rank": 1.0
+    },
+    {
+      "slug": "electrical-callout-repair-cheap",
+      "text": "전기 출장 수리비 저렴한 업체 어디야?",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.1,
+      "mean_rank": 4.0
+    },
+    {
+      "slug": "building-electrical-inspection",
+      "text": "건물 전기설비 점검 대행 업체",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.1,
+      "mean_rank": 5.0
+    }
+  ],
+  "models": [
+    {
+      "model_id": "chatgpt",
+      "trials": 32,
+      "mentions": 10,
+      "mean_rank": 2.0,
+      "cited": 2
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "trials": 32,
+      "mentions": 4,
+      "mean_rank": 2.0,
+      "cited": null
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "trials": 32,
+      "mentions": 4,
+      "mean_rank": 2.0,
+      "cited": null
+    },
+    {
+      "model_id": "claude",
+      "trials": 32,
+      "mentions": 2,
+      "mean_rank": 2.0,
+      "cited": null
+    },
+    {
+      "model_id": "gemini",
+      "trials": 32,
+      "mentions": 2,
+      "mean_rank": 2.0,
+      "cited": null
+    },
+    {
+      "model_id": "google_ai_overview",
+      "trials": 32,
+      "mentions": 0,
+      "mean_rank": 2.0,
+      "cited": null
+    }
+  ],
+  "co_mentions": [
+    {
+      "id": "fx-ent-haneun",
+      "slug": "haneun-electric",
+      "name": "하은전기공사",
+      "answers": 9,
+      "questions": 3,
+      "surfaces": 4
+    },
+    {
+      "id": "fx-ent-kirin",
+      "slug": "kirin-electric",
+      "name": "기린전기",
+      "answers": 6,
+      "questions": 2,
+      "surfaces": 3
+    },
+    {
+      "id": "fx-ent-bareun",
+      "slug": "bareun-electric",
+      "name": "바른전기",
+      "answers": 4,
+      "questions": 2,
+      "surfaces": 2
+    },
+    {
+      "id": "fx-ent-sugo",
+      "slug": "soomgo",
+      "name": "숨고",
+      "answers": 3,
+      "questions": 1,
+      "surfaces": 2
+    },
+    {
+      "id": "fx-ent-miso",
+      "slug": "miso-electric",
+      "name": "미소",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    }
+  ],
+  "sources": [
+    {
+      "domain": "wooil-electric.example",
+      "type": "other",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "answers": 6,
+      "questions": 2,
+      "surfaces": 3
+    },
+    {
+      "domain": "news.example.kr",
+      "type": "media",
+      "answers": 3,
+      "questions": 1,
+      "surfaces": 2
+    },
+    {
+      "domain": "data.go.kr",
+      "type": "public",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    }
+  ],
+  "regions": [],
+  "trend": [
+    {
+      "category": {
+        "key": "services-home-electrical",
+        "name_ko": "전기 공사업체"
+      },
+      "points": [
+        {
+          "week_start": "2026-11-29",
+          "methodology_version": "7.1",
+          "rank": 3,
+          "total": 188
+        },
+        {
+          "week_start": "2026-12-06",
+          "methodology_version": "7.2",
+          "rank": 3,
+          "total": 188
+        },
+        {
+          "week_start": "2026-12-13",
+          "methodology_version": "7.2",
+          "rank": 3,
+          "total": 188
+        },
+        {
+          "week_start": "2026-12-20",
+          "methodology_version": "7.2",
+          "rank": 3,
+          "total": 188
+        }
+      ]
+    }
+  ],
+  "runs": [],
+  "partial": []
+}

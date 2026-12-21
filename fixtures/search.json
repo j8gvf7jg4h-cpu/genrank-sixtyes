@@ -1,0 +1,174 @@
+{
+  "meta": {
+    "language": "ko"
+  },
+  "entities": [
+    {
+      "id": "fx-ent-hanra",
+      "slug": "hanra-electric",
+      "name": "한라전기",
+      "type": "business",
+      "aliases": [
+        "한라전기공사"
+      ],
+      "website": null,
+      "region_id": "44972680-30c1-4b92-9561-a584159d8a69",
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-home-electrical",
+          "name_ko": "전기 공사업체",
+          "name_en": "Electrical contractors",
+          "level": 2,
+          "geo_mode": "city"
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.7692,
+        "trials_4w": 26,
+        "mentions_4w": 20,
+        "questions": 1
+      },
+      "semantic_hint": "포항 전기"
+    },
+    {
+      "id": "fx-ent-hanra-2",
+      "slug": "hanra-construction",
+      "name": "한라전기공사",
+      "type": "business",
+      "aliases": [],
+      "website": null,
+      "region_id": "44972680-30c1-4b92-9561-a584159d8a69",
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-home-electrical",
+          "name_ko": "전기 공사업체",
+          "name_en": "Electrical contractors",
+          "level": 2,
+          "geo_mode": "city"
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.1,
+        "trials_4w": 24,
+        "mentions_4w": 2,
+        "questions": 1
+      },
+      "semantic_hint": "포항 전기"
+    },
+    {
+      "id": "fx-ent-wool",
+      "slug": "wool-enc",
+      "name": "우일이엔씨",
+      "type": "business",
+      "aliases": [
+        "우일"
+      ],
+      "website": "https://www.wooil-electric.example",
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-home-electrical",
+          "name_ko": "전기 공사업체",
+          "name_en": "Electrical contractors",
+          "level": 2,
+          "geo_mode": "city"
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.1146,
+        "trials_4w": 192,
+        "mentions_4w": 22,
+        "questions": 3
+      },
+      "semantic_hint": "전기 공사"
+    },
+    {
+      "id": "fx-ent-sugo",
+      "slug": "soomgo",
+      "name": "숨고",
+      "type": "business",
+      "aliases": [
+        "Soomgo"
+      ],
+      "website": "https://www.soomgo.example",
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-home-electrical",
+          "name_ko": "전기 공사업체",
+          "name_en": "Electrical contractors",
+          "level": 2,
+          "geo_mode": "city"
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.1979,
+        "trials_4w": 192,
+        "mentions_4w": 38,
+        "questions": 5
+      },
+      "semantic_hint": "전기 출장 수리"
+    },
+    {
+      "id": "fx-ent-miso",
+      "slug": "miso-electric",
+      "name": "미소",
+      "type": "business",
+      "aliases": [
+        "미소전기"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-home-electrical",
+          "name_ko": "전기 공사업체",
+          "name_en": "Electrical contractors",
+          "level": 2,
+          "geo_mode": "city"
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.1406,
+        "trials_4w": 192,
+        "mentions_4w": 27,
+        "questions": 4
+      },
+      "semantic_hint": "전기"
+    },
+    {
+      "id": "fx-ent-ecount",
+      "slug": "ecount-erp",
+      "name": "이카운트 ERP",
+      "type": "business",
+      "aliases": [
+        "이카운트",
+        "Ecount ERP"
+      ],
+      "website": "https://www.ecount.example",
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-industry",
+          "name_ko": "산업별 전문 소프트웨어",
+          "name_en": "Industry-specific software",
+          "level": 1,
+          "geo_mode": "country"
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.75,
+        "trials_4w": 32,
+        "mentions_4w": 24,
+        "questions": 5
+      },
+      "semantic_hint": "생산관리 ERP"
+    }
+  ]
+}

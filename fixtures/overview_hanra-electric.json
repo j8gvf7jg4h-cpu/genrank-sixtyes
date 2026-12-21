@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "entity": {
+    "id": "fx-ent-hanra",
+    "slug": "hanra-electric",
+    "name": "한라전기",
+    "type": "business",
+    "aliases": [
+      "한라전기공사"
+    ],
+    "website": null,
+    "region_id": "44972680-30c1-4b92-9561-a584159d8a69",
+    "parent_entity_id": null,
+    "description": null,
+    "region": {
+      "id": "44972680-30c1-4b92-9561-a584159d8a69",
+      "slug": "pohang",
+      "level": "sigungu",
+      "parent_id": "fx-region-gyeongsangbuk",
+      "name_ko": "포항시",
+      "name_en": "Pohang"
+    },
+    "parent": {
+      "id": "fx-ent-hanra-national",
+      "slug": "hanra-electric-national",
+      "name": "한라전기"
+    },
+    "score_summary": {
+      "inclusion_rate_4w": 0.7692307692,
+      "trials_4w": 26,
+      "mentions_4w": 20,
+      "questions": 1
+    },
+    "site": null
+  },
+  "categories": [
+    {
+      "key": "services-home-electrical",
+      "name_ko": "전기 공사업체",
+      "rank": null,
+      "total": 188,
+      "score": null,
+      "mentions_4w": 2,
+      "questions": 1
+    }
+  ],
+  "questions": [
+    {
+      "slug": "home-electrical-best-commercial-electrical-2",
+      "text": "공장이나 창고 전기 공사 잘하는 업체 추천해 줘",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.0625,
+      "mean_rank": 5.0
+    }
+  ],
+  "models": [
+    {
+      "model_id": "chatgpt",
+      "trials": 32,
+      "mentions": 1,
+      "mean_rank": 5.0,
+      "cited": 0
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "trials": 32,
+      "mentions": 1,
+      "mean_rank": 5.0,
+      "cited": null
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "trials": 32,
+      "mentions": 0,
+      "mean_rank": 5.0,
+      "cited": null
+    },
+    {
+      "model_id": "claude",
+      "trials": 32,
+      "mentions": 0,
+      "mean_rank": 5.0,
+      "cited": null
+    },
+    {
+      "model_id": "gemini",
+      "trials": 32,
+      "mentions": 0,
+      "mean_rank": 5.0,
+      "cited": null
+    },
+    {
+      "model_id": "google_ai_overview",
+      "trials": 32,
+      "mentions": 0,
+      "mean_rank": 5.0,
+      "cited": null
+    }
+  ],
+  "co_mentions": [
+    {
+      "id": "fx-ent-dongnam",
+      "slug": "dongnam-electric",
+      "name": "동남계전 전기공사",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 2
+    },
+    {
+      "id": "fx-ent-seongwoo",
+      "slug": "seongwoo-electric",
+      "name": "성우계전",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 2
+    }
+  ],
+  "sources": [
+    {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 2
+    }
+  ],
+  "regions": [],
+  "trend": [],
+  "runs": [],
+  "partial": []
+}

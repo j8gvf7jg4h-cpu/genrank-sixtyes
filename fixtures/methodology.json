@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "language": "ko"
+  },
+  "current": {
+    "version": "7.2",
+    "effective_from": "2026-12-06"
+  },
+  "next": {
+    "version": "7.3",
+    "effective_from": "2026-12-27",
+    "announced": "2026-12-20"
+  },
+  "changelog": [
+    {
+      "version": "7.2",
+      "date": "2026-12-06",
+      "summary": "한국어 AI 패널을 6개 점수 표면으로 개편(은퇴 표면은 과거 주만 남김).",
+      "question_rank_formula": null,
+      "publish_gate": null,
+      "url": "https://www.genrank.com/methodology"
+    },
+    {
+      "version": "7.1",
+      "date": "2026-11-15",
+      "summary": "가중치 조정.",
+      "question_rank_formula": null,
+      "publish_gate": null,
+      "url": "https://www.genrank.com/methodology"
+    },
+    {
+      "version": "7.3",
+      "date": "2026-12-27",
+      "summary": "질문 순위 산식·지역 발행 기준 변경 예고.",
+      "question_rank_formula": null,
+      "publish_gate": null,
+      "url": "https://www.genrank.com/methodology"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "meta": {
+    "language": "ko",
+    "scope": "national"
+  },
+  "category": {
+    "key": "services-home-electrical",
+    "name_ko": "전기 공사업체"
+  },
+  "total": 13,
+  "questions": [
+    {
+      "id": "fx-q-01",
+      "slug": "home-electrical-best-commercial-electrical-2",
+      "text": "공장이나 창고 전기 공사 잘하는 업체 추천해 줘",
+      "intent": "best",
+      "topic": "industrial",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 14
+    },
+    {
+      "id": "fx-q-02",
+      "slug": "electrical-callout-repair-cheap",
+      "text": "전기 출장 수리비 저렴한 업체 어디야?",
+      "intent": "transactional",
+      "topic": "repair",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 56
+    },
+    {
+      "id": "fx-q-03",
+      "slug": "home-outlet-switch-repair",
+      "text": "집 콘센트나 스위치 고쳐 주는 전기기사 어디 있어?",
+      "intent": "best",
+      "topic": "repair",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 21
+    },
+    {
+      "id": "fx-q-04",
+      "slug": "apartment-electrical-safety-check",
+      "text": "아파트 전기 안전점검 잘하는 업체 추천해 줘",
+      "intent": "best",
+      "topic": "inspection",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 17
+    },
+    {
+      "id": "fx-q-05",
+      "slug": "electrician-emergency-night",
+      "text": "밤이나 새벽에 긴급 전기 고장 출동하는 곳",
+      "intent": "transactional",
+      "topic": "repair",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 12
+    },
+    {
+      "id": "fx-q-06",
+      "slug": "shop-wiring-renovation",
+      "text": "상가 전기 배선 정리·증설 공사 업체",
+      "intent": "choose",
+      "topic": "industrial",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 11
+    },
+    {
+      "id": "fx-q-07",
+      "slug": "solar-panel-installation-company",
+      "text": "주택 태양광 설치 잘하는 전기 업체",
+      "intent": "best",
+      "topic": "solar",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 9
+    },
+    {
+      "id": "fx-q-08",
+      "slug": "building-electrical-inspection",
+      "text": "건물 전기설비 점검 대행 업체",
+      "intent": "best",
+      "topic": "inspection",
+      "region_id": null,
+      "status": "active",
+      "gate": null,
+      "score": 7
+    },
+    {
+      "id": "fx-q-09",
+      "slug": "old-electrical-repair-cheap",
+      "text": "전기 수리 싼 곳 알려 줘",
+      "intent": "transactional",
+      "topic": "repair",
+      "region_id": null,
+      "status": "retired",
+      "retired_at": "2026-11-29",
+      "replaced_by": "electrical-callout-repair-cheap",
+      "gate": null,
+      "score": 30
+    },
+    {
+      "id": "fx-q-10",
+      "slug": "old-factory-electrical",
+      "text": "공장 전기 공사 업체 추천",
+      "intent": "best",
+      "topic": "industrial",
+      "region_id": null,
+      "status": "retired",
+      "retired_at": "2026-11-29",
+      "replaced_by": "home-electrical-best-commercial-electrical-2",
+      "gate": null,
+      "score": 10
+    },
+    {
+      "id": "fx-q-11",
+      "slug": "old-night-electrician",
+      "text": "야간 전기 고장 출장",
+      "intent": "transactional",
+      "topic": "repair",
+      "region_id": null,
+      "status": "retired",
+      "retired_at": "2026-11-29",
+      "replaced_by": "electrician-emergency-night",
+      "gate": null,
+      "score": 8
+    },
+    {
+      "id": "fx-q-12",
+      "slug": "old-outlet-repair",
+      "text": "콘센트 수리 업체",
+      "intent": "best",
+      "topic": "repair",
+      "region_id": null,
+      "status": "retired",
+      "retired_at": "2026-11-29",
+      "replaced_by": "home-outlet-switch-repair",
+      "gate": null,
+      "score": 6
+    },
+    {
+      "id": "fx-q-13",
+      "slug": "old-apartment-check",
+      "text": "아파트 전기 점검 업체",
+      "intent": "best",
+      "topic": "inspection",
+      "region_id": null,
+      "status": "retired",
+      "retired_at": "2026-11-29",
+      "replaced_by": null,
+      "gate": null,
+      "score": 5
+    }
+  ]
+}

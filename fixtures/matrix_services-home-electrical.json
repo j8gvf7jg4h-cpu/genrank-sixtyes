@@ -1,0 +1,529 @@
+{
+  "meta": {
+    "language": "ko",
+    "generated_at": "2026-12-21T11:50:00Z"
+  },
+  "category": {
+    "key": "services-home-electrical",
+    "name_ko": "전기 공사업체"
+  },
+  "window": {
+    "from_week": "2026-11-29",
+    "to_week": "2026-12-20"
+  },
+  "surfaces": [
+    {
+      "model_id": "chatgpt",
+      "name": "ChatGPT",
+      "role": "scored",
+      "weight": 25
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "name": "네이버 AI 브리핑",
+      "role": "scored",
+      "weight": 20
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "name": "네이버 AI탭",
+      "role": "scored",
+      "weight": 15
+    },
+    {
+      "model_id": "claude",
+      "name": "Claude",
+      "role": "scored",
+      "weight": 15
+    },
+    {
+      "model_id": "gemini",
+      "name": "Gemini",
+      "role": "scored",
+      "weight": 15
+    },
+    {
+      "model_id": "google_ai_overview",
+      "name": "구글 AI 개요",
+      "role": "scored",
+      "weight": 10
+    }
+  ],
+  "rows": [
+    {
+      "id": "fx-ent-sugo",
+      "slug": "soomgo",
+      "name": "숨고",
+      "rank": 1,
+      "pinned": false,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 12
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 8
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 6
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 5
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 3
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 38
+      }
+    },
+    {
+      "id": "fx-ent-miso",
+      "slug": "miso-electric",
+      "name": "미소",
+      "rank": 2,
+      "pinned": false,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 9
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 6
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 3
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 3
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 2
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 27
+      }
+    },
+    {
+      "id": "fx-ent-wool",
+      "slug": "wool-enc",
+      "name": "우일이엔씨",
+      "rank": 3,
+      "pinned": false,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 10
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 2
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 2
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 0
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 22
+      }
+    },
+    {
+      "id": "fx-ent-bareun",
+      "slug": "bareun-electric",
+      "name": "바른전기",
+      "rank": 4,
+      "pinned": false,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 8
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 3
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 2
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 2
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 1
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 20
+      }
+    },
+    {
+      "id": "fx-ent-danggeun",
+      "slug": "danggeun",
+      "name": "당근",
+      "rank": 5,
+      "pinned": false,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 6
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 5
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 0
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 17
+      }
+    },
+    {
+      "id": "fx-ent-kea",
+      "slug": "kea",
+      "name": "한국전기공사협회",
+      "rank": 6,
+      "pinned": false,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 6
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 3
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 2
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 1
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 17
+      }
+    },
+    {
+      "id": "fx-ent-uncle",
+      "slug": "electric-uncle",
+      "name": "전기삼촌",
+      "rank": 7,
+      "pinned": false,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 5
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 3
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 0
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 14
+      }
+    },
+    {
+      "id": "fx-ent-edison",
+      "slug": "edison-enc",
+      "name": "에디슨이앤씨",
+      "rank": 8,
+      "pinned": false,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 3
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 2
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 0
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 11
+      }
+    },
+    {
+      "id": "fx-ent-kesco",
+      "slug": "kesco",
+      "name": "KESCO",
+      "rank": 9,
+      "pinned": false,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 2
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 2
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 0
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 10
+      }
+    },
+    {
+      "id": "fx-ent-haneun",
+      "slug": "haneun-electric",
+      "name": "하은전기공사",
+      "rank": 10,
+      "pinned": false,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 4
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 3
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 2
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 0
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 11
+      }
+    }
+  ],
+  "pinned_rows": [
+    {
+      "id": "fx-ent-hanra",
+      "slug": "hanra-electric",
+      "name": "한라전기",
+      "rank": null,
+      "pinned": true,
+      "cells": [
+        {
+          "model_id": "chatgpt",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "naver_ai_briefing",
+          "trials": 32,
+          "mentions": 1
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "trials": 32,
+          "mentions": 0
+        },
+        {
+          "model_id": "claude",
+          "trials": 32,
+          "mentions": 0
+        },
+        {
+          "model_id": "gemini",
+          "trials": 32,
+          "mentions": 0
+        },
+        {
+          "model_id": "google_ai_overview",
+          "trials": 32,
+          "mentions": 0
+        }
+      ],
+      "total": {
+        "trials": 192,
+        "mentions": 2
+      }
+    }
+  ]
+}
