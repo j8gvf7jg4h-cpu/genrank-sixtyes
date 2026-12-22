@@ -395,22 +395,26 @@ def _fixture_region(region_slug: str) -> dict[str, str]:
 
 
 def _slip_regions(app: FastAPI) -> list[dict[str, str]]:
-    """CallSlip 선택기 지역 목록 — 기본 4대 광역시(부산·대구·대전·광주).
+    """CallSlip 선택기 지역 목록 — 정확히 4대 광역시(부산·대구·대전·광주).
 
-    live 모드에서 `/regions`가 다른 광역시(서울·인천·울산·세종)를 published로 내려오면
-    그때만 동적으로 추가한다. fixture 모드·실패 시에는 정확히 4곳만 나온다.
+    v7.1: live `/regions`가 다른 광역시(인천·울산·세종)를 published로 내려와도 선택기에는
+    4대 광역시만 둔다(문서·설명의 '4대 광역시 100% 전용'과 일치). live `/regions` 호출이
+    일시 실패하면 `fx-…` 가짜 region_id 목록을 돌려주되, 그 id를 주 단위로 캐시하면 그
+    주 내내 400(UNKNOWN_REGION) → DEMO FALLBACK에 갇히므로 캐시하지 않고 다음 요청에서 재시도한다.
     """
     week = _week_start_kst(app.state.clock())
     cached = getattr(app.state, "slip_regions", None)
     if cached is not None and cached[0] == week:
         return cached[1]
-    dynamic = app.state.mode == "live"
+    live = app.state.mode == "live"
     try:
-        regions, _raw = load_regions_metros(app.state.client, dynamic=dynamic)
+        regions, _raw = load_regions_metros(app.state.client, dynamic=False)
     except Exception:
         regions = base_regions()
     if not regions:
         regions = base_regions()
+    if live and any(str(r.get("region_id") or "").startswith("fx-") for r in regions):
+        return regions
     app.state.slip_regions = (week, regions)
     return regions
 
@@ -430,7 +434,14 @@ def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
         app.state.slip_cache = store
     entry = store.get(key)
     if entry is not None:
-        return entry[0], entry[1]
+        if entry[1] is None or app.state.mode != "live":
+            return entry[0], entry[1]
+        # v7.1: live DEMO FALLBACK은 60초만 재사용한다 — 기동 직후의 일시 429·네트워크 오류가
+        # 프로세스 수명 내내 '미발행'으로 굳지 않게 한다.
+        cached_at = entry[2] if len(entry) > 2 else None
+        if cached_at is not None and (app.state.clock() - cached_at).total_seconds() < 60:
+            return entry[0], entry[1]
+        store.pop(key, None)
     spot = load_call_slip_spot(app.state.client, region, job, week_key=week)
     if spot is not None:
         store[key] = (spot, None)
@@ -445,7 +456,7 @@ def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
         fx_spot = None
     reason = "live 실측 응답 없음 — 이 지역·항목 미발행" if app.state.mode == "live" else "GENRANK_API_KEY 미설정"
     if fx_spot is not None:
-        store[key] = (fx_spot, reason)
+        store[key] = (fx_spot, reason, app.state.clock()) if app.state.mode == "live" else (fx_spot, reason)
     return fx_spot, reason
 
 
@@ -658,8 +669,8 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
         "prewarmedExamples": len(getattr(app.state, "example_cache", {}) or {}),
         "insightsCache": len(getattr(app.state, "insights_cache", {}) or {}),
         "slipCache": [
-            {"category": cat, "region": reg, "week": wk, "demoFallback": bool(reason)}
-            for (cat, reg, wk), (_spot, reason) in (getattr(app.state, "slip_cache", {}) or {}).items()
+            {"category": cat, "region": reg, "week": wk, "demoFallback": bool(entry[1])}
+            for (cat, reg, wk), entry in (getattr(app.state, "slip_cache", {}) or {}).items()
         ],
         "callslip": {
             "regions": [r["slug"] for r in base_regions()],

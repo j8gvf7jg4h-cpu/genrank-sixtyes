@@ -34,8 +34,8 @@ pytest -q
 | 빈 결과(실측 없음) | 가짜 수치 없이 `[실측 없음 · 확인 불가]` 영수증 + 다른 항목 링크 | `sixeyes/web/render_callslip.py:355` · `sixeyes/web/render_callslip.py:770` |
 | 느린 응답 | /slips 재확인 중 "현재 AI 답변을 다시 불러오는 중…" · 레거시 폼은 "조회 중…" + aria-busy | `sixeyes/web/static/callslip.js:311` · `sixeyes/web/static/app.js:332` |
 | 429 한도 | 분당: "잠시 요청이 몰렸습니다" + Retry-After: 60 / 일·월: "오늘 API 한도를 다 썼습니다" + 내일 00:00(KST) | `sixeyes/web/app.py:215` · `sixeyes/web/app.py:242` |
-| 500/502 · live 실패 | 홈은 500 대신 `DEMO FALLBACK · live 실측 응답 없음` 영수증, /audit·/b는 재시도 카드 | `sixeyes/web/app.py:418` · `sixeyes/web/app.py:446` |
-| 키 미설정 | `DEMO FALLBACK · GENRANK_API_KEY 미설정` 배지 + 4대 광역시 스냅샷 | `sixeyes/web/app.py:485` · `sixeyes/web/render_callslip.py:53` |
+| 500/502 · live 실패 | 홈은 500 대신 `DEMO FALLBACK · live 실측 응답 없음` 영수증, /audit·/b는 재시도 카드 | `sixeyes/web/app.py:422` · `sixeyes/web/app.py:457` |
+| 키 미설정 | `DEMO FALLBACK · GENRANK_API_KEY 미설정` 배지 + 4대 광역시 스냅샷 | `sixeyes/web/app.py:496` · `sixeyes/web/render_callslip.py:53` |
 
 ---
 
@@ -45,7 +45,7 @@ pytest -q
 
 **CallSlip**은 지역 질문 결과(`cells_4w`)에서 업체별 **6표면 합의 수**(몇 곳이 언급했는지)를 계산해, 업체에 전화 걸기 10초 전에 확인할 내용을 **영수증 한 장**으로 찍어 줍니다.
 
-- **지역 선택기(4대 광역시, 100% 전용)**: `부산` · `대구` · `대전` · `광주` — live `/regions`가 발행한 4개 광역시만. (live에서 다른 광역시가 published로 내려오면 선택기에 동적으로 추가되도록 `load_regions_metros(dynamic=True)`로 설계. fixture/오프라인 기본은 정확히 4곳, 포항·13개 미측정 시·도·회색 빈칸·지도 없음.)
+- **지역 선택기(4대 광역시, 100% 전용)**: `부산` · `대구` · `대전` · `광주` — live `/regions`가 발행한 4개 광역시만. (v7.1: live `/regions`가 인천·울산·세종 같은 다른 광역시를 published로 내려와도 선택기에는 4대 광역시만 노출. fixture/오프라인 기본도 정확히 4곳, 포항·13개 미측정 시·도·회색 빈칸·지도 없음.)
 - **고장·시공 4항목**: `전기공사/수리`(services-home-electrical) · `에어컨·냉난방`(services-home-hvac) · `보일러·배관`(services-home-plumbing) · `설비/기타`(services-home-roofing)
 - **여는 순간 1줄 고정**: 첫 화면 Hero와 README 첫 문단의 페르소나 문장 그대로 → 지역·항목 버튼 한 번이면 첫 GET HTML에 완성된 영수증 1장(SSR).
 
@@ -126,7 +126,7 @@ pytest -q
 | ③ API `429` 분리 | **분당**: "잠시 요청이 몰렸습니다" + `Retry-After: 60` + `data-state="rate-limit-minute"` / **일·월**: "오늘 API 한도를 다 썼습니다" + 내일 00:00(KST) + `data-state="rate-limit-day"` | `app.py:215` · `app.py:242` · `/resilience` |
 | ④ API `5xx`·live 실패 | 홈은 500 대신 **DEMO FALLBACK** 영수증(사유 배지), `/audit`·`/b`는 재시도 카드 + **마지막 정상 스냅샷** | `app.py:418` · `app.py:446` · `render_error` |
 | ⑤ 실패 번들 캐시 방지 | `entity=None` 일시 실패(`SEARCH_FAILED`) 번들은 예시·인사이트 캐시에 **저장하지 않음**. 진짜 `ENTITY_NOT_FOUND`만 캐시 | `is_failure_bundle()` · 캐시 3중 가드 · 회귀 테스트 |
-| ⑥ 키 미설정 | `DEMO FALLBACK · GENRANK_API_KEY 미설정` 배지 · 4대 광역시 × 4항목 fixture 스냅샷 16조합 | `app.py:485` · `render_callslip.py:53` |
+| ⑥ 키 미설정 | `DEMO FALLBACK · GENRANK_API_KEY 미설정` 배지 · 4대 광역시 × 4항목 fixture 스냅샷 16조합 | `app.py:496` · `render_callslip.py:53` |
 
 ## 스크린샷 전체 (Playwright · Chromium headless · fixture 모드)
 
@@ -178,7 +178,7 @@ GENRANK_API_KEY="$(cat ~/.secrets/genrank_key)" uvicorn app.main:app --port 8000
 ```
 
 - `sixeyes/genrank/client.py`가 유일한 HTTP 호출 지점이며 `Authorization: Bearer $GENRANK_API_KEY` 헤더를 서버에서만 붙입니다. 브라우저·정적 파일·HTML·`/api/health`·`/api/slips/*.json`·패스포트 JSON에는 키가 나가지 않습니다.
-- live에서 `/regions`가 4대 광역시 외에 다른 광역시(서울·인천·울산·세종)를 published로 내려오면 선택기에 동적 추가(`load_regions_metros(dynamic=True)`), 발행되지 않은 지역·항목은 명시적 DEMO FALLBACK으로 대체하고 사유를 배지에 적습니다.
+- v7.1: live `/regions`가 인천·울산·세종 같은 다른 광역시를 published로 내려와도 CallSlip 선택기·영수증은 **4대 광역시(부산·대구·대전·광주)만** 노출합니다(`load_regions_metros(dynamic=False)`). live `/regions` 호출이 일시 실패하면 `fx-…` 가짜 region_id를 캐시하지 않고 다음 요청에서 재시도하며, live DEMO FALLBACK은 60초만 재사용해 일시 429가 세션 내내 굳지 않게 합니다.
 - 자세한 절차는 [`docs/LIVE_SERVER_GUIDE.md`](docs/LIVE_SERVER_GUIDE.md) · `GENRANK_PUBLIC_URL`로 canonical·sitemap·og:image·`.ics` 링크의 공개 주소를 덮어쓸 수 있습니다 · `SIXEYES_PREWARM=0`으로 프리워밍을 끕니다.
 
 ### 한도 상수 (API v2.11.2 · v2.12.0, 2026-12-21 기준)
