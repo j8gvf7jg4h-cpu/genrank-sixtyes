@@ -107,5 +107,13 @@ def parse_audit_input(params: Mapping[str, str]) -> AuditInput:
 
 
 def looks_like_entity_token(text: str) -> bool:
-    """id/slug 형태(공백 없음·영숫자·하이픈)인지. 이름 검색과 구분한다."""
-    return bool(re.match(r"^[A-Za-z0-9][A-Za-z0-9_-]{3,127}$", text)) and not text.isdigit()
+    """id/slug 형태(공백 없음·영숫자·하이픈)인지. 이름 검색과 구분한다.
+
+    라이브 GenRank 업체 slug는 한글+하이픈을 섞는다(예: 한라전기-pohang, 우일이엔씨-주식회사).
+    하이픈이 들어간 한글 문자열을 slug로 보고 overview로 바로 조회한다.
+    """
+    if not text or text.isdigit():
+        return False
+    if re.match(r"^[A-Za-z0-9][A-Za-z0-9_-]{3,127}$", text):
+        return True
+    return "-" in text and bool(re.match(r"^[A-Za-z0-9가-힣][A-Za-z0-9가-힣_-]{3,127}$", text))

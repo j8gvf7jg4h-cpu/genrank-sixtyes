@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import quote
 
 from ..config import LANGUAGE
 
 CATEGORY_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,80}$")
-ENTITY_TOKEN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{1,127}$")
+# 라이브 GenRank slug는 한글+하이픈을 섞는다(예: 한라전기-pohang, 우일이엔씨-주식회사).
+# 경로에 넣을 때는 quote(safe="")로 퍼센트 인코딩한다.
+ENTITY_TOKEN_RE = re.compile(r"^[A-Za-z0-9가-힣][A-Za-z0-9가-힣_-]{1,127}$")
 QUESTION_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,127}$")
 WEEK_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REGION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{3,80}$")
@@ -107,7 +110,7 @@ def entity_overview(entity_id: str, region_id: str | None = None) -> tuple[str, 
     params: dict = {"language": LANGUAGE}
     if region_id:
         params["region_id"] = validate_region_id(region_id)
-    return f"/entities/{validate_entity_token(entity_id)}/overview", params
+    return f"/entities/{quote(validate_entity_token(entity_id), safe='')}/overview", params
 
 
 def citations(key: str, week: str | None = None, limit: int = 20, urls: int = 3) -> tuple[str, dict]:
