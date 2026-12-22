@@ -1,0 +1,74 @@
+{
+  "seoul": {
+    "lat": 37.5665,
+    "lon": 126.978
+  },
+  "busan": {
+    "lat": 35.1796,
+    "lon": 129.0756
+  },
+  "daegu": {
+    "lat": 35.8714,
+    "lon": 128.6014
+  },
+  "incheon": {
+    "lat": 37.4563,
+    "lon": 126.7052
+  },
+  "gwangju": {
+    "lat": 35.1595,
+    "lon": 126.8526
+  },
+  "daejeon": {
+    "lat": 36.3504,
+    "lon": 127.3845
+  },
+  "ulsan": {
+    "lat": 35.5384,
+    "lon": 129.3114
+  },
+  "sejong": {
+    "lat": 36.48,
+    "lon": 127.289
+  },
+  "gyeonggi-do": {
+    "lat": 37.4138,
+    "lon": 127.5183
+  },
+  "gangwon-do": {
+    "lat": 37.8228,
+    "lon": 128.1555
+  },
+  "chungcheongbuk-do": {
+    "lat": 36.6357,
+    "lon": 127.4917
+  },
+  "chungcheongnam-do": {
+    "lat": 36.5184,
+    "lon": 126.8
+  },
+  "jeollabuk-do": {
+    "lat": 35.8203,
+    "lon": 127.1088
+  },
+  "jeollanam-do": {
+    "lat": 34.8679,
+    "lon": 126.991
+  },
+  "gyeongsangbuk-do": {
+    "lat": 36.4919,
+    "lon": 128.8889
+  },
+  "gyeongsangnam-do": {
+    "lat": 35.4606,
+    "lon": 128.2132
+  },
+  "jeju-do": {
+    "lat": 33.4996,
+    "lon": 126.5312
+  },
+  "pohang": {
+    "lat": 36.019,
+    "lon": 129.3435
+  }
+}

@@ -94,12 +94,8 @@ class FlakySearchClient(FixtureClient):
 
 
 # --- 1. 첫 GET HTML: 3대 대표 제품 ------------------------------------------
-def test_첫_화면_상단에_v5_3대_대표_제품이_모두_보인다(web):
-    html = web.get("/").text
-    # 히어로 안에 3대 제품 바로가기
-    assert "v5 대표 제품 3종" in html
-    assert 'href="#passport"' in html and 'href="#diff-board"' in html and 'href="#consensus-radar"' in html
-    # 본문 섹션 3개 + 데이터 교차 통계
+def test_비교_보드_상단에_v5_3대_대표_제품이_모두_보인다(web):
+    html = web.get("/board").text
     for needle in [
         "① 위변조 탐지 공개 검증 패스포트",
         "Tamper-Evident AI Claim Passport",
@@ -112,22 +108,19 @@ def test_첫_화면_상단에_v5_3대_대표_제품이_모두_보인다(web):
         "Surface Omission Bias",
     ]:
         assert needle in html, needle
-    # 순서: 히어로 → top-grid → diff-board → consensus-radar → data-indices → passport → diff-card
     order = [
         'class="card hero hero-compact"',
-        '<div class="top-grid">',
         'id="diff-board"',
         'id="consensus-radar"',
         'id="data-indices"',
         'id="passport"',
-        '<details class="card diff-card">',
     ]
     positions = [html.index(item) for item in order]
     assert positions == sorted(positions)
 
 
-def test_첫_HTML에_실측_맞대결_Diff_보드_수치가_있다(web):
-    html = web.get("/").text
+def test_보드_HTML에_실측_맞대결_Diff_보드_수치가_있다(web):
+    html = web.get("/board").text
     # 한라전기 vs 우일이엔씨 vs 숨고(기준선)
     assert "한라전기 · 포항시 지역 1위" in html
     assert "우일이엔씨 · 전국 1위 주장" in html
@@ -137,7 +130,7 @@ def test_첫_HTML에_실측_맞대결_Diff_보드_수치가_있다(web):
     assert "2/192 (1.0%)" in html  # 한라전기 전국
     assert "22/192 (11.5%)" in html  # 우일이엔씨 전국
     assert "38/192 (19.8%)" in html  # 숨고 전국 1위
-    assert "구글 AI 개요 0/32" in html  # 우일이엔씨 누락 표면
+    assert "Google AI Overviews 0/32" in html  # 우일이엔씨 누락 표면
     # 합의 괴리 지수 D
     assert "61.3 (강한 쏠림)" in html
     assert "21.1 (쏠림)" in html
@@ -147,11 +140,11 @@ def test_첫_HTML에_실측_맞대결_Diff_보드_수치가_있다(web):
     assert "포항시 지역 1위 / 53곳 · 상위 1.9%" in html
     assert "전국 상위 100위 밖 / 188곳(N/A)" in html
     assert "전국 3위 / 188곳 · 상위 1.6%" in html
-    assert "구글 AI 개요" in html and "4곳 (네이버 AI탭, Claude, Gemini, 구글 AI 개요)" in html
+    assert "Google AI Overviews" in html and "4곳 (Naver AI Tab, Claude Haiku 5.5, Gemini 3.5 Flash-Lite, Google AI Overviews)" in html
 
 
-def test_첫_HTML에_합의_균열_레이더_게이지_스파크라인이_있다(web):
-    html = web.get("/").text
+def test_보드_HTML에_합의_균열_레이더_게이지_스파크라인이_있다(web):
+    html = web.get("/board").text
     assert "카테고리 합의 균열 지수" in html
     assert ">20.0</text>" in html  # 게이지 값 20.0
     assert "합의 균열 경보 2" in html
@@ -166,8 +159,8 @@ def test_첫_HTML에_합의_균열_레이더_게이지_스파크라인이_있다
     assert 'data-drift-radar="consensus-fracture"' in html
 
 
-def test_첫_HTML에_교차통계_지표와_스택바_누락편향_표가_있다(web):
-    html = web.get("/").text
+def test_보드_HTML에_교차통계_지표와_스택바_누락편향_표가_있다(web):
+    html = web.get("/board").text
     assert 'data-indices="disagreement-omission-percentile"' in html
     assert "평균 합의 괴리 지수 D" in html and ">15.2<" in html
     assert "가장 많이 누락되는 표면" in html
@@ -183,20 +176,20 @@ def test_첫_HTML에_교차통계_지표와_스택바_누락편향_표가_있다
     assert "D = 100 × (1 − H/ln 6)" in html
 
 
-def test_첫_HTML에_인라인_SVG_레이더와_축_6표면_라벨이_있다(web):
-    html = web.get("/").text
+def test_보드_HTML에_인라인_SVG_레이더와_축_6표면_라벨이_있다(web):
+    html = web.get("/board").text
     assert 'class="chart radar-svg"' in html
     assert 'class="radar-shape radar-a"' in html
     assert 'class="radar-shape radar-b"' in html
     assert 'class="radar-shape radar-c"' in html
-    for label in ["ChatGPT", "네이버 AI 브리핑", "네이버 AI탭", "Claude", "Gemini", "구글 AI 개요"]:
+    for label in ["GPT-6 Luna", "Naver AI Briefing", "Claude Haiku 5.5", "Gemini 3.5 Flash-Lite", "Google AI Overviews", "Naver AI Tab"]:
         assert f">{label}</text>" in html, label
     # SVG는 JavaScript 없이 첫 GET HTML에 있음
     assert html.count("<svg") >= 10
 
 
-def test_첫_HTML에_패스포트_봉인_배지와_재검증_링크가_있다(web):
-    html = web.get("/").text
+def test_검증서_HTML에_패스포트_봉인_배지와_재검증_링크가_있다(web):
+    html = web.get("/audit", params=EX1).text
     m = re.search(r'data-seal="([0-9a-f]{64})"', html)
     assert m, "data-seal 64자 해시 없음"
     seal = m.group(1)
@@ -269,7 +262,7 @@ def test_실측_fixture에서_교차통계가_정확히_계산된다():
     rows = {r.name: r for r in ins.rows}
     assert rows["숨고"].divergence == 5.8 and rows["숨고"].consensus == 6
     assert rows["우일이엔씨"].divergence == 21.1 and rows["우일이엔씨"].consensus == 5
-    assert rows["우일이엔씨"].omitted_names == ["구글 AI 개요"]
+    assert rows["우일이엔씨"].omitted_names == ["Google AI Overviews"]
     assert rows["한라전기"].pinned is True and rows["한라전기"].divergence == 61.3
     assert rows["한라전기"].consensus == 2 and rows["한라전기"].mentions == 2
     assert rows["KESCO"].signal == "fracture" and rows["KESCO"].delta_score_pct == -21.4
@@ -345,8 +338,8 @@ def test_봉인_페이로드는_조회시각과_입력표기를_제외해_결정
 
 
 def test_공개_패스포트_페이지가_봉인을_재검증한다(web):
-    home = web.get("/").text
-    seal = re.search(r'data-seal="([0-9a-f]{64})"', home).group(1)
+    audit_html = web.get("/audit", params=EX1).text
+    seal = re.search(r'data-seal="([0-9a-f]{64})"', audit_html).group(1)
     resp = web.get(PASSPORT_EX1, params={"claim": "regional_1st", "region": POHANG, "h": seal[:12]})
     assert resp.status_code == 200
     html = resp.text
@@ -469,12 +462,12 @@ def test_RFP_Markdown_내보내기가_판정_근거_봉인을_담는다(web):
     cd = resp.headers["content-disposition"]
     assert "attachment" in cd and "sixeyes-rfp-2026-52-services-home-electrical-hanra-electric.md" in cd
     md = resp.text
-    assert "# RFP 제출용 검증 첨부 — 여섯눈(SixEyes) AI 추천 주장 검증서" in md
+    assert "# RFP 제출용 검증 첨부 — 블라인드 스팟 맵(AI Blind-Spot Map) AI 추천 주장 검증서" in md
     assert "YS-2026-12-20-services-home-electrical-hanra-electric" in md
     assert "**조건부**" in md
     assert "| 근거 칸 | 상태 | 값 | 실측 설명 |" in md
     assert "| 순위 | 충분 |" in md or "| 순위 |" in md
-    assert "| ChatGPT | 3/4 |" in md
+    assert "| GPT-6 Luna | 3/4 |" in md
     assert "합의 6/6곳 · 합계 18/24" in md
     assert "https://www.genrank.com/ko-kr/e/hanra-electric" in md
     assert "https://www.genrank.com/ko-kr/c/services-home-electrical/r/pohang" in md
@@ -518,13 +511,13 @@ def test_2026_53_재확인_캘린더_ICS를_내려준다(web):
     assert resp.headers["content-type"].startswith("text/calendar")
     text = resp.text
     assert "BEGIN:VCALENDAR" in text and "END:VCALENDAR" in text
-    assert "VERSION:2.0" in text and "PRODID:-//SixEyes//GenRank Recheck//KO" in text
+    assert "VERSION:2.0" in text and "PRODID:-//BlindSpotMap//GenRank Recheck//KO" in text
     assert "BEGIN:VEVENT" in text and "END:VEVENT" in text
     assert "UID:sixeyes-recheck-2026-53@genrank-sixtyes.onrender.com" in text
     # 2026-12-27 00:30 KST == 2026-12-26 15:30 UTC
     assert "DTSTART:20261226T153000Z" in text
     assert "DTEND:20261226T154500Z" in text
-    assert "SUMMARY:여섯눈 · GenRank 2026-53 에디션 재확인" in text
+    assert "SUMMARY:블라인드 스팟 맵 · GenRank 2026-53 에디션 재확인" in text
     assert "BEGIN:VALARM" in text and "TRIGGER:-PT15M" in text
     assert "2026-12-27 00:30 KST" in text
     by_entity = web.get("/api/calendar/2026-53.ics", params={"entity": "한라전기"})
@@ -705,31 +698,35 @@ def test_app_js에_워치리스트와_패스포트_검증이_있고_외부통신
     assert "api_key" not in js.lower()
 
 
-def test_첫_화면_워치리스트와_ICS_RFP_버튼(web):
-    html = web.get("/").text
-    assert "관심 업체 워치리스트" in html
-    assert 'data-watchlist-list="sixeyes.watchlist.v1"' in html or 'data-watchlist-list' in html
-    assert "한라전기 관심 저장" in html
-    assert "우일이엔씨 관심 저장" in html
-    assert f'/api/calendar/{NEXT_EDITION}.ics' in html
-    assert "2026-53 재확인 .ics 받기" in html
-    assert "RFP 첨부용 Markdown" in html and "RFP 증빙 JSON" in html
-    assert "RFP 제출용 검증 첨부 Export" in html
-    assert "2026-12-27 00:30 KST" in html
+def test_첫_화면_주간리셋과_검증서_워치리스트_ICS_RFP_버튼(web):
+    home = web.get("/").text
+    assert f'/api/calendar/{NEXT_EDITION}.ics' in home
+    assert f"{NEXT_EDITION} 리셋 캘린더(.ics)" in home
+    assert "2026-12-27 00:30 KST" in home
+    assert 'data-watch-region=' in home
+    assert "누락 문의 문구 복사" in home
+    assert 'data-copy-target="#share-template"' in home
+    audit = web.get("/audit", params=EX1).text
+    assert "한라전기 관심 저장" in audit
+    assert f'/api/calendar/{NEXT_EDITION}.ics' in audit
+    assert "RFP 첨부용 Markdown" in audit and "RFP 증빙 JSON" in audit
+    assert "/api/export/rfp" in audit
+    assert "2026-12-27 00:30 KST" in audit
 
 
-def test_첫_화면_상태별_폴백_스트립(web):
+def test_첫_화면_콜드스타트와_폴백_페이지_연결(web):
     html = web.get("/").text
-    assert 'id="state-fallbacks"' in html
-    for state in ["empty", "cold-start", "rate-limit-minute", "server-error"]:
-        assert f'data-state="{state}"' in html, state
-    assert "상태별 폴백 UI" in html
-    assert 'href="/resilience"' in html
     assert 'id="coldstart-status"' in html
+    assert 'data-state="cold-start"' in html
+    assert 'href="/resilience"' in html
+    res = web.get("/resilience").text
+    for state in ["empty", "cold-start", "rate-limit-minute", "server-error"]:
+        assert f'data-state="{state}"' in res, state
+    assert "상태별 폴백 UI" in res
 
 
 def test_차트_빌더는_순수_SVG를_만든다():
-    labels = ["ChatGPT", "네이버 AI 브리핑", "네이버 AI탭", "Claude", "Gemini", "구글 AI 개요"]
+    labels = ["GPT-6 Luna", "Naver AI Briefing", "Claude Haiku 5.5", "Gemini 3.5 Flash-Lite", "Google AI Overviews", "Naver AI Tab"]
     svg = charts.radar_svg(labels, [{"label": "A", "css": "radar-a", "values": [0.75] * 6, "display": ["3/4"] * 6}])
     assert svg.startswith("<svg") and svg.endswith("</svg>")
     assert "radar-grid" in svg and "radar-shape radar-a" in svg
@@ -757,10 +754,10 @@ def test_차트_SVG는_스크립트나_이벤트_핸들러를_포함하지_않�
 
 
 # --- 10. 문서·READM v5 -------------------------------------------------------
-def test_README와_문서가_v5_핵심_요소를_설명한다(web):
+def test_README와_문서가_v5_v6_핵심_요소를_설명한다(web):
     readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
     for needle in [
-        "v5",
+        "v6",
         "위변조 탐지 공개 검증 패스포트",
         "SHA-256",
         "경쟁사 주장 맞대결 Diff 보드",
@@ -775,6 +772,8 @@ def test_README와_문서가_v5_핵심_요소를_설명한다(web):
         "/board",
         "/resilience",
         "/api/insights/",
+        "/api/map/{category}.json",
+        "/compare",
         "localStorage",
         "실패 번들",
         "docs/screenshots/",
@@ -788,7 +787,7 @@ def test_README와_문서가_v5_핵심_요소를_설명한다(web):
     assert (PROJECT_ROOT / "FINAL_QA_AUDIT.md").exists()
     desc = (PROJECT_ROOT / "SUBMISSION_DESCRIPTION_2000.md").read_text(encoding="utf-8")
     assert len(desc) <= 2000
-    assert "여섯눈" in desc or "SixEyes" in desc
+    assert "블라인드 스팟 맵" in desc or "Blind-Spot" in desc
     for needle in ["2026-52", "SHA-256", "Diff", "균열", "RFP", "2026-53"]:
         assert needle in desc, needle
 

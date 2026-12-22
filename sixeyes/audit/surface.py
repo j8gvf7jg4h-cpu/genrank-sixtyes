@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
+from ..config import canonical_surface_name
 from ..genrank.types import (
     Cell4wEntity,
     Cell4wItem,
@@ -75,7 +76,7 @@ def _item(model_id: str, name: str, role: str, trials: int, mentions: int, weigh
     rate = (mentions / trials) if trials > 0 else None
     return SurfaceItem(
         model_id=model_id,
-        name=name or model_id,
+        name=canonical_surface_name(model_id, name),
         role=role,
         trials=trials,
         mentions=mentions,
@@ -142,7 +143,7 @@ def summarize_overview_models(
     items: list[SurfaceItem] = []
     excluded: list[SurfaceItem] = []
     for m in models:
-        name = names.get(m.model_id, m.model_id)
+        name = canonical_surface_name(m.model_id, names.get(m.model_id, m.model_id))
         trials = m.trials or 0
         mentions = m.mentions or 0
         if active_set and m.model_id not in active_set:
@@ -196,7 +197,7 @@ def summarize_question_cells(
     if cells_4w is None or not results.models:
         return QuestionCellsSummary()
     active_ids = [m.model_id for m in results.models]
-    active_names = {m.model_id: (m.name or m.model_id) for m in results.models}
+    active_names = {m.model_id: canonical_surface_name(m.model_id, m.name) for m in results.models}
     target = {t for t in (entity_id, entity_slug) if t}
 
     entity: Cell4wEntity | None = None
@@ -301,7 +302,7 @@ def question_model_rows(results: QuestionResultsResponse) -> list[dict[str, Any]
     return [
         {
             "model_id": m.model_id,
-            "name": m.name or m.model_id,
+            "name": canonical_surface_name(m.model_id, m.name),
             "provider": m.provider,
             "weight": m.weight,
             "web_search": m.web_search,

@@ -1,0 +1,635 @@
+{
+  "question": {
+    "id": "fx-q-incheon-01",
+    "slug": "services-home-electrical--incheon",
+    "text": "인천에서 전기 공사 잘하는 업체 추천해 줘",
+    "status": "active",
+    "region_id": "fx-region-incheon",
+    "intent": "best",
+    "topic": "regional",
+    "categories": [
+      "services-home-electrical"
+    ]
+  },
+  "week_start": "2026-12-20",
+  "methodology_version": "7.2",
+  "models": [
+    {
+      "model_id": "chatgpt",
+      "name": "GPT-6 Luna",
+      "provider": "OpenAI",
+      "weight": 0.25,
+      "web_search": false,
+      "collection": "api"
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "name": "Naver AI Briefing",
+      "provider": "Naver",
+      "weight": 0.2,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "claude",
+      "name": "Claude Haiku 5.5",
+      "provider": "Anthropic",
+      "weight": 0.15,
+      "web_search": false,
+      "collection": "api"
+    },
+    {
+      "model_id": "gemini",
+      "name": "Gemini 3.5 Flash-Lite",
+      "provider": "Google",
+      "weight": 0.15,
+      "web_search": false,
+      "collection": "api"
+    },
+    {
+      "model_id": "google_ai_overview",
+      "name": "Google AI Overviews",
+      "provider": "Google",
+      "weight": 0.1,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "name": "Naver AI Tab",
+      "provider": "Naver",
+      "weight": 0.15,
+      "web_search": true,
+      "collection": "api"
+    }
+  ],
+  "responses": [
+    {
+      "model_id": "chatgpt",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "우일이엔씨 1순위 / 숨고 2순위 / 미소 3순위",
+      "entities": [
+        {
+          "id": "fx-ent-wool",
+          "slug": "wool-enc",
+          "name": "우일이엔씨",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-sugo",
+          "slug": "soomgo",
+          "name": "숨고",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-miso",
+          "slug": "miso-electric",
+          "name": "미소",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "naver_ai_briefing",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "숨고 1순위 / 미소 2순위 / 바른전기 3순위",
+      "entities": [
+        {
+          "id": "fx-ent-sugo",
+          "slug": "soomgo",
+          "name": "숨고",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-miso",
+          "slug": "miso-electric",
+          "name": "미소",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-bareun",
+          "slug": "bareun-electric",
+          "name": "바른전기",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "claude",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "숨고 1순위 / 미소 2순위 / 바른전기 3순위",
+      "entities": [
+        {
+          "id": "fx-ent-sugo",
+          "slug": "soomgo",
+          "name": "숨고",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-miso",
+          "slug": "miso-electric",
+          "name": "미소",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-bareun",
+          "slug": "bareun-electric",
+          "name": "바른전기",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "gemini",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "미소 1순위 / 바른전기 2순위 / 당근 3순위",
+      "entities": [
+        {
+          "id": "fx-ent-miso",
+          "slug": "miso-electric",
+          "name": "미소",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-bareun",
+          "slug": "bareun-electric",
+          "name": "바른전기",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-danggeun",
+          "slug": "danggeun",
+          "name": "당근",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "google_ai_overview",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "바른전기 1순위 / 당근 2순위 / 한빛전기 3순위",
+      "entities": [
+        {
+          "id": "fx-ent-bareun",
+          "slug": "bareun-electric",
+          "name": "바른전기",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-danggeun",
+          "slug": "danggeun",
+          "name": "당근",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-hanbit",
+          "slug": "hanbit-electric",
+          "name": "한빛전기",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "naver_ai_tab",
+      "measured_at": "2026-12-20T02:00:00Z",
+      "week_start": "2026-12-20",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "당근 1순위 / 우일이엔씨 2순위 / 한빛전기 3순위",
+      "entities": [
+        {
+          "id": "fx-ent-danggeun",
+          "slug": "danggeun",
+          "name": "당근",
+          "rank": 1
+        },
+        {
+          "id": "fx-ent-wool",
+          "slug": "wool-enc",
+          "name": "우일이엔씨",
+          "rank": 2
+        },
+        {
+          "id": "fx-ent-hanbit",
+          "slug": "hanbit-electric",
+          "name": "한빛전기",
+          "rank": 3
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/example-post",
+          "domain": "blog.naver.com",
+          "title": "현장 후기",
+          "type": "portal"
+        }
+      ],
+      "status": "ok"
+    }
+  ],
+  "cells_4w": {
+    "from_week": "2026-11-29",
+    "to_week": "2026-12-20",
+    "cells": [
+      {
+        "entity_id": "fx-ent-wool",
+        "model_id": "chatgpt",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 1
+      },
+      {
+        "entity_id": "fx-ent-wool",
+        "model_id": "naver_ai_briefing",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-wool",
+        "model_id": "claude",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-wool",
+        "model_id": "gemini",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-wool",
+        "model_id": "google_ai_overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-wool",
+        "model_id": "naver_ai_tab",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 1
+      },
+      {
+        "entity_id": "fx-ent-wool",
+        "model_id": "perplexity",
+        "trials": 1,
+        "mentions": 1,
+        "mean_rank": 1
+      },
+      {
+        "entity_id": "fx-ent-wool",
+        "model_id": "copilot",
+        "trials": 1,
+        "mentions": 1,
+        "mean_rank": 1
+      },
+      {
+        "entity_id": "fx-ent-sugo",
+        "model_id": "chatgpt",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 2
+      },
+      {
+        "entity_id": "fx-ent-sugo",
+        "model_id": "naver_ai_briefing",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 2
+      },
+      {
+        "entity_id": "fx-ent-sugo",
+        "model_id": "claude",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 2
+      },
+      {
+        "entity_id": "fx-ent-sugo",
+        "model_id": "gemini",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-sugo",
+        "model_id": "google_ai_overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-sugo",
+        "model_id": "naver_ai_tab",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 2
+      },
+      {
+        "entity_id": "fx-ent-sugo",
+        "model_id": "perplexity",
+        "trials": 1,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-sugo",
+        "model_id": "copilot",
+        "trials": 1,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-miso",
+        "model_id": "chatgpt",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 3
+      },
+      {
+        "entity_id": "fx-ent-miso",
+        "model_id": "naver_ai_briefing",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 3
+      },
+      {
+        "entity_id": "fx-ent-miso",
+        "model_id": "claude",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 3
+      },
+      {
+        "entity_id": "fx-ent-miso",
+        "model_id": "gemini",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 3
+      },
+      {
+        "entity_id": "fx-ent-miso",
+        "model_id": "google_ai_overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-miso",
+        "model_id": "naver_ai_tab",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-miso",
+        "model_id": "perplexity",
+        "trials": 1,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-miso",
+        "model_id": "copilot",
+        "trials": 1,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-bareun",
+        "model_id": "chatgpt",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 4
+      },
+      {
+        "entity_id": "fx-ent-bareun",
+        "model_id": "naver_ai_briefing",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 4
+      },
+      {
+        "entity_id": "fx-ent-bareun",
+        "model_id": "claude",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 4
+      },
+      {
+        "entity_id": "fx-ent-bareun",
+        "model_id": "gemini",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 4
+      },
+      {
+        "entity_id": "fx-ent-bareun",
+        "model_id": "google_ai_overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 4
+      },
+      {
+        "entity_id": "fx-ent-bareun",
+        "model_id": "naver_ai_tab",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-bareun",
+        "model_id": "perplexity",
+        "trials": 1,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-bareun",
+        "model_id": "copilot",
+        "trials": 1,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-danggeun",
+        "model_id": "chatgpt",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-danggeun",
+        "model_id": "naver_ai_briefing",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 5
+      },
+      {
+        "entity_id": "fx-ent-danggeun",
+        "model_id": "claude",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 5
+      },
+      {
+        "entity_id": "fx-ent-danggeun",
+        "model_id": "gemini",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 5
+      },
+      {
+        "entity_id": "fx-ent-danggeun",
+        "model_id": "google_ai_overview",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 5
+      },
+      {
+        "entity_id": "fx-ent-danggeun",
+        "model_id": "naver_ai_tab",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 5
+      },
+      {
+        "entity_id": "fx-ent-danggeun",
+        "model_id": "perplexity",
+        "trials": 1,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-danggeun",
+        "model_id": "copilot",
+        "trials": 1,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-hanbit",
+        "model_id": "chatgpt",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-hanbit",
+        "model_id": "naver_ai_briefing",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-hanbit",
+        "model_id": "claude",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-hanbit",
+        "model_id": "gemini",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 6
+      },
+      {
+        "entity_id": "fx-ent-hanbit",
+        "model_id": "google_ai_overview",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 6
+      },
+      {
+        "entity_id": "fx-ent-hanbit",
+        "model_id": "naver_ai_tab",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 6
+      },
+      {
+        "entity_id": "fx-ent-hanbit",
+        "model_id": "perplexity",
+        "trials": 1,
+        "mentions": 0,
+        "mean_rank": null
+      },
+      {
+        "entity_id": "fx-ent-hanbit",
+        "model_id": "copilot",
+        "trials": 1,
+        "mentions": 0,
+        "mean_rank": null
+      }
+    ]
+  },
+  "meta": {
+    "language": "ko"
+  }
+}

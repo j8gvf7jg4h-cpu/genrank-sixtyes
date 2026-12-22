@@ -6,7 +6,7 @@
   "models": [
     {
       "model_id": "chatgpt",
-      "name": "ChatGPT",
+      "name": "GPT-6 Luna",
       "provider": "OpenAI",
       "weight": 0.25,
       "effective_from": "2026-12-06",
@@ -15,7 +15,7 @@
     },
     {
       "model_id": "naver_ai_briefing",
-      "name": "네이버 AI 브리핑",
+      "name": "Naver AI Briefing",
       "provider": "Naver",
       "weight": 0.2,
       "effective_from": "2026-12-06",
@@ -24,7 +24,7 @@
     },
     {
       "model_id": "naver_ai_tab",
-      "name": "네이버 AI탭",
+      "name": "Naver AI Tab",
       "provider": "Naver",
       "weight": 0.15,
       "effective_from": "2026-12-06",
@@ -33,7 +33,7 @@
     },
     {
       "model_id": "claude",
-      "name": "Claude",
+      "name": "Claude Haiku 5.5",
       "provider": "Anthropic",
       "weight": 0.15,
       "effective_from": "2026-12-06",
@@ -42,7 +42,7 @@
     },
     {
       "model_id": "gemini",
-      "name": "Gemini",
+      "name": "Gemini 3.5 Flash-Lite",
       "provider": "Google",
       "weight": 0.15,
       "effective_from": "2026-12-06",
@@ -51,7 +51,7 @@
     },
     {
       "model_id": "google_ai_overview",
-      "name": "구글 AI 개요",
+      "name": "Google AI Overviews",
       "provider": "Google",
       "weight": 0.1,
       "effective_from": "2026-12-06",

@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "language": "ko",
+    "scope": "national",
+    "region_id": null
+  },
+  "category": {
+    "key": "services-home-electrical",
+    "name_ko": "전기 공사업체",
+    "region_id": "fx-region-sejong"
+  },
+  "total": 1,
+  "questions": [
+    {
+      "id": "fx-q-sejong-01",
+      "slug": "services-home-electrical--sejong",
+      "text": "세종에서 전기 공사 잘하는 업체 추천해 줘",
+      "intent": "best",
+      "topic": "regional",
+      "region_id": null,
+      "status": "active",
+      "gate": {
+        "published": true,
+        "entities": 5,
+        "models_agreeing": 6,
+        "weeks": 12
+      }
+    }
+  ]
+}

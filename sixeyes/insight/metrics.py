@@ -1,6 +1,6 @@
 """교차 통계·이상 탐지 지표 — 실측 2026-52 응답에서만 정직하게 계산한다.
 
-지표 정의(모두 여섯눈 자체 계산, GenRank.com 공식 지표 아님):
+지표 정의(모두 블라인드 스팟 맵 자체 계산, GenRank.com 공식 지표 아님):
 
 1. 합의 괴리 지수(D, Disagreement / Entropy Index)
    - 6개 점수 표면의 언급 비중 p_i = mentions_i / Σ mentions 로 정규화 엔트로피 H를 구하고
@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from ..config import LATEST_COMPLETED_WEEK, LATEST_METHODOLOGY, edition_number
+from ..config import LATEST_COMPLETED_WEEK, LATEST_METHODOLOGY, canonical_surface_name, edition_number
 from ..genrank.errors import GenRankError
 from ..genrank.types import HistoryResponse, MatrixResponse, RankingsResponse
 
@@ -290,9 +290,9 @@ def build_insights(
     for s in matrix.surfaces:
         if s.role and s.role != "scored":
             continue
-        columns.append(SurfaceColumn(model_id=s.model_id, name=s.name or s.model_id, weight=s.weight))
+        columns.append(SurfaceColumn(model_id=s.model_id, name=canonical_surface_name(s.model_id, s.name), weight=s.weight))
     if not columns:
-        columns = [SurfaceColumn(model_id=s.model_id, name=s.name or s.model_id, weight=s.weight) for s in matrix.surfaces]
+        columns = [SurfaceColumn(model_id=s.model_id, name=canonical_surface_name(s.model_id, s.name), weight=s.weight) for s in matrix.surfaces]
 
     total_brands: int | None = rankings.total if rankings and rankings.total else None
     week_start = (
@@ -535,7 +535,7 @@ def insights_payload(ins: CategoryInsights) -> dict[str, Any]:
             "percentile": "100 × rank / total.",
             "signal": "직전 주 대비 Δscore ≤ -10% 또는 순위 2계단 하락 = fracture, ≤ -3%·1계단 = watch, ≥ +10%·2계단 상승 = rising.",
         },
-        "source": "출처: GenRank.com — 여섯눈 자체 계산(공식 지표 아님)",
+        "source": "출처: GenRank.com — 블라인드 스팟 맵 자체 계산(공식 지표 아님)",
     }
 
 

@@ -22,36 +22,310 @@
       ]
     },
     {
-      "id": "fx-region-gyeongsangbuk",
-      "slug": "gyeongsangbuk-do",
-      "level": "sido",
-      "parent_id": null,
-      "name_ko": "경상북도",
-      "name_en": "Gyeongsangbuk-do",
-      "aliases": [
-        "경북"
-      ],
-      "leaves": []
-    },
-    {
       "id": "fx-region-seoul",
       "slug": "seoul",
       "level": "sido",
       "parent_id": null,
-      "name_ko": "서울",
+      "name_ko": "서울특별시",
       "name_en": "Seoul",
-      "aliases": [],
-      "leaves": []
+      "aliases": [
+        "서울"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
     },
     {
       "id": "fx-region-busan",
       "slug": "busan",
       "level": "sido",
       "parent_id": null,
-      "name_ko": "부산",
+      "name_ko": "부산광역시",
       "name_en": "Busan",
-      "aliases": [],
-      "leaves": []
+      "aliases": [
+        "부산"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-daegu",
+      "slug": "daegu",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "대구광역시",
+      "name_en": "Daegu",
+      "aliases": [
+        "대구"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-incheon",
+      "slug": "incheon",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "인천광역시",
+      "name_en": "Incheon",
+      "aliases": [
+        "인천"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-gwangju",
+      "slug": "gwangju",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "광주광역시",
+      "name_en": "Gwangju",
+      "aliases": [
+        "광주"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-daejeon",
+      "slug": "daejeon",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "대전광역시",
+      "name_en": "Daejeon",
+      "aliases": [
+        "대전"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-ulsan",
+      "slug": "ulsan",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "울산광역시",
+      "name_en": "Ulsan",
+      "aliases": [
+        "울산"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-sejong",
+      "slug": "sejong",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "세종특별자치시",
+      "name_en": "Sejong",
+      "aliases": [
+        "세종"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-gyeonggi-do",
+      "slug": "gyeonggi-do",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "경기도",
+      "name_en": "Gyeonggi-do",
+      "aliases": [
+        "경기도"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-gangwon-do",
+      "slug": "gangwon-do",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "강원도",
+      "name_en": "Gangwon-do",
+      "aliases": [
+        "강원도"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-chungcheongbuk-do",
+      "slug": "chungcheongbuk-do",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "충청북도",
+      "name_en": "Chungcheongbuk-do",
+      "aliases": [
+        "충청북도"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-chungcheongnam-do",
+      "slug": "chungcheongnam-do",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "충청남도",
+      "name_en": "Chungcheongnam-do",
+      "aliases": [
+        "충청남도"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-jeollabuk-do",
+      "slug": "jeollabuk-do",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "전라북도",
+      "name_en": "Jeollabuk-do",
+      "aliases": [
+        "전라북도"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-jeollanam-do",
+      "slug": "jeollanam-do",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "전라남도",
+      "name_en": "Jeollanam-do",
+      "aliases": [
+        "전라남도"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-gyeongsangbuk-do",
+      "slug": "gyeongsangbuk-do",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "경상북도",
+      "name_en": "Gyeongsangbuk-do",
+      "aliases": [
+        "경상북도"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-gyeongsangnam-do",
+      "slug": "gyeongsangnam-do",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "경상남도",
+      "name_en": "Gyeongsangnam-do",
+      "aliases": [
+        "경상남도"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
+    },
+    {
+      "id": "fx-region-jeju-do",
+      "slug": "jeju-do",
+      "level": "sido",
+      "parent_id": null,
+      "name_ko": "제주특별자치도",
+      "name_en": "Jeju-do",
+      "aliases": [
+        "제주"
+      ],
+      "leaves": [
+        {
+          "key": "services-home-electrical",
+          "published": true,
+          "weeks_measured": 12
+        }
+      ]
     }
   ]
 }

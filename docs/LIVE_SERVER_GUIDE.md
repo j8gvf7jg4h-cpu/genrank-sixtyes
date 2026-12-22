@@ -1,11 +1,11 @@
 # LIVE_SERVER_GUIDE — 실서버 키 연결·교차 검증 가이드
 
-이 문서는 발급받은 개발 트랙 키로 여섯눈을 **실서버(live)** 로 전환해 확인하는 절차입니다. API 키 값은 문서·코드·저장소·채팅에 남기지 않습니다.
+이 문서는 발급받은 개발 트랙 키로 블라인드 스팟 맵을 **실서버(live)** 로 전환해 확인하는 절차입니다. API 키 값은 문서·코드·저장소·채팅에 남기지 않습니다.
 
 ## 1. 준비
 
 ```bash
-cd Batch26_01_GenRank_SixEyes_Impl_v3
+cd Batch26_01_GenRank_BlindSpotMap_Impl_v3
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pytest -q                     # fixture 모드 테스트 전체 통과 확인
@@ -104,3 +104,10 @@ fixture는 2026-52 실측 요약으로 고정되어 있습니다. 새 주 기준
 - 상태 확인: `GET /api/health`
 - 정적 파일은 패키지 내부 `sixeyes/web/static`에서 제공합니다(외부 CDN 없음).
 - 저장소에 키가 없는지 확인: `grep -rnE "grk_[A-Za-z0-9_]{20,}" .` → 테스트의 가짜 키(`grk_test_…`) 외 0건.
+
+
+## v6 지도·배틀 live 확인
+
+- `GET /api/health` → `appVersion: "v6"`, `mapCache: [{"category": "services-home-electrical", "week": "2026-12-20", "regions": 17, "measured": N}]`.
+- `GET /api/map/services-home-electrical.json` → `/regions`의 `leaves[].published` 지역만 `measured: true`이고 나머지는 회색('측정 전')입니다. live는 한 번에 최대 10개 지역(질문 목록+결과 2회 = 20회)만 조회합니다.
+- `GET /` 첫 HTML → 인라인 SVG 지도(`class="chart korea-map"`), `#region-panel`, `#blind-battle`(6카드), `#action-board`(4버튼), `#weekly-challenge`.

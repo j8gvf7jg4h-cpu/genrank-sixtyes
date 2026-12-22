@@ -77,13 +77,13 @@ def rfp_markdown(bundle: AuditBundle, verdict: VerdictResult) -> str:
     methodology = bundle.meta.methodology_version or LATEST_METHODOLOGY
 
     lines: list[str] = []
-    lines.append(f"# RFP 제출용 검증 첨부 — 여섯눈(SixEyes) AI 추천 주장 검증서")
+    lines.append(f"# RFP 제출용 검증 첨부 — 블라인드 스팟 맵(AI Blind-Spot Map) AI 추천 주장 검증서")
     lines.append("")
     lines.append(f"- **발급번호:** `{verdict.doc_id or bundle.doc_id}`")
     lines.append(f"- **측정 주:** {bundle.meta.edition} ({bundle.meta.week_start} 에디션) · 방법론 v{methodology}")
     lines.append(f"- **대상:** {entity_label} · {scope}")
     lines.append(f"- **접수한 주장:** \"{verdict.claim_sentence}\"")
-    lines.append(f"- **여섯눈 판정:** **{verdict.verdict_label}** — {verdict.headline}")
+    lines.append(f"- **블라인드 스팟 맵 판정:** **{verdict.verdict_label}** — {verdict.headline}")
     lines.append(f"- **사유:** {verdict.reason}")
     lines.append(f"- **위변조 탐지 봉인({epoch['algorithm']}):** `{epoch['seal']}`")
     lines.append(f"- **공개 재검증:** {PUBLIC_BASE_URL}{passport_path(bundle, verdict, epoch)}")
@@ -108,7 +108,7 @@ def rfp_markdown(bundle: AuditBundle, verdict: VerdictResult) -> str:
             + (f" · 4주 창 {surfaces.from_week} ~ {surfaces.to_week}" if surfaces.to_week else "")
         )
         lines.append("")
-        lines.append("| AI 서비스 | 언급/측정 | 비율(여섯눈 계산) |")
+        lines.append("| AI 서비스 | 언급/측정 | 비율(블라인드 스팟 맵 계산) |")
         lines.append("|---|---|---|")
         for item in surfaces.items:
             rate_text = fmt_rate(item.mentions, item.trials) if item.trials > 0 else "측정 답변 없음"
@@ -154,7 +154,7 @@ def rfp_markdown(bundle: AuditBundle, verdict: VerdictResult) -> str:
     lines.append("")
     lines.append("## 고지")
     lines.append("")
-    lines.append("- 원자료(순위·점수·횟수)는 GenRank.com API v2 응답 값 그대로이며, 비율·근거 5칸·판정·봉인은 여섯눈 자체 계산입니다. GenRank.com의 공식 견해가 아닙니다. 출처: GenRank.com")
+    lines.append("- 원자료(순위·점수·횟수)는 GenRank.com API v2 응답 값 그대로이며, 비율·근거 5칸·판정·봉인은 블라인드 스팟 맵 자체 계산입니다. GenRank.com의 공식 견해가 아닙니다. 출처: GenRank.com")
     lines.append("- GenRank.com 순위는 AI 답변에서 브랜드가 언급된 정도이며 제품·서비스 품질이나 판매 순위가 아닙니다.")
     lines.append("- 지역 지수는 전국 순위에 더하지 않는 별개 지수입니다.")
     lines.append("")
@@ -172,7 +172,7 @@ def rfp_json(bundle: AuditBundle, verdict: VerdictResult) -> dict[str, Any]:
         "passport_api_path": passport_api_path(bundle, verdict),
         "payload": epoch["payload"],
         "markdown": rfp_markdown(bundle, verdict),
-        "disclaimer": "비율·근거 5칸·판정·봉인은 여섯눈 자체 계산이며 GenRank.com 공식 견해가 아닙니다. 출처: GenRank.com",
+        "disclaimer": "비율·근거 5칸·판정·봉인은 블라인드 스팟 맵 자체 계산이며 GenRank.com 공식 견해가 아닙니다. 출처: GenRank.com",
     }
 
 
@@ -219,7 +219,7 @@ def build_ics(*, entity_label: str | None = None, url_path: str = "/") -> str:
         return dt.astimezone(_KO_UTC).strftime("%Y%m%dT%H%M%SZ")
 
     uid = f"sixeyes-recheck-{NEXT_EDITION}@genrank-sixtyes.onrender.com"
-    summary = f"여섯눈 · GenRank {NEXT_EDITION} 에디션 재확인"
+    summary = f"블라인드 스팟 맵 · GenRank {NEXT_EDITION} 에디션 재확인"
     desc_parts = [
         f"GenRank {NEXT_EDITION} 에디션(방법론 v7.3 적용 예고)이 {NEXT_EDITION_START} 00:00 KST에 시작됩니다.",
         f"{NEXT_EDITION_CHECK_AT} 이후 같은 업체·같은 조건으로 다시 대조해 순위·AI 합의·표면 누락 변화를 확인하세요.",
@@ -232,7 +232,7 @@ def build_ics(*, entity_label: str | None = None, url_path: str = "/") -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//SixEyes//GenRank Recheck//KO",
+        "PRODID:-//BlindSpotMap//GenRank Recheck//KO",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         "BEGIN:VEVENT",

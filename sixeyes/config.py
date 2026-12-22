@@ -1,4 +1,4 @@
-"""여섯눈 전역 설정 — API v2.11.2 / v2.12.0 한도 상수, 기한, 환경변수.
+"""AI 블라인드 스팟 맵 전역 설정 — API v2.11.2 / v2.12.0 한도 상수, 기한, 환경변수.
 
 화면·코드·테스트가 모두 이 파일의 상수 하나만 본다.
 한도는 2026-12-21 발급 개발 트랙 기준이다.
@@ -31,9 +31,33 @@ NEXT_METHODOLOGY_EFFECTIVE = "2026-12-27"
 NEXT_EDITION = "2026-53"  # edition_number("2026-12-27") == "2026-53"
 NEXT_EDITION_START = "2026-12-27"
 NEXT_EDITION_CHECK_AT = "2026-12-27 00:30 KST"
-# v5 패치 표기(README·SUBMISSION 문서와 일치)
-APP_VERSION = "v5"
+# v6 피벗 표기(README·SUBMISSION 문서와 일치)
+APP_VERSION = "v6"
 CONTEST_ENTRY_NO = "0248"
+# 2026-52 live 표면명 6종(정식) — fixture·live 응답의 model_id를 화면 표시명으로 통일한다.
+SURFACE_DISPLAY_NAMES: dict[str, str] = {
+    "chatgpt": "GPT-6 Luna",
+    "naver_ai_briefing": "Naver AI Briefing",
+    "claude": "Claude Haiku 5.5",
+    "gemini": "Gemini 3.5 Flash-Lite",
+    "google_ai_overview": "Google AI Overviews",
+    "naver_ai_tab": "Naver AI Tab",
+}
+SURFACE_ORDER: tuple[str, ...] = (
+    "chatgpt",
+    "naver_ai_briefing",
+    "claude",
+    "gemini",
+    "google_ai_overview",
+    "naver_ai_tab",
+)
+
+
+def canonical_surface_name(model_id: str | None, fallback: str | None = None) -> str:
+    """6개 점수 표면의 2026-52 정식 표면명. 모르는 id는 fallback을 그대로 쓴다."""
+    if model_id and model_id in SURFACE_DISPLAY_NAMES:
+        return SURFACE_DISPLAY_NAMES[model_id]
+    return fallback or model_id or ""
 # v5: 교차 통계·균열 신호 임계값 표기(계산은 sixeyes/insight/metrics.py)
 INSIGHT_FRACTURE_SCORE_DROP_PCT = 10.0
 INSIGHT_RISING_SCORE_GAIN_PCT = 10.0

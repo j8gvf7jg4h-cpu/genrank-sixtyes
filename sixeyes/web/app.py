@@ -1,4 +1,4 @@
-"""여섯눈 FastAPI 앱.
+"""AI 블라인드 스팟 맵 FastAPI 앱 (v6 피벗).
 
 - `/` 접수 화면, `/audit` 검증서(서버 렌더링), `/docket` 대장, `/about` 원칙,
   `/c/{category}` 업종 페이지, `/q/{slug}` 질문 페이지, `/b/{category}/{entity}` 업체 페이지,
@@ -40,6 +40,13 @@ from ..audit.passport import (
     verify_prefix,
 )
 from ..audit.verdict import evaluate
+from ..insight.blindspot import (
+    RegionSpot,
+    blind_battle_order,
+    build_national_spot,
+    load_region_spots,
+    spots_payload,
+)
 from ..insight.metrics import CategoryInsights, insights_payload, load_insights
 from ..config import (
     APP_VERSION,
@@ -69,7 +76,7 @@ from ..genrank.quota import (
     QuotaTracker,
 )
 from ..genrank.types import CategoriesResponse, QuestionsResponse, RankingsResponse, RegionsResponse
-from . import render
+from . import render, render_v6
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 OG_IMAGE_FILE = STATIC_DIR / "og.png"
@@ -379,6 +386,66 @@ def _home_insights(app: FastAPI, category: str, pin: str | None) -> CategoryInsi
     return insights
 
 
+def _home_spots(app: FastAPI, category: str) -> list[RegionSpot]:
+    """v6 지도·지역 스팟. (업종, 주) 단위로 캐시하고 실패하면 빈 목록(지도 회색)으로 둔다."""
+    store = getattr(app.state, "map_cache", None)
+    if store is None:
+        store = {}
+        app.state.map_cache = store
+    key = (category.lower(), _week_start_kst(app.state.clock()))
+    entry = store.get(key)
+    if entry is not None:
+        return entry[0]
+    try:
+        limit = 20 if app.state.mode == "fixture" else 10
+        spots = load_region_spots(app.state.client, key[0], limit=limit, week_key=key[1])
+    except Exception:
+        spots = []
+    if spots:
+        store[key] = (spots, app.state.clock())
+    return spots
+
+
+def _warm_map(app: FastAPI) -> int:
+    """v6 지도·지역 스팟을 기동 시 한 번 계산해 캐시에 둔다(첫 요청의 추가 호출 0)."""
+    settings: Settings = app.state.settings
+    if not getattr(settings, "prewarm", True):
+        return 0
+    client = app.state.client
+    quota = getattr(client, "quota", None)
+    if quota is not None and getattr(quota, "minute_calls", 0) >= max(
+        INTERNAL_MINUTE_CAP_WEEKDAY - PREWARM_MINUTE_ROOM, 1
+    ):
+        return 0
+    try:
+        spots = _home_spots(app, DEFAULT_CATEGORY)
+    except Exception:
+        return 0
+    return sum(1 for s in spots if s.measured)
+
+
+def _select_spot(spots: list[RegionSpot], region_slug: str | None) -> RegionSpot | None:
+    """선택 지역 — 요청 slug 우선, 없으면 이번 주 가장 깊은 사각지대 지역."""
+    if region_slug:
+        for s in spots:
+            if s.slug == region_slug.lower():
+                return s
+    measured = [s for s in spots if s.measured and s.blind_spot_index is not None]
+    if measured:
+        return max(measured, key=lambda s: (s.blind_spot_index or 0, s.slug))
+    return spots[0] if spots else None
+
+
+def _category_insights(app: FastAPI, category: str) -> CategoryInsights | None:
+    """업종 전국 교차 통계 — 같은 업종의 캐시(어느 pin이든)를 먼저 재사용한다."""
+    store = getattr(app.state, "insights_cache", {}) or {}
+    cur = _week_start_kst(app.state.clock())
+    for (cat, _pin), (ins, _at) in list(store.items()):
+        if cat == category.lower() and ins.week_start == cur:
+            return ins
+    return _home_insights(app, category, None)
+
+
 def _passport_lookup(app: FastAPI, doc_id: str, params: dict[str, str]) -> tuple[AuditBundle, Any, dict[str, Any]] | None:
     """발급번호로 검증서를 재계산해 봉인을 대조한다(예시 캐시 우선)."""
     parsed = parse_doc_id(doc_id)
@@ -527,6 +594,10 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
         "cache": cache_stats,
         "prewarmedExamples": len(getattr(app.state, "example_cache", {}) or {}),
         "insightsCache": len(getattr(app.state, "insights_cache", {}) or {}),
+        "mapCache": [
+            {"category": cat, "week": wk, "regions": len(spots), "measured": sum(1 for x in spots if x.measured)}
+            for (cat, wk), (spots, _at) in (getattr(app.state, "map_cache", {}) or {}).items()
+        ],
         "appVersion": APP_VERSION,
         "passport": {"schema": PASSPORT_SCHEMA, "algorithm": ALGORITHM},
         "calendar": {"nextEdition": NEXT_EDITION, "recheckAt": f"{NEXT_EDITION_START} 00:30 KST"},
@@ -548,18 +619,20 @@ def create_app(
     async def lifespan(_app: FastAPI):
         _prewarm_examples(_app)
         _warm_insights(_app)
+        _warm_map(_app)
         yield
         close_handler = getattr(client, "close", None)
         if callable(close_handler):
             close_handler()
 
-    app = FastAPI(title="여섯눈 (SixEyes) — AI 추천 주장 검증서", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app = FastAPI(title="AI 블라인드 스팟 맵 (AI Blind-Spot Map)", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.settings = settings
     app.state.client = client
     app.state.clock = clock
     app.state.mode = mode
     app.state.example_cache = {}
     app.state.insights_cache = {}
+    app.state.map_cache = {}
     app.state.last_meta = {
         "week_start": LATEST_COMPLETED_WEEK,
         "methodology_version": LATEST_METHODOLOGY,
@@ -581,27 +654,77 @@ def create_app(
         }
 
     @app.get("/", response_class=HTMLResponse)
-    def home(request: Request, category: str | None = None, keyword: str | None = None) -> HTMLResponse:
+    def home(request: Request, category: str | None = None, region: str | None = None, keyword: str | None = None) -> HTMLResponse:
         selected = category or DEFAULT_CATEGORY
         valid_keys = {c["key"] for c in REPRESENTATIVE_CATEGORIES}
         if selected not in valid_keys:
             selected = DEFAULT_CATEGORY
         regions = _safe_regions(app.state.client)
         questions = _safe_questions(app.state.client, selected, keyword)
-        sample = _home_sample(app)
-        pin = sample[0].entity.id if (sample is not None and sample[0].entity is not None) else None
-        insights = _home_insights(app, selected, pin)
-        html = render.render_home(
+        spots = _home_spots(app, selected)
+        spot = _select_spot(spots, region)
+        insights = _category_insights(app, selected)
+        national = build_national_spot(insights)
+        html = render_v6.render_home_v6(
             mode=mode,
+            category=selected,
+            category_name=render.category_display_name(selected),
+            spots=spots,
+            selected_spot=spot,
+            national_spot=national,
+            insights=insights,
             categories=render.category_cards(),
             regions=regions,
             questions=questions,
-            selected_category=selected,
-            keyword=keyword or "",
-            sample=sample,
-            insights=insights,
         )
         return HTMLResponse(html)
+
+    @app.get("/compare", response_class=HTMLResponse)
+    def compare(
+        category: str | None = None,
+        a: str | None = None,
+        b: str | None = None,
+        region: str | None = None,
+    ) -> HTMLResponse:
+        """두 업체 1초 나란히 비교 — 6표면 언급·합의·괴리 + 네이버/카카오 지도 직링크."""
+        selected = category or DEFAULT_CATEGORY
+        valid_keys = {c["key"] for c in REPRESENTATIVE_CATEGORIES}
+        if selected not in valid_keys:
+            selected = DEFAULT_CATEGORY
+        insights = _category_insights(app, selected)
+        region_name = None
+        if region:
+            sp = next((s for s in _home_spots(app, selected) if s.slug == region.lower()), None)
+            region_name = sp.name_ko if sp is not None else None
+        html = render_v6.render_compare_page(
+            mode=mode,
+            category=selected,
+            category_name=render.category_display_name(selected),
+            insights=insights,
+            a_key=a,
+            b_key=b,
+            region=region,
+            region_name=region_name,
+        )
+        return HTMLResponse(html)
+
+    @app.get("/api/map/{category}.json")
+    def map_json(category: str) -> JSONResponse:
+        """사각지대 지도·지역 패널·블라인드 배틀 원자료 JSON (지역별 지수·표면 픽·업체)."""
+        key = category.lower()
+        try:
+            endpoints.validate_category_key(key)
+        except ValueError:
+            return JSONResponse({"error": "invalid_category"}, status_code=404)
+        if not _category_exists(app.state.client, key):
+            return JSONResponse({"error": "unknown_category", "category": key}, status_code=404)
+        spots = _home_spots(app, key)
+        if not spots:
+            return JSONResponse({"error": "map_unavailable", "category": key}, status_code=503)
+        return JSONResponse(
+            spots_payload(spots, category=key, category_name=render.category_display_name(key)),
+            headers={"Cache-Control": "public, max-age=300"},
+        )
 
     @app.get("/audit", response_class=HTMLResponse)
     def audit(request: Request) -> HTMLResponse:
@@ -765,7 +888,7 @@ def create_app(
                 "canonical_json": epoch["canonical_json"],
                 "payload": epoch["payload"],
                 "passport_path": f"/passport/{epoch['doc_id']}",
-                "source": "출처: GenRank.com — 판정·봉인은 여섯눈 자체 계산(공식 견해 아님)",
+                "source": "출처: GenRank.com — 판정·봉인은 블라인드 스팟 맵 자체 계산(공식 견해 아님)",
             },
             headers={"Cache-Control": "public, max-age=300"},
         )
@@ -973,7 +1096,11 @@ def create_app(
         add(f"{PUBLIC_BASE_URL}/about")
         add(f"{PUBLIC_BASE_URL}/docket")
         add(f"{PUBLIC_BASE_URL}/board")
+        add(f"{PUBLIC_BASE_URL}/compare")
         add(f"{PUBLIC_BASE_URL}/resilience")
+        for spot in _home_spots(app, DEFAULT_CATEGORY):
+            if spot.measured:
+                add(f"{PUBLIC_BASE_URL}/?category={DEFAULT_CATEGORY}&region={spot.slug}")
         add(f"{PUBLIC_BASE_URL}/passport/YS-{LATEST_COMPLETED_WEEK}-services-home-electrical-hanra-electric")
         for cat in REPRESENTATIVE_CATEGORIES:
             key = cat["key"]

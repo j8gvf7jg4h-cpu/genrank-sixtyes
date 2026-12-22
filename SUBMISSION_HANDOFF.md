@@ -1,47 +1,44 @@
-# SUBMISSION_HANDOFF — v5 패치 반영·제출 확인 목록
+# SUBMISSION_HANDOFF — v6 「AI 블라인드 스팟 맵」 반영·제출 확인 목록
 
-여섯눈(SixEyes)은 **https://genrank-sixtyes.onrender.com** 에 배포되어 있고, GitHub 공개 저장소(https://github.com/j8gvf7jg4h-cpu/genrank-sixtyes, 기반 커밋 `37f5824`) 위에 v4 패치가 반영된 상태입니다. 이 패키지는 그 위에 **v5 패치**를 얹은 소스입니다. **버전 v5 · 참가번호 0248** · 1차 `36.0 / 80` → 2차 `46.0 / 80` → v5 재제출 대응.
+**버전 v6 · 참가번호 0248 · 측정 주 2026-52 · 방법론 v7.2** — 3차 `43.9 / 80` 뒤 "검증 리포트"를 버리고 **지도 + 게임 + 액션 앱**으로 완전 피벗한 패키지입니다.
+배포 대상: https://genrank-sixtyes.onrender.com · 저장소: https://github.com/j8gvf7jg4h-cpu/genrank-sixtyes
 
-> 이 패키지 작업은 외부 git push·Render 재배포·제출을 하지 않았습니다. 소스 검증·패키징까지 완료했고, 반영(push·재배포)과 `0248` 재제출은 별도 확인 후 진행합니다.
+> 이 패키지 작업은 외부 git push·Render 재배포·제출을 하지 않았습니다. 소스 검증·패키징까지 완료했고, 반영(push·재배포)과 `0248` 4차 제출은 별도 확인 후 진행합니다.
 
-## 1. 이 패키지(v5)에서 끝난 것
+## 1. 이 패키지(v6)에서 끝난 것
 
-- [x] **v5 3대 대표 제품 — 첫 GET HTML·README 최상단에 실측 수치와 함께**
-  1. **위변조 탐지 공개 검증 패스포트**(`/passport/{doc_id}`, `/api/passport/{doc_id}.json`): 에디션·입력·판정·근거 5칸·AI 6표면 수치의 SHA-256 봉인(64자), 조회 시각 제외로 결정적, 링크 지문 `h` 불일치 경고, 브라우저 재계산(`crypto.subtle.digest`)
-  2. **경쟁사 주장 맞대결 Diff 보드**(`#diff-board`, `/board`): 한라전기(포항 1위) vs 우일이엔씨(전국 3위) vs 숨고(전국 1위 기준선) — 18/24·2/192·22/192·38/192, 괴리 D 0.0/61.3/21.1/5.8, 구글 AI 개요 0/32 누락, 4계열 육각 레이더 SVG
-  3. **주간 AI 합의 붕괴 경보**(`#consensus-radar`): 합의 균열 지수 20.0 게이지, 경보 2(전기삼촌·KESCO)·주의 1(하은전기공사)·확산 2(당근·에디슨이앤씨) 스파크라인, 상위 10곳 스캔 표
-- [x] **데이터의 새 쓰임**: 합의 괴리 지수(정규화 엔트로피, 평균 15.2), 표면 누락 편향(구글 AI 개요 6/10·7/320=2.2%), 분위수(포항 상위 1.9%·전국 N/A), 순위 분산, `/api/insights/{category}.json`, **RFP 제출용 검증 첨부 Export**(`/api/export/rfp?format=md|json`)
-- [x] **디자인·만듦새**: 첫 HTML 인라인 SVG 3종(레이더·수평 스택 바·스파크라인+게이지, `<svg>` 24개·`<script>` 없음), CSS 토큰 `:root`, 375·768·1280 넘침 0, Playwright 스크린샷 25장 `docs/screenshots/`
-- [x] **사용자와 문제**: 관심 업체 워치리스트(`localStorage` `sixeyes.watchlist.v1`, 토글·패널), `2026-53` 재확인 캘린더 `.ics`(`/api/calendar/2026-53.ics` → `20261226T153000Z`, `VALARM -PT15M`)
-- [x] **안정성**: 상태별 폴백 UI(`data-state` empty·cold-start·rate-limit-minute·rate-limit-day·server-error·cache-guard) + `/resilience` 데모 + 마지막 정상 스냅샷, **실패 번들(`entity=None`) 캐시 방지**(프리워밍·`_remember_example`·`_lookup_example` 가드 + 회귀 3건), README 라우트 표·`/api/v2/...` 표·pytest 수치
-- [x] **v4·v3.1 유지 조건**: 첫 HTML 샘플 카드·근거표·후속 조치·2단 배치, genrank.com 직링크(홈 15·`/audit` 25+), 한글 slug 핫픽스 4건, `.env` 분리, robots·sitemap(119 URL)·og.png·JSON-LD, 예시 3건 프리워밍 200
-- [x] `pytest -q` **342 passed**(기존 302 + v5 40), `compileall` 통과, uvicorn fixture 런타임 22개 경로 200, Playwright 시각 검수·상호작용 검수 (`docs/VERIFICATION.md`)
-- [x] API 키 0건, 개인정보 0건, 문서 금지 문구 0건, `SUBMISSION_DESCRIPTION_2000.md`(1,407자)·`FINAL_QA_AUDIT.md` 포함
+- [x] **첫 화면 = 지도 + 게임 + 액션 (첫 GET HTML SSR, 설명 0줄)**
+  - ① **대한민국 17개 시·도 인라인 SVG 사각지대 히트맵** — 행안부 공개 좌표 + 통계청 경계, 5단계 색 + 포항시 마커, 지역마다 `/?category=…&region=…#blind-spot-map` 링크. 클릭 한 번에 JS가 지역 패널·실행 버튼·배틀을 즉시 교체(JS 없으면 SSR 이동). `#blind-spot-map`, `charts.korea_map_svg`, `sixeyes/insight/blindspot.py`
+  - ② **지역 패널** — 4타일(사각지대 지수·AI 추천 집중도·1순위 합의·숨은 강자), 6표면별 1순위/누락 표, 최다 추천 업체 4곳, 숨은 강자 카드(네이버 지도·카카오맵·GenRank.com·1초 비교·문의 문구 복사)
+  - ③ **30초 블라인드 AI 배틀** — AI 이름을 가린 6개 추천 카드(AI 1~6, `blind_battle_order` 해시 셔플). 탭 → "내 직관과 가장 닮은 AI · 내가 놓친 사각지대 점수 · 빼먹은 숨은 강자" 공개 + 공유 문구 복사 + localStorage 스트릭(`blindspot.battle.v1`). JS 없으면 `<details>정체 보기`
+  - ④ **결과→즉시 실행 4버튼** — ①네이버 지도/카카오맵 길찾기(`map.naver.com/p/search/…`, `map.kakao.com/?q=…`) ②두 업체 1초 비교(`/compare`) ③AI 누락 확인 문의 문구 복사 ④내 편향 점수 카드 공유 복사
+  - ⑤ **주간 리셋 루프** — `2026-53` `.ics`(2026-12-27 00:30 KST) + localStorage 스트릭·관심 지역(`blindspot.region.v1`)
+- [x] **2026-52 표면명 6종 정식 통일** — `GPT-6 Luna` · `Naver AI Briefing` · `Claude Haiku 5.5` · `Gemini 3.5 Flash-Lite` · `Google AI Overviews` · `Naver AI Tab` (fixture 48곳 + `config.SURFACE_DISPLAY_NAMES` + `canonical_surface_name`)
+- [x] **하드코딩 구 fixture 수치 0건** — 지도·패널·배틀·비교·보드의 모든 수치는 live API 또는 정합성 맞춘 2026-52 fixture에서 런타임 계산
+- [x] **README 최상단(1~25줄)** — 호출하는 `/api/v2/...` 전체 경로 표 + 모바일 375px/데스크톱 1280px 시각 설계 요약 + 표면명 6종 + 하드코딩 0건 명시
+- [x] **새 라우트** — `/compare`(2업체 6표면 비교 SSR), `/api/map/{category}.json`(지도·배틀 원자료). 사이트맵에 `/compare`·지역 URL 추가
+- [x] **기존 인프라 보존** — `/audit` 검증서·근거 5칸·SHA-256 봉인 `/passport/{doc_id}`·RFP Export·`/board` 맞대결 Diff·합의 균열 레이더·교차 통계·429 분/일 분리·5xx 스냅샷·`entity=None` 실패 번들 캐시 3중 가드·한글 slug 핫픽스 4건·`.env` 분리·robots/sitemap/og.png(1200×630 v6 재제작)·JSON-LD
+- [x] **검증** — `pytest -q` **366 passed**(기존 342 + v6 24), 클린 압축 해제본에서도 366 passed, `compileall` 0, fixture 런타임 26개 경로 200, Playwright 스크린샷 28장·인터랙션 검수(지역 전환·배틀 탭·스트릭·관심 지역·복사·no-JS), 콘솔 오류 0·가로 넘침 0·모바일 44px 미달 0 (`docs/VERIFICATION.md`)
+- [x] API 키 리터럴 0건, 개인정보 0건, `SUBMISSION_DESCRIPTION_2000.md`·`FINAL_QA_AUDIT.md` 포함, zip 5.16MB(15MB 이하)
 
 ## 2. 반영·제출 전 확인 사항 (외부 반영은 별도 확인 후)
 
-- [ ] (반영 시) 소스 ZIP을 저장소에 올려 커밋·push, Render 재배포 후 `/api/health`에서 `appVersion:"v5"`·`insightsCache:1` 확인
+- [ ] (반영 시) 소스 ZIP을 저장소에 올려 커밋·push, Render 재배포 후 `/api/health`에서 `appVersion:"v6"`·`mapCache` 확인
 - [ ] 호스팅(Render) 환경변수: `GENRANK_API_KEY`(서버 전용), `GENRANK_MODE=live`, 필요 시 `GENRANK_PUBLIC_URL`·`SIXEYES_PREWARM`
 - [ ] 배포 후 live 확인:
-  - [ ] `GET /` 첫 HTML에 `#diff-board`·`#consensus-radar`·`#data-indices`·`#passport`·`#watchlist`가 실측 수치로 렌더되는지(인사이트 호출 실패 시에도 홈 200·폴백 문구)
-  - [ ] `GET /board`·`GET /api/insights/services-home-electrical.json` — live `rankings`·`matrix`·`history` 응답으로 같은 지표 계산 확인(핀 행 `rank: null` 처리)
-  - [ ] `GET /passport/YS-…?claim=…&h=…` — 홈·검증서의 봉인이 패스포트 페이지·JSON과 같은지, `h` 불일치 시 "봉인 불일치" 표시
-  - [ ] `GET /api/export/rfp?format=md`·`format=json`, `GET /api/calendar/2026-53.ics` 첨부/형식 확인
-  - [ ] 대표 예시 3건 연타 200/200/200, `/audit` 후속 조치·`.ics`·RFP 버튼
-  - [ ] 375×812·1280×800 레이아웃(배포 후 실제 브라우저에서 한 번 더 확인)
-- [ ] 제출 전 점검:
-  - [ ] 배포 주소·GitHub 저장소 공개 접근, 최신 커밋 주소 확인
-  - [ ] `grep -rnE "grk_[A-Za-z0-9_]{20,}" .` → 테스트 가짜 키 외 0건
-  - [ ] `.env` 미커밋(`.gitignore` 확인), 검증서·첫 화면에 **출처: GenRank.com**·측정 주 2026-52·방법론 v7.2 표시
-  - [ ] `GET /api/health` 키·개인정보 없음
-  - [ ] 2027-01-11 23:59 KST 전 제출 — 제출 설명은 `SUBMISSION_DESCRIPTION_2000.md`(1,407자, 2,000자 이내) 사용
-  - [ ] 공개 시연 영상 주소·소개 글 주소를 제출 폼에 함께 기재
+  - [ ] `GET /` 첫 HTML에 `#blind-spot-map` 지도 SVG·`#region-panel`·`#blind-battle`·`#action-board`·`#weekly-challenge`가 live 응답으로 렌더되는지
+  - [ ] `GET /api/map/services-home-electrical.json` — `/regions`의 `leaves[].published` 지역만 측정되고, 나머지는 회색('측정 전')인지
+  - [ ] live 표면명 6종이 화면에 그대로 나오는지(`GPT-6 Luna` 등), fixture 모드 배지가 live에서 사라지는지
+  - [ ] `/compare`·`/audit`·`/board`·`/passport/YS-…`·`/api/export/rfp`·`/api/calendar/2026-53.ics` 200
+  - [ ] 지도 프리워밍이 분당 한도(30) 안에서 끝나는지(최대 10개 지역 × 2회) — `/api/health`의 `quota.remaining`
+- [ ] `0248` 4차 재제출 (오늘 남은 재제출 4회 중 1회)
 
-## 3. 참고 문서
+## 3. 패키지 구성
 
-- `README.md` — v5 3대 제품·실측 수치·스크린샷·빠른 시작·라우트 표·환경변수·`/api/v2/...` 표·quirks·테스트·구성
-- `SUBMISSION_DESCRIPTION_2000.md` — 제출 설명 초안(1,407자)
-- `FINAL_QA_AUDIT.md` — 브리프 체크리스트·4대 자체 감사·항목별 예상 근거·미확인 한계
-- `docs/VERIFICATION.md` — v5 테스트 342·런타임 22경로·스크린샷 25장·상호작용 검수 결과
-- `docs/screenshots/` — Playwright 375×812·1280×800 스크린샷 25장
-- `docs/API_QUIRKS.md` · `docs/FIXTURE_NOTES.md` · `docs/LIVE_SERVER_GUIDE.md` · `docs/ARCHITECTURE.md`
+- `README.md` — v6 제품 소개·최상단 API 경로 표·시각 설계 요약·라우트·지표 정의·안정성·한도·보안
+- `docs/VERIFICATION.md` — pytest 366·런타임 26경로·스크린샷 28장·인터랙션/시각 검수
+- `docs/ARCHITECTURE.md` — v6 모듈(`blindspot.py`·`korea_map.py`·`render_v6.py`)·요청 흐름·지역 전환 JS
+- `docs/FIXTURE_NOTES.md` — 2026-52 지역 fixture(17 시·도 + 포항시) 구성
+- `docs/API_QUIRKS.md` · `docs/LIVE_SERVER_GUIDE.md`
+- `SUBMISSION_DESCRIPTION_2000.md`(2,000자 이내) · `FINAL_QA_AUDIT.md`(4대 자동 감사)
+- `sixeyes/` 소스 · `fixtures/` · `tests/`(v6 회귀 24 포함 366) · `docs/screenshots/` 28장

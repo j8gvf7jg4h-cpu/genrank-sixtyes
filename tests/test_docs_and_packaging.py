@@ -54,7 +54,8 @@ def test_README가_요구_내용을_담는다():
     readme = _read("README.md")
     # 첫 문단에 사용자·상황 한 문장
     first_para = readme.strip().split("\n\n")[0]
-    assert "여섯눈" in first_para or "SixEyes" in first_para
+    assert "블라인드 스팟 맵" in first_para or "Blind-Spot" in first_para
+    assert "지도" in readme and "사각지대" in readme
     assert "협력업체" in readme and "계약" in readme
     assert "설비" in readme or "총무" in readme
     for needle in [

@@ -149,10 +149,10 @@ def test_summarize_matrix_행이_없으면_None():
 
 def test_summarize_overview_models_대체경로():
     models = [EntityModel(model_id="a", trials=4, mentions=2), EntityModel(model_id="b", trials=4, mentions=0)]
-    summary = summarize_overview_models(models, {"a": "ChatGPT", "b": "Claude"}, from_week="2026-11-29", to_week="2026-12-20")
+    summary = summarize_overview_models(models, {"a": "GPT-6 Luna", "b": "Claude Haiku 5.5"}, from_week="2026-11-29", to_week="2026-12-20")
     assert summary.available
     assert summary.source == "overview"
-    assert [i.name for i in summary.items] == ["ChatGPT", "Claude"]
+    assert [i.name for i in summary.items] == ["GPT-6 Luna", "Claude Haiku 5.5"]
     assert summary.consensus_count == 1
     assert (summary.total_mentions, summary.total_trials) == (2, 8)
     assert summary.items[0].rate == pytest.approx(0.5)

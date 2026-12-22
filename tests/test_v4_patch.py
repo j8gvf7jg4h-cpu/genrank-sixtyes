@@ -59,46 +59,54 @@ class FatalClient:
 
 
 def genrank_anchors(html: str) -> list[str]:
-    return re.findall(r'<a\s+href="https://www\.genrank\.com/[^"]*"[^>]*>', html)
+    return re.findall(r'<a\b[^>]*href="https://www\.genrank\.com/[^"]*"[^>]*>', html)
 
 
-# --- 1. 첫 화면 실측 샘플 카드 -------------------------------------------
-def test_첫_화면_첫_GET_HTML에_2026_52_v7_2_실측_샘플_카드가_바로_렌더된다(web):
+# --- 1. v6 첫 GET HTML: 지도·지역 패널·블라인드 배틀·실행 -----------------
+def test_첫_화면_첫_GET_HTML에_지도_지역패널_배틀_실행이_바로_렌더된다(web):
     resp = web.get("/")
     assert resp.status_code == 200
     html = resp.text
-    # JS/클릭 없이 첫 HTML에 샘플 배지·판정 배지·발급번호·근거표·AI 6곳 합의 구조가 있다
-    assert "현재 보고 계신 화면은 2026-52 / v7.2 실측 샘플입니다" in html
-    assert "2026-52 / v7.2 실측 샘플 검증서" in html
-    assert 'id="sample-report"' in html
-    assert "주장 vs 실측 근거표" in html
-    assert '<table class="data evidence-table claim-vs-table">' in html
-    assert "YS-2026-12-20-services-home-electrical-hanra-electric" in html
-    assert "조건부" in html
-    assert "포항시 지역 53곳 중 1위" in html
-    assert "18/24" in html
-    assert "합의 6/6곳" in html
-    # AI 6곳 합의 구조 요약(6개 점수 표면 이름 + 언급/측정)
-    assert "AI 6곳 합의 구조" in html
-    assert '<table class="data sample-surfaces">' in html
-    for name in ["ChatGPT", "네이버 AI 브리핑", "네이버 AI탭", "Claude", "Gemini", "구글 AI 개요"]:
-        assert name in html
-    assert "점수 표면 6곳 중 합의 6/6곳 · 합계 18/24" in html
-    # 예시 3건 클릭 버튼은 그대로
+    # JS/클릭 없이 첫 HTML에 지도·지역 패널·배틀 카드 6개·실행 4버튼·주간 챌린지가 있다
+    assert 'id="blind-spot-map"' in html
+    assert 'class="chart korea-map"' in html
+    assert 'data-map-category="services-home-electrical"' in html
+    assert "대한민국 시·도 AI 사각지대 히트맵" in html
+    assert 'id="region-panel"' in html
+    assert 'class="tile-value"' in html and "사각지대 지수" in html and "AI 추천 집중도" in html
+    assert 'class="data surface-picks-table"' in html
+    assert "숨은 강자" in html and "gem-card" in html
+    # AI 6표면 정식 표면명이 6표면 표에 모두 있다
+    for name in ["GPT-6 Luna", "Naver AI Briefing", "Claude Haiku 5.5", "Gemini 3.5 Flash-Lite", "Google AI Overviews", "Naver AI Tab"]:
+        assert name in html, name
+    # 30초 블라인드 AI 배틀: 이름을 가린 카드 6개 + 정체 보기 details
+    battle = html.split('id="blind-battle"', 1)[1].split("</section>", 1)[0]
+    assert battle.count('class="battle-card"') == 6
+    assert "AI 1" in battle and "AI 6" in battle
+    assert battle.count("<details class=\"battle-reveal\">") == 6
+    assert 'id="battle-data"' in battle
+    # 실행 4버튼 + 주간 챌린지
+    actions = html.split('id="action-board"', 1)[1].split("</section>", 1)[0]
+    for action in ["map", "compare", "inquiry", "share"]:
+        assert f'data-action="{action}"' in actions
+    assert "map.naver.com/p/search/" in actions and "map.kakao.com/?q=" in actions
+    assert 'id="weekly-challenge"' in html and f'/api/calendar/{NEXT_EDITION}.ics' in html
+    assert "2026-12-27 00:30 KST" in html
+    # 예시 3건 클릭 버튼·검색 폼은 아래 접수 섹션에 그대로
     for label in ["예시 1", "예시 2", "예시 3"]:
         assert label in html
-    # 근거 5칸 각 행에 주장/실측/상태/원문 열이 모두 있다
-    for header in ["<th>근거 칸</th>", "<th>주장</th>", "<th>실측 (GenRank.com 원값)</th>", "<th>상태</th>", "<th>원문</th>"]:
-        assert header in html
+    assert '<form class="intake intake-v6"' in html
+    assert 'id="coldstart-status"' in html
 
 
-def test_프리워밍을_켜지_않아도_첫_화면_샘플을_그_자리에서_계산한다():
+def test_프리워밍을_켜지_않아도_첫_화면_지도를_그_자리에서_계산한다():
     app = create_app(Settings(api_key=None, mode="fixture", prewarm=False), clock=lambda: NOW)
     web = TestClient(app)  # with 문 없이(lifespan 미실행) 요청
     html = web.get("/").text
-    assert "2026-52 / v7.2 실측 샘플 검증서" in html
-    assert "18/24" in html
-    assert "YS-2026-12-20-services-home-electrical-hanra-electric" in html
+    assert 'class="chart korea-map"' in html
+    assert 'class="battle-card"' in html
+    assert "사각지대 지수" in html
+    assert "제주" in html or "서울" in html
 
 
 def test_live_호출이_실패해도_첫_화면은_500을_내지_않는다():
@@ -106,8 +114,9 @@ def test_live_호출이_실패해도_첫_화면은_500을_내지_않는다():
     web = TestClient(app)
     resp = web.get("/")
     assert resp.status_code == 200
-    assert "협력업체가 보낸" in resp.text
-    assert "샘플을 지금 불러오지 못했습니다" in resp.text
+    assert "AI가 당신 동네에서 빼먹은 숨은 강자" in resp.text
+    assert 'class="chart korea-map"' in resp.text
+    assert "측정된 지역이 없습니다" in resp.text or "배틀 카드를 만들 지역 데이터를" in resp.text
 
 
 def test_프리워밍된_예시_캐시로_첫_화면을_열면_추가_API_호출이_없다():
@@ -125,12 +134,14 @@ def test_프리워밍된_예시_캐시로_첫_화면을_열면_추가_API_호출
     with TestClient(app) as web:
         health = web.get("/api/health").json()
         assert health["prewarmedExamples"] == 3
+        assert any(m["regions"] >= 15 and m["measured"] >= 15 for m in health["mapCache"])
         before = client.calls
         home = web.get("/")
         assert home.status_code == 200
-        # 홈에서 대표 업종/질문 목록 조회(캐시 있음) 외에 샘플 재계산 호출이 늘지 않는다
+        # 홈에서 대표 업종/질문 목록 조회(캐시 있음) 외에 지도·샘플 재계산 호출이 늘지 않는다
         assert client.calls - before <= 2
-        assert "2026-52 / v7.2 실측 샘플 검증서" in home.text
+        assert 'class="chart korea-map"' in home.text
+        assert 'class="battle-card"' in home.text
 
 
 # --- 2. GenRank.com 직링크 ------------------------------------------------
@@ -142,10 +153,17 @@ def test_첫_화면에_genrank_com_직링크가_5개_이상이고_새_탭으로_
     for anchor in anchors:
         assert 'target="_blank"' in anchor
         assert 'rel="noopener"' in anchor
-    assert "https://www.genrank.com/ko-kr/e/hanra-electric" in html
     assert "https://www.genrank.com/ko-kr/c/services-home-electrical" in html
-    assert "https://www.genrank.com/ko-kr/c/services-home-electrical/r/pohang" in html
-    assert "https://www.genrank.com/ko-kr/q/services-home-electrical--pohang" in html
+    # 기본 선택 지역(이번 주 가장 깊은 사각지대)의 지역 질문·지역 지수 직링크
+    assert "https://www.genrank.com/ko-kr/q/services-home-electrical--jeju-do" in html
+    assert "https://www.genrank.com/ko-kr/c/services-home-electrical/r/jeju-do" in html
+    # ?region=pohang 으로 들어가면 포항시·한라전기 직링크
+    pohang = web.get("/", params={"region": "pohang"}).text
+    assert "https://www.genrank.com/ko-kr/e/hanra-electric" in pohang
+    assert "https://www.genrank.com/ko-kr/c/services-home-electrical/r/pohang" in pohang
+    assert "https://www.genrank.com/ko-kr/q/services-home-electrical--pohang" in pohang
+    for anchor in genrank_anchors(pohang):
+        assert 'target="_blank"' in anchor and 'rel="noopener"' in anchor
 
 
 def test_검증서_근거표_각_행과_전_섹션에_genrank_직링크가_있다(web):
@@ -182,25 +200,28 @@ def test_브랜드_페이지와_업종_질문_페이지에도_genrank_직링크�
 
 
 # --- 3. 첫 화면 압축·above the fold --------------------------------------
-def test_첫_화면은_히어로가_짧고_폼과_샘플이_최상단_2단에_있다(web):
+def test_첫_화면은_히어로가_짧고_지도와_배틀이_최상단에_있다(web):
     html = web.get("/").text
-    assert 'class="card hero hero-compact"' in html
-    assert '<div class="top-grid">' in html
-    # 히어로 → (폼+샘플 2단) → 접이식 차별점 순서
-    hero_pos = html.index('class="card hero hero-compact"')
-    grid_pos = html.index('<div class="top-grid">')
-    diff_pos = html.index('<details class="card diff-card">')
-    assert hero_pos < grid_pos < diff_pos
-    grid_block = html[grid_pos:diff_pos]
-    assert '<form class="card intake"' in grid_block
-    assert 'id="sample-report"' in grid_block
-    # 히어로 안에는 1~2줄 설명만 있고 차별점 4줄 목록은 접이식으로 이동
-    hero_block = html[hero_pos:grid_pos]
-    assert "결정적 규칙 기반 판정서" not in hero_block
+    assert 'class="card hero hero-v6"' in html
+    # 히어로 → 지도 → 블라인드 배틀 → 실행 → 주간 → 접수 폼 → 차별점 접이식 순서
+    order = [
+        'class="card hero hero-v6"',
+        'id="blind-spot-map"',
+        'id="blind-battle"',
+        'id="action-board"',
+        'id="weekly-challenge"',
+        'id="verify"',
+        '<details class="card diff-card">',
+    ]
+    positions = [html.index(item) for item in order]
+    assert positions == sorted(positions)
+    hero_block = html[positions[0]:positions[1]]
+    assert hero_block.count("<h1>") == 1
     assert "이미 많이 나온" not in hero_block
-    assert "결정적 규칙 기반 판정서" in html[diff_pos:]
-    # 독창성 문구 자체는 접이식 안에 그대로 유지
-    for phrase in ("결정적 규칙 기반 판정서", "빈칸 근거", "업체 확인 체크리스트", "발급번호", "이미 많이 나온"):
+    assert "결정적 규칙 기반 판정서" not in hero_block
+    # 지도 블록이 첫 화면에서 가장 먼저 오는 콘텐츠 섹션
+    assert positions[1] < positions[2] < positions[3]
+    for phrase in ("지도 히트맵", "30초 블라인드 AI 배틀", "외부 자료 결합", "결과 → 1클릭 실행", "근거는 원문 그대로"):
         assert phrase in html
 
 
@@ -237,15 +258,16 @@ def test_뒷받침되지_않는_주장과_확인_불가_주장에도_맞는_수�
     assert html3.count('data-recheck-item') == 5
 
 
-def test_첫_화면_샘플_카드에도_후속_조치_블록이_있다(web):
+def test_첫_화면에_주간_리셋과_접수_폼_후속_조치가_있다(web):
     html = web.get("/").text
-    sample = html.split('id="sample-report"', 1)[1]
-    assert "후속 조치" in sample
-    assert "증빙 인쇄 / 캡처 저장" in sample
-    assert "주장 수정 문구 복사" in sample
-    assert "다음 에디션 2026-53 재확인 체크리스트" in sample
-    assert "2026-12-27 00:30 KST" in sample
-    assert sample.count('data-recheck-item') == 5
+    weekly = html.split('id="weekly-challenge"', 1)[1].split("</section>", 1)[0]
+    assert "/api/calendar/2026-53.ics" in weekly
+    assert "2026-12-27 00:30 KST" in weekly
+    assert "localStorage" in weekly
+    verify = html.split('id="verify"', 1)[1]
+    assert "SHA-256 봉인 패스포트" in verify
+    assert "예시 1 · 포항 한라전기 · 지역 1위" in verify
+    assert 'action="/audit"' in verify
 
 
 def test_app_js는_복사와_재확인_저장을_처리하고_외부_통신이_없다(web):
@@ -295,17 +317,16 @@ def test_375x812_모바일과_1280x800_데스크톱_스크린샷이_있고_문�
 
 
 # --- 6. README·문서 -------------------------------------------------------
-def test_README가_v4_참가번호_0248_API_v2_경로표_스크린샷을_담는다():
+def test_README가_참가번호_0248_API_v2_경로표_스크린샷을_담는다():
     readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
     for needle in [
-        "v4",
+        "v6",
         "0248",
-        "37f5824",
         "/api/v2/",
         "GET /api/v2/runs",
-        "GET /api/v2/categories/{key}/rankings",
-        "GET /api/v2/questions/{slug}/results",
-        "GET /api/v2/entities/{id}/overview",
+        "/api/v2/categories/{key}/rankings",
+        "/api/v2/questions/{slug}/results",
+        "/api/v2/entities/{entity_id}/overview",
         "docs/screenshots/home_375x812_mobile.png",
         "docs/screenshots/home_1280x800_desktop.png",
         "2026-53",
@@ -321,7 +342,7 @@ def test_README가_v4_참가번호_0248_API_v2_경로표_스크린샷을_담는�
 
 def test_VERIFICATION문서에_v4_검증결과가_있다():
     doc = (PROJECT_ROOT / "docs/VERIFICATION.md").read_text(encoding="utf-8")
-    for needle in ["v4", "375×812", "1280×800", "docs/screenshots/", "2026-53", "pytest"]:
+    for needle in ["v6", "375×812", "1280×800", "docs/screenshots/", "2026-53", "pytest"]:
         assert needle in doc, needle
 
 

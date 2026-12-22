@@ -1,4 +1,4 @@
-# ARCHITECTURE — 여섯눈 (SixEyes) 구현 구조
+# ARCHITECTURE — 블라인드 스팟 맵 (BlindSpotMap) 구현 구조
 
 ## 1. 계층과 흐름
 
@@ -102,3 +102,22 @@ sixeyes/web/charts.py        radar_svg / stack_svg / sparkline_svg / gauge_svg (
 - **오류 폴백**: `_handled_error_response(exc, snapshot=…)`이 429 분당/일일/일요일·키 오류를 나눠 `render_error(state=…)`로 보낸다. `_error_snapshot()`은 `app.state.last_meta`의 마지막 정상 주·조회 시각.
 - **인사이트 캐시**: `app.state.insights_cache[(category, pin)]` — 주(KST 일요일)가 바뀌면 폐기 후 재계산. `/api/insights/{category}.json`은 `pin=None` 키로 캐시.
 - **로컬 저장소**: `sixeyes.docket.v1`(검증 대장) · `sixeyes.recheck.v1`(2026-53 체크리스트) · `sixeyes.watchlist.v1`(관심 업체 워치리스트). 모두 브라우저에만 저장.
+
+
+## 8. v6 모듈 — AI 블라인드 스팟 맵 (지도·배틀·액션)
+
+```
+sixeyes/insight/blindspot.py   지역 스팟·지도 데이터 (PROVINCE_COORDS·SIGUNGU_COORDS·load_region_spots·build_region_spot·build_national_spot·blind_battle_order·spots_payload)
+sixeyes/web/korea_map.py       17개 시·도 단순화 SVG 경로(PROVINCE_SHAPES) — 통계청 2013 센서스 경계·행안부 좌표 기반
+sixeyes/web/charts.py          korea_map_svg(지도 히트맵) · heat_legend_html + 기존 radar/stack/sparkline/gauge
+sixeyes/web/render_v6.py       render_home_v6 · render_region_panel · render_battle_section · render_action_board · render_weekly_section · render_compare_page · naver_map_url · kakao_map_url
+```
+
+- **홈 `/` 요청 흐름**: `_home_spots(app, category)`(지역 스팟, `app.state.map_cache[(category, week)]`) → `_select_spot(spots, region)`(요청 지역 우선, 없으면 이번 주 가장 깊은 사각지대) → `_category_insights(app, category)`(전국 교차 통계 캐시) → `build_national_spot(insights)`(지역 측정이 없을 때 배틀 폴백) → `render_v6.render_home_v6(...)`.
+- **지도 데이터 로딩**: `load_region_spots(client, category, limit)` — `/regions`에서 `leaves`에 해당 업종 `published`인 지역만(시·도 우선) 질문 목록 `/categories/{key}/questions?region_id=` → `/questions/{slug}/results?region_id=` → `build_region_spot()`으로 지표 계산. 실패 지역은 건너뛰고 회색('측정 전'). fixture는 18개 지역(17 시도+포항시) 전부 즉시, live는 최대 10개 지역.
+- **프리워밍**: `_prewarm_examples()` → `_warm_insights()` → `_warm_map()`(기본 업종 지도 스팟). 홈 첫 요청에서 추가 호출 없음(캐시).
+- **지역 전환(JS)**: 첫 HTML에 인라인 `<script type="application/json" id="map-data">`(spots_payload)를 심고, 지도 클릭 시 `switchRegion()`이 `renderRegionPanel`·`renderActions`·`renderBattle`을 즉시 다시 그린다. JS가 없으면 각 지역이 `/?category=…&region=…#blind-spot-map` 링크라 SSR로 이동.
+- **블라인드 배틀**: 카드 순서는 `sha256("{region}::{model_id}")` 정렬(`blind_battle_order`) — 순서로 정체를 알 수 없게. 카드에는 `AI 1~6`과 추천 1~3순위만 보이고 정체·사각지대 점수·빼먹은 숨은 강자는 `<details>`(JS가 결과 패널로도 표시). 탭 결과는 `blindspot.battle.v1`(에디션·선택·점수·streak)에 저장.
+- **실행 4버튼**: 네이버 지도(`map.naver.com/p/search/{q}`) · 카카오맵(`map.kakao.com/?q={q}`) · 1초 비교(`/compare?category=…&a=…&b=…`) · 문의 문구·공유 카드 복사(`data-copy-target` → clipboard API/execCommand) — 모두 SSR 텍스트로도 존재.
+- **새 라우트**: `/compare`(2업체 6표면 비교 SSR), `/api/map/{category}.json`(spots_payload). 사이트맵에 `/compare`와 `/?category=…&region=…` 추가.
+- **표면명**: `config.SURFACE_DISPLAY_NAMES`(2026-52 정식 6종) + `canonical_surface_name()`을 `surface.py`·`metrics.py`·`charts.py`·`blindspot.py`에서 공통 적용.

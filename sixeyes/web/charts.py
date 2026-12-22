@@ -24,12 +24,12 @@ SURFACE_CSS = {
     "google_ai_overview": "s-overview",
 }
 SURFACE_SHORT = {
-    "chatgpt": "ChatGPT",
-    "naver_ai_briefing": "네이버 AI 브리핑",
-    "naver_ai_tab": "네이버 AI탭",
-    "claude": "Claude",
-    "gemini": "Gemini",
-    "google_ai_overview": "구글 AI 개요",
+    "chatgpt": "GPT-6 Luna",
+    "naver_ai_briefing": "Naver AI Briefing",
+    "naver_ai_tab": "Naver AI Tab",
+    "claude": "Claude Haiku 5.5",
+    "gemini": "Gemini 3.5 Flash-Lite",
+    "google_ai_overview": "Google AI Overviews",
 }
 
 
@@ -199,3 +199,160 @@ def gauge_svg(value: float | None, *, max_value: float = 100.0, aria: str = "합
     )
     parts.append("</svg>")
     return "".join(parts)
+
+
+# --- v6: 한국 시·도 사각지대 히트맵 (인라인 SVG) ----------------------------
+# 등장방형 투영 — blindspot.PROVINCE_COORDS / SIGUNGU_COORDS 위경도를 같은 상수로 옮긴다.
+_MAP_LON0, _MAP_LAT1, _MAP_K, _MAP_COS, _MAP_PAD = 124.4, 38.8, 86.0, 0.82, 8.0
+
+_MAP_LABEL_POS = {
+    "seoul": (-14, 4, "end"),
+    "incheon": (-12, 12, "end"),
+    "gyeonggi-do": (16, 16, "start"),
+    "gangwon-do": (2, -2, "middle"),
+    "chungcheongnam-do": (-16, 20, "end"),
+    "chungcheongbuk-do": (4, 0, "middle"),
+    "sejong": (12, -6, "start"),
+    "daejeon": (14, 10, "start"),
+    "gyeongsangbuk-do": (4, -12, "middle"),
+    "jeollabuk-do": (-16, 16, "end"),
+    "jeollanam-do": (-4, 24, "middle"),
+    "gwangju": (-12, 2, "end"),
+    "daegu": (14, -2, "start"),
+    "ulsan": (14, 6, "start"),
+    "busan": (16, 20, "start"),
+    "gyeongsangnam-do": (-4, 22, "middle"),
+    "jeju-do": (0, 26, "middle"),
+}
+
+
+def project_latlon(lat: float, lon: float) -> tuple[float, float]:
+    x = (lon - _MAP_LON0) * _MAP_COS * _MAP_K + _MAP_PAD
+    y = (_MAP_LAT1 - lat) * _MAP_K + _MAP_PAD
+    return round(x, 1), round(y, 1)
+
+
+def _map_value_text(value: float | None, measured: bool) -> str:
+    if not measured or value is None:
+        return "측정 전"
+    return f"{value:.1f}"
+
+
+def korea_map_svg(
+    spots,
+    *,
+    category: str,
+    selected_slug: str | None = None,
+    base_path: str = "/",
+    province_shapes: list[dict] | None = None,
+) -> str:
+    """17개 시·도 사각지대 히트맵 + 시·군·구 마커. JavaScript 없이 첫 GET HTML에 바로 그린다.
+
+    spots: blindspot.RegionSpot 목록(측정 전 시·도 포함). 값이 없는 지역은 `bs-na`(회색).
+    각 지역은 `/` 로 가는 링크(`?category=…&region=slug#blind-spot-map`)라 JS 없이도 지역을 바꿀 수 있다.
+    """
+    from .korea_map import PROVINCE_SHAPES
+    from ..insight.blindspot import PROVINCE_SHORT, heat_label
+
+    shapes = province_shapes or PROVINCE_SHAPES
+    by_slug = {s.slug: s for s in spots}
+    # 시·도별 측정된 시·군·구 평균(시·도 자체 측정이 없을 때만 사용)
+    child_vals: dict[str, list[float]] = {}
+    for s in spots:
+        if s.level != "sido" and s.measured and s.parent_slug and s.blind_spot_index is not None:
+            child_vals.setdefault(s.parent_slug, []).append(s.blind_spot_index)
+
+    def region_state(pslug: str):
+        sp = by_slug.get(pslug)
+        if sp is not None and sp.measured and sp.blind_spot_index is not None:
+            return sp.measured, sp.blind_spot_index, sp.heat, "own"
+        if child_vals.get(pslug):
+            vals = child_vals[pslug]
+            avg = round(sum(vals) / len(vals), 1)
+            heat = 0 if avg < 10 else 1 if avg < 20 else 2 if avg < 30 else 3 if avg < 40 else 4
+            return True, avg, heat, "child"
+        return False, None, 0, "none"
+
+    parts: list[str] = [
+        f'<svg class="chart korea-map" viewBox="0 0 500 540" role="img" '
+        f'aria-label="대한민국 시·도 AI 사각지대 히트맵 — 6개 AI 표면이 빼먹은 지역" '
+        f'xmlns="http://www.w3.org/2000/svg" data-map-category="{_esc(category)}">',
+        '<g class="map-shapes">',
+    ]
+
+    # 1) 시·도 polygon
+    for shape in shapes:
+        pslug = shape["slug"]
+        name = PROVINCE_SHORT.get(pslug) or shape.get("name") or pslug
+        measured, value, heat, kind = region_state(pslug)
+        cls = f"bs-{heat}" if measured else "bs-na"
+        if selected_slug == pslug:
+            cls += " is-selected"
+        title = f"{shape.get('name') or name} · 사각지대 지수 {_map_value_text(value, measured)}" + (
+            " (시·군·구 평균)" if kind == "child" else ""
+        )
+        href = f"{base_path}?category={_esc(category)}&amp;region={_esc(pslug)}#blind-spot-map"
+        parts.append(
+            f'<a class="map-region {cls}" data-region="{_esc(pslug)}" data-heat="{heat if measured else -1}" '
+            f'href="{href}" aria-label="{_esc(title)}">'
+            f'<path class="map-shape" d="{shape["d"]}"><title>{_esc(title)}</title></path></a>'
+        )
+
+    # 2) 중심 마커 + 라벨 (작은 시·도도 누를 수 있게)
+    parts.append("</g>")
+    parts.append('<g class="map-markers">')
+    for shape in shapes:
+        pslug = shape["slug"]
+        name = PROVINCE_SHORT.get(pslug) or shape.get("name") or pslug
+        measured, value, heat, kind = region_state(pslug)
+        cls = f"bs-{heat}" if measured else "bs-na"
+        if selected_slug == pslug:
+            cls += " is-selected"
+        cx, cy = shape["cx"], shape["cy"]
+        dx, dy, anchor = _MAP_LABEL_POS.get(pslug, (0, -10, "middle"))
+        lx, ly = cx + dx, cy + dy
+        href = f"{base_path}?category={_esc(category)}&amp;region={_esc(pslug)}#blind-spot-map"
+        val_text = _map_value_text(value, measured)
+        parts.append(
+            f'<a class="map-marker {cls}" data-region="{_esc(pslug)}" data-heat="{heat if measured else -1}" href="{href}">'
+            f'<circle class="map-dot" cx="{cx}" cy="{cy}" r="5.2"/>'
+            f'<text class="map-label" x="{lx}" y="{ly}" text-anchor="{anchor}">{_esc(name)}</text>'
+            f'<text class="map-value" x="{lx}" y="{ly + 11}" text-anchor="{anchor}">{_esc(val_text)}</text>'
+            f"</a>"
+        )
+
+    # 3) 시·군·구 스팟 마커(예: 포항시) — 시·도 위에 별도 원
+    for s in spots:
+        if s.level == "sido" or not s.measured or s.lat is None or s.lon is None:
+            continue
+        x, y = project_latlon(s.lat, s.lon)
+        cls = f"bs-{s.heat}" + (" is-selected" if selected_slug == s.slug else "")
+        href = f"{base_path}?category={_esc(category)}&amp;region={_esc(s.slug)}#blind-spot-map"
+        title = f"{s.name_ko} · 사각지대 지수 {_map_value_text(s.blind_spot_index, True)}"
+        parts.append(
+            f'<a class="map-city {cls}" data-region="{_esc(s.slug)}" data-heat="{s.heat}" href="{href}" aria-label="{_esc(title)}">'
+            f'<circle class="map-city-dot" cx="{x}" cy="{y}" r="6.4"><title>{_esc(title)}</title></circle>'
+            f'<text class="map-city-label" x="{x + 9}" y="{y + 3.5}">{_esc(s.name_ko)}</text>'
+            f"</a>"
+        )
+    parts.append("</g>")
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def heat_legend_html() -> str:
+    """지도 범례 — 사각지대 지수 5단계."""
+    rows = [
+        ("bs-0", "0~10", "AI 만장일치"),
+        ("bs-1", "10~20", "옅은 사각지대"),
+        ("bs-2", "20~30", "주의"),
+        ("bs-3", "30~40", "사각지대"),
+        ("bs-4", "40+", "깊은 사각지대"),
+        ("bs-na", "—", "측정 전"),
+    ]
+    items = "".join(
+        f'<li><span class="legend-swatch {cls}" aria-hidden="true"></span>'
+        f'<span class="legend-range">{_esc(rng)}</span> {_esc(label)}</li>'
+        for cls, rng, label in rows
+    )
+    return f'<ul class="map-legend" aria-label="사각지대 지수 범례">{items}</ul>'

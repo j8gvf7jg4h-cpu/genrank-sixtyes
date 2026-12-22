@@ -113,7 +113,7 @@ def test_한라전기_포항_검증서는_AI합의_6표면_18_24로_표시되고
     assert consensus.status == "good"
     assert consensus.value == "AI 6/6곳 언급"
     assert "6곳 중 6곳이 언급했습니다" in consensus.text
-    assert all(f"{name} 3/4" in consensus.text for name in ["ChatGPT", "네이버 AI 브리핑", "네이버 AI탭", "Claude", "Gemini", "구글 AI 개요"])
+    assert all(f"{name} 3/4" in consensus.text for name in ["GPT-6 Luna", "Naver AI Briefing", "Claude Haiku 5.5", "Gemini 3.5 Flash-Lite", "Google AI Overviews", "Naver AI Tab"])
 
     html = _web().get(
         "/audit",

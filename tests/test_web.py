@@ -44,8 +44,8 @@ def test_첫_화면에_핵심_문구와_예시_3개와_출처가_있다(web):
     resp = web.get("/")
     assert resp.status_code == 200
     html = resp.text
-    assert '협력업체가 보낸 "AI 추천 1위", 사실일까요?' in html
-    assert "여섯 개 AI 서비스가 실제로 각각 무엇을 말했는지" in html
+    assert "AI가 당신 동네에서 빼먹은 숨은 강자를 지도에서 1초 만에 찾아라" in html
+    assert "AI 블라인드 스팟 맵" in html
     assert "예시 1" in html and "예시 2" in html and "예시 3" in html
     assert "출처: GenRank.com" in html
     assert "측정 주 2026-52" in html
@@ -54,6 +54,8 @@ def test_첫_화면에_핵심_문구와_예시_3개와_출처가_있다(web):
     assert "전국 1위라고 합니다" in html and "지역 1위라고 합니다" in html
     assert "AI가 추천한다고 합니다" in html and "상위 N위 안이라고 합니다" in html
     assert 'name="entity"' in html and 'name="category"' in html and 'name="region"' in html and 'name="need"' in html
+    # v6 첫 화면 3대 요소(지도·배틀·실행)가 JS 없이 바로 있다
+    assert 'class="chart korea-map"' in html and 'id="blind-battle"' in html and 'id="action-board"' in html
 
 
 def test_첫_화면에_대표_업종_6개가_있고_신규_표시가_있다(web):
@@ -80,7 +82,7 @@ def test_예시1_한라전기_포항_지역1위_검증서(web):
     resp = web.get("/audit", params={"entity": "한라전기", "category": "services-home-electrical", "region": POHANG, "claim": "regional_1st"})
     assert resp.status_code == 200
     html = resp.text
-    assert "여섯눈 · AI 추천 주장 검증서" in html
+    assert "블라인드 스팟 맵 · AI 추천 주장 검증서" in html
     assert "조건부" in html
     assert "포항시 지역 1위는 사실입니다" in html
     assert "전국 기준으로는 1위가 아닙니다" in html
@@ -171,7 +173,7 @@ def test_지역_질문을_조건질문으로_고르면_가중치_차이를_보�
     ).text
     assert "지역 질문의 표면 가중치가 전국 설정과 다릅니다" in html
     assert "naver_ai_briefing" not in html  # 내부 id 노출 대신 이름 표시
-    assert "네이버 AI 브리핑 0.33" in html
+    assert "Naver AI Briefing 0.33" in html
     assert 'collection은 검색 표면도 "api"' in html
     assert "빈 응답 1곳" in html
 

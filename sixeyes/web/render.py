@@ -107,15 +107,15 @@ def mode_badge(mode: str) -> str:
     return ""
 
 
-SITE_NAME = "여섯눈 (SixEyes) — AI 추천 주장 검증서"
+SITE_NAME = "AI 블라인드 스팟 맵 (AI Blind-Spot Map)"
 SITE_DESCRIPTION = (
-    "협력업체가 보낸 'AI 추천 1위' 주장을 GenRank.com 한국어 지수의 여섯 개 AI 서비스"
-    "(ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요) 답변 데이터와 대조해 "
-    "확인됨·조건부·뒷받침되지 않음·확인 불가로 판정하는 검증서를 발급합니다. "
-    "출처: GenRank.com · 측정 주 2026-52 · 방법론 v7.2 · 로그인 없음."
+    "AI가 당신 동네에서 빼먹은 숨은 강자를 지도에서 1초 만에 찾아라 — GenRank.com 한국어 지수의 "
+    "여섯 개 AI 표면(GPT-6 Luna·Naver AI Briefing·Claude Haiku 5.5·Gemini 3.5 Flash-Lite·Google AI Overviews·Naver AI Tab)으로 "
+    "대한민국 시·도별 AI 사각지대 히트맵·30초 블라인드 AI 배틀·네이버/카카오 지도 직링크를 제공합니다. "
+    "출처: GenRank.com · 측정 주 2026-52 · 로그인 없음."
 )
 ABOUT_DESCRIPTION = (
-    "여섯눈이 GenRank.com 한국어 지수를 어떤 원칙으로 읽고 '확인됨·조건부·뒷받침되지 않음·확인 불가'로 "
+    "블라인드 스팟 맵이 GenRank.com 한국어 지수를 어떤 원칙으로 읽고 '확인됨·조건부·뒷받침되지 않음·확인 불가'로 "
     "판정하는지, 결정적 규칙 기반 판정서의 근거 5칸·빈칸 근거·업체 확인 체크리스트·발급번호와 용어·API 한도를 설명합니다. "
     f"측정 주 {LATEST_EDITION} · 방법론 v{LATEST_METHODOLOGY} · 출처: GenRank.com."
 )
@@ -169,7 +169,7 @@ def layout(
     desc = (description or SITE_DESCRIPTION).strip()
     canonical = f"{PUBLIC_BASE_URL}{path}" if path is not None else None
     og_image = f"{PUBLIC_BASE_URL}/og.png"
-    full_title = f"{esc(title)} · 여섯눈"
+    full_title = f"{esc(title)} · 블라인드 스팟 맵"
     if jsonld is None and not noindex:
         graph: dict[str, Any] = {"@context": "https://schema.org", **_webapp_ref()}
         if canonical:
@@ -180,9 +180,10 @@ def layout(
     canonical_html = f'<link rel="canonical" href="{esc(canonical)}">\n' if canonical else ""
     og_url_html = f'<meta property="og:url" content="{esc(canonical)}">\n' if canonical else ""
     nav = [
-        ("home", "/", "접수"),
+        ("home", "/", "지도"),
+        ("battle", "/#blind-battle", "블라인드 배틀"),
+        ("compare", "/compare", "1초 비교"),
         ("board", "/board", "비교 보드"),
-        ("docket", "/docket", "검증 대장"),
         ("about", "/about", "원칙·용어"),
     ]
     nav_parts = []
@@ -197,7 +198,7 @@ def layout(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{full_title}</title>
 <meta name="description" content="{esc(desc)}">
-{robots_html}{canonical_html}<meta property="og:site_name" content="여섯눈 (SixEyes) — AI 추천 주장 검증서">
+{robots_html}{canonical_html}<meta property="og:site_name" content="AI 블라인드 스팟 맵 (AI Blind-Spot Map)">
 <meta property="og:type" content="{esc(og_type)}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="{full_title}">
@@ -212,7 +213,7 @@ def layout(
 <body {body_attrs}>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/">여섯눈<small>SixEyes · AI 추천 주장 검증서</small></a>
+    <a class="brand" href="/">블라인드 스팟 맵<small>AI Blind-Spot Map · GenRank.com</small></a>
     <nav class="nav" aria-label="주요 메뉴">{nav_html}</nav>
   </div>
 </header>
@@ -225,7 +226,7 @@ def layout(
   <div class="wrap">
     <p><strong><a href="{GENRANK_URL}" target="_blank" rel="noopener">출처: GenRank.com</a></strong> · 한국어 지수 API v2 · 로그인 없음</p>
     <p>측정 주 {esc(LATEST_EDITION)} 기준 · 개발 트랙 API 한도 상향 기한 {esc(DEV_TRACK_UNTIL.isoformat())} KST · 공모전 제출 마감 2027-01-11 23:59 KST</p>
-    <p>여섯눈의 판정·비율·근거 5칸은 여섯눈이 계산한 것이며 GenRank.com의 공식 견해가 아닙니다. 순위는 AI 답변에서 브랜드가 언급된 정도를 나타내며 제품·서비스 품질이나 판매 순위가 아닙니다.</p>
+    <p>블라인드 스팟 맵의 판정·비율·근거 5칸은 블라인드 스팟 맵이 계산한 것이며 GenRank.com의 공식 견해가 아닙니다. 순위는 AI 답변에서 브랜드가 언급된 정도를 나타내며 제품·서비스 품질이나 판매 순위가 아닙니다.</p>
   </div>
 </footer>
 <script src="/static/app.js" defer></script>
@@ -558,25 +559,16 @@ def render_sample_radar(bundle: AuditBundle, verdict: VerdictResult, insights: C
         aria="AI 6개 표면 합의 레이더 — 한라전기 포항 지역 대 전국, 우일이엔씨 전국",
     )
     legend = _radar_legend(series)
-    srf = bundle.surfaces
-    pin = (
-        (insights.pinned or _find_row(insights, slug="hanra-electric", name="한라전기"))
-        if insights is not None
-        else None
-    )
-    if srf is not None and srf.available and pin is not None:
-        footnote = (
-            "같은 업체라도 지역(포항시)과 전국은 별개 지수입니다 — 한라전기는 포항에서 "
-            f"{srf.consensus_count}/6곳·{srf.total_mentions}/{srf.total_trials}, 전국에서는 "
-            f"{pin.consensus}/6곳·{pin.mentions}/{pin.trials}입니다."
-        )
-    else:
-        footnote = "같은 업체라도 지역(포항시)과 전국은 별개 지수입니다."
+    reg_surf = bundle.surfaces
+    nat_row = (insights.pinned if insights is not None else None) or _find_row(insights, slug="hanra-electric", name="한라전기")
+    reg_txt = f"{reg_surf.consensus_count}/6표면·{reg_surf.total_mentions}/{reg_surf.total_trials}" if reg_surf.available else "N/A"
+    nat_txt = f"{nat_row.consensus}/6표면·{nat_row.mentions}/{nat_row.trials}" if nat_row is not None else "N/A"
+    entity_label = bundle.entity.name if bundle.entity else bundle.input.entity
     return f"""<div class="radar-block">
-      <h3>AI 6표면 합의 레이더 <span class="tiny muted">표면별 언급률(%) · 실측 2026-52</span></h3>
+      <h3>AI 6표면 합의 레이더 <span class="tiny muted">표면별 언급률(%) · 실측 {esc(bundle.meta.edition)}</span></h3>
       {svg}
       {legend}
-      <p class="tiny muted">{esc(footnote)}</p>
+      <p class="tiny muted">같은 업체라도 지역과 전국은 별개 지수입니다 — {esc(entity_label)}는 지역 {esc(reg_txt)}, 전국 {esc(nat_txt)}입니다.</p>
     </div>"""
 
 
@@ -729,40 +721,32 @@ def render_diff_board(insights: CategoryInsights | None, sample: tuple[AuditBund
     no_data_note = ""
     if insights is None:
         no_data_note = '<p class="small muted">카테고리 교차 통계를 불러오지 못해 샘플 검증서 수치만 표시합니다.</p>'
-    # 도입 산문은 아래 표와 같은 실측 값에서 계산한다(주간 데이터가 바뀌어도 표와 어긋나지 않게).
-    lead_html = "같은 업종에서 \"1위\"를 주장하는 두 업체를 같은 6개 AI 표면·같은 지표로 맞대결시켰습니다."
-    if (
-        bundle is not None
-        and reg_surf is not None
-        and reg_surf.available
-        and reg_d is not None
-        and hanra_nat is not None
-        and wool is not None
-    ):
-        reg_txt = f"{reg_surf.consensus_count}/6·{reg_surf.total_mentions}/{reg_surf.total_trials}(괴리 {reg_d:.1f})"
-        nat_d_txt = f"(괴리 {hanra_nat.divergence:.1f})" if hanra_nat.divergence is not None else "(괴리 N/A)"
-        nat_txt = f"{hanra_nat.consensus}/6·{hanra_nat.mentions}/{hanra_nat.trials}{nat_d_txt}"
-        wool_txt = f"{wool.consensus}/6·{wool.mentions}/{wool.trials}"
-        name_by_id = {c.model_id: c.name for c in cols}
-        omit_bits = [
-            f"{esc(name_by_id.get(mid, mid))} 0/{tr}"
-            for mid, m, tr in wool.per_surface
-            if m == 0
-        ]
-        omit_html = (
-            f"<strong>{' · '.join(omit_bits)}</strong>가 통째로 비어 있습니다."
-            if omit_bits
-            else "누락 표면이 없습니다."
+
+    parts_summary: list[str] = []
+    if bundle is not None and reg_surf is not None and reg_surf.available:
+        parts_summary.append(
+            f"한라전기는 포항 지역에서 {_reg_cell()}이지만 전국에서는 {_nat_cell(hanra_nat)}"
         )
-        lead_html = (
-            lead_html
-            + f" 한라전기는 <strong>포항 지역에서 {esc(reg_txt)}</strong>이지만 전국에서는 "
-            f"<strong>{esc(nat_txt)}</strong>로 무너지고, 우일이엔씨는 전국 {esc(wool_txt)}에 {omit_html}"
-        )
+    if wool is not None:
+        wool_txt = f"우일이엔씨는 전국 {_nat_cell(wool)}"
+        if wool.omitted_names:
+            omitted_bits = []
+            for nm in wool.omitted_names:
+                mid = next((c.model_id for c in cols if c.name == nm), None)
+                cell = next((t for mm, t in [(mm, (m, t)) for mm, m, t in wool.per_surface] if mm == mid), None)
+                omitted_bits.append(f"{nm} {cell[0] if cell else 0}/{cell[1] if cell else 0}")
+            wool_txt += f"이고 {', '.join(omitted_bits)}로 비어 있습니다"
+        else:
+            wool_txt += "입니다"
+        parts_summary.append(wool_txt)
+    diff_summary = (
+        "같은 업종에서 \"1위\"를 주장하는 두 업체를 같은 6개 AI 표면·같은 지표로 맞대결시켰습니다. "
+        + (" ".join(parts_summary) if parts_summary else "표의 수치는 GenRank.com 응답에서 런타임에 계산했습니다.")
+    )
     return f"""
 <section class="card product-card" id="diff-board" data-diff-board="hanra-vs-wool">
   <h2>② 경쟁사 주장 맞대결 Diff 보드 <span class="badge v5">Head-to-Head Claim Diff</span> <span class="tiny muted">2026-52 실측 · 한라전기 vs 우일이엔씨 · 기준선 숨고</span></h2>
-  <p class="small muted">{lead_html}</p>
+  <p class="small muted">{esc(diff_summary)}</p>
   {no_data_note}
   <div class="board-grid">
     <div class="board-chart">
@@ -822,7 +806,7 @@ def render_drift_radar(insights: CategoryInsights | None, *, compact: bool = Tru
         )
     top_table = table_wrap(
         f"""<table class="data drift-table">
-      <caption class="small muted" style="text-align:left;">주간 합의 균열 스캔 — 이 업종 상위 {insights.sample_size}곳 · 직전 주(2026-12-13) → 현재 주(2026-12-20) · 점수는 실측, Δ·신호는 여섯눈 자체 계산</caption>
+      <caption class="small muted" style="text-align:left;">주간 합의 균열 스캔 — 이 업종 상위 {insights.sample_size}곳 · 직전 주(2026-12-13) → 현재 주(2026-12-20) · 점수는 실측, Δ·신호는 블라인드 스팟 맵 자체 계산</caption>
       <thead><tr><th class="num">순위</th><th>업체</th><th class="num">점수</th><th class="num">Δ점수</th><th class="num">Δ순위</th><th class="num">합의</th><th class="num">괴리 D</th><th>4주 추이</th><th>신호</th></tr></thead>
       <tbody>{''.join(top_rows_html)}</tbody>
     </table>"""
@@ -934,7 +918,7 @@ def render_indices_card(insights: CategoryInsights | None, sample: tuple[AuditBu
   <h3>표면 누락 편향 — 최상위권인데 특정 AI에서만 사라지는 사각지대</h3>
   {om_table}
   <p class="small muted"><strong>상위 5곳 누락 사각지대:</strong> {esc(blind_text)}</p>
-  <p class="tiny muted">괴리 지수 D = 100 × (1 − H/ln 6), H는 6개 점수 표면의 언급 비중으로 계산한 정규화 엔트로피. 분위수 = 100 × 순위 / 전체 규모. 모두 여섯눈 자체 계산이며 GenRank.com 공식 지표가 아닙니다.</p>
+  <p class="tiny muted">괴리 지수 D = 100 × (1 − H/ln 6), H는 6개 점수 표면의 언급 비중으로 계산한 정규화 엔트로피. 분위수 = 100 × 순위 / 전체 규모. 모두 블라인드 스팟 맵 자체 계산이며 GenRank.com 공식 지표가 아닙니다.</p>
 </section>"""
 
 
@@ -1151,10 +1135,10 @@ def render_home_sample(bundle: AuditBundle, verdict: VerdictResult, *, insights:
         surfaces_html = f"""
     <h3>AI 6곳 합의 구조 <span class="tiny muted">점수 표면 6곳 중 합의 {esc(surfaces.consensus_count)}/6곳 · 합계 {esc(surfaces.total_mentions)}/{esc(surfaces.total_trials)} · 4주 창 {esc(window_text)}</span></h3>
     {table_wrap(f'''<table class="data sample-surfaces">
-      <thead><tr><th>AI 서비스</th><th class="num">언급/측정</th><th class="num">비율(여섯눈 계산)</th><th>원문</th></tr></thead>
+      <thead><tr><th>AI 서비스</th><th class="num">언급/측정</th><th class="num">비율(블라인드 스팟 맵 계산)</th><th>원문</th></tr></thead>
       <tbody>{''.join(surf_rows)}</tbody>
     </table>''')}
-    <p class="tiny muted">GenRank.com은 횟수만 공개합니다 — 비율은 여섯눈 자체 계산입니다.{excluded_note}</p>"""
+    <p class="tiny muted">GenRank.com은 횟수만 공개합니다 — 비율은 블라인드 스팟 맵 자체 계산입니다.{excluded_note}</p>"""
     else:
         surfaces_html = '<p class="small muted">AI 서비스별 언급 수치를 불러오지 못했습니다.</p>'
 
@@ -1213,7 +1197,7 @@ def render_home_sample(bundle: AuditBundle, verdict: VerdictResult, *, insights:
     {watch_btn}
   </div>
   {followup_block(bundle, verdict, compact=True)}
-  <p class="small muted">판정·비율·근거 5칸은 여섯눈이 계산한 것이며 GenRank.com 공식 견해가 아닙니다. 출처: GenRank.com</p>
+  <p class="small muted">판정·비율·근거 5칸은 블라인드 스팟 맵이 계산한 것이며 GenRank.com 공식 견해가 아닙니다. 출처: GenRank.com</p>
 </section>"""
 
 
@@ -1466,7 +1450,7 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
     header = f"""
 <header class="report-header">
   <div>
-    <h1>여섯눈 · AI 추천 주장 검증서</h1>
+    <h1>블라인드 스팟 맵 · AI 추천 주장 검증서</h1>
     <div class="doc-id">발급번호 {esc(verdict.doc_id)}</div>
     <div class="passport-strip" data-seal="{esc(epoch['seal'])}">{render_seal_badge(bundle, verdict, epoch, compact=True)} <span class="tiny">{render_passport_links(bundle, verdict, epoch)}</span></div>
   </div>
@@ -1518,12 +1502,12 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
     stamp = f"""
 <section class="card" aria-live="polite">
   <div class="stamp {esc(verdict.verdict)}">
-    <div class="small" style="font-weight:700;">여섯눈 판정</div>
+    <div class="small" style="font-weight:700;">블라인드 스팟 맵 판정</div>
     <div class="verdict-label">{esc(verdict.verdict_label)}</div>
     <div class="verdict-headline">{esc(verdict.headline)}</div>
     <p class="verdict-reason">{esc(verdict.reason)}</p>
   </div>
-  <p class="small muted">리포트가 아니라 결정적 규칙 기반 판정서입니다 — 빈칸 근거는 숨기지 않고 표시하며, 업체 확인 체크리스트와 발급번호를 남깁니다. 판정은 결정적 규칙으로 계산한 여섯눈의 자체 판정이며 GenRank.com 공식 견해가 아닙니다.</p>
+  <p class="small muted">리포트가 아니라 결정적 규칙 기반 판정서입니다 — 빈칸 근거는 숨기지 않고 표시하며, 업체 확인 체크리스트와 발급번호를 남깁니다. 판정은 결정적 규칙으로 계산한 블라인드 스팟 맵의 자체 판정이며 GenRank.com 공식 견해가 아닙니다.</p>
 </section>"""
 
     # --- 근거 5칸: 숫자 상자 격자 대신 표 -------------------------------------------------
@@ -1676,7 +1660,7 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
   {table_wrap(f'<table class="data">\n    <thead><tr><th>AI 서비스</th><th class="num">언급/측정</th><th class="num">비율</th><th>원문</th></tr></thead>\n    <tbody>{"".join(surface_rows)}</tbody>\n  </table>')}
   {excluded_note}
   {weight_scale_note}
-  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 여섯눈 자체 계산입니다. AI 서비스 이름과 가중치는 응답의 표면 값을 그대로 표시합니다. 괴리 지수·누락 표면·분위수도 여섯눈 자체 계산입니다.</p>
+  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 블라인드 스팟 맵 자체 계산입니다. AI 서비스 이름과 가중치는 응답의 표면 값을 그대로 표시합니다. 괴리 지수·누락 표면·분위수도 블라인드 스팟 맵 자체 계산입니다.</p>
 </section>"""
     else:
         surfaces_block = """
@@ -1877,7 +1861,7 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
     <li>지역 지수는 전국 순위에 더하지 않는 별개 지수입니다.</li>
     <li>GenRank.com 순위는 AI 답변에서 브랜드가 언급된 정도를 나타내며 제품·서비스 품질이나 판매 순위가 아닙니다.</li>
     <li>점수(score)는 같은 카테고리·같은 주 안에서만 비교할 수 있습니다.</li>
-    <li>이 검증서의 판정과 "자체 계산" 표시는 여섯눈이 만든 것이며 GenRank.com의 공식 견해가 아닙니다.</li>
+    <li>이 검증서의 판정과 "자체 계산" 표시는 블라인드 스팟 맵이 만든 것이며 GenRank.com의 공식 견해가 아닙니다.</li>
     <li>방법론 v7.3(2026-12-27 적용 예고)의 질문 합산 방식은 API 응답에 단정할 필드가 없어, 조건 질문 판정은 질문별 결과만 사용합니다.</li>
   </ul>
 </section>"""
@@ -1960,7 +1944,7 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
       오늘 남은 API 한도·캐시 적중은 <a href="/api/health">/api/health</a>에서 볼 수 있습니다.
     </div>
   </div>
-  <p class="tiny muted">GenRank.com 순위는 AI 답변에서 브랜드가 언급된 정도를 나타내며 제품·서비스 품질이나 판매 순위가 아닙니다. 이 검증서는 여섯눈이 발급한 것이며 GenRank.com의 공식 견해가 아닙니다.</p>
+  <p class="tiny muted">GenRank.com 순위는 AI 답변에서 브랜드가 언급된 정도를 나타내며 제품·서비스 품질이나 판매 순위가 아닙니다. 이 검증서는 블라인드 스팟 맵이 발급한 것이며 GenRank.com의 공식 견해가 아닙니다.</p>
   <details>
     <summary>이 검증서의 근거 경로·발급 정보</summary>
     <pre>{esc(raw_echo)}
@@ -1975,7 +1959,7 @@ GET /categories/{esc(inp.category)}/questions?language=ko
 GET /entities/…/overview?language=ko{('&amp;region_id=' + esc(inp.region_id)) if inp.region_id else ''}
 {('GET /questions/…/results?language=ko&amp;region_id=…') if inp.need else '(조건 질문 미선택)'}
 
-원자료(순위·점수·횟수)는 GenRank.com API v2 응답 값 그대로이며, 비율·근거 5칸·판정만 여섯눈 자체 계산입니다.
+원자료(순위·점수·횟수)는 GenRank.com API v2 응답 값 그대로이며, 비율·근거 5칸·판정만 블라인드 스팟 맵 자체 계산입니다.
 공유 링크: {esc(share_url)}</pre>
   </details>
 </section>"""
@@ -2003,13 +1987,13 @@ GET /entities/…/overview?language=ko{('&amp;region_id=' + esc(inp.region_id)) 
     report_desc = (
         f"{entity_label} · {category_label}"
         + (f" · {region_name}" if region_name else "")
-        + f" · 주장: {claim_text} → 여섯눈 판정 {verdict.verdict_label}. {verdict.headline}"
+        + f" · 주장: {claim_text} → 블라인드 스팟 맵 판정 {verdict.verdict_label}. {verdict.headline}"
         f" GenRank.com 한국어 지수 측정 주 {edition}({week_start}) · 방법론 v{methodology} · 출처: GenRank.com"
     )[:300]
     report_jsonld = {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": f"여섯눈 검증서 · {entity_label} · {claim_text}",
+        "headline": f"블라인드 스팟 맵 검증서 · {entity_label} · {claim_text}",
         "description": report_desc,
         "dateModified": week_start,
         "inLanguage": "ko",
@@ -2049,7 +2033,7 @@ def render_docket(*, mode: str) -> str:
         jsonld={
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            "name": "검증 대장 — 여섯눈",
+            "name": "검증 대장 — 블라인드 스팟 맵",
             "description": DOCKET_DESCRIPTION,
             "url": f"{PUBLIC_BASE_URL}/docket",
             "inLanguage": "ko",
@@ -2074,7 +2058,7 @@ def render_about(*, mode: str) -> str:
   <h2>데이터 원칙</h2>
   <ul class="notes">
     <li>원자료(순위·점수·횟수)는 GenRank.com API v2 응답 값을 변형 없이 표시합니다.</li>
-    <li>비율·근거 5칸·최종 판정만 여섯눈이 계산하며 "자체 계산"으로 표시합니다.</li>
+    <li>비율·근거 5칸·최종 판정만 블라인드 스팟 맵이 계산하며 "자체 계산"으로 표시합니다.</li>
     <li>지역 지수는 전국 지수와 별개이며 더하지 않습니다.</li>
     <li>순위는 AI 답변에서 브랜드가 언급된 정도이며 제품·서비스 품질이나 판매 순위가 아닙니다.</li>
     <li>API 키는 서버 환경변수에만 두고, 화면·저장소·브라우저에 내보내지 않습니다. 로그인·쿠키·분석 도구를 쓰지 않습니다.</li>
@@ -2085,7 +2069,7 @@ def render_about(*, mode: str) -> str:
     <thead><tr><th>용어</th><th>뜻</th></tr></thead>
     <tbody>
       <tr><td data-label="용어">측정 주 / 에디션</td><td data-label="뜻">일요일 00:00(KST)에 시작하는 GenRank.com의 주간 판 (예: 2026-52 = 2026-12-20 에디션)</td></tr>
-      <tr><td data-label="용어">표면(AI 서비스)</td><td data-label="뜻">ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요 6곳. 응답의 surfaces/models 값을 그대로 표시</td></tr>
+      <tr><td data-label="용어">표면(AI 서비스)</td><td data-label="뜻">{esc(' · '.join(__import__('sixeyes.config', fromlist=['SURFACE_DISPLAY_NAMES']).SURFACE_DISPLAY_NAMES.values()))} 6곳. 응답의 model_id를 2026-52 정식 표면명으로 통일해 표시</td></tr>
       <tr><td data-label="용어">mentions / trials</td><td data-label="뜻">해당 AI 서비스가 받은 답변 중 브랜드를 언급한 답변 수 / 측정한 답변 수</td></tr>
       <tr><td data-label="용어">근거 5칸</td><td data-label="뜻">순위 · 꾸준함 · AI 합의 · 근거 출처 · 조건 일치</td></tr>
       <tr><td data-label="용어">판정</td><td data-label="뜻">확인됨 / 조건부 / 뒷받침되지 않음 / 확인 불가 — 결정적 규칙으로 계산</td></tr>
@@ -2093,7 +2077,7 @@ def render_about(*, mode: str) -> str:
   </table>
   <h2>한도</h2>
   <p class="small muted">개발 트랙 한도: 평일 분 30 · 일 1,000 · 월 10,000 (일요일 KST는 분 10 · 일 100, 월 10,000 유지). 상향 기한은 2027-01-19 KST까지이며 이후에는 기본 키 한도(분 10 · 일 100 · 월 1,000)로 동작합니다.</p>
-  <p class="small muted">여섯눈 내부 안전 상한: 평일 분 28회 · 일요일 분 8회. 대표 예시 3건은 기동 시 미리 계산해 둔 저장본으로 열여 한도와 무관하게 볼 수 있습니다. 내부 상한에 걸리면 "잠시 요청이 몰렸습니다" 안내와 함께 1분 뒤 다시 시도하게 합니다.</p>
+  <p class="small muted">블라인드 스팟 맵 내부 안전 상한: 평일 분 28회 · 일요일 분 8회. 대표 예시 3건은 기동 시 미리 계산해 둔 저장본으로 열여 한도와 무관하게 볼 수 있습니다. 내부 상한에 걸리면 "잠시 요청이 몰렸습니다" 안내와 함께 1분 뒤 다시 시도하게 합니다.</p>
 </section>"""
     return layout(
         "원칙·용어",
@@ -2105,7 +2089,7 @@ def render_about(*, mode: str) -> str:
         jsonld={
             "@context": "https://schema.org",
             "@type": "AboutPage",
-            "name": "원칙·용어 — 여섯눈",
+            "name": "원칙·용어 — 블라인드 스팟 맵",
             "description": ABOUT_DESCRIPTION,
             "url": f"{PUBLIC_BASE_URL}/about",
             "inLanguage": "ko",
@@ -2271,7 +2255,7 @@ def render_brand_page(
                 "</tr>"
             )
         surface_html = f"""
-    <p class="small muted">합의 {esc(surfaces.consensus_count)}/6곳 · 합계 {esc(surfaces.total_mentions)}/{esc(surfaces.total_trials)} · 비율은 여섯눈 자체 계산</p>
+    <p class="small muted">합의 {esc(surfaces.consensus_count)}/6곳 · 합계 {esc(surfaces.total_mentions)}/{esc(surfaces.total_trials)} · 비율은 블라인드 스팟 맵 자체 계산</p>
     {table_wrap(f'''<table class="data">
       <thead><tr><th>AI 서비스</th><th class="num">언급/측정</th><th class="num">비율</th><th>원문</th></tr></thead>
       <tbody>{''.join(surface_rows)}</tbody>
@@ -2353,7 +2337,7 @@ def render_brand_page(
 <section class="card">
   <h2>AI 서비스 6곳 언급/측정</h2>
   {surface_html}
-  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 여섯눈 자체 계산입니다.</p>
+  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 블라인드 스팟 맵 자체 계산입니다.</p>
 </section>
 <section class="card">
   <h2>상위 질문</h2>
@@ -2363,7 +2347,7 @@ def render_brand_page(
 {co_html}
 <section class="card">
   <p class="small"><strong><a href="{GENRANK_URL}" target="_blank" rel="noopener">출처: GenRank.com</a></strong> · 측정 주 {esc(edition)} ({esc(week_start)}) · 방법론 v{esc(methodology)} · 조회 {esc(fmt_kst(bundle.meta.fetched_at))}</p>
-  <p class="tiny muted">이 페이지는 여섯눈이 GenRank.com API v2 응답을 정리한 것이며 GenRank.com의 공식 견해가 아닙니다.</p>
+  <p class="tiny muted">이 페이지는 블라인드 스팟 맵이 GenRank.com API v2 응답을 정리한 것이며 GenRank.com의 공식 견해가 아닙니다.</p>
 </section>"""
     brand_desc = (
         f"{entity_label}({category_name})의 GenRank.com 한국어 지수 측정 주 {edition} 전국 순위·점수, 4주 추이, "
@@ -2437,7 +2421,7 @@ def render_error(
 
 # --- v5: 공개 재검증 패스포트 페이지 ---------------------------------------
 PASSPORT_DESCRIPTION = (
-    "여섯눈 AI 추천 주장 검증서의 위변조 탐지 공개 검증 패스포트 — 발급번호·에디션·입력·판정·근거 5칸·"
+    "블라인드 스팟 맵 AI 추천 주장 검증서의 위변조 탐지 공개 검증 패스포트 — 발급번호·에디션·입력·판정·근거 5칸·"
     "AI 6표면 수치를 SHA-256 해시로 봉인하고, 같은 주·같은 입력이면 다시 계산해 같은 해시가 나오는지 검증합니다. "
     f"측정 주 {LATEST_EDITION} · 출처: GenRank.com."
 )
@@ -2509,7 +2493,7 @@ def render_passport_page(
   </div>
   <p id="passport-verify-result" class="small" hidden aria-live="polite"></p>
   <p class="tiny muted">브라우저 계산은 Web Crypto(<code>crypto.subtle.digest('SHA-256')</code>)로 이 페이지 안에서만 하고, 어느 서버로도 보내지 않습니다. 서버 계산: <code>sha256(정규 JSON UTF-8)</code>.</p>
-  <p class="tiny muted">봉인 대상: 에디션·방법론·입력·판정·근거 5칸 상태/값·AI 6표면 언급/측정·순위. 제외: 조회 시각. 판정·비율·봉인은 여섯눈 자체 계산이며 GenRank.com 공식 견해가 아닙니다.</p>
+  <p class="tiny muted">봉인 대상: 에디션·방법론·입력·판정·근거 5칸 상태/값·AI 6표면 언급/측정·순위. 제외: 조회 시각. 판정·비율·봉인은 블라인드 스팟 맵 자체 계산이며 GenRank.com 공식 견해가 아닙니다.</p>
 </section>"""
     return layout(
         f"공개 검증 패스포트 · {entity_label}",
@@ -2521,7 +2505,7 @@ def render_passport_page(
         jsonld={
             "@context": "https://schema.org",
             "@type": "Article",
-            "headline": f"여섯눈 공개 검증 패스포트 · {entity_label}",
+            "headline": f"블라인드 스팟 맵 공개 검증 패스포트 · {entity_label}",
             "description": PASSPORT_DESCRIPTION,
             "dateModified": bundle.meta.week_start,
             "inLanguage": "ko",
@@ -2533,7 +2517,7 @@ def render_passport_page(
 
 # --- v5: 비교 보드 페이지 ----------------------------------------------------
 BOARD_DESCRIPTION = (
-    "여섯눈 비교 보드 — 같은 업종에서 '1위'를 주장하는 업체들의 AI 6표면 합의 구조를 육각 레이더와 "
+    "블라인드 스팟 맵 비교 보드 — 같은 업종에서 '1위'를 주장하는 업체들의 AI 6표면 합의 구조를 육각 레이더와 "
     "Head-to-Head Diff 표로 맞대결하고, 주간 합의 균열 신호(점수·순위 드리프트), 합의 괴리 지수, "
     f"표면 누락 편향, 카테고리 분위수를 실측 2026-52 데이터에서 계산합니다. 출처: GenRank.com."
 )
@@ -2557,7 +2541,7 @@ def render_board_page(insights: CategoryInsights | None, sample: tuple[AuditBund
 {render_indices_card(insights, sample, compact=False)}
 {render_passport_card(sample[0], sample[1], epoch, compact=True) if (sample is not None and epoch is not None) else ''}
 {render_resilience_strip()}
-<p class="small muted">출처: GenRank.com · 측정 주 {esc(LATEST_EDITION)} 기준 · 여섯눈 자체 계산이며 GenRank.com 공식 견해가 아닙니다.</p>
+<p class="small muted">출처: GenRank.com · 측정 주 {esc(LATEST_EDITION)} 기준 · 블라인드 스팟 맵 자체 계산이며 GenRank.com 공식 견해가 아닙니다.</p>
 """
     return layout(
         "비교 보드 — 맞대결 Diff · 합의 균열 레이더",
@@ -2569,7 +2553,7 @@ def render_board_page(insights: CategoryInsights | None, sample: tuple[AuditBund
         jsonld={
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            "name": "여섯눈 비교 보드",
+            "name": "블라인드 스팟 맵 비교 보드",
             "description": BOARD_DESCRIPTION,
             "url": f"{PUBLIC_BASE_URL}/board",
             "inLanguage": "ko",
@@ -2580,7 +2564,7 @@ def render_board_page(insights: CategoryInsights | None, sample: tuple[AuditBund
 
 # --- v5: 상태별 폴백 데모 페이지 ---------------------------------------------
 RESILIENCE_DESCRIPTION = (
-    "여섯눈 상태별 폴백 UI — 검색 결과 없음(빈 상태 + 예시 바로가기), 콜드 스타트 지연 안내(스켈레톤·상태 배지), "
+    "블라인드 스팟 맵 상태별 폴백 UI — 검색 결과 없음(빈 상태 + 예시 바로가기), 콜드 스타트 지연 안내(스켈레톤·상태 배지), "
     "API 429 분당/일일 한도 분리, 5xx 재시도 카드 + 마지막 정상 스냅샷, 실패 번들(entity=None) 캐시 방지를 실제 컴포넌트로 보여 줍니다."
 )
 
@@ -2652,7 +2636,7 @@ def render_resilience_page(*, mode: str) -> str:
         jsonld={
             "@context": "https://schema.org",
             "@type": "WebPage",
-            "name": "여섯눈 상태별 폴백 UI",
+            "name": "블라인드 스팟 맵 상태별 폴백 UI",
             "description": RESILIENCE_DESCRIPTION,
             "url": f"{PUBLIC_BASE_URL}/resilience",
             "inLanguage": "ko",

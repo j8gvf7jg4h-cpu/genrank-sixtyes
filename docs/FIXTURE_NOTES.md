@@ -14,7 +14,7 @@
 | `questions_services-home-electrical.json` | active 8 / retired 5 (총 13), 국내 질문 `gate: null`, 공장 질문 점수 14, 출장 수리 질문 점수 56 |
 | `regions.json` | 포항시 `id 44972680-30c1-4b92-9561-a584159d8a69`, `slug pohang`, `name_ko "포항시"`, 별칭 `"포항"`, leaves에 `services-home-electrical` |
 | `overview_hanra-electric_pohang.json` | 순위 1위/53곳 · 점수 `62.8999` · 최상위 `models[]` 없음(실서버 모양) · `questions[0].models[]` 6점수 표면 각 3/4(합계 18/24) + 은퇴 2표면 각 1/1(`score_summary` 20/26) · `regions[0]`에 `total`·`consensus_entities` 없음(지역 질문 gate: `entities 53`, `models_agreeing 8`) · `entity.region.name_ko "포항시"` · `entity.site: null` |
-| `question_results_services-home-electrical--pohang.json` | `cells_4w.cells` **평탄 배열**(4개 업체 × 8표면, 각 행 `entity_id`; 한라전기 점수 6표면 각 trials 4·mentions 3, 은퇴 2표면 각 trials 1·mentions 1), 지역 `models[].weight`가 전국과 다름(네이버 AI 브리핑 0.33), 모든 `collection: "api"`, `blog.naver.com` type `portal` |
+| `question_results_services-home-electrical--pohang.json` | `cells_4w.cells` **평탄 배열**(4개 업체 × 8표면, 각 행 `entity_id`; 한라전기 점수 6표면 각 trials 4·mentions 3, 은퇴 2표면 각 trials 1·mentions 1), 지역 `models[].weight`가 전국과 다름(Naver AI Briefing 0.33), 모든 `collection: "api"`, `blog.naver.com` type `portal` |
 | `question_results_home-electrical-best-commercial-electrical-2.json` | 실서버 active 공장 질문 `home-electrical-best-commercial-electrical-2` · 평탄 `cells_4w`(3개 업체 × 8표면; 우일이엔씨 4주 셀 `7/24` · 합의 4 / 6곳 · 은퇴 2곳 `(0/2)`) · 응답 엔티티 순위 2·3·4(답변 내 언급 순서, 최소 2위) — 상위 1 우일이엔씨 · 2 하은전기공사 · 3 기린전기 |
 | `question_results_electrical-callout-repair-cheap.json` | 상위 1 숨고 · 2 당근 · 3 전기삼촌 |
 | `rankings_software-industry.json` · `overview_ecount-erp.json` | 이카운트 ERP 10위 · 점수 `98.5691` · total 859 · 질문 23개 |
@@ -55,6 +55,15 @@ fixture를 바꾸면 위 테스트와 `docs/VERIFICATION.md`의 수치를 함께
 ## 5. v5 교차 통계는 새 fixture 없이 기존 실측 fixture에서만 계산
 
 - 새 fixture 파일은 추가하지 않았습니다. `matrix_services-home-electrical.json`(상위 10행 + 핀 행), `rankings_services-home-electrical.json`(15행·`total: 188`), `history_services-home-electrical.json`(4주, 상위 10곳), `overview_hanra-electric_pohang.json`·`overview_wool-enc.json`·`overview_soomgo.json`만으로 계산합니다.
-- 계산값(2026-52): 평균 괴리 D `15.2`, 숨고 `5.8`·우일이엔씨 `21.1`·한라전기 전국 `61.3`/포항 `0.0`, 구글 AI 개요 누락 `6/10`(합계 `7/320`), 균열 지수 `20.0`(경보 2·주의 1·확산 2·안정 5), 당근 `+33.1%`(8→5)·에디슨이앤씨 `+34.6%`(10→8)·KESCO `−21.4%`(7→9)·전기삼촌 순위 5→7·하은전기공사 `−8.9%`(9→10).
-- **실측값 vs 예시값 구분**: 점수·순위·언급 수·4주 이력은 2026-52 실측 요약값입니다. 괴리 지수·누락 편향·분위수·균열 신호·봉인은 여섯눈이 그 값에서 계산한 값입니다. fixture에 없는 값(전국 분위수, 주별 표면별 수치)은 만들지 않고 `N/A`/`unknown`으로 둡니다.
+- 계산값(2026-52): 평균 괴리 D `15.2`, 숨고 `5.8`·우일이엔씨 `21.1`·한라전기 전국 `61.3`/포항 `0.0`, Google AI Overviews 누락 `6/10`(합계 `7/320`), 균열 지수 `20.0`(경보 2·주의 1·확산 2·안정 5), 당근 `+33.1%`(8→5)·에디슨이앤씨 `+34.6%`(10→8)·KESCO `−21.4%`(7→9)·전기삼촌 순위 5→7·하은전기공사 `−8.9%`(9→10).
+- **실측값 vs 예시값 구분**: 점수·순위·언급 수·4주 이력은 2026-52 실측 요약값입니다. 괴리 지수·누락 편향·분위수·균열 신호·봉인은 블라인드 스팟 맵이 그 값에서 계산한 값입니다. fixture에 없는 값(전국 분위수, 주별 표면별 수치)은 만들지 않고 `N/A`/`unknown`으로 둡니다.
 - 갱신 시: fixture를 새 주 실측으로 바꾸면 `tests/test_v5_patch.py::test_실측_fixture에서_교차통계가_정확히_계산된다`의 기대값과 README·VERIFICATION의 수치를 함께 갱신합니다.
+
+
+## 6. v6 지역 fixture (2026-52 · 17 시·도 + 포항시)
+
+- `regions.json`을 18개 지역(17 시·도 + 포항시)으로 확장했고, 16개 시·도에 지역 질문(`questions_services-home-electrical--{slug}.json`)과 질문 결과(`question_results_services-home-electrical--{slug}.json`)를 추가했습니다. 포항시(`--pohang`)는 기존 fixture 그대로입니다.
+- 모든 표면명은 2026-52 live 표면명 6종(`GPT-6 Luna` · `Naver AI Briefing` · `Claude Haiku 5.5` · `Gemini 3.5 Flash-Lite` · `Google AI Overviews` · `Naver AI Tab`)으로 통일했습니다(`models.json`, `matrix_*.json`, `question_results_*.json`).
+- 지역 셀은 4주 창 `cells_4w`(trials=4, 6점수 표면 + 은퇴 2표면 1 trial)이며, 표면별로 다른 업체를 1순위로 꼽도록 회전시켜 **사각지대 지수 0.0(포항시)~55.6(제주도)** 분포를 만듭니다. 값은 전부 렌더 시점에 `blindspot.build_region_spot()`이 계산하며 렌더러·문서에는 수치를 하드코딩하지 않습니다.
+- `region_coords.json`은 참고용 좌표표(행정안전부 공개 행정구역 중심좌표 기반)입니다. 런타임 좌표는 `blindspot.PROVINCE_COORDS`/`SIGUNGU_COORDS` 상수를 씁니다.
+- 지역 fixture는 "예시 데이터 모드" 배지가 붙는 fixture 전용이며, live 서버는 `/regions`의 `leaves[].published`에 해당 업종이 있는 지역만 지역 질문을 조회해 같은 지표를 계산합니다.
