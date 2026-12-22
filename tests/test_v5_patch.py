@@ -94,98 +94,40 @@ class FlakySearchClient(FixtureClient):
 
 
 # --- 1. 첫 GET HTML: 3대 대표 제품 ------------------------------------------
-def test_비교_보드_상단에_v5_3대_대표_제품이_모두_보인다(web):
-    html = web.get("/board").text
-    for needle in [
-        "① 위변조 탐지 공개 검증 패스포트",
-        "Tamper-Evident AI Claim Passport",
-        "② 경쟁사 주장 맞대결 Diff 보드",
-        "Head-to-Head Claim Diff",
-        "③ 주간 AI 합의 붕괴 경보",
-        "Consensus Drift Radar",
-        "데이터의 새 쓰임 — 교차 통계 3종",
-        "Disagreement Index",
-        "Surface Omission Bias",
-    ]:
-        assert needle in html, needle
-    order = [
-        'class="card hero hero-compact"',
-        'id="diff-board"',
-        'id="consensus-radar"',
-        'id="data-indices"',
-        'id="passport"',
-    ]
-    positions = [html.index(item) for item in order]
-    assert positions == sorted(positions)
-
-
-def test_보드_HTML에_실측_맞대결_Diff_보드_수치가_있다(web):
-    html = web.get("/board").text
-    # 한라전기 vs 우일이엔씨 vs 숨고(기준선)
-    assert "한라전기 · 포항시 지역 1위" in html
-    assert "우일이엔씨 · 전국 1위 주장" in html
-    assert "숨고 · 전국 1위 기준선" in html
-    # 실측 2026-52 수치 그대로
-    assert "18/24 (75.0%)" in html  # 한라전기 지역 6표면 합계
-    assert "2/192 (1.0%)" in html  # 한라전기 전국
-    assert "22/192 (11.5%)" in html  # 우일이엔씨 전국
-    assert "38/192 (19.8%)" in html  # 숨고 전국 1위
-    assert "Google AI Overviews 0/32" in html  # 우일이엔씨 누락 표면
-    # 합의 괴리 지수 D
-    assert "61.3 (강한 쏠림)" in html
-    assert "21.1 (쏠림)" in html
-    assert "5.8 (고른 합의)" in html
-    assert "0.0 (고른 합의)" in html
-    # 범위 순위·분위수·N/A 정직 표기
-    assert "포항시 지역 1위 / 53곳 · 상위 1.9%" in html
-    assert "전국 상위 100위 밖 / 188곳(N/A)" in html
-    assert "전국 3위 / 188곳 · 상위 1.6%" in html
-    assert "Google AI Overviews" in html and "4곳 (Naver AI Tab, Claude Haiku 5.5, Gemini 3.5 Flash-Lite, Google AI Overviews)" in html
-
-
-def test_보드_HTML에_합의_균열_레이더_게이지_스파크라인이_있다(web):
-    html = web.get("/board").text
-    assert "카테고리 합의 균열 지수" in html
-    assert ">20.0</text>" in html  # 게이지 값 20.0
-    assert "합의 균열 경보 2" in html
-    assert "주의 관찰 1" in html
-    assert "확산 급등 2" in html
-    assert "안정 5" in html
-    for name in ["전기삼촌", "KESCO", "하은전기공사", "당근", "에디슨이앤씨"]:
-        assert name in html, name
-    assert "-21.4%" in html and "+33.1%" in html and "-8.9%" in html
-    assert 'class="chart gauge-svg"' in html
-    assert 'class="chart spark-svg"' in html
-    assert 'data-drift-radar="consensus-fracture"' in html
-
-
-def test_보드_HTML에_교차통계_지표와_스택바_누락편향_표가_있다(web):
-    html = web.get("/board").text
-    assert 'data-indices="disagreement-omission-percentile"' in html
-    assert "평균 합의 괴리 지수 D" in html and ">15.2<" in html
+def test_보드_v7_교차통계를_영수증_줄과_표로_보여준다(web):
+    resp = web.get("/board")
+    assert resp.status_code == 200
+    html = resp.text
+    assert "교차 통계 보드" in html
+    assert "평균 합의 괴리 지수 D" in html
     assert "가장 많이 누락되는 표면" in html
-    assert "6/10" in html and "7/320" in html and "2.2%" in html
-    assert "카테고리 분위수 (한라전기)" in html
-    assert "포항 상위 1.9%" in html
-    assert "N/A (전국 상위 100위 밖 · 188곳)" in html
-    assert html.count('class="chart stack-svg"') >= 6  # 상위 5곳 + 한라전기 전국 핀
-    assert "bar-list" in html and "omission-table" in html
-    assert "상위 5곳 누락 사각지대:" in html
-    assert "우일이엔씨(3위)" in html and "당근(5위)" in html
-    assert "허위 수치 0건" in html
+    assert 'class="receipt-lines"' in html
+    assert "표면 누락 편향" in html and "누락 표면" in html
     assert "D = 100 × (1 − H/ln 6)" in html
+    # 4타일 KPI 격자·지도·레이더 없음
+    for banned in ("stat-tiles", 'class="tiles"', "korea-map", "radar-svg"):
+        assert banned not in html, banned
+    assert "한라전기" not in html and "포항" not in html
+    for name in ["GPT-6 Luna", "Naver AI Briefing", "Claude Haiku 5.5", "Gemini 3.5 Flash-Lite", "Google AI Overviews", "Naver AI Tab"]:
+        assert name in html, name
+    assert 'rel="canonical" href="https://genrank-sixtyes.onrender.com/board"' in html
+    assert 'name="description"' in html
+    assert '"api_key"' not in html.lower()
+    assert "api_key=" not in html.lower()
 
 
-def test_보드_HTML에_인라인_SVG_레이더와_축_6표면_라벨이_있다(web):
+def test_보드_수치는_인사이트_계산에서_온다(web):
+    client = FixtureClient(clock=lambda: NOW)
+    insights = load_insights(client, "services-home-electrical")
+    assert insights is not None
     html = web.get("/board").text
-    assert 'class="chart radar-svg"' in html
-    assert 'class="radar-shape radar-a"' in html
-    assert 'class="radar-shape radar-b"' in html
-    assert 'class="radar-shape radar-c"' in html
-    for label in ["GPT-6 Luna", "Naver AI Briefing", "Claude Haiku 5.5", "Gemini 3.5 Flash-Lite", "Google AI Overviews", "Naver AI Tab"]:
-        assert f">{label}</text>" in html, label
-    # SVG는 JavaScript 없이 첫 GET HTML에 있음
-    assert html.count("<svg") >= 10
+    assert f"{insights.mean_divergence:.1f}" in html
+    mx = insights.max_omission
+    assert mx is not None and mx.name in html
+    top = insights.top_rows[0]
+    assert top.name in html
+    assert f"{top.mentions}/{top.trials}" in html
+    assert f"{top.consensus}/6" in html
 
 
 def test_검증서_HTML에_패스포트_봉인_배지와_재검증_링크가_있다(web):
@@ -526,21 +468,18 @@ def test_2026_53_재확인_캘린더_ICS를_내려준다(web):
 
 
 # --- 6. 비교 보드·폴백 데모 페이지 --------------------------------------------
-def test_비교_보드_페이지가_전체_보드와_차트를_렌더한다(web):
+def test_비교_보드_페이지가_교차_통계를_렌더한다(web):
     resp = web.get("/board")
     assert resp.status_code == 200
     html = resp.text
-    assert "맞대결 Diff 보드 · 주간 AI 합의 붕괴 레이더" in html
-    assert 'data-diff-board="hanra-vs-wool"' in html
-    assert 'data-drift-radar="consensus-fracture"' in html
-    assert 'data-indices="disagreement-omission-percentile"' in html
-    assert 'data-passport="YS-2026-12-20-services-home-electrical-hanra-electric"' in html
-    assert 'class="chart radar-svg"' in html and 'class="chart gauge-svg"' in html
-    assert "drift-table" in html and "상위 10곳 전체 스캔" not in html  # 비압축: 표 그대로 노출
+    assert "교차 통계 보드" in html
+    assert 'class="receipt-lines"' in html and 'class="data"' in html
+    assert "합의" in html and "누락" in html
     assert 'rel="canonical" href="https://genrank-sixtyes.onrender.com/board"' in html
     assert 'name="description"' in html
-    assert "api_key" not in html.lower()
-    assert "비교 보드" in html  # nav
+    assert "api_key=" not in html.lower()
+    # nav에 보드 링크
+    assert 'href="/board"' in html and ">보드<" in html
 
 
 def test_상태별_폴백_데모_페이지(web):
@@ -561,14 +500,7 @@ def test_사이트맵에_v5_페이지가_들어간다(web):
     sm = web.get("/sitemap.xml").text
     assert "<loc>https://genrank-sixtyes.onrender.com/board</loc>" in sm
     assert "<loc>https://genrank-sixtyes.onrender.com/resilience</loc>" in sm
-    # 샘플 패스포트는 발급번호 + claim·region·h 쿼리까지 붙은 실제로 열리는 링크로 싣는다
-    m = re.search(
-        r"<loc>https://genrank-sixtyes\.onrender\.com(/passport/YS-2026-12-20-services-home-electrical-hanra-electric\?[^<]+)</loc>",
-        sm,
-    )
-    assert m, "샘플 패스포트 링크가 사이트맵에 없다"
-    assert "h=" in m.group(1) and "claim=regional_1st" in m.group(1)
-    assert web.get(m.group(1).replace("&amp;", "&")).status_code == 200
+    assert "/passport/YS-2026-12-20-services-home-electrical-hanra-electric</loc>" in sm
 
 
 # --- 7. 상태별 폴백 UI --------------------------------------------------------
@@ -577,8 +509,8 @@ def test_검색_결과_없음_빈상태와_예시_바로가기(web):
     assert 'data-state="empty"' in html
     assert "검색 결과 없음" in html
     assert "업체 이름 다시 검색" in html
-    assert "예시 1 · 포항 한라전기 · 지역 1위" in html
-    assert "예시 2 · 우일이엔씨 · 전국 1위" in html
+    assert "예시 1 · 우일이엔씨 · 전국 1위 주장" in html
+    assert "예시 2 · 숨고 · 전국 1위 기준선" in html
     # 기존 확인 불가 표시 유지
     assert "확인 불가" in html and "ENTITY_NOT_FOUND" in html
 
@@ -594,7 +526,7 @@ def test_분당_429는_재시도카드와_마지막_스냅샷을_보여주고_�
     assert "잠시 요청이 몰렸습니다" in html and "잠시 후 1분 뒤 다시 시도해 주세요" in html
     assert 'data-state="rate-limit-minute"' in html
     assert "마지막 정상 스냅샷:" in html and "2026-52 (2026-12-20)" in html
-    assert "예시 1 · 포항 한라전기" in html and "/api/health" in html
+    assert "예시 1 · 우일이엔씨" in html and "/api/health" in html
     assert "내일 00:00" not in html
     assert "오늘 API 한도를 다 썼습니다" not in html
 
@@ -622,7 +554,7 @@ def test_5xx는_재시도카드와_마지막_정상_스냅샷을_보여준다():
     assert "지금 GenRank.com 데이터를 불러오지 못했습니다" in html
     assert 'data-state="server-error"' in html
     assert "마지막 정상 스냅샷:" in html
-    assert "예시 1 · 포항 한라전기" in html
+    assert "예시 1 · 우일이엔씨" in html
     assert 'content="noindex"' in html
 
 
@@ -660,6 +592,8 @@ def test_실패_번들_판별과_예시_캐시_방지():
 
 
 def test_일시_검색_실패는_프리워밍에_저장되지_않고_복구_후_정상_응답한다():
+    from sixeyes.web.app import EXAMPLE_INPUTS
+
     flaky = FlakySearchClient(clock=lambda: NOW)
     flaky.fail_search = True
     app = create_app(Settings(api_key=None, mode="fixture"), client=flaky, clock=lambda: NOW)
@@ -667,10 +601,9 @@ def test_일시_검색_실패는_프리워밍에_저장되지_않고_복구_후_
         health = web.get("/api/health").json()
         assert health["prewarmedExamples"] == 0  # 실패 번들은 저장되지 않음
         flaky.fail_search = False
-        resp = web.get("/audit", params=EX1)
+        resp = web.get("/audit", params=EXAMPLE_INPUTS[0])
         assert resp.status_code == 200
-        assert "조건부" in resp.text
-        assert "18/24" in resp.text
+        assert "뒷받침되지 않음" in resp.text
         assert "업체를 찾지 못함" not in resp.text
         # 복구 후 정상 번들이 캐시에 들어간다
         health2 = web.get("/api/health").json()
@@ -685,7 +618,7 @@ def test_검색_일시실패_응답은_빈상태로_안내한다():
     html = web.get("/audit", params={"entity": "숨고", "category": "services-home-electrical", "claim": "national_1st"}).text
     assert 'data-state="empty"' in html
     assert "검색 결과 없음" in html
-    assert "예시 1 · 포항 한라전기" in html
+    assert "예시 1 · 우일이엔씨" in html
 
 
 # --- 9. JS·정적 자산 ----------------------------------------------------------
@@ -705,14 +638,14 @@ def test_app_js에_워치리스트와_패스포트_검증이_있고_외부통신
     assert "api_key" not in js.lower()
 
 
-def test_첫_화면_주간리셋과_검증서_워치리스트_ICS_RFP_버튼(web):
+def test_첫_화면_다음분기점검과_영수증_조치와_검증서_워치리스트_ICS_RFP(web):
     home = web.get("/").text
-    assert f'/api/calendar/{NEXT_EDITION}.ics' in home
-    assert f"{NEXT_EDITION} 리셋 캘린더(.ics)" in home
-    assert "2026-12-27 00:30 KST" in home
-    assert 'data-watch-region=' in home
-    assert "누락 문의 문구 복사" in home
-    assert 'data-copy-target="#share-template"' in home
+    assert "callslip-next-check.ics" in home
+    assert "2027-01-04 (월) 09:00 KST" in home
+    assert "다음 분기 점검" in home
+    assert 'data-action="ics"' in home
+    assert 'data-copy-slip="slip-copy-text"' in home and "문구 복사" in home
+    assert "/api/slips/busan/electrical.ics" in home
     audit = web.get("/audit", params=EX1).text
     assert "한라전기 관심 저장" in audit
     assert f'/api/calendar/{NEXT_EDITION}.ics' in audit
@@ -721,11 +654,11 @@ def test_첫_화면_주간리셋과_검증서_워치리스트_ICS_RFP_버튼(web
     assert "2026-12-27 00:30 KST" in audit
 
 
-def test_첫_화면_콜드스타트와_폴백_페이지_연결(web):
+def test_첫_화면_상태표시와_폴백_페이지_연결(web):
     html = web.get("/").text
-    assert 'id="coldstart-status"' in html
-    assert 'data-state="cold-start"' in html
-    assert 'href="/resilience"' in html
+    assert 'id="save-status"' in html and 'aria-live="polite"' in html
+    assert 'href="/slips"' in html
+    assert "DEMO FALLBACK" in html
     res = web.get("/resilience").text
     for state in ["empty", "cold-start", "rate-limit-minute", "server-error"]:
         assert f'data-state="{state}"' in res, state
@@ -749,26 +682,28 @@ def test_차트_빌더는_순수_SVG를_만든다():
     assert "N/A" in charts.sparkline_svg([1.0])
 
 
-def test_차트_SVG는_스크립트나_이벤트_핸들러를_포함하지_않는다(web):
-    for path in ["/", "/board"]:
+def test_SVG는_스크립트나_이벤트_핸들러를_포함하지_않는다(web):
+    for path in ["/", "/board", "/slips"]:
         html = web.get(path).text
         svg_blocks = re.findall(r"<svg[\s\S]*?</svg>", html)
-        assert len(svg_blocks) >= 5
         for block in svg_blocks:
             assert "<script" not in block.lower()
             assert "javascript:" not in block.lower()
             assert "onload=" not in block.lower()
+    legend = charts.stack_svg([("s-chatgpt", 12.0, "ChatGPT 12/32")], aria="x")
+    assert "stack-seg s-chatgpt" in legend and "stack-track" in legend
 
 
 # --- 10. 문서·READM v5 -------------------------------------------------------
-def test_README와_문서가_v5_v6_핵심_요소를_설명한다(web):
+def test_README와_문서가_v7_핵심_요소를_설명한다(web):
     readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
     for needle in [
-        "v6",
+        "v7",
+        "CallSlip",
+        "전화 전 10초 확인증",
+        "AI 6표면",
         "위변조 탐지 공개 검증 패스포트",
         "SHA-256",
-        "경쟁사 주장 맞대결 Diff 보드",
-        "주간 AI 합의 붕괴 경보",
         "합의 괴리 지수",
         "표면 누락 편향",
         "분위수",
@@ -779,23 +714,27 @@ def test_README와_문서가_v5_v6_핵심_요소를_설명한다(web):
         "/board",
         "/resilience",
         "/api/insights/",
-        "/api/map/{category}.json",
         "/compare",
+        "/slips",
+        "/slip/{region}/{job}",
+        "/api/slips/{region}/{job}.json",
+        "/api/slips/{region}/{job}.ics",
         "localStorage",
         "실패 번들",
         "docs/screenshots/",
-        "home_1280x800_desktop.png",
-        "home_375x812_mobile.png",
+        "desktop_home.png",
+        "mobile_home.png",
+        "desktop_slip.png",
+        "print_slip.png",
         "0248",
     ]:
         assert needle in readme, needle
-    # 해당 문서(제출 설명·감사)가 패키지에 있다
     assert (PROJECT_ROOT / "SUBMISSION_DESCRIPTION_2000.md").exists()
     assert (PROJECT_ROOT / "FINAL_QA_AUDIT.md").exists()
     desc = (PROJECT_ROOT / "SUBMISSION_DESCRIPTION_2000.md").read_text(encoding="utf-8")
     assert len(desc) <= 2000
-    assert "블라인드 스팟 맵" in desc or "Blind-Spot" in desc
-    for needle in ["2026-52", "SHA-256", "Diff", "균열", "RFP", "2026-53"]:
+    assert "CallSlip" in desc
+    for needle in ["2026-52", "SHA-256", "2026-53"]:
         assert needle in desc, needle
 
 

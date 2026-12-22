@@ -121,3 +121,16 @@ sixeyes/web/render_v6.py       render_home_v6 · render_region_panel · render_b
 - **실행 4버튼**: 네이버 지도(`map.naver.com/p/search/{q}`) · 카카오맵(`map.kakao.com/?q={q}`) · 1초 비교(`/compare?category=…&a=…&b=…`) · 문의 문구·공유 카드 복사(`data-copy-target` → clipboard API/execCommand) — 모두 SSR 텍스트로도 존재.
 - **새 라우트**: `/compare`(2업체 6표면 비교 SSR), `/api/map/{category}.json`(spots_payload). 사이트맵에 `/compare`와 `/?category=…&region=…` 추가.
 - **표면명**: `config.SURFACE_DISPLAY_NAMES`(2026-52 정식 6종) + `canonical_surface_name()`을 `surface.py`·`metrics.py`·`charts.py`·`blindspot.py`에서 공통 적용.
+
+
+---
+
+## v7 CallSlip (전화 전 10초 확인증) 구조 — 2026-12-23 추가
+
+- `sixeyes/insight/callslip.py`: CallSlip 데이터 계층. `SLIP_REGIONS`(부산·대구·대전·광주 4대 광역시) · `SLIP_JOBS`(전기공사/수리·에어컨·냉난방·보일러·배관·설비/기타 → 업종 key) · `load_regions_metros(client, dynamic)` · `load_call_slip_spot(client, region, job)`(지역 1곳 × 항목 1개를 `/questions` + `/results` 두 번으로 계산) · `build_call_slip()` → `CallSlip` · `consensus_stamp()` · `meter_line()` · `build_call_questions()` · `slip_ics()` · `next_quarter_check()` · `slip_payload()`.
+- `sixeyes/web/render_callslip.py`: 감열지 영수증 렌더러. `layout()`(title·meta·canonical·OG·JSON-LD) · `render_home()` · `render_slip_detail()` · `render_slips_page()` · `render_receipt()` · `render_board_page_v7()` · `render_error_page()` · `_empty_receipt()`.
+- `sixeyes/web/static/callslip.css` · `callslip.js`: 영수증 디자인(@media print A4 1장) · localStorage 이력(`callslip.history.v1`) · `/api/slips/{region}/{job}.json` 재확인(Re-check) · 문구 복사 · 인쇄.
+- `sixeyes/web/static/receipt_skin.css`: 기존 라우트(`/audit`·`/compare`·`/passport`·`/b`·`/q`·`/c`·`/about`·`/docket`·`/resilience`)를 같은 종이·잉크 톤으로 덮는 스킨.
+- `app/main.py`: `uvicorn app.main:app --port 8000` 진입점(`sixeyes.web.app.create_app()`).
+- 데이터 흐름: `/regions` → 4대 광역시 선택기(동적 확장 옵션) → 선택 (지역, 항목) → `/categories/{key}/questions?region_id=` → `/questions/{slug}/results?region_id=` → `build_region_spot()`(6표면 `cells_4w`) → `build_call_slip()`(합의 수·도장·3질문) → 영수증 SSR. 실패·키 미설정은 `FixtureClient` DEMO FALLBACK 스냅샷 + `DEMO FALLBACK · …` 배지.
+- v6의 `render_v6.py`(홈·배틀)·`charts.korea_map_svg`는 v7 홈에서 쓰지 않는다. `/compare`는 기존 `render_v6.render_compare_page`를 스킨과 함께 보존한다.

@@ -1,15 +1,15 @@
-"""AI 블라인드 스팟 맵 FastAPI 앱 (v6 피벗).
+"""CallSlip (전화 전 10초 확인증) FastAPI 앱 (v7 피벗).
 
-- `/` 접수 화면, `/audit` 검증서(서버 렌더링), `/docket` 대장, `/about` 원칙,
-  `/c/{category}` 업종 페이지, `/q/{slug}` 질문 페이지, `/b/{category}/{entity}` 업체 페이지,
-  `/sitemap.xml`, `/robots.txt`, `/og.png`, `/api/health` 운영 상태 JSON
+- `/` CallSlip 첫 화면(SSR 영수증 1장 + 통화 기록/재확인 패드), `/slips` 내 통화 이력 패드,
+  `/slip/{region}/{job}` 영수증 전용 페이지, `/api/slips/{region}/{job}.json|.ics`
+- 기존 라우트 보존(영수증 톤 스킨): `/audit` 검증서, `/board`, `/compare`, `/passport/{doc_id}`,
+  `/resilience`, `/docket`, `/about`, `/c/{category}`, `/q/{slug}`, `/b/{category}/{entity}`,
+  `/api/health`, `/api/insights/{category}.json`, `/api/export/rfp`, `/api/calendar/{edition}.ics`,
+  `/sitemap.xml`, `/robots.txt`, `/og.png`
 - GenRank 호출은 `sixeyes.genrank.client.GenRankClient` 한 곳에서만 나간다.
 - API 키는 환경변수 `GENRANK_API_KEY`로만 읽고 화면·JSON·로그에 넣지 않는다.
-- v3: 대표 예시 3건은 기동 시 한 번 미리 계산해 메모리(example_cache)에 두고,
-  한도(분당 상한 포함)와 무관하게 그 저장본으로 연다. 실패하면 일반 경로로 그대로 동작한다.
-- v4: `/` 첫 GET 응답 HTML에 2026-52 / v7.2 실측 샘플 검증서 카드(주장 vs 실측 근거표·
-  AI 6곳 합의 구조·발급번호·GenRank.com 직링크·후속 조치)를 JS 없이 바로 렌더링한다.
-  예시 캐시가 비어 있으면(프리워밍 전·비활성) 그 자리에서 한 번 계산해 채운다.
+- v7: CallSlip은 부산·대구·대전·광주 4대 광역시 × 4개 고장·시공 항목만 노출한다.
+  live 응답이 없거나 키가 없으면 명시적 DEMO FALLBACK 스냅샷(배지 표시)으로 동작한다.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from ..audit.bundle import AuditBundle, load_audit
-from ..audit.export import build_ics, export_filename, passport_path, rfp_json, rfp_markdown
+from ..audit.export import build_ics, export_filename, rfp_json, rfp_markdown
 from ..audit.fit import order_questions_by_keyword
 from ..audit.format import fmt_kst
 from ..audit.input import AuditInput, InputError, parse_audit_input
@@ -40,12 +40,19 @@ from ..audit.passport import (
     verify_prefix,
 )
 from ..audit.verdict import evaluate
-from ..insight.blindspot import (
-    RegionSpot,
-    blind_battle_order,
-    build_national_spot,
-    load_region_spots,
-    spots_payload,
+from ..insight.callslip import (
+    DEFAULT_JOB_KEY,
+    SLIP_JOBS,
+    SLIP_REGIONS,
+    base_regions,
+    build_call_slip,
+    job_by_category,
+    job_by_key,
+    load_call_slip_spot,
+    load_regions_metros,
+    region_by_slug,
+    slip_ics,
+    slip_payload,
 )
 from ..insight.metrics import CategoryInsights, insights_payload, load_insights
 from ..config import (
@@ -60,8 +67,6 @@ from ..config import (
     NEXT_EDITION_START,
     NEXT_METHODOLOGY,
     NEXT_METHODOLOGY_EFFECTIVE,
-    POHANG_REGION_ID,
-    POHANG_REGION_SLUG,
     PUBLIC_BASE_URL,
     REPRESENTATIVE_CATEGORIES,
     Settings,
@@ -76,7 +81,7 @@ from ..genrank.quota import (
     QuotaTracker,
 )
 from ..genrank.types import CategoriesResponse, QuestionsResponse, RankingsResponse, RegionsResponse
-from . import render, render_v6
+from . import render, render_callslip, render_v6
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 OG_IMAGE_FILE = STATIC_DIR / "og.png"
@@ -84,22 +89,15 @@ DEFAULT_CATEGORY = "services-home-electrical"
 SITEMAP_BRAND_LIMIT = 5
 # 프리워밍은 분당 상한에서 이만큼을 남겨 두고 멈춘다(사용자 새 감사 1건이 들어올 여유).
 PREWARM_MINUTE_ROOM = 8
-FALLBACK_REGIONS = [
-    {
-        "id": POHANG_REGION_ID,
-        "slug": POHANG_REGION_SLUG,
-        "name_ko": "포항시",
-        "leaves": [{"key": "services-home-electrical", "published": True, "weeks_measured": 12}],
-    }
-]
 
-# 접수 화면의 예시 3개와 같은 입력. 이 입력들은 기동 시 미리 계산해 example_cache에 둔다.
+# 대표 예시 3건(검증 리포트 `/audit` 접수 예시) — 4대 광역시·전국 지수에서 고른 조합.
+# 이 입력들은 기동 시 미리 계산해 example_cache에 둔다.
 EXAMPLE_INPUTS: tuple[dict[str, str], ...] = (
-    {"entity": "한라전기", "category": DEFAULT_CATEGORY, "region": POHANG_REGION_ID, "claim": "regional_1st"},
     {"entity": "우일이엔씨", "category": DEFAULT_CATEGORY, "claim": "national_1st"},
+    {"entity": "숨고", "category": DEFAULT_CATEGORY, "claim": "national_1st"},
     {"entity": "없는업체xyz", "category": DEFAULT_CATEGORY, "claim": "national_1st"},
 )
-# 프리워밍 순서: 가장 싼 '없는 업체' 먼저, 다음에 업종 공유 호출을 채우는 한라전기, 마지막으로 캐시 적중이 많은 우일이엔씨.
+# 프리워밍 순서: 가장 싼 '없는 업체' 먼저, 다음에 업종 공유 호출을 채우는 우일이엔씨, 마지막으로 캐시 적중이 많은 숨고.
 PREWARM_ORDER: tuple[dict[str, str], ...] = (
     EXAMPLE_INPUTS[2],
     EXAMPLE_INPUTS[0],
@@ -173,7 +171,8 @@ def _safe_regions(client) -> list[dict[str, Any]]:
             for r in regions
         ]
     except Exception:
-        return list(FALLBACK_REGIONS)
+        # 실패해도 포항 등 엉뚱한 기본 지역으로 떨어지지 않는다 — 빈 목록이면 호출자가 4대 광역시 기본값을 쓴다.
+        return []
 
 
 def _safe_questions(client, category: str, keyword: str | None = None) -> list[Any]:
@@ -386,28 +385,76 @@ def _home_insights(app: FastAPI, category: str, pin: str | None) -> CategoryInsi
     return insights
 
 
-def _home_spots(app: FastAPI, category: str) -> list[RegionSpot]:
-    """v6 지도·지역 스팟. (업종, 주) 단위로 캐시하고 실패하면 빈 목록(지도 회색)으로 둔다."""
-    store = getattr(app.state, "map_cache", None)
+def _fixture_region(region_slug: str) -> dict[str, str]:
+    """DEMO FALLBACK 스냅샷용 지역 항목(fixture region id)."""
+    base = region_by_slug(region_slug) or dict(SLIP_REGIONS[0])
+    base = dict(base)
+    if not base.get("region_id") or not str(base["region_id"]).startswith("fx-"):
+        base["region_id"] = f"fx-region-{base['slug']}"
+    return base
+
+
+def _slip_regions(app: FastAPI) -> list[dict[str, str]]:
+    """CallSlip 선택기 지역 목록 — 기본 4대 광역시(부산·대구·대전·광주).
+
+    live 모드에서 `/regions`가 다른 광역시(서울·인천·울산·세종)를 published로 내려오면
+    그때만 동적으로 추가한다. fixture 모드·실패 시에는 정확히 4곳만 나온다.
+    """
+    week = _week_start_kst(app.state.clock())
+    cached = getattr(app.state, "slip_regions", None)
+    if cached is not None and cached[0] == week:
+        return cached[1]
+    dynamic = app.state.mode == "live"
+    try:
+        regions, _raw = load_regions_metros(app.state.client, dynamic=dynamic)
+    except Exception:
+        regions = base_regions()
+    if not regions:
+        regions = base_regions()
+    app.state.slip_regions = (week, regions)
+    return regions
+
+
+def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
+    """(지역, 고장 항목) → (RegionSpot | None, demo_fallback_reason | None).
+
+    - live 응답이 있으면 그 값을 그대로 쓴다(100% 동적 live 수치).
+    - key 미설정(fixture 모드)이거나 live 응답이 없으면 명시적 DEMO FALLBACK 스냅샷으로
+      대체하고 사유를 돌려준다(화면에 `DEMO FALLBACK · …` 배지).
+    """
+    week = _week_start_kst(app.state.clock())
+    key = (job["category"], region["slug"], week)
+    store = getattr(app.state, "slip_cache", None)
     if store is None:
         store = {}
-        app.state.map_cache = store
-    key = (category.lower(), _week_start_kst(app.state.clock()))
+        app.state.slip_cache = store
     entry = store.get(key)
     if entry is not None:
-        return entry[0]
+        return entry[0], entry[1]
+    spot = load_call_slip_spot(app.state.client, region, job, week_key=week)
+    if spot is not None:
+        store[key] = (spot, None)
+        return spot, None
+    # DEMO FALLBACK 스냅샷(4대 광역시 × 4항목 fixture)
+    fx_spot = None
     try:
-        limit = 20 if app.state.mode == "fixture" else 10
-        spots = load_region_spots(app.state.client, key[0], limit=limit, week_key=key[1])
+        fx_client = FixtureClient(clock=app.state.clock)
+        fx_job = job_by_category(job["category"]) or job
+        fx_spot = load_call_slip_spot(fx_client, _fixture_region(region["slug"]), fx_job)
     except Exception:
-        spots = []
-    if spots:
-        store[key] = (spots, app.state.clock())
-    return spots
+        fx_spot = None
+    reason = "live 실측 응답 없음 — 이 지역·항목 미발행" if app.state.mode == "live" else "GENRANK_API_KEY 미설정"
+    if fx_spot is not None:
+        store[key] = (fx_spot, reason)
+    return fx_spot, reason
 
 
-def _warm_map(app: FastAPI) -> int:
-    """v6 지도·지역 스팟을 기동 시 한 번 계산해 캐시에 둔다(첫 요청의 추가 호출 0)."""
+def _warm_slips(app: FastAPI) -> int:
+    """기동 시 기본 영수증(부산·전기공사/수리)을 한 번 계산해 캐시에 둔다.
+
+    fixture 모드는 16조합(4대 광역시 × 4항목) 전부를 미리 계산해 둔다(외부 호출 없음).
+    live는 기본 1조합만(2회 호출) 데워 첫 요청 지연을 줄인다.
+    """
     settings: Settings = app.state.settings
     if not getattr(settings, "prewarm", True):
         return 0
@@ -417,23 +464,39 @@ def _warm_map(app: FastAPI) -> int:
         INTERNAL_MINUTE_CAP_WEEKDAY - PREWARM_MINUTE_ROOM, 1
     ):
         return 0
-    try:
-        spots = _home_spots(app, DEFAULT_CATEGORY)
-    except Exception:
-        return 0
-    return sum(1 for s in spots if s.measured)
+    regions = _slip_regions(app)
+    combos = [(r, j) for r in regions for j in SLIP_JOBS] if app.state.mode == "fixture" else [(regions[0], SLIP_JOBS[0])]
+    warmed = 0
+    for region, job in combos:
+        spot, _reason = _slip_spot_for(app, region, job)
+        if spot is not None:
+            warmed += 1
+    return warmed
 
 
-def _select_spot(spots: list[RegionSpot], region_slug: str | None) -> RegionSpot | None:
-    """선택 지역 — 요청 slug 우선, 없으면 이번 주 가장 깊은 사각지대 지역."""
-    if region_slug:
-        for s in spots:
-            if s.slug == region_slug.lower():
-                return s
-    measured = [s for s in spots if s.measured and s.blind_spot_index is not None]
-    if measured:
-        return max(measured, key=lambda s: (s.blind_spot_index or 0, s.slug))
-    return spots[0] if spots else None
+def _callslip_context(app: FastAPI, region_slug: str | None = None, job_key: str | None = None, biz_key: str | None = None):
+    """요청 파라미터 → (CallSlip, 문맥). 잘못된 지역·항목은 기본값(부산·전기공사/수리)으로 떨어진다."""
+    regions = _slip_regions(app)
+    wanted_region = (region_slug or "").lower()
+    region = next((r for r in regions if r["slug"] == wanted_region), None) or regions[0]
+    job = job_by_key(job_key) or job_by_key(DEFAULT_JOB_KEY) or SLIP_JOBS[0]
+    spot, fallback_reason = _slip_spot_for(app, region, job)
+    if app.state.mode == "fixture":
+        demo, reason = True, "GENRANK_API_KEY 미설정"
+    elif fallback_reason is not None:
+        demo, reason = True, fallback_reason
+    else:
+        demo, reason = False, ""
+    slip = build_call_slip(
+        spot,
+        region=region,
+        job=job,
+        biz_key=biz_key,
+        demo=demo,
+        demo_reason=reason,
+        today=app.state.clock().astimezone(KST).date(),
+    )
+    return slip, {"regions": regions, "spot": spot, "demo": demo, "demo_reason": reason}
 
 
 def _category_insights(app: FastAPI, category: str) -> CategoryInsights | None:
@@ -594,10 +657,15 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
         "cache": cache_stats,
         "prewarmedExamples": len(getattr(app.state, "example_cache", {}) or {}),
         "insightsCache": len(getattr(app.state, "insights_cache", {}) or {}),
-        "mapCache": [
-            {"category": cat, "week": wk, "regions": len(spots), "measured": sum(1 for x in spots if x.measured)}
-            for (cat, wk), (spots, _at) in (getattr(app.state, "map_cache", {}) or {}).items()
+        "slipCache": [
+            {"category": cat, "region": reg, "week": wk, "demoFallback": bool(reason)}
+            for (cat, reg, wk), (_spot, reason) in (getattr(app.state, "slip_cache", {}) or {}).items()
         ],
+        "callslip": {
+            "regions": [r["slug"] for r in base_regions()],
+            "jobs": [j["key"] for j in SLIP_JOBS],
+            "routes": ["/", "/slips", "/slip/{region}/{job}", "/api/slips/{region}/{job}.json", "/api/slips/{region}/{job}.ics"],
+        },
         "appVersion": APP_VERSION,
         "passport": {"schema": PASSPORT_SCHEMA, "algorithm": ALGORITHM},
         "calendar": {"nextEdition": NEXT_EDITION, "recheckAt": f"{NEXT_EDITION_START} 00:30 KST"},
@@ -619,20 +687,21 @@ def create_app(
     async def lifespan(_app: FastAPI):
         _prewarm_examples(_app)
         _warm_insights(_app)
-        _warm_map(_app)
+        _warm_slips(_app)
         yield
         close_handler = getattr(client, "close", None)
         if callable(close_handler):
             close_handler()
 
-    app = FastAPI(title="AI 블라인드 스팟 맵 (AI Blind-Spot Map)", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app = FastAPI(title="CallSlip — 전화 전 10초 확인증", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.settings = settings
     app.state.client = client
     app.state.clock = clock
     app.state.mode = mode
     app.state.example_cache = {}
     app.state.insights_cache = {}
-    app.state.map_cache = {}
+    app.state.slip_cache = {}
+    app.state.slip_regions = None
     app.state.last_meta = {
         "week_start": LATEST_COMPLETED_WEEK,
         "methodology_version": LATEST_METHODOLOGY,
@@ -654,30 +723,66 @@ def create_app(
         }
 
     @app.get("/", response_class=HTMLResponse)
-    def home(request: Request, category: str | None = None, region: str | None = None, keyword: str | None = None) -> HTMLResponse:
-        selected = category or DEFAULT_CATEGORY
-        valid_keys = {c["key"] for c in REPRESENTATIVE_CATEGORIES}
-        if selected not in valid_keys:
-            selected = DEFAULT_CATEGORY
-        regions = _safe_regions(app.state.client)
-        questions = _safe_questions(app.state.client, selected, keyword)
-        spots = _home_spots(app, selected)
-        spot = _select_spot(spots, region)
-        insights = _category_insights(app, selected)
-        national = build_national_spot(insights)
-        html = render_v6.render_home_v6(
-            mode=mode,
-            category=selected,
-            category_name=render.category_display_name(selected),
-            spots=spots,
-            selected_spot=spot,
-            national_spot=national,
-            insights=insights,
-            categories=render.category_cards(),
-            regions=regions,
-            questions=questions,
-        )
+    def home(request: Request, region: str | None = None, job: str | None = None, biz: str | None = None) -> HTMLResponse:
+        """CallSlip 첫 화면 — 첫 GET HTML에 영수증 1장이 통째로 들어 있다(SSR)."""
+        slip, ctx = _callslip_context(app, region, job, biz)
+        html = render_callslip.render_home(slip, regions=ctx["regions"], jobs=SLIP_JOBS, mode=mode)
         return HTMLResponse(html)
+
+    @app.get("/slips", response_class=HTMLResponse)
+    def slips_page() -> HTMLResponse:
+        """내 통화 이력 패드 — localStorage 이력을 현재 AI 답변과 재확인(Re-check)."""
+        regions = _slip_regions(app)
+        return HTMLResponse(render_callslip.render_slips_page(mode=mode, regions=regions, jobs=SLIP_JOBS))
+
+    @app.get("/slip/{region_slug}/{job_key}", response_class=HTMLResponse)
+    def slip_detail(region_slug: str, job_key: str, biz: str | None = None) -> HTMLResponse:
+        """영수증 전용 페이지(SSR) — 인쇄 1장 최적화, 고유 canonical·title·meta."""
+        regions = _slip_regions(app)
+        known_region = region_by_slug(region_slug)
+        available = {r["slug"] for r in regions}
+        if known_region is None or known_region["slug"] not in available or job_by_key(job_key) is None:
+            return HTMLResponse(
+                render_callslip.render_error_page(
+                    "영수증을 찾을 수 없습니다",
+                    "지역은 부산·대구·대전·광주, 고장·시공 항목은 전기공사/수리·에어컨·냉난방·보일러·배관·설비/기타 중에서 골라 주세요.",
+                    mode=mode,
+                    status=404,
+                ),
+                status_code=404,
+            )
+        slip, ctx = _callslip_context(app, region_slug, job_key, biz)
+        return HTMLResponse(render_callslip.render_slip_detail(slip, regions=ctx["regions"], jobs=SLIP_JOBS, mode=mode))
+
+    @app.get("/api/slips/{region_slug}/{job_key}.json")
+    def slip_json(region_slug: str, job_key: str, biz: str | None = None) -> JSONResponse:
+        """영수증 데이터 JSON — /slips 재확인(Re-check)이 같은 출처로 호출한다."""
+        available = {r["slug"] for r in _slip_regions(app)}
+        if region_by_slug(region_slug) is None or region_slug.lower() not in available or job_by_key(job_key) is None:
+            return JSONResponse({"error": "not_found", "region": region_slug, "job": job_key}, status_code=404)
+        slip, _ctx = _callslip_context(app, region_slug, job_key, biz)
+        if not slip.brand_name:
+            return JSONResponse({"error": "slip_unavailable", "region": region_slug, "job": job_key}, status_code=503)
+        return JSONResponse(slip_payload(slip, base_url=PUBLIC_BASE_URL), headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/slips/{region_slug}/{job_key}.ics")
+    def slip_ics_route(region_slug: str, job_key: str, biz: str | None = None) -> Response:
+        """다음 분기 점검 일정 — RFC 5545 VCALENDAR, 파일명 callslip-next-check.ics."""
+        available = {r["slug"] for r in _slip_regions(app)}
+        if region_by_slug(region_slug) is None or region_slug.lower() not in available or job_by_key(job_key) is None:
+            return JSONResponse({"error": "not_found", "region": region_slug, "job": job_key}, status_code=404)
+        slip, _ctx = _callslip_context(app, region_slug, job_key, biz)
+        if not slip.brand_name:
+            return JSONResponse({"error": "slip_unavailable"}, status_code=503)
+        ics = slip_ics(slip, base_url=PUBLIC_BASE_URL, dtstamp=app.state.clock())
+        return Response(
+            content=ics,
+            media_type="text/calendar; charset=utf-8",
+            headers={
+                "Content-Disposition": 'attachment; filename="callslip-next-check.ics"',
+                "Cache-Control": "no-store",
+            },
+        )
 
     @app.get("/compare", response_class=HTMLResponse)
     def compare(
@@ -686,7 +791,7 @@ def create_app(
         b: str | None = None,
         region: str | None = None,
     ) -> HTMLResponse:
-        """두 업체 1초 나란히 비교 — 6표면 언급·합의·괴리 + 네이버/카카오 지도 직링크."""
+        """두 업체 1초 나란히 비교(기존 라우트 보존 · 영수증 톤 스킨)."""
         selected = category or DEFAULT_CATEGORY
         valid_keys = {c["key"] for c in REPRESENTATIVE_CATEGORIES}
         if selected not in valid_keys:
@@ -694,8 +799,8 @@ def create_app(
         insights = _category_insights(app, selected)
         region_name = None
         if region:
-            sp = next((s for s in _home_spots(app, selected) if s.slug == region.lower()), None)
-            region_name = sp.name_ko if sp is not None else None
+            rg = next((r for r in _slip_regions(app) if r["slug"] == region.lower()), None)
+            region_name = rg["full_name"] if rg is not None else None
         html = render_v6.render_compare_page(
             mode=mode,
             category=selected,
@@ -707,24 +812,6 @@ def create_app(
             region_name=region_name,
         )
         return HTMLResponse(html)
-
-    @app.get("/api/map/{category}.json")
-    def map_json(category: str) -> JSONResponse:
-        """사각지대 지도·지역 패널·블라인드 배틀 원자료 JSON (지역별 지수·표면 픽·업체)."""
-        key = category.lower()
-        try:
-            endpoints.validate_category_key(key)
-        except ValueError:
-            return JSONResponse({"error": "invalid_category"}, status_code=404)
-        if not _category_exists(app.state.client, key):
-            return JSONResponse({"error": "unknown_category", "category": key}, status_code=404)
-        spots = _home_spots(app, key)
-        if not spots:
-            return JSONResponse({"error": "map_unavailable", "category": key}, status_code=503)
-        return JSONResponse(
-            spots_payload(spots, category=key, category_name=render.category_display_name(key)),
-            headers={"Cache-Control": "public, max-age=300"},
-        )
 
     @app.get("/audit", response_class=HTMLResponse)
     def audit(request: Request) -> HTMLResponse:
@@ -803,15 +890,17 @@ def create_app(
     # --- v5 라우트 -----------------------------------------------------------
     @app.get("/board", response_class=HTMLResponse)
     def board(category: str | None = None) -> HTMLResponse:
-        """비교 보드 — 맞대결 Diff · 주간 합의 붕괴 레이더 · 교차 통계 (실측 2026-52)."""
+        """교차 통계 보드(v7) — 6표면 합의·괴리·누락 편향을 영수증 줄로(기존 링크 보존)."""
         selected = category or DEFAULT_CATEGORY
         valid_keys = {c["key"] for c in REPRESENTATIVE_CATEGORIES}
         if selected not in valid_keys:
             selected = DEFAULT_CATEGORY
-        sample = _home_sample(app) if selected == DEFAULT_CATEGORY else None
-        pin = sample[0].entity.id if (sample is not None and sample[0].entity is not None) else None
-        insights = _home_insights(app, selected, pin)
-        return HTMLResponse(render.render_board_page(insights, sample, mode=mode))
+        insights = _home_insights(app, selected, None)
+        return HTMLResponse(
+            render_callslip.render_board_page_v7(
+                insights, mode=mode, category_name=render.category_display_name(selected)
+            )
+        )
 
     @app.get("/resilience", response_class=HTMLResponse)
     def resilience() -> HTMLResponse:
@@ -1093,22 +1182,17 @@ def create_app(
             )
 
         add(f"{PUBLIC_BASE_URL}/")
+        add(f"{PUBLIC_BASE_URL}/slips")
         add(f"{PUBLIC_BASE_URL}/about")
         add(f"{PUBLIC_BASE_URL}/docket")
         add(f"{PUBLIC_BASE_URL}/board")
         add(f"{PUBLIC_BASE_URL}/compare")
         add(f"{PUBLIC_BASE_URL}/resilience")
-        for spot in _home_spots(app, DEFAULT_CATEGORY):
-            if spot.measured:
-                add(f"{PUBLIC_BASE_URL}/?category={DEFAULT_CATEGORY}&region={spot.slug}")
-        # 샘플 패스포트는 실제로 열리는 링크(발급번호 + claim·region·h)로 싣는다.
-        # live에서는 발급번호 슬러그가 엔티티별로 달라(한라전기 → …-pohang) 고정 발급번호는 404가 된다.
-        sample = _home_sample(app)
-        if sample is not None and sample[0].entity is not None:
-            epoch = passport_epoch(sample[0], sample[1])
-            add(f"{PUBLIC_BASE_URL}{passport_path(sample[0], sample[1], epoch)}")
-        else:
-            add(f"{PUBLIC_BASE_URL}/passport/YS-{LATEST_COMPLETED_WEEK}-services-home-electrical-hanra-electric")
+        # CallSlip 영수증 전용 주소 — 4대 광역시 × 4개 고장·시공 항목
+        for r in SLIP_REGIONS:
+            for j in SLIP_JOBS:
+                add(f"{PUBLIC_BASE_URL}/slip/{r['slug']}/{j['key']}")
+        add(f"{PUBLIC_BASE_URL}/passport/YS-{LATEST_COMPLETED_WEEK}-services-home-electrical-hanra-electric")
         for cat in REPRESENTATIVE_CATEGORIES:
             key = cat["key"]
             add(f"{PUBLIC_BASE_URL}/c/{key}")

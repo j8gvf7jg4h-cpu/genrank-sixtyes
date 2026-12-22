@@ -1,0 +1,133 @@
+/* CallSlip v7 — 기존 라우트(/audit·/board·/compare·/passport·/b·/c·/q·/about·/docket·/resilience)를
+   감열지 영수증 톤으로 통일하는 스킨. style.css 뒤에 로드된다.
+   팔레트: 종이 #faf9f6 · 잉크 #111111 · 데스크 #e9e5d9 · 버밀리온 스탬프 #c8372d */
+
+:root {
+  --ink: #111111;
+  --muted: #5c5951;
+  --line: #b9b5a8;
+  --paper: #faf9f6;
+  --bg: #e9e5d9;
+  --accent: #c8372d;
+  --accent-soft: #f3e1de;
+  --good: #111111;
+  --good-bg: #eeece4;
+  --caution: #c8372d;
+  --caution-bg: #f6e2df;
+  --weak: #c8372d;
+  --weak-bg: #f6e2df;
+  --unknown: #4a4740;
+  --unknown-bg: #eeece4;
+  --radius: 2px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+a { color: var(--ink); text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+
+.site-header { background: var(--ink); border-bottom: 0; color: var(--paper); }
+.site-header .brand, .site-header .brand small { color: var(--paper); }
+.site-header .brand { font-family: "IBM Plex Mono", "Noto Sans Mono CJK KR", monospace; letter-spacing: 0.16em; }
+.site-header .nav a { color: #e6e2d6; padding: 10px 6px; min-height: 44px; display: inline-flex; align-items: center; }
+.site-header .nav a:hover { color: var(--paper); }
+.site-header .nav a[aria-current="page"] { color: var(--paper); border-bottom-color: var(--accent); }
+
+main { padding-top: 22px; }
+
+.card {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 18px;
+}
+.card h2, .card h3 { letter-spacing: -0.01em; }
+.card h2 { border-bottom: 1.5px dashed var(--ink); padding-bottom: 8px; }
+
+.card.hero { box-shadow: none; border-style: dashed; }
+
+h1, h2, h3 { font-weight: 800; }
+.muted, .small.muted, .tiny.muted { color: var(--muted); }
+
+.badge {
+  border-radius: 2px;
+  border: 1.2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "IBM Plex Mono", "Noto Sans Mono CJK KR", monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  padding: 2px 7px;
+}
+.badge.fixture, .badge.caution { background: var(--paper); color: var(--accent); border-color: var(--accent); }
+.badge.good { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.badge.weak { background: var(--accent); color: #fff; border-color: var(--accent); }
+.badge.self { background: var(--paper); color: var(--accent); border-color: var(--accent); border-style: dashed; }
+.badge.v5, .badge.v6, .badge.v4 { background: var(--paper); color: var(--ink); border-color: var(--ink); }
+
+button, .btn, input, select, textarea { border-radius: 2px; }
+button, .btn, a.btn {
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+button:hover, .btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+table.data, table { border-color: var(--ink); }
+table.data th, table th {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "IBM Plex Mono", "Noto Sans Mono CJK KR", monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+table.data td, table td { border-color: var(--line); }
+.table-wrap { border: 1.5px solid var(--ink); overflow-x: auto; }
+
+/* v7: 숫자 타일 격자 대신 영수증 줄 — 4타일 KPI 카드 그리드 금지 */
+.receipt-lines { list-style: none; margin: 10px 0 14px; padding: 0; border-top: 1.5px solid var(--ink); }
+.receipt-lines li {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  padding: 8px 4px; border-bottom: 1px dashed var(--ink);
+}
+.receipt-lines .rl-k { font-family: "IBM Plex Mono", "Noto Sans Mono CJK KR", monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); min-width: 150px; }
+.receipt-lines .rl-v { font-family: "IBM Plex Mono", "Noto Sans Mono CJK KR", monospace; font-weight: 700; font-size: 15px; }
+.receipt-lines .rl-note { font-size: 12px; color: var(--muted); flex: 1 1 220px; }
+
+.hero h1, h1 { letter-spacing: -0.02em; }
+.badge.fixture::before { content: "DEMO FALLBACK · "; }
+
+input[type="text"], input[type="number"], select, textarea {
+  border: 1.5px solid var(--ink);
+  background: #fffdf8;
+  color: var(--ink);
+  min-height: 44px;
+}
+input:focus, select:focus, textarea:focus, a:focus-visible, button:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+footer.site-footer {
+  background: var(--ink);
+  color: #cfcabd;
+  border-top: 0;
+  margin-top: 24px;
+}
+footer.site-footer a { color: var(--paper); }
+footer.site-footer p { color: #cfcabd; }
+
+details.card summary { cursor: pointer; font-weight: 700; }
+
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #ffffff; }
+  .site-header, .site-footer, .nav { display: none !important; }
+  .card { box-shadow: none; border: 1px solid #111; break-inside: avoid; }
+}

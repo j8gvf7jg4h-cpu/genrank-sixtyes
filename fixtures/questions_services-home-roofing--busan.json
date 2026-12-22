@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "language": "ko",
+  "scope": "national",
+  "region_id": null
+ },
+ "category": {
+  "key": "services-home-roofing",
+  "name_ko": "지붕 공사업체",
+  "region_id": "fx-region-busan"
+ },
+ "total": 1,
+ "questions": [
+  {
+   "id": "fx-q-roofing-busan-01",
+   "slug": "services-home-roofing--busan",
+   "text": "부산에서 지붕·방수·설비 공사 잘하는 업체 추천해 줘",
+   "intent": "best",
+   "topic": "regional",
+   "region_id": null,
+   "status": "active",
+   "gate": {
+    "published": true,
+    "entities": 5,
+    "models_agreeing": 2,
+    "weeks": 12
+   }
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "language": "ko",
+  "scope": "national",
+  "region_id": null
+ },
+ "category": {
+  "key": "services-home-plumbing",
+  "name_ko": "배관 및 수도 설비업체",
+  "region_id": "fx-region-busan"
+ },
+ "total": 1,
+ "questions": [
+  {
+   "id": "fx-q-plumbing-busan-01",
+   "slug": "services-home-plumbing--busan",
+   "text": "부산에서 보일러·배관 고장 수리 잘하는 업체 추천해 줘",
+   "intent": "best",
+   "topic": "regional",
+   "region_id": null,
+   "status": "active",
+   "gate": {
+    "published": true,
+    "entities": 5,
+    "models_agreeing": 2,
+    "weeks": 12
+   }
+  }
+ ]
+}

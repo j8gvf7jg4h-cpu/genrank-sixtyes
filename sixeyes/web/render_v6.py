@@ -1,4 +1,4 @@
-"""v6 「AI 블라인드 스팟 맵」 첫 화면·비교 페이지 렌더러.
+"""v6 「AI CallSlip」 첫 화면·비교 페이지 렌더러.
 
 첫 GET HTML(`/`)에 JavaScript 없이 바로 그려지는 것:
 1. 대한민국 시·도 인라인 SVG 사각지대 히트맵(지역 클릭 링크)
@@ -49,7 +49,7 @@ from .render import (
 )
 
 SITE_TAGLINE = "AI가 당신 동네에서 빼먹은 숨은 강자를 지도에서 1초 만에 찾아라"
-HOME_TITLE = "AI 블라인드 스팟 맵 — AI가 놓친 동네 숨은 강자 지도"
+HOME_TITLE = "AI CallSlip — AI가 놓친 동네 숨은 강자 지도"
 
 
 # --- 외부 지도 직링크 --------------------------------------------------------
@@ -230,7 +230,7 @@ def render_region_panel(
 {top_brands_html}
 <h4>AI가 빼먹은 숨은 강자 — 지도에서 바로 확인 · 1초 비교 · 문의 문구</h4>
 <ul class="gem-list">{''.join(gem_items)}</ul>
-<p class="tiny muted">사각지대 지수·집중도·괴리 D는 블라인드 스팟 맵이 GenRank.com 응답에서 직접 계산한 값이며 GenRank.com 공식 지표가 아닙니다. 출처: GenRank.com</p>
+<p class="tiny muted">사각지대 지수·집중도·괴리 D는 CallSlip이 GenRank.com 응답에서 직접 계산한 값이며 GenRank.com 공식 지표가 아닙니다. 출처: GenRank.com</p>
 """
 
 
@@ -263,7 +263,7 @@ def render_battle_section(
         om_text = f"{om:.1f}점" if om is not None else "N/A"
         picks_html = "".join(f"<li>{esc(p)}</li>" for p in (s.picks[:3] or ["추천 없음"]))
         share = (
-            f"[AI 블라인드 스팟 맵 · {active.edition or ''}] {active.name_ko} 기준\n"
+            f"[AI CallSlip · {active.edition or ''}] {active.name_ko} 기준\n"
             f'내 직관과 가장 닮은 AI는 "{s.name}" — 사각지대 점수 {om_text}.\n'
             f"이 AI가 놓친 숨은 강자: {', '.join(gem_names) if gem_names else '없음'}\n"
             f"지도에서 확인: {PUBLIC_BASE_URL}/?category={category}&region={active.slug}#blind-spot-map\n"
@@ -351,7 +351,7 @@ def render_action_board(spot: RegionSpot | None, *, category: str, category_name
     )
     inquiry = inquiry_template_text(spot, gem, category_name=category_name) if gem else ""
     region_share = (
-        f"[AI 블라인드 스팟 맵 · {spot.edition or ''}] {spot.name_ko} 기준\n"
+        f"[AI CallSlip · {spot.edition or ''}] {spot.name_ko} 기준\n"
         f"사각지대 지수 {_value(spot.blind_spot_index)} · AI 추천 집중도 {_value(spot.concentration, True, '%')} · 1순위 합의 {spot.top1_name or 'N/A'} {spot.top1_agreement}/6\n"
         f"AI가 빼먹은 숨은 강자: {', '.join(b.name for b in hidden[:3]) if hidden else '없음'}\n"
         f"지도에서 확인: {PUBLIC_BASE_URL}/?category={category}&region={spot.slug}#blind-spot-map\n"
@@ -589,7 +589,7 @@ def render_home_v6(
 <section class="card hero hero-v6">
   <div class="hero-badges">{mode_badge(mode)} <span class="badge">측정 주 {esc(edition)} · 방법론 v{esc(methodology)}</span> <span class="tiny muted">출처: GenRank.com · 로그인 없음</span></div>
   <h1>{esc(SITE_TAGLINE)}</h1>
-  <p class="hero-sub"><strong>AI 블라인드 스팟 맵</strong> — GenRank.com 한국어 지수로 대한민국 17개 시·도의 <strong>AI 6표면 추천 집중도와 사각지대</strong>를 지도에서 보여 드립니다. {blindest_note}{unanimous_note}.</p>
+  <p class="hero-sub"><strong>AI CallSlip</strong> — GenRank.com 한국어 지수로 대한민국 17개 시·도의 <strong>AI 6표면 추천 집중도와 사각지대</strong>를 지도에서 보여 드립니다. {blindest_note}{unanimous_note}.</p>
   <p class="hero-jumps no-print"><a href="#blind-spot-map">① 지도에서 우리 동네 찾기</a> · <a href="#blind-battle">② 30초 블라인드 AI 배틀</a> · <a href="#action-board">③ 결과로 바로 실행</a> · <a href="#weekly-challenge">④ 이번 주 챌린지</a></p>
 </section>
 
@@ -625,7 +625,7 @@ def render_home_v6(
     </ul>
   </div>
 </details>
-<p class="small muted">출처: GenRank.com · 측정 주 {esc(edition)} · 로그인 없음 · 계정·쿠키·분석 도구 없음 · 사각지대 지표는 블라인드 스팟 맵 자체 계산(공식 지표 아님)</p>
+<p class="small muted">출처: GenRank.com · 측정 주 {esc(edition)} · 로그인 없음 · 계정·쿠키·분석 도구 없음 · 사각지대 지표는 CallSlip 자체 계산(공식 지표 아님)</p>
 """
     return layout(HOME_TITLE, body, mode=mode, active="home", description=(
         "AI가 당신 동네에서 빼먹은 숨은 강자를 지도에서 1초 만에 찾아라 — GenRank.com 한국어 지수로 "

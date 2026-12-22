@@ -40,49 +40,57 @@ class FatalClient:
     questions = question_results = citations = regions = models = methodology = categories_search = _raise
 
 
-def test_첫_화면에_핵심_문구와_예시_3개와_출처가_있다(web):
+def test_첫_화면에_핵심_문구와_CallSlip_영수증과_출처가_있다(web):
     resp = web.get("/")
     assert resp.status_code == 200
     html = resp.text
-    assert "AI가 당신 동네에서 빼먹은 숨은 강자를 지도에서 1초 만에 찾아라" in html
-    assert "AI 블라인드 스팟 맵" in html
-    assert "예시 1" in html and "예시 2" in html and "예시 3" in html
+    # 고정 1줄 페르소나 문장(히어로 최상단)
+    assert (
+        "부산·대구·대전·광주에서 에어컨·전기·보일러 고장으로 업체에 전화 걸기 10초 전인 "
+        "건물·시설 관리자와 1인 자영업자를 위한 통화 체크 영수증"
+    ) in html
+    assert "CALLSLIP" in html and "전화 전 10초 확인증" in html
     assert "출처: GenRank.com" in html
-    assert "측정 주 2026-52" in html
-    assert "로그인 없음" in html
-    assert "예시 데이터 모드" in html
-    assert "전국 1위라고 합니다" in html and "지역 1위라고 합니다" in html
-    assert "AI가 추천한다고 합니다" in html and "상위 N위 안이라고 합니다" in html
-    assert 'name="entity"' in html and 'name="category"' in html and 'name="region"' in html and 'name="need"' in html
-    # v6 첫 화면 3대 요소(지도·배틀·실행)가 JS 없이 바로 있다
-    assert 'class="chart korea-map"' in html and 'id="blind-battle"' in html and 'id="action-board"' in html
+    assert "측정 주 2026-12-20" in html
+    assert "로그인·쿠키" in html
+    assert "DEMO FALLBACK · GENRANK_API_KEY 미설정" in html
+    # 첫 GET HTML(JS 없이)에 영수증 1장이 통째로 들어 있다
+    assert 'id="callslip-receipt"' in html
+    assert "SLIP-2026W52-BSN-" in html
+    assert "전화로 꼭 물어볼 3가지" in html
+    assert "다음 분기 점검" in html and "callslip-next-check.ics" in html
+    # 지도·순위표·4타일 KPI 격자·챗봇 UI 없음
+    for banned in ("korea-map", "blind-battle", "stat-tiles", "kpi-grid", "chatbot"):
+        assert banned not in html, banned
 
 
-def test_첫_화면에_대표_업종_6개가_있고_신규_표시가_있다(web):
+def test_첫_화면에_4개_고장_항목과_4개_지역_선택기가_있다(web):
     html = web.get("/").text
-    for key in [
-        "services-home-electrical",
-        "services-home-plumbing",
-        "services-home-roofing",
-        "services-home-hvac",
-        "products-home-tools",
-        "software-industry",
+    for key, label in [
+        ("electrical", "전기공사/수리"),
+        ("hvac", "에어컨·냉난방"),
+        ("plumbing", "보일러·배관"),
+        ("facility", "설비/기타"),
     ]:
-        assert f'value="{key}"' in html
-    assert "신규" in html
+        assert f'data-pick="job" data-value="{key}"' in html
+        assert label in html
+    for slug, name in [("busan", "부산"), ("daegu", "대구"), ("daejeon", "대전"), ("gwangju", "광주")]:
+        assert f'data-pick="region" data-value="{slug}"' in html
+        assert name in html
 
 
-def test_접수_화면은_지역_leaves에_따라_data_leaves를_붙인다(web):
+def test_지역_선택기는_4대_광역시만_노출한다(web):
     html = web.get("/").text
-    assert f'value="{POHANG}"' in html
-    assert 'data-leaves="services-home-electrical"' in html
+    assert html.count('data-pick="region"') == 4
+    for banned in ("포항", "제주", "서울", "인천", "울산", "세종", "강원", "충청", "경상", "전라"):
+        assert banned not in html, banned
 
 
 def test_예시1_한라전기_포항_지역1위_검증서(web):
     resp = web.get("/audit", params={"entity": "한라전기", "category": "services-home-electrical", "region": POHANG, "claim": "regional_1st"})
     assert resp.status_code == 200
     html = resp.text
-    assert "블라인드 스팟 맵 · AI 추천 주장 검증서" in html
+    assert "CallSlip · AI 추천 주장 검증서" in html
     assert "조건부" in html
     assert "포항시 지역 1위는 사실입니다" in html
     assert "전국 기준으로는 1위가 아닙니다" in html

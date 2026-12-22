@@ -107,15 +107,15 @@ def mode_badge(mode: str) -> str:
     return ""
 
 
-SITE_NAME = "AI 블라인드 스팟 맵 (AI Blind-Spot Map)"
+SITE_NAME = "CallSlip — 전화 전 10초 확인증"
 SITE_DESCRIPTION = (
-    "AI가 당신 동네에서 빼먹은 숨은 강자를 지도에서 1초 만에 찾아라 — GenRank.com 한국어 지수의 "
+    "부산·대구·대전·광주에서 에어컨·전기·보일러 고장으로 업체에 전화 걸기 10초 전인 건물·시설 관리자와 1인 자영업자를 위한 통화 체크 영수증 — GenRank.com 한국어 지수의 "
     "여섯 개 AI 표면(GPT-6 Luna·Naver AI Briefing·Claude Haiku 5.5·Gemini 3.5 Flash-Lite·Google AI Overviews·Naver AI Tab)으로 "
-    "대한민국 시·도별 AI 사각지대 히트맵·30초 블라인드 AI 배틀·네이버/카카오 지도 직링크를 제공합니다. "
+    "6개 AI 표면 합의 영수증·전화로 꼭 물어볼 3가지·네이버/카카오 지도 직링크를 제공합니다. "
     "출처: GenRank.com · 측정 주 2026-52 · 로그인 없음."
 )
 ABOUT_DESCRIPTION = (
-    "블라인드 스팟 맵이 GenRank.com 한국어 지수를 어떤 원칙으로 읽고 '확인됨·조건부·뒷받침되지 않음·확인 불가'로 "
+    "CallSlip이 GenRank.com 한국어 지수를 어떤 원칙으로 읽고 '확인됨·조건부·뒷받침되지 않음·확인 불가'로 "
     "판정하는지, 결정적 규칙 기반 판정서의 근거 5칸·빈칸 근거·업체 확인 체크리스트·발급번호와 용어·API 한도를 설명합니다. "
     f"측정 주 {LATEST_EDITION} · 방법론 v{LATEST_METHODOLOGY} · 출처: GenRank.com."
 )
@@ -169,7 +169,7 @@ def layout(
     desc = (description or SITE_DESCRIPTION).strip()
     canonical = f"{PUBLIC_BASE_URL}{path}" if path is not None else None
     og_image = f"{PUBLIC_BASE_URL}/og.png"
-    full_title = f"{esc(title)} · 블라인드 스팟 맵"
+    full_title = f"{esc(title)} · CallSlip"
     if jsonld is None and not noindex:
         graph: dict[str, Any] = {"@context": "https://schema.org", **_webapp_ref()}
         if canonical:
@@ -180,10 +180,10 @@ def layout(
     canonical_html = f'<link rel="canonical" href="{esc(canonical)}">\n' if canonical else ""
     og_url_html = f'<meta property="og:url" content="{esc(canonical)}">\n' if canonical else ""
     nav = [
-        ("home", "/", "지도"),
-        ("battle", "/#blind-battle", "블라인드 배틀"),
+        ("home", "/", "확인증"),
+        ("slips", "/slips", "통화 이력 패드"),
         ("compare", "/compare", "1초 비교"),
-        ("board", "/board", "비교 보드"),
+        ("board", "/board", "보드"),
         ("about", "/about", "원칙·용어"),
     ]
     nav_parts = []
@@ -198,7 +198,7 @@ def layout(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{full_title}</title>
 <meta name="description" content="{esc(desc)}">
-{robots_html}{canonical_html}<meta property="og:site_name" content="AI 블라인드 스팟 맵 (AI Blind-Spot Map)">
+{robots_html}{canonical_html}<meta property="og:site_name" content="CallSlip — 전화 전 10초 확인증">
 <meta property="og:type" content="{esc(og_type)}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="{full_title}">
@@ -209,11 +209,12 @@ def layout(
 <meta name="twitter:card" content="summary_large_image">
 {jsonld_html}
 <link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/receipt_skin.css">
 </head>
 <body {body_attrs}>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/">블라인드 스팟 맵<small>AI Blind-Spot Map · GenRank.com</small></a>
+    <a class="brand" href="/">CallSlip<small>전화 전 10초 확인증 · GenRank.com</small></a>
     <nav class="nav" aria-label="주요 메뉴">{nav_html}</nav>
   </div>
 </header>
@@ -226,7 +227,7 @@ def layout(
   <div class="wrap">
     <p><strong><a href="{GENRANK_URL}" target="_blank" rel="noopener">출처: GenRank.com</a></strong> · 한국어 지수 API v2 · 로그인 없음</p>
     <p>측정 주 {esc(LATEST_EDITION)} 기준 · 개발 트랙 API 한도 상향 기한 {esc(DEV_TRACK_UNTIL.isoformat())} KST · 공모전 제출 마감 2027-01-11 23:59 KST</p>
-    <p>블라인드 스팟 맵의 판정·비율·근거 5칸은 블라인드 스팟 맵이 계산한 것이며 GenRank.com의 공식 견해가 아닙니다. 순위는 AI 답변에서 브랜드가 언급된 정도를 나타내며 제품·서비스 품질이나 판매 순위가 아닙니다.</p>
+    <p>CallSlip의 판정·비율·근거 5칸은 CallSlip이 계산한 것이며 GenRank.com의 공식 견해가 아닙니다. 순위는 AI 답변에서 브랜드가 언급된 정도를 나타내며 제품·서비스 품질이나 판매 순위가 아닙니다.</p>
   </div>
 </footer>
 <script src="/static/app.js" defer></script>
@@ -806,7 +807,7 @@ def render_drift_radar(insights: CategoryInsights | None, *, compact: bool = Tru
         )
     top_table = table_wrap(
         f"""<table class="data drift-table">
-      <caption class="small muted" style="text-align:left;">주간 합의 균열 스캔 — 이 업종 상위 {insights.sample_size}곳 · 직전 주(2026-12-13) → 현재 주(2026-12-20) · 점수는 실측, Δ·신호는 블라인드 스팟 맵 자체 계산</caption>
+      <caption class="small muted" style="text-align:left;">주간 합의 균열 스캔 — 이 업종 상위 {insights.sample_size}곳 · 직전 주(2026-12-13) → 현재 주(2026-12-20) · 점수는 실측, Δ·신호는 CallSlip 자체 계산</caption>
       <thead><tr><th class="num">순위</th><th>업체</th><th class="num">점수</th><th class="num">Δ점수</th><th class="num">Δ순위</th><th class="num">합의</th><th class="num">괴리 D</th><th>4주 추이</th><th>신호</th></tr></thead>
       <tbody>{''.join(top_rows_html)}</tbody>
     </table>"""
@@ -901,11 +902,11 @@ def render_indices_card(insights: CategoryInsights | None, sample: tuple[AuditBu
         "; ".join(f"{r.name}({r.rank}위) — {', '.join(r.omitted_names)}" for r in blind) if blind else "상위 5곳 중 누락 표면 없음"
     )
     tiles = f"""
-  <div class="stat-tiles">
-    <div class="stat-tile"><div class="stat-kicker">평균 합의 괴리 지수 D</div><div class="stat-value">{esc(f"{insights.mean_divergence:.1f}" if insights.mean_divergence is not None else "N/A")}</div><div class="tiny muted">상위 {esc(insights.sample_size)}곳 평균 · 0에 가까울수록 6표면에 고르게 퍼짐</div></div>
-    <div class="stat-tile"><div class="stat-kicker">가장 많이 누락되는 표면</div><div class="stat-value">{esc(max_om.name if max_om else "N/A")}</div><div class="tiny muted">{esc(f"상위 {max_om.sample}곳 중 {max_om.zero_count}곳 0언급 · 합계 {max_om.mentions}/{max_om.trials} ({_rate_pct(max_om.mentions, max_om.trials)})" if max_om else "데이터 없음")}</div></div>
-    <div class="stat-tile"><div class="stat-kicker">카테고리 분위수 (한라전기)</div><div class="stat-value">포항 상위 {esc(_pct(reg_pct))}</div><div class="tiny muted">포항시 1위/53곳 · 전국 {esc(nat_label)}</div></div>
-  </div>"""
+  <ul class="receipt-lines">
+    <li><span class="rl-k">평균 합의 괴리 지수 D</span><span class="rl-v mono">{esc(f"{insights.mean_divergence:.1f}" if insights.mean_divergence is not None else "N/A")}</span><span class="rl-note">상위 {esc(insights.sample_size)}곳 평균 · 0에 가까울수록 6표면에 고르게 퍼짐</span></li>
+    <li><span class="rl-k">가장 많이 누락되는 표면</span><span class="rl-v mono">{esc(max_om.name if max_om else "N/A")}</span><span class="rl-note">{esc(f"상위 {max_om.sample}곳 중 {max_om.zero_count}곳 0언급 · 합계 {max_om.mentions}/{max_om.trials} ({_rate_pct(max_om.mentions, max_om.trials)})" if max_om else "데이터 없음")}</span></li>
+    <li><span class="rl-k">전국 분위수 (접수 업체)</span><span class="rl-v mono">{esc(nat_label)}</span><span class="rl-note">카테고리 분위수 = 100 × 순위 / 전체 규모</span></li>
+  </ul>"""
 
     return f"""
 <section class="card product-card" id="data-indices" data-indices="disagreement-omission-percentile">
@@ -918,7 +919,7 @@ def render_indices_card(insights: CategoryInsights | None, sample: tuple[AuditBu
   <h3>표면 누락 편향 — 최상위권인데 특정 AI에서만 사라지는 사각지대</h3>
   {om_table}
   <p class="small muted"><strong>상위 5곳 누락 사각지대:</strong> {esc(blind_text)}</p>
-  <p class="tiny muted">괴리 지수 D = 100 × (1 − H/ln 6), H는 6개 점수 표면의 언급 비중으로 계산한 정규화 엔트로피. 분위수 = 100 × 순위 / 전체 규모. 모두 블라인드 스팟 맵 자체 계산이며 GenRank.com 공식 지표가 아닙니다.</p>
+  <p class="tiny muted">괴리 지수 D = 100 × (1 − H/ln 6), H는 6개 점수 표면의 언급 비중으로 계산한 정규화 엔트로피. 분위수 = 100 × 순위 / 전체 규모. 모두 CallSlip 자체 계산이며 GenRank.com 공식 지표가 아닙니다.</p>
 </section>"""
 
 
@@ -1135,10 +1136,10 @@ def render_home_sample(bundle: AuditBundle, verdict: VerdictResult, *, insights:
         surfaces_html = f"""
     <h3>AI 6곳 합의 구조 <span class="tiny muted">점수 표면 6곳 중 합의 {esc(surfaces.consensus_count)}/6곳 · 합계 {esc(surfaces.total_mentions)}/{esc(surfaces.total_trials)} · 4주 창 {esc(window_text)}</span></h3>
     {table_wrap(f'''<table class="data sample-surfaces">
-      <thead><tr><th>AI 서비스</th><th class="num">언급/측정</th><th class="num">비율(블라인드 스팟 맵 계산)</th><th>원문</th></tr></thead>
+      <thead><tr><th>AI 서비스</th><th class="num">언급/측정</th><th class="num">비율(CallSlip 계산)</th><th>원문</th></tr></thead>
       <tbody>{''.join(surf_rows)}</tbody>
     </table>''')}
-    <p class="tiny muted">GenRank.com은 횟수만 공개합니다 — 비율은 블라인드 스팟 맵 자체 계산입니다.{excluded_note}</p>"""
+    <p class="tiny muted">GenRank.com은 횟수만 공개합니다 — 비율은 CallSlip 자체 계산입니다.{excluded_note}</p>"""
     else:
         surfaces_html = '<p class="small muted">AI 서비스별 언급 수치를 불러오지 못했습니다.</p>'
 
@@ -1197,7 +1198,7 @@ def render_home_sample(bundle: AuditBundle, verdict: VerdictResult, *, insights:
     {watch_btn}
   </div>
   {followup_block(bundle, verdict, compact=True)}
-  <p class="small muted">판정·비율·근거 5칸은 블라인드 스팟 맵이 계산한 것이며 GenRank.com 공식 견해가 아닙니다. 출처: GenRank.com</p>
+  <p class="small muted">판정·비율·근거 5칸은 CallSlip이 계산한 것이며 GenRank.com 공식 견해가 아닙니다. 출처: GenRank.com</p>
 </section>"""
 
 
@@ -1279,7 +1280,7 @@ def render_home(
     <span class="badge sample-badge">현재 보고 계신 화면은 {esc(LATEST_EDITION)} / v{esc(LATEST_METHODOLOGY)} 실측 샘플입니다</span>
   </div>
   <p class="small muted">샘플을 지금 불러오지 못했습니다. 아래 예시 1 버튼으로 같은 검증서를 바로 열 수 있습니다.</p>
-  <p class="actions-row no-print"><a class="button secondary" href="{esc(ex1)}">예시 1 · 포항 한라전기 · 지역 1위 열기</a></p>
+  <p class="actions-row no-print"><a class="button secondary" href="{esc(ex1)}">예시 1 · 우일이엔씨 · 전국 1위 주장 열기</a></p>
 </section>"""
 
     insight_sections = render_insight_sections(insights, sample)
@@ -1291,7 +1292,7 @@ def render_home(
   <p>업체 이름과 업종을 넣으면, 여섯 개 AI 서비스가 실제로 각각 무엇을 말했는지 대조해 한 장의 검증서로 만들어 드립니다.</p>
   <p class="hero-products no-print"><span class="tiny muted">v5 대표 제품 3종:</span> <a href="#passport">① 위변조 탐지 공개 검증 패스포트</a> · <a href="#diff-board">② 경쟁사 주장 맞대결 Diff 보드</a> · <a href="#consensus-radar">③ 주간 AI 합의 붕괴 경보</a> <span class="tiny muted">— 2026-52 실측 수치로 바로 계산</span></p>
   <div class="actions-row no-print">
-    <a class="button secondary" href="{esc(ex1)}">예시 1 · 포항 한라전기 · 지역 1위</a>
+    <a class="button secondary" href="{esc(ex1)}">예시 1 · 우일이엔씨 · 전국 1위 주장</a>
     <a class="button secondary" href="{esc(ex2)}">예시 2 · 우일이엔씨 · 전국 1위</a>
     <a class="button secondary" href="{esc(ex3)}">예시 3 · 업체 이름이 없을 때</a>
   </div>
@@ -1450,7 +1451,7 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
     header = f"""
 <header class="report-header">
   <div>
-    <h1>블라인드 스팟 맵 · AI 추천 주장 검증서</h1>
+    <h1>CallSlip · AI 추천 주장 검증서</h1>
     <div class="doc-id">발급번호 {esc(verdict.doc_id)}</div>
     <div class="passport-strip" data-seal="{esc(epoch['seal'])}">{render_seal_badge(bundle, verdict, epoch, compact=True)} <span class="tiny">{render_passport_links(bundle, verdict, epoch)}</span></div>
   </div>
@@ -1470,8 +1471,8 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
   <p class="small">철자를 다시 확인하거나, 업체가 제시한 공식 상호·업종을 바짝 다시 물어보세요. 아래 예시로 화면을 바로 확인할 수도 있습니다.</p>
   <div class="actions-row no-print">
     <a class="button secondary" href="/">업체 이름 다시 검색</a>
-    <a class="button secondary" href="/audit?entity=%ED%95%9C%EB%9D%BC%EC%A0%84%EA%B8%B0&amp;category=services-home-electrical&amp;region={esc(POHANG_REGION_ID)}&amp;claim=regional_1st">예시 1 · 포항 한라전기 · 지역 1위</a>
-    <a class="button secondary" href="/audit?entity=%EC%9A%B0%EC%9D%BC%EC%9D%B4%EC%97%94%EC%94%A8&amp;category=services-home-electrical&amp;claim=national_1st">예시 2 · 우일이엔씨 · 전국 1위</a>
+    <a class="button secondary" href="/audit?entity=%EC%9A%B0%EC%9D%BC%EC%9D%B4%EC%97%94%EC%94%A8&amp;category=services-home-electrical&amp;claim=national_1st">예시 1 · 우일이엔씨 · 전국 1위 주장</a>
+    <a class="button secondary" href="/audit?entity=%EC%88%A8%EA%B3%A0&amp;category=services-home-electrical&amp;claim=national_1st">예시 2 · 숨고 · 전국 1위 기준선</a>
   </div>
   <p class="tiny muted">빈 결과일 때도 무엇을 다시 확인해야 하는지 안내하고, 예시 바로가기를 함께 둡니다.</p>
 </section>"""
@@ -1502,12 +1503,12 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
     stamp = f"""
 <section class="card" aria-live="polite">
   <div class="stamp {esc(verdict.verdict)}">
-    <div class="small" style="font-weight:700;">블라인드 스팟 맵 판정</div>
+    <div class="small" style="font-weight:700;">CallSlip 판정</div>
     <div class="verdict-label">{esc(verdict.verdict_label)}</div>
     <div class="verdict-headline">{esc(verdict.headline)}</div>
     <p class="verdict-reason">{esc(verdict.reason)}</p>
   </div>
-  <p class="small muted">리포트가 아니라 결정적 규칙 기반 판정서입니다 — 빈칸 근거는 숨기지 않고 표시하며, 업체 확인 체크리스트와 발급번호를 남깁니다. 판정은 결정적 규칙으로 계산한 블라인드 스팟 맵의 자체 판정이며 GenRank.com 공식 견해가 아닙니다.</p>
+  <p class="small muted">리포트가 아니라 결정적 규칙 기반 판정서입니다 — 빈칸 근거는 숨기지 않고 표시하며, 업체 확인 체크리스트와 발급번호를 남깁니다. 판정은 결정적 규칙으로 계산한 CallSlip의 자체 판정이며 GenRank.com 공식 견해가 아닙니다.</p>
 </section>"""
 
     # --- 근거 5칸: 숫자 상자 격자 대신 표 -------------------------------------------------
@@ -1660,7 +1661,7 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
   {table_wrap(f'<table class="data">\n    <thead><tr><th>AI 서비스</th><th class="num">언급/측정</th><th class="num">비율</th><th>원문</th></tr></thead>\n    <tbody>{"".join(surface_rows)}</tbody>\n  </table>')}
   {excluded_note}
   {weight_scale_note}
-  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 블라인드 스팟 맵 자체 계산입니다. AI 서비스 이름과 가중치는 응답의 표면 값을 그대로 표시합니다. 괴리 지수·누락 표면·분위수도 블라인드 스팟 맵 자체 계산입니다.</p>
+  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 CallSlip 자체 계산입니다. AI 서비스 이름과 가중치는 응답의 표면 값을 그대로 표시합니다. 괴리 지수·누락 표면·분위수도 CallSlip 자체 계산입니다.</p>
 </section>"""
     else:
         surfaces_block = """
@@ -1861,7 +1862,7 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
     <li>지역 지수는 전국 순위에 더하지 않는 별개 지수입니다.</li>
     <li>GenRank.com 순위는 AI 답변에서 브랜드가 언급된 정도를 나타내며 제품·서비스 품질이나 판매 순위가 아닙니다.</li>
     <li>점수(score)는 같은 카테고리·같은 주 안에서만 비교할 수 있습니다.</li>
-    <li>이 검증서의 판정과 "자체 계산" 표시는 블라인드 스팟 맵이 만든 것이며 GenRank.com의 공식 견해가 아닙니다.</li>
+    <li>이 검증서의 판정과 "자체 계산" 표시는 CallSlip이 만든 것이며 GenRank.com의 공식 견해가 아닙니다.</li>
     <li>방법론 v7.3(2026-12-27 적용 예고)의 질문 합산 방식은 API 응답에 단정할 필드가 없어, 조건 질문 판정은 질문별 결과만 사용합니다.</li>
   </ul>
 </section>"""
@@ -1944,7 +1945,7 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
       오늘 남은 API 한도·캐시 적중은 <a href="/api/health">/api/health</a>에서 볼 수 있습니다.
     </div>
   </div>
-  <p class="tiny muted">GenRank.com 순위는 AI 답변에서 브랜드가 언급된 정도를 나타내며 제품·서비스 품질이나 판매 순위가 아닙니다. 이 검증서는 블라인드 스팟 맵이 발급한 것이며 GenRank.com의 공식 견해가 아닙니다.</p>
+  <p class="tiny muted">GenRank.com 순위는 AI 답변에서 브랜드가 언급된 정도를 나타내며 제품·서비스 품질이나 판매 순위가 아닙니다. 이 검증서는 CallSlip이 발급한 것이며 GenRank.com의 공식 견해가 아닙니다.</p>
   <details>
     <summary>이 검증서의 근거 경로·발급 정보</summary>
     <pre>{esc(raw_echo)}
@@ -1959,7 +1960,7 @@ GET /categories/{esc(inp.category)}/questions?language=ko
 GET /entities/…/overview?language=ko{('&amp;region_id=' + esc(inp.region_id)) if inp.region_id else ''}
 {('GET /questions/…/results?language=ko&amp;region_id=…') if inp.need else '(조건 질문 미선택)'}
 
-원자료(순위·점수·횟수)는 GenRank.com API v2 응답 값 그대로이며, 비율·근거 5칸·판정만 블라인드 스팟 맵 자체 계산입니다.
+원자료(순위·점수·횟수)는 GenRank.com API v2 응답 값 그대로이며, 비율·근거 5칸·판정만 CallSlip 자체 계산입니다.
 공유 링크: {esc(share_url)}</pre>
   </details>
 </section>"""
@@ -1987,13 +1988,13 @@ GET /entities/…/overview?language=ko{('&amp;region_id=' + esc(inp.region_id)) 
     report_desc = (
         f"{entity_label} · {category_label}"
         + (f" · {region_name}" if region_name else "")
-        + f" · 주장: {claim_text} → 블라인드 스팟 맵 판정 {verdict.verdict_label}. {verdict.headline}"
+        + f" · 주장: {claim_text} → CallSlip 판정 {verdict.verdict_label}. {verdict.headline}"
         f" GenRank.com 한국어 지수 측정 주 {edition}({week_start}) · 방법론 v{methodology} · 출처: GenRank.com"
     )[:300]
     report_jsonld = {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": f"블라인드 스팟 맵 검증서 · {entity_label} · {claim_text}",
+        "headline": f"CallSlip 검증서 · {entity_label} · {claim_text}",
         "description": report_desc,
         "dateModified": week_start,
         "inLanguage": "ko",
@@ -2033,7 +2034,7 @@ def render_docket(*, mode: str) -> str:
         jsonld={
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            "name": "검증 대장 — 블라인드 스팟 맵",
+            "name": "검증 대장 — CallSlip",
             "description": DOCKET_DESCRIPTION,
             "url": f"{PUBLIC_BASE_URL}/docket",
             "inLanguage": "ko",
@@ -2058,26 +2059,26 @@ def render_about(*, mode: str) -> str:
   <h2>데이터 원칙</h2>
   <ul class="notes">
     <li>원자료(순위·점수·횟수)는 GenRank.com API v2 응답 값을 변형 없이 표시합니다.</li>
-    <li>비율·근거 5칸·최종 판정만 블라인드 스팟 맵이 계산하며 "자체 계산"으로 표시합니다.</li>
+    <li>비율·근거 5칸·최종 판정만 CallSlip이 계산하며 "자체 계산"으로 표시합니다.</li>
     <li>지역 지수는 전국 지수와 별개이며 더하지 않습니다.</li>
     <li>순위는 AI 답변에서 브랜드가 언급된 정도이며 제품·서비스 품질이나 판매 순위가 아닙니다.</li>
     <li>API 키는 서버 환경변수에만 두고, 화면·저장소·브라우저에 내보내지 않습니다. 로그인·쿠키·분석 도구를 쓰지 않습니다.</li>
     <li>검증 대장은 이 기기의 브라우저에만 저장됩니다.</li>
   </ul>
   <h2>용어</h2>
-  <table class="data">
+  <div class="table-wrap"><table class="data">
     <thead><tr><th>용어</th><th>뜻</th></tr></thead>
     <tbody>
       <tr><td data-label="용어">측정 주 / 에디션</td><td data-label="뜻">일요일 00:00(KST)에 시작하는 GenRank.com의 주간 판 (예: 2026-52 = 2026-12-20 에디션)</td></tr>
-      <tr><td data-label="용어">표면(AI 서비스)</td><td data-label="뜻">{esc(' · '.join(__import__('sixeyes.config', fromlist=['SURFACE_DISPLAY_NAMES']).SURFACE_DISPLAY_NAMES.values()))} 6곳. 응답의 model_id를 2026-52 정식 표면명으로 통일해 표시</td></tr>
+      <tr><td data-label="용어">표면(AI 서비스)</td><td data-label="뜻">GPT-6 Luna · Naver AI Briefing · Claude Haiku 5.5 · Gemini 3.5 Flash-Lite · Google AI Overviews · Naver AI Tab 6곳. 응답의 model_id를 2026-52 정식 표면명으로 통일해 표시</td></tr>
       <tr><td data-label="용어">mentions / trials</td><td data-label="뜻">해당 AI 서비스가 받은 답변 중 브랜드를 언급한 답변 수 / 측정한 답변 수</td></tr>
       <tr><td data-label="용어">근거 5칸</td><td data-label="뜻">순위 · 꾸준함 · AI 합의 · 근거 출처 · 조건 일치</td></tr>
       <tr><td data-label="용어">판정</td><td data-label="뜻">확인됨 / 조건부 / 뒷받침되지 않음 / 확인 불가 — 결정적 규칙으로 계산</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <h2>한도</h2>
   <p class="small muted">개발 트랙 한도: 평일 분 30 · 일 1,000 · 월 10,000 (일요일 KST는 분 10 · 일 100, 월 10,000 유지). 상향 기한은 2027-01-19 KST까지이며 이후에는 기본 키 한도(분 10 · 일 100 · 월 1,000)로 동작합니다.</p>
-  <p class="small muted">블라인드 스팟 맵 내부 안전 상한: 평일 분 28회 · 일요일 분 8회. 대표 예시 3건은 기동 시 미리 계산해 둔 저장본으로 열여 한도와 무관하게 볼 수 있습니다. 내부 상한에 걸리면 "잠시 요청이 몰렸습니다" 안내와 함께 1분 뒤 다시 시도하게 합니다.</p>
+  <p class="small muted">CallSlip 내부 안전 상한: 평일 분 28회 · 일요일 분 8회. 대표 예시 3건은 기동 시 미리 계산해 둔 저장본으로 열여 한도와 무관하게 볼 수 있습니다. 내부 상한에 걸리면 "잠시 요청이 몰렸습니다" 안내와 함께 1분 뒤 다시 시도하게 합니다.</p>
 </section>"""
     return layout(
         "원칙·용어",
@@ -2089,7 +2090,7 @@ def render_about(*, mode: str) -> str:
         jsonld={
             "@context": "https://schema.org",
             "@type": "AboutPage",
-            "name": "원칙·용어 — 블라인드 스팟 맵",
+            "name": "원칙·용어 — CallSlip",
             "description": ABOUT_DESCRIPTION,
             "url": f"{PUBLIC_BASE_URL}/about",
             "inLanguage": "ko",
@@ -2255,7 +2256,7 @@ def render_brand_page(
                 "</tr>"
             )
         surface_html = f"""
-    <p class="small muted">합의 {esc(surfaces.consensus_count)}/6곳 · 합계 {esc(surfaces.total_mentions)}/{esc(surfaces.total_trials)} · 비율은 블라인드 스팟 맵 자체 계산</p>
+    <p class="small muted">합의 {esc(surfaces.consensus_count)}/6곳 · 합계 {esc(surfaces.total_mentions)}/{esc(surfaces.total_trials)} · 비율은 CallSlip 자체 계산</p>
     {table_wrap(f'''<table class="data">
       <thead><tr><th>AI 서비스</th><th class="num">언급/측정</th><th class="num">비율</th><th>원문</th></tr></thead>
       <tbody>{''.join(surface_rows)}</tbody>
@@ -2337,7 +2338,7 @@ def render_brand_page(
 <section class="card">
   <h2>AI 서비스 6곳 언급/측정</h2>
   {surface_html}
-  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 블라인드 스팟 맵 자체 계산입니다.</p>
+  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 CallSlip 자체 계산입니다.</p>
 </section>
 <section class="card">
   <h2>상위 질문</h2>
@@ -2347,7 +2348,7 @@ def render_brand_page(
 {co_html}
 <section class="card">
   <p class="small"><strong><a href="{GENRANK_URL}" target="_blank" rel="noopener">출처: GenRank.com</a></strong> · 측정 주 {esc(edition)} ({esc(week_start)}) · 방법론 v{esc(methodology)} · 조회 {esc(fmt_kst(bundle.meta.fetched_at))}</p>
-  <p class="tiny muted">이 페이지는 블라인드 스팟 맵이 GenRank.com API v2 응답을 정리한 것이며 GenRank.com의 공식 견해가 아닙니다.</p>
+  <p class="tiny muted">이 페이지는 CallSlip이 GenRank.com API v2 응답을 정리한 것이며 GenRank.com의 공식 견해가 아닙니다.</p>
 </section>"""
     brand_desc = (
         f"{entity_label}({category_name})의 GenRank.com 한국어 지수 측정 주 {edition} 전국 순위·점수, 4주 추이, "
@@ -2402,8 +2403,8 @@ def render_error(
     <p class="small"><strong>마지막 정상 스냅샷:</strong> {esc(snap_text)} — 대표 예시 3건은 저장본으로 계속 열립니다.</p>
     <div class="actions-row no-print">
       <a class="button" href="/">처음 화면으로</a>
-      <a class="button secondary" href="/audit?entity=%ED%95%9C%EB%9D%BC%EC%A0%84%EA%B8%B0&amp;category=services-home-electrical&amp;region={esc(POHANG_REGION_ID)}&amp;claim=regional_1st">예시 1 · 포항 한라전기</a>
-      <a class="button secondary" href="/audit?entity=%EC%9A%B0%EC%9D%BC%EC%9D%B4%EC%97%94%EC%94%A8&amp;category=services-home-electrical&amp;claim=national_1st">예시 2 · 우일이엔씨</a>
+      <a class="button secondary" href="/audit?entity=%EC%9A%B0%EC%9D%BC%EC%9D%B4%EC%97%94%EC%94%A8&amp;category=services-home-electrical&amp;claim=national_1st">예시 1 · 우일이엔씨</a>
+      <a class="button secondary" href="/audit?entity=%EC%88%A8%EA%B3%A0&amp;category=services-home-electrical&amp;claim=national_1st">예시 2 · 숨고 · 전국 1위 기준선</a>
       <a class="button secondary" href="/api/health">/api/health 한도 확인</a>
     </div>
     <p class="tiny muted">실패한 번들(entity=None)은 캐시하지 않아, 다음 시도에서 정상 응답으로 바로 복구됩니다.</p>
@@ -2421,7 +2422,7 @@ def render_error(
 
 # --- v5: 공개 재검증 패스포트 페이지 ---------------------------------------
 PASSPORT_DESCRIPTION = (
-    "블라인드 스팟 맵 AI 추천 주장 검증서의 위변조 탐지 공개 검증 패스포트 — 발급번호·에디션·입력·판정·근거 5칸·"
+    "CallSlip AI 추천 주장 검증서의 위변조 탐지 공개 검증 패스포트 — 발급번호·에디션·입력·판정·근거 5칸·"
     "AI 6표면 수치를 SHA-256 해시로 봉인하고, 같은 주·같은 입력이면 다시 계산해 같은 해시가 나오는지 검증합니다. "
     f"측정 주 {LATEST_EDITION} · 출처: GenRank.com."
 )
@@ -2493,7 +2494,7 @@ def render_passport_page(
   </div>
   <p id="passport-verify-result" class="small" hidden aria-live="polite"></p>
   <p class="tiny muted">브라우저 계산은 Web Crypto(<code>crypto.subtle.digest('SHA-256')</code>)로 이 페이지 안에서만 하고, 어느 서버로도 보내지 않습니다. 서버 계산: <code>sha256(정규 JSON UTF-8)</code>.</p>
-  <p class="tiny muted">봉인 대상: 에디션·방법론·입력·판정·근거 5칸 상태/값·AI 6표면 언급/측정·순위. 제외: 조회 시각. 판정·비율·봉인은 블라인드 스팟 맵 자체 계산이며 GenRank.com 공식 견해가 아닙니다.</p>
+  <p class="tiny muted">봉인 대상: 에디션·방법론·입력·판정·근거 5칸 상태/값·AI 6표면 언급/측정·순위. 제외: 조회 시각. 판정·비율·봉인은 CallSlip 자체 계산이며 GenRank.com 공식 견해가 아닙니다.</p>
 </section>"""
     return layout(
         f"공개 검증 패스포트 · {entity_label}",
@@ -2505,7 +2506,7 @@ def render_passport_page(
         jsonld={
             "@context": "https://schema.org",
             "@type": "Article",
-            "headline": f"블라인드 스팟 맵 공개 검증 패스포트 · {entity_label}",
+            "headline": f"CallSlip 공개 검증 패스포트 · {entity_label}",
             "description": PASSPORT_DESCRIPTION,
             "dateModified": bundle.meta.week_start,
             "inLanguage": "ko",
@@ -2517,7 +2518,7 @@ def render_passport_page(
 
 # --- v5: 비교 보드 페이지 ----------------------------------------------------
 BOARD_DESCRIPTION = (
-    "블라인드 스팟 맵 비교 보드 — 같은 업종에서 '1위'를 주장하는 업체들의 AI 6표면 합의 구조를 육각 레이더와 "
+    "CallSlip 비교 보드 — 같은 업종에서 '1위'를 주장하는 업체들의 AI 6표면 합의 구조를 육각 레이더와 "
     "Head-to-Head Diff 표로 맞대결하고, 주간 합의 균열 신호(점수·순위 드리프트), 합의 괴리 지수, "
     f"표면 누락 편향, 카테고리 분위수를 실측 2026-52 데이터에서 계산합니다. 출처: GenRank.com."
 )
@@ -2541,7 +2542,7 @@ def render_board_page(insights: CategoryInsights | None, sample: tuple[AuditBund
 {render_indices_card(insights, sample, compact=False)}
 {render_passport_card(sample[0], sample[1], epoch, compact=True) if (sample is not None and epoch is not None) else ''}
 {render_resilience_strip()}
-<p class="small muted">출처: GenRank.com · 측정 주 {esc(LATEST_EDITION)} 기준 · 블라인드 스팟 맵 자체 계산이며 GenRank.com 공식 견해가 아닙니다.</p>
+<p class="small muted">출처: GenRank.com · 측정 주 {esc(LATEST_EDITION)} 기준 · CallSlip 자체 계산이며 GenRank.com 공식 견해가 아닙니다.</p>
 """
     return layout(
         "비교 보드 — 맞대결 Diff · 합의 균열 레이더",
@@ -2553,7 +2554,7 @@ def render_board_page(insights: CategoryInsights | None, sample: tuple[AuditBund
         jsonld={
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            "name": "블라인드 스팟 맵 비교 보드",
+            "name": "CallSlip 비교 보드",
             "description": BOARD_DESCRIPTION,
             "url": f"{PUBLIC_BASE_URL}/board",
             "inLanguage": "ko",
@@ -2564,7 +2565,7 @@ def render_board_page(insights: CategoryInsights | None, sample: tuple[AuditBund
 
 # --- v5: 상태별 폴백 데모 페이지 ---------------------------------------------
 RESILIENCE_DESCRIPTION = (
-    "블라인드 스팟 맵 상태별 폴백 UI — 검색 결과 없음(빈 상태 + 예시 바로가기), 콜드 스타트 지연 안내(스켈레톤·상태 배지), "
+    "CallSlip 상태별 폴백 UI — 검색 결과 없음(빈 상태 + 예시 바로가기), 콜드 스타트 지연 안내(스켈레톤·상태 배지), "
     "API 429 분당/일일 한도 분리, 5xx 재시도 카드 + 마지막 정상 스냅샷, 실패 번들(entity=None) 캐시 방지를 실제 컴포넌트로 보여 줍니다."
 )
 
@@ -2582,8 +2583,8 @@ def render_resilience_page(*, mode: str) -> str:
     <p class="small">철자를 다시 확인하거나, 업체가 제시한 공식 상호·업종을 확인하세요.</p>
     <div class="actions-row">
       <a class="button secondary" href="/">업체 이름 다시 검색</a>
-      <a class="button secondary" href="/audit?entity=%ED%95%9C%EB%9D%BC%EC%A0%84%EA%B8%B0&amp;category=services-home-electrical&amp;region={esc(POHANG_REGION_ID)}&amp;claim=regional_1st">예시 1 · 포항 한라전기</a>
-      <a class="button secondary" href="/audit?entity=%EC%9A%B0%EC%9D%BC%EC%9D%B4%EC%97%94%EC%94%A8&amp;category=services-home-electrical&amp;claim=national_1st">예시 2 · 우일이엔씨</a>
+      <a class="button secondary" href="/audit?entity=%EC%9A%B0%EC%9D%BC%EC%9D%B4%EC%97%94%EC%94%A8&amp;category=services-home-electrical&amp;claim=national_1st">예시 1 · 우일이엔씨</a>
+      <a class="button secondary" href="/audit?entity=%EC%88%A8%EA%B3%A0&amp;category=services-home-electrical&amp;claim=national_1st">예시 2 · 숨고 · 전국 1위 기준선</a>
       <a class="button secondary" href="/audit?entity=%EC%97%86%EB%8A%94%EC%97%85%EC%B2%B4xyz&amp;category=services-home-electrical&amp;claim=national_1st">예시 3 · 없는 업체</a>
     </div>
   </div>
@@ -2592,7 +2593,7 @@ def render_resilience_page(*, mode: str) -> str:
   <div class="fallback-card" data-state="cold-start">
     <p class="small">첫 조회가 1~2초 이상 걸리면 제출 버튼이 <strong>"조회 중… 잠시만 기다려 주세요"</strong>로 바뀌고 <code>aria-busy="true"</code>가 붙습니다. 대표 예시 3건은 기동 시 미리 계산한 저장본으로 즉시 열립니다.</p>
     <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
-    <p class="tiny muted">스켈레톤은 CSS만으로 그리며 JavaScript 없이도 상태 배지가 보입니다. <a href="/audit?entity=%ED%95%9C%EB%9D%BC%EC%A0%84%EA%B8%B0&amp;category=services-home-electrical&amp;region={esc(POHANG_REGION_ID)}&amp;claim=regional_1st">저장본 바로 열기 (예시 1)</a></p>
+    <p class="tiny muted">스켈레톤은 CSS만으로 그리며 JavaScript 없이도 상태 배지가 보입니다. <a href="/audit?entity=%EC%9A%B0%EC%9D%BC%EC%9D%B4%EC%97%94%EC%94%A8&amp;category=services-home-electrical&amp;claim=national_1st">저장본 바로 열기 (예시 1)</a></p>
   </div>
 
   <h2>③ API 429 — 분당 한도와 일일 한도 분리</h2>
@@ -2636,7 +2637,7 @@ def render_resilience_page(*, mode: str) -> str:
         jsonld={
             "@context": "https://schema.org",
             "@type": "WebPage",
-            "name": "블라인드 스팟 맵 상태별 폴백 UI",
+            "name": "CallSlip 상태별 폴백 UI",
             "description": RESILIENCE_DESCRIPTION,
             "url": f"{PUBLIC_BASE_URL}/resilience",
             "inLanguage": "ko",

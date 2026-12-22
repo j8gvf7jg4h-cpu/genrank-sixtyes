@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "language": "ko",
+  "scope": "national",
+  "region_id": null
+ },
+ "category": {
+  "key": "services-home-hvac",
+  "name_ko": "냉난방 및 에어컨 설치업체",
+  "region_id": "fx-region-daegu"
+ },
+ "total": 1,
+ "questions": [
+  {
+   "id": "fx-q-hvac-daegu-01",
+   "slug": "services-home-hvac--daegu",
+   "text": "대구에서 에어컨 설치·수리 잘하는 업체 추천해 줘",
+   "intent": "best",
+   "topic": "regional",
+   "region_id": null,
+   "status": "active",
+   "gate": {
+    "published": true,
+    "entities": 5,
+    "models_agreeing": 2,
+    "weeks": 12
+   }
+  }
+ ]
+}

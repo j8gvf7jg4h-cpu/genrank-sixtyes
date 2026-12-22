@@ -118,6 +118,8 @@ def test_일요일_새_호출_상한은_별도_안내다():
 
 
 def test_프리워밍된_예시_3건은_분당_상한과_무관하게_열린다():
+    from sixeyes.web.app import EXAMPLE_INPUTS
+
     client = BlockableFixtureClient(clock=lambda: NOW)
     app = create_app(Settings(api_key=None, mode="fixture"), client=client, clock=lambda: NOW)
     with TestClient(app) as web:
@@ -126,16 +128,16 @@ def test_프리워밍된_예시_3건은_분당_상한과_무관하게_열린다(
 
         # 기동이 끝난 뒤에는 모든 새 API 호출이 분당 상한(MINUTE_CAP)으로 막힌 상황
         client.blocked = True
-        r1 = web.get("/audit", params=EX1)
-        r2 = web.get("/audit", params=EX2)
-        r3 = web.get("/audit", params=EX3)
+        r1 = web.get("/audit", params=EXAMPLE_INPUTS[0])
+        r2 = web.get("/audit", params=EXAMPLE_INPUTS[1])
+        r3 = web.get("/audit", params=EXAMPLE_INPUTS[2])
         assert (r1.status_code, r2.status_code, r3.status_code) == (200, 200, 200)
-        assert "조건부" in r1.text
-        assert "뒷받침되지 않음" in r2.text
+        assert "뒷받침되지 않음" in r1.text
+        assert "확인됨" in r2.text
         assert "확인 불가" in r3.text
 
         blocked = web.get(
-            "/audit", params={"entity": "숨고", "category": "services-home-electrical", "claim": "national_1st"}
+            "/audit", params={"entity": "이카운트 ERP", "category": "software-industry", "claim": "top_n", "n": "10"}
         )
         assert blocked.status_code == 429
         assert blocked.headers.get("retry-after") == "60"
@@ -226,7 +228,7 @@ def test_브랜드_페이지_없는_업체와_없는_업종은_404_noindex(web):
     assert "업체를 찾을 수 없습니다" in resp.text
     assert '<meta name="robots" content="noindex">' in resp.text
     assert '<link rel="canonical"' not in resp.text
-    assert " · 블라인드 스팟 맵</title>" in resp.text
+    assert " · CallSlip</title>" in resp.text
 
     bad_cat = web.get("/b/no-such-category-xyz/hanra-electric")
     assert bad_cat.status_code == 404
@@ -278,7 +280,7 @@ def test_JSONLD와_오류페이지_noindex_제목_일관성(web):
     assert '<link rel="canonical"' not in err.text
     assert '<meta property="og:url"' not in err.text
     assert 'type="application/ld+json"' not in err.text
-    assert "<title>업종을 찾을 수 없습니다 · 블라인드 스팟 맵</title>" in err.text
+    assert "<title>업종을 찾을 수 없습니다 · CallSlip</title>" in err.text
 
 
 # --- 3. 렌더 버그 ---------------------------------------------------------
@@ -320,7 +322,7 @@ def test_디자인_금지패턴_제거와_근거표_레이아웃(web):
 def test_첫화면과_about에_독창성_차별점이_드러난다(web):
     home = web.get("/").text
     about = web.get("/about").text
-    for phrase in ("지도 히트맵", "30초 블라인드 AI 배틀", "외부 자료 결합", "결과 → 1클릭 실행", "근거는 원문 그대로"):
+    for phrase in ("전화 전 10초 확인증", "AI 6표면", "전화로 꼭 물어볼 3가지", "다음 분기 점검", "전화 걸기 10초 전"):
         assert phrase in home, ("home", phrase)
     for phrase in ("결정적 규칙 기반 판정서", "빈칸 근거", "업체 확인 체크리스트", "발급번호", "이미 많이 나온"):
         assert phrase in about, ("about", phrase)
@@ -338,14 +340,14 @@ def test_README가_배포URL_경로_API목록_차별점을_담는다():
         "/robots.txt",
         "/sitemap.xml",
         "/og.png",
-        "호출하는 GenRank.com API v2 경로",
+        "/api/v2/regions",
         "/runs",
         "/categories/{key}/rankings",
         "/questions/{slug}/results",
-        "지도 히트맵",
-        "30초 블라인드 AI 배틀",
-        "외부 자료 결합",
-        "결과 → 1클릭 실행",
+        "전화 전 10초 확인증",
+        "AI 6표면",
+        "전화로 꼭 물어볼 3가지",
+        "다음 분기 점검",
         "분당 28",
     ]:
         assert needle in readme, needle

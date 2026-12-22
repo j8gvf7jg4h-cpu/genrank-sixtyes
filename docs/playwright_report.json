@@ -1,0 +1,1513 @@
+{
+  "base": "http://127.0.0.1:8794",
+  "checks": {
+    "desktop:home": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/slip/busan/electrical?b",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "desktop:daegu_home": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/slip/daegu/electrical?b",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "desktop:hvac_home": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/slip/busan/hvac?biz=hva",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "desktop:slip_low_consensus": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "확인증",
+          "h": 19
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "desktop:slip_detail": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "확인증",
+          "h": 19
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "desktop:slips": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "확인증",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 2,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "desktop:compare": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "brand",
+          "text": "CallSlip전화 전 10초 확인증 · G",
+          "h": 32
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "← 지도로 돌아가기",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "map-link naver",
+          "text": "네이버 지도",
+          "h": 30
+        },
+        {
+          "tag": "A",
+          "cls": "map-link kakao",
+          "text": "카카오맵",
+          "h": 30
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "map-link naver",
+          "text": "네이버 지도",
+          "h": 30
+        },
+        {
+          "tag": "A",
+          "cls": "map-link kakao",
+          "text": "카카오맵",
+          "h": 30
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 16
+        }
+      ],
+      "smallCount": 9,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "desktop:board": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 1,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "desktop:about": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "brand",
+          "text": "CallSlip전화 전 10초 확인증 · G",
+          "h": 32
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 16
+        }
+      ],
+      "smallCount": 2,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "desktop:resilience": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "brand",
+          "text": "CallSlip전화 전 10초 확인증 · G",
+          "h": 32
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "저장본 바로 열기 (예시 1)",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "처음으로",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "비교 보드",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/api/health",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 16
+        }
+      ],
+      "smallCount": 6,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "desktop:audit": {
+      "vw": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "brand",
+          "text": "CallSlip전화 전 10초 확인증 · G",
+          "h": 32
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "공개 재검증 패스포트",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "봉인 JSON",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com services-hom",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com에서 우일이엔씨 보기",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체 페이지",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업종 순위",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체",
+          "h": 39
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체",
+          "h": 39
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업종",
+          "h": 39
+        }
+      ],
+      "smallCount": 45,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:home": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/slip/busan/electrical?b",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:daegu_home": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/slip/daegu/electrical?b",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:hvac_home": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/slip/busan/hvac?biz=hva",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:slip_low_consensus": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "확인증",
+          "h": 19
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:slip_detail": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "확인증",
+          "h": 19
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:slips": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "확인증",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 2,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:compare": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "← 지도로 돌아가기",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 16
+        }
+      ],
+      "smallCount": 4,
+      "overflowEls": [
+        {
+          "tag": "TABLE",
+          "cls": "data compare-table",
+          "right": 592
+        },
+        {
+          "tag": "THEAD",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TH",
+          "cls": "num",
+          "right": 445
+        },
+        {
+          "tag": "TH",
+          "cls": "num",
+          "right": 525
+        },
+        {
+          "tag": "TH",
+          "cls": "num",
+          "right": 592
+        },
+        {
+          "tag": "TBODY",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        }
+      ],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:board": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 1,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:about": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 16
+        }
+      ],
+      "smallCount": 1,
+      "overflowEls": [
+        {
+          "tag": "TABLE",
+          "cls": "data",
+          "right": 592
+        },
+        {
+          "tag": "THEAD",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TBODY",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TD",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        }
+      ],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:resilience": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "저장본 바로 열기 (예시 1)",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "처음으로",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "비교 보드",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/api/health",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 16
+        }
+      ],
+      "smallCount": 5,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile:audit": {
+      "vw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "공개 재검증 패스포트",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "봉인 JSON",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com services-hom",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com에서 우일이엔씨 보기",
+          "h": 37
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체 페이지",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업종 순위",
+          "h": 33
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체",
+          "h": 33
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체",
+          "h": 33
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업종",
+          "h": 33
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체",
+          "h": 33
+        }
+      ],
+      "smallCount": 44,
+      "overflowEls": [
+        {
+          "tag": "TABLE",
+          "cls": "data evidence-table",
+          "right": 592
+        },
+        {
+          "tag": "THEAD",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "right": 499
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TBODY",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TD",
+          "cls": "",
+          "right": 499
+        }
+      ],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:home": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/slip/busan/electrical?b",
+          "h": 32
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:daegu_home": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/slip/daegu/electrical?b",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:hvac_home": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/slip/busan/hvac?biz=hva",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:slip_low_consensus": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "확인증",
+          "h": 19
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:slip_detail": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "확인증",
+          "h": 19
+        },
+        {
+          "tag": "A",
+          "cls": "pad-more",
+          "text": "전체 패드 →",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 3,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:slips": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "확인증",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 2,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:compare": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "← 지도로 돌아가기",
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 16
+        }
+      ],
+      "smallCount": 4,
+      "overflowEls": [
+        {
+          "tag": "TABLE",
+          "cls": "data compare-table",
+          "right": 592
+        },
+        {
+          "tag": "THEAD",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TH",
+          "cls": "num",
+          "right": 445
+        },
+        {
+          "tag": "TH",
+          "cls": "num",
+          "right": 525
+        },
+        {
+          "tag": "TH",
+          "cls": "num",
+          "right": 592
+        },
+        {
+          "tag": "TBODY",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        }
+      ],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:board": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 14
+        }
+      ],
+      "smallCount": 1,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:about": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 16
+        }
+      ],
+      "smallCount": 1,
+      "overflowEls": [
+        {
+          "tag": "TABLE",
+          "cls": "data",
+          "right": 592
+        },
+        {
+          "tag": "THEAD",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TBODY",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TD",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        }
+      ],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:resilience": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "저장본 바로 열기 (예시 1)",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "처음으로",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "비교 보드",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "/api/health",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "출처: GenRank.com",
+          "h": 16
+        }
+      ],
+      "smallCount": 5,
+      "overflowEls": [],
+      "consoleErrors": [],
+      "badResponses": []
+    },
+    "mobile375:audit": {
+      "vw": 375,
+      "sw": 375,
+      "overflow": 0,
+      "small": [
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "공개 재검증 패스포트",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "봉인 JSON",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com services-hom",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com에서 우일이엔씨 보기",
+          "h": 16
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체 페이지",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업종 순위",
+          "h": 14
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체",
+          "h": 33
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체",
+          "h": 33
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업종",
+          "h": 33
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "text": "GenRank.com 업체",
+          "h": 33
+        }
+      ],
+      "smallCount": 44,
+      "overflowEls": [
+        {
+          "tag": "TABLE",
+          "cls": "data evidence-table",
+          "right": 592
+        },
+        {
+          "tag": "THEAD",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "right": 499
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TBODY",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "right": 592
+        },
+        {
+          "tag": "TD",
+          "cls": "",
+          "right": 499
+        }
+      ],
+      "consoleErrors": [],
+      "badResponses": []
+    }
+  },
+  "shots": [
+    {
+      "file": "docs/screenshots/desktop_home.png",
+      "url": "/",
+      "viewport": "1280x900",
+      "full": false,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/desktop_home_full.png",
+      "url": "/",
+      "viewport": "1280x900",
+      "full": true,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/desktop_slip.png",
+      "url": "/slip/daegu/electrical?biz=bareun-electric",
+      "viewport": "1280x900",
+      "full": false,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/desktop_receipt_closeup.png",
+      "url": "/slip/daegu/electrical?biz=bareun-electric",
+      "viewport": "1280x900",
+      "full": false,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/mobile_home.png",
+      "url": "/?region=busan&job=electrical",
+      "viewport": "390x844",
+      "full": false,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/mobile_home_full.png",
+      "url": "/?region=busan&job=electrical",
+      "viewport": "390x844",
+      "full": true,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/mobile_slip.png",
+      "url": "/slip/daegu/electrical?biz=bareun-electric",
+      "viewport": "390x844",
+      "full": false,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/print_slip.png",
+      "url": "/slip/busan/electrical",
+      "viewport": "794x1123",
+      "full": false,
+      "media": "print",
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/print_slip_closeup.png",
+      "url": "/slip/busan/electrical",
+      "viewport": "794x1123",
+      "full": false,
+      "media": "print",
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/desktop_home_hvac.png",
+      "url": "/?region=busan&job=hvac",
+      "viewport": "1280x900",
+      "full": false,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/desktop_slips_pad.png",
+      "url": "/slips",
+      "viewport": "1280x900",
+      "full": false,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/desktop_about.png",
+      "url": "/about",
+      "viewport": "1280x900",
+      "full": false,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/desktop_board.png",
+      "url": "/board",
+      "viewport": "1280x900",
+      "full": false,
+      "media": null,
+      "consoleErrors": []
+    },
+    {
+      "file": "docs/screenshots/desktop_compare.png",
+      "url": "/compare",
+      "viewport": "1280x900",
+      "full": false,
+      "media": null,
+      "consoleErrors": []
+    }
+  ],
+  "printPdf": {
+    "path": "docs/callslip-print-preview.pdf",
+    "bytes": 439407,
+    "pages": 1
+  },
+  "errorState": {
+    "status": 404
+  },
+  "interaction": {
+    "saveStatus": "저장했습니다 — /slips 패드에서 다음 분기 재확인을 할 수 있습니다.",
+    "historyLen": 1,
+    "rowsBefore": 1,
+    "recheckState": "same",
+    "recheckText": "재확인 ✓ 변동 없음 — 2026-52 · 3/6 언급 그대로",
+    "nojs": {
+      "receipt": 1,
+      "questions": 3,
+      "links": 3
+    }
+  },
+  "summary": {
+    "overflows": {},
+    "smallTargets": {
+      "desktop:home": 3,
+      "desktop:daegu_home": 3,
+      "desktop:hvac_home": 3,
+      "desktop:slip_low_consensus": 3,
+      "desktop:slip_detail": 3,
+      "desktop:slips": 2,
+      "desktop:compare": 9,
+      "desktop:board": 1,
+      "desktop:about": 2,
+      "desktop:resilience": 6,
+      "desktop:audit": 45,
+      "mobile:home": 3,
+      "mobile:daegu_home": 3,
+      "mobile:hvac_home": 3,
+      "mobile:slip_low_consensus": 3,
+      "mobile:slip_detail": 3,
+      "mobile:slips": 2,
+      "mobile:compare": 4,
+      "mobile:board": 1,
+      "mobile:about": 1,
+      "mobile:resilience": 5,
+      "mobile:audit": 44,
+      "mobile375:home": 3,
+      "mobile375:daegu_home": 3,
+      "mobile375:hvac_home": 3,
+      "mobile375:slip_low_consensus": 3,
+      "mobile375:slip_detail": 3,
+      "mobile375:slips": 2,
+      "mobile375:compare": 4,
+      "mobile375:board": 1,
+      "mobile375:about": 1,
+      "mobile375:resilience": 5,
+      "mobile375:audit": 44
+    },
+    "consoleErrors": {}
+  }
+}

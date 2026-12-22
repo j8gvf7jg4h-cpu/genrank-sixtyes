@@ -67,3 +67,14 @@ fixture를 바꾸면 위 테스트와 `docs/VERIFICATION.md`의 수치를 함께
 - 지역 셀은 4주 창 `cells_4w`(trials=4, 6점수 표면 + 은퇴 2표면 1 trial)이며, 표면별로 다른 업체를 1순위로 꼽도록 회전시켜 **사각지대 지수 0.0(포항시)~55.6(제주도)** 분포를 만듭니다. 값은 전부 렌더 시점에 `blindspot.build_region_spot()`이 계산하며 렌더러·문서에는 수치를 하드코딩하지 않습니다.
 - `region_coords.json`은 참고용 좌표표(행정안전부 공개 행정구역 중심좌표 기반)입니다. 런타임 좌표는 `blindspot.PROVINCE_COORDS`/`SIGUNGU_COORDS` 상수를 씁니다.
 - 지역 fixture는 "예시 데이터 모드" 배지가 붙는 fixture 전용이며, live 서버는 `/regions`의 `leaves[].published`에 해당 업종이 있는 지역만 지역 질문을 조회해 같은 지표를 계산합니다.
+
+
+## 7. v7 CallSlip DEMO FALLBACK 스냅샷 (4대 광역시 × 4항목)
+
+- v7 런타임(`load_regions_metros(dynamic=False)`)은 fixture 모드에서 **부산·대구·대전·광주 4대 광역시만** 선택기에 올립니다. `regions.json`의 다른 시·도 항목은 v6 이전 백엔드 회귀 테스트(`tests/test_quirks.py` 등)용으로 남겨 두었고 v7 화면에는 나오지 않습니다.
+- 기존 `question_results_services-home-electrical--{busan,daegu,daejeon,gwangju}.json`(2026-52)은 그대로 사용합니다.
+- 신규 DEMO FALLBACK 스냅샷 24개 파일: `questions_services-home-{hvac,plumbing,roofing}--{busan,daegu,daejeon,gwangju}.json` + `question_results_…` 동일 12조합.
+  - 업체 이름은 기존 *예시* 순위 fixture(`예시 냉난방업체 1~5`, `예시 배관업체 1~5`, `예시 지붕업체 1~5`)에서 가져온 **예시값**이며 실측값이 아닙니다. 화면에는 항상 `DEMO FALLBACK · GENRANK_API_KEY 미설정` 배지가 붙습니다.
+  - 합의 수 패턴(지역별 회전): 부산·대전 `[6,5,3,2,1]`, 대구·광주 `[5,4,3,2,1]` — 각 업체가 언급되는 표면을 지역·순위별로 회전시켜 1~6/6 도장(`합의 부족`·`확인 권장`·`다수 일치`)이 모두 나오게 했습니다. trials=4(4주 창), 은퇴 2표면 trials=1.
+  - 생성 스크립트: 작업 폴더의 `gen_metro_fixtures.py`(패키지 밖, 결과 JSON만 포함).
+  - live 모드에서는 GenRank.com API v2 응답이 있으면 100% live 수치만 렌더하고, 응답이 없거나 발행되지 않은 지역·항목만 이 스냅샷으로 대체하며 배지 사유를 `live 실측 응답 없음 — 이 지역·항목 미발행`으로 바꿔 표시합니다.

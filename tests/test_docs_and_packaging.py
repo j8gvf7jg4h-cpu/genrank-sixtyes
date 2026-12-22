@@ -31,8 +31,14 @@ REQUIRED_FILES = [
     "sixeyes/audit/docid.py",
     "sixeyes/web/app.py",
     "sixeyes/web/render.py",
+    "sixeyes/web/render_callslip.py",
+    "sixeyes/insight/callslip.py",
     "sixeyes/web/static/style.css",
     "sixeyes/web/static/app.js",
+    "sixeyes/web/static/callslip.css",
+    "sixeyes/web/static/callslip.js",
+    "sixeyes/web/static/receipt_skin.css",
+    "app/main.py",
     "docs/API_QUIRKS.md",
     "docs/ARCHITECTURE.md",
     "docs/LIVE_SERVER_GUIDE.md",
@@ -53,11 +59,13 @@ def test_필수_파일이_모두_있다():
 def test_README가_요구_내용을_담는다():
     readme = _read("README.md")
     # 첫 문단에 사용자·상황 한 문장
-    first_para = readme.strip().split("\n\n")[0]
-    assert "블라인드 스팟 맵" in first_para or "Blind-Spot" in first_para
-    assert "지도" in readme and "사각지대" in readme
-    assert "협력업체" in readme and "계약" in readme
-    assert "설비" in readme or "총무" in readme
+    first_para = readme.strip().split("\n\n")[0] + "\n\n" + readme.strip().split("\n\n")[1]
+    assert "CallSlip" in first_para
+    assert "전화 걸기 10초 전" in first_para
+    assert "통화 체크 영수증" in first_para
+    assert "영수증" in readme and "합의 부족" in readme
+    assert "협력업체" in readme or "건물·시설 관리자" in readme
+    assert "설비" in readme or "자영업자" in readme
     for needle in [
         "GENRANK_API_KEY",
         ".env",
@@ -78,6 +86,7 @@ def test_README가_요구_내용을_담는다():
         "v7.2",
         "v7.3",
         "uvicorn",
+        "DEMO FALLBACK",
     ]:
         assert needle in readme, needle
 
