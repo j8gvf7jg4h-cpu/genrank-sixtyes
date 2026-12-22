@@ -54,14 +54,21 @@ def test_looks_like_entity_token은_한글_slug만_토큰으로_본다():
 class KoreanSlugFixtureClient(FixtureClient):
     """라이브처럼 한글 slug → overview 조회를 흉내 내는 fixture 클라이언트."""
 
+    # 라이브 slug: 한글+하이픈(한라전기-pohang), 한글만(세이클), 영문+한글(lg전자)
+    SLUG_MAP = {
+        "한라전기-pohang": "hanra-electric",
+        "숨고": "soomgo",
+        "lg전자": "soomgo",
+    }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.overview_tokens: list[str] = []
         self.search_queries: list[str] = []
 
     def _entity_slug_from_token(self, token: str) -> str | None:
-        if token == "한라전기-pohang":
-            return "hanra-electric"
+        if token in self.SLUG_MAP:
+            return self.SLUG_MAP[token]
         return super()._entity_slug_from_token(token)
 
     def entity_overview(self, entity_id: str, region_id: str | None = None, **kwargs):
@@ -95,3 +102,26 @@ def test_한글_slug_브랜드_페이지는_200_SSR():
     assert "noindex" not in html
     assert "한라전기-pohang" in client.overview_tokens
     assert "한라전기-pohang" not in client.search_queries
+
+
+@pytest.mark.parametrize("slug", ["숨고", "lg전자"])
+def test_브랜드_경로는_slug를_먼저_overview로_조회한다(slug):
+    """경로 파라미터는 이름처럼 생겨도 slug다(한글만·영문섞인 라이브 slug 404 방지)."""
+    client = KoreanSlugFixtureClient(clock=lambda: NOW)
+    app = create_app(Settings(api_key=None, mode="fixture"), client=client, clock=lambda: NOW)
+    web = TestClient(app)
+    resp = web.get("/b/services-home-electrical/" + quote(slug))
+    assert resp.status_code == 200
+    assert slug in client.overview_tokens
+    assert slug not in client.search_queries
+
+
+def test_브랜드_경로에_slug가_아닌_이름이_오면_이름검색으로_떨어진다():
+    client = KoreanSlugFixtureClient(clock=lambda: NOW)
+    app = create_app(Settings(api_key=None, mode="fixture"), client=client, clock=lambda: NOW)
+    web = TestClient(app)
+    # fixture에서는 '한라전기'가 slug가 아니므로 overview 404 뒤 이름 검색으로 해석된다
+    resp = web.get("/b/services-home-electrical/" + quote("한라전기"))
+    assert resp.status_code == 200
+    assert "한라전기" in client.overview_tokens
+    assert "한라전기" in client.search_queries

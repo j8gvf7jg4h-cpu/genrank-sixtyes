@@ -536,7 +536,9 @@ def create_app(
                 status_code=404,
             )
         try:
-            bundle = load_audit(app.state.client, audit_input, now=app.state.clock())
+            # 경로의 entity는 slug/id다(한글 slug 포함: 한라전기-pohang, lg전자, 세이클).
+            # 먼저 overview로 바로 조회하고, 없으면 이름 검색으로 떨어진다.
+            bundle = load_audit(app.state.client, audit_input, now=app.state.clock(), assume_token=True)
         except GenRankError as exc:
             handled = _handled_error_response(exc, mode=mode)
             if handled is not None:

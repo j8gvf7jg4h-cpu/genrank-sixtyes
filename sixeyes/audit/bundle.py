@@ -245,10 +245,12 @@ def _resolve_entity(
     client,
     audit_input: AuditInput,
     bundle: AuditBundle,
+    *,
+    assume_token: bool = False,
 ) -> tuple[EntityInfo | None, bool]:
     """업체 해석. 반환: (EntityInfo, needs_choice/not_found 여부는 bundle에 기록)."""
     region_id = audit_input.region_id
-    token_like = looks_like_entity_token(audit_input.entity)
+    token_like = assume_token or looks_like_entity_token(audit_input.entity)
 
     if token_like:
         response, error = _settle(lambda: client.entity_overview(audit_input.entity, region_id))
@@ -489,6 +491,7 @@ def load_audit(
     audit_input: AuditInput,
     *,
     now: datetime | None = None,
+    assume_token: bool = False,
 ) -> AuditBundle:
     current = (now or now_kst()).astimezone(now_kst().tzinfo)
     bundle = AuditBundle(
@@ -519,7 +522,7 @@ def load_audit(
 
     region_slug, region_name = _find_region(client, audit_input.region_id, bundle)
 
-    entity, resolved = _resolve_entity(client, audit_input, bundle)
+    entity, resolved = _resolve_entity(client, audit_input, bundle, assume_token=assume_token)
     if not resolved or entity is None:
         bundle.doc_id = make_doc_id(target_week, audit_input.category, "candidate")
         if bundle.needs_choice:
