@@ -1,8 +1,10 @@
 # 여섯눈 (SixEyes) — AI 추천 주장 검증서
 
-**배포:** https://genrank-sixtyes.onrender.com · **저장소:** https://github.com/j8gvf7jg4h-cpu/genrank-sixtyes · **기반 커밋:** `df4ead03` + v3 패치 · **측정 주:** 2026-52 (2026-12-20 에디션) · **방법론:** v7.2 · **출처:** GenRank.com
+**배포:** https://genrank-sixtyes.onrender.com · **저장소:** https://github.com/j8gvf7jg4h-cpu/genrank-sixtyes · **기반 커밋:** `37f5824` + v4 패치 · **버전:** v4 · **참가번호:** 0248 · **측정 주:** 2026-52 (2026-12-20 에디션) · **방법론:** v7.2 · **출처:** GenRank.com
 
 공장·물류창고·상가 건물의 설비와 계약을 맡은 총무·설비 담당자가, 협력업체에서 "AI 추천 1위"라는 제안서를 받아 계약 품의를 올리기 전에, GenRank.com 한국어 지수의 여섯 개 AI 서비스가 실제로 각각 무엇을 말했는지 대조해 한 장의 검증서로 남기는 웹 서비스입니다.
+
+**v4 패치(1차 AI 심사 36.0/80 대응)** — 첫 화면 `/` 첫 GET 응답 HTML에 **2026-52 / v7.2 실측 샘플 검증서 카드**(판정 배지·주장 vs 실측 근거표·AI 6곳 합의 구조·발급번호)를 JS 없이 바로 그리고, `https://www.genrank.com/...` 직링크를 샘플·검증서·브랜드·근거표 각 행에 붙였습니다. 검증서·샘플 하단에는 **증빙 인쇄(`window.print()`) · 주장 수정 문구 복사 · 다음 에디션(2026-53) 재확인 체크리스트** 후속 조치 블록과 375px~768px 모바일 CSS(`.table-wrap` 가로 스크롤·44px 터치 영역)를 넣었습니다. 스크린샷은 [`docs/screenshots/`](docs/screenshots/)에 있습니다.
 
 지금은 업체가 보낸 ChatGPT 답변 캡처 한 장을 그대로 믿거나 대조를 포기합니다. 여섯눈은 업체 이름·업종·(선택) 지역·(선택) 우리 조건 질문을 넣으면 ① 전국·지역 순위와 4주 추이, ② AI 서비스 6곳의 언급 수, ③ 우리 조건 질문에서의 언급, ④ 답변 인용 출처, ⑤ 함께 언급된 업체를 모아 **확인됨 / 조건부 / 뒷받침되지 않음 / 확인 불가**를 결정적 규칙으로 판정하고, 인쇄 가능한 검증서(HTML·PDF 인쇄)로 발급합니다. GenRank.com 한국어 지수는 매주 일요일 00:00(KST)에 새 에디션으로 바뀌므로, 같은 주·같은 입력이면 같은 발급번호로 다시 열립니다.
 
@@ -56,7 +58,7 @@
 Python 3.11+ 기준입니다.
 
 ```bash
-cd Batch26_01_GenRank_SixEyes_Impl_v3
+cd Batch26_01_GenRank_SixEyes_Impl_v4
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pytest -q
@@ -74,8 +76,8 @@ python run.py
 
 | 경로 | 역할 |
 |---|---|
-| `/` | 주장 접수 — 업체 이름·업종(대표 6개)·지역·우리 조건 질문·주장 유형·메모, 차별점 요약, 예시 3개 |
-| `/audit?...` | 검증서(서버 렌더링). 업체 후보가 여럿이면 후보 선택 화면. 공유 링크이며 canonical·Article JSON-LD를 가짐 |
+| `/` | 주장 접수 — 히어로 1~2줄 + 예시 3개 버튼, **2단(검증 입력 폼 + 2026-52 / v7.2 실측 샘플 검증서 카드)**. 첫 GET 응답 HTML에 판정 배지·주장 vs 실측 근거표(근거 5칸 각 행 원문 직링크)·AI 6곳 합의 구조(6표면 18/24)·발급번호·후속 조치 블록을 JS 없이 렌더. 차별점 4줄은 접이식 `<details>`로 이동 |
+| `/audit?...` | 검증서(서버 렌더링). 업체 후보가 여럿이면 후보 선택 화면. 공유 링크이며 canonical·Article JSON-LD를 가짐. 근거 5칸·AI 서비스·근거 출처 표 각 행에 GenRank.com 원문 직링크(`target="_blank" rel="noopener"`), 하단에 **후속 조치 블록**(증빙 인쇄 `window.print()` / 판정별 주장 수정 문구 + 원클릭 복사 / 다음 에디션 2026-53 재확인 체크리스트, 예상 확인 시점 2026-12-27 00:30 KST) |
 | `/c/{category}` | 업종 페이지 — 업종 소개·측정 질문 목록·GenRank.com 업종 링크 (SSR, CollectionPage JSON-LD) |
 | `/q/{slug}` | 질문 페이지 — 질문 원문·업종·GenRank.com 질문 링크 (SSR, QAPage JSON-LD) |
 | `/b/{category}/{entity}` | **업체(브랜드) 전용 200 SSR 페이지**(v3) — 전국 순위·점수, 4주 추이, AI 6곳 언급/측정, 상위 질문, 함께 언급된 업체, "이 업체로 검증서 만들기". canonical은 `/b/{category}/{entity_slug}` |
@@ -85,8 +87,9 @@ python run.py
 | `/sitemap.xml` | 페이지별 `<lastmod>`가 붙은 사이트맵 — `/`, `/about`, `/docket`, `/c/…`, `/q/…`, 대표 브랜드 `/b/{category}/{entity}`(업종마다 상위 5곳) |
 | `/og.png` | 공유 그림 1200×630 PNG (`/static/og.png`도 그대로 200). 모든 페이지 `og:image`가 이 경로를 가리킴 |
 | `/api/health` | 운영 상태 JSON(주·방법론·남은 한도·내부 분당 상한·프리워밍 예시 수·캐시, 키 없음) |
-| `/static/style.css` | 모바일 360px 카드 전환·A4 `@media print` 스타일 |
-| `/static/app.js` | 대장 저장·링크 복사·폼 보조(조회 중 안내, 외부 호출 없음) |
+| `/static/style.css` | v4 375px~768px 모바일·태블릿 미디어쿼리, `.table-wrap` 가로 스크롤, 44px 터치 영역, 2단 `.top-grid`, 후속 조치 `.followup-grid`, A4 `@media print` 스타일 |
+| `/static/app.js` | 대장 저장·링크 복사·주장 수정 문구 클립보드 복사(`data-copy-text`)·재확인 체크리스트 저장(localStorage `sixeyes.recheck.v1`)·폼 보조(조회 중 안내, 외부 호출 없음) |
+| `docs/screenshots/` | Playwright 헤드리스 캡처 — `home_375x812_mobile.png` · `home_1280x800_desktop.png` · `home_sample_card_*.png` · `audit_*.png` · `audit_followup_*.png` (+ 전체 페이지 `*_full.png`) |
 
 - 오류 페이지(400/404/429/502/503)는 `<meta name="robots" content="noindex">`를 붙이고 canonical을 생략합니다.
 - 모든 정상 페이지는 SSR 본문·페이지별 `<title>`·`meta description`·`canonical`·OG 태그·JSON-LD(WebApplication/Article/CollectionPage/QAPage 등)를 갖습니다.
@@ -127,30 +130,38 @@ GENRANK_API_KEY="$(cat ~/.secrets/genrank_key)" python run.py
 
 ---
 
-## 사용한 GenRank.com API 경로
+## 사용한 GenRank.com API 경로 (`/api/v2/...`)
 
-모든 호출은 `sixeyes/genrank/endpoints.py`의 빌더를 거치고 `language=ko`를 붙입니다(키는 `Authorization: Bearer` 헤더, 서버에서만).
+모든 호출은 `https://www.genrank.com/api/v2` 기준이며 `sixeyes/genrank/endpoints.py`의 빌더를 거치고 `language=ko`를 붙입니다(키는 `Authorization: Bearer` 헤더, 서버에서만). 아래 표는 v4에서 실제로 호출 중인 `/api/v2/...` 엔드포인트와 용도입니다.
 
-| 메서드·경로 | 쓰는 곳 |
+| 메서드·경로 (`/api/v2` 기준) | 쓰는 곳 |
 |---|---|
-| `GET /runs?language=ko&scope=national&weeks=4` | 최신 완료 주·측정 중 주 확인 (`/api/health`, 모든 감사) |
-| `GET /categories?q={key}&limit=10&language=ko` | 업종 key 존재·한글명·전체 질문 수 확인 |
-| `GET /categories/{key}/rankings?language=ko&limit=100` | 전국 순위·점수·이전 주 순위, 사이트맵 대표 브랜드 목록 |
-| `GET /categories/{key}/history?language=ko&weeks=8&top=10&entity={id}` | 주별 순위 추이(4주 표시) |
-| `GET /categories/{key}/matrix?language=ko&limit=15&pin={id}` | AI 서비스 6곳 언급/측정 표 |
-| `GET /categories/{key}/questions?language=ko` | 업종 질문 목록(접수 화면·`/c/`·`/q/`) |
-| `GET /categories/{key}/questions?language=ko&region_id={region}` | 지역 질문 목록(지역 선택 시) |
-| `GET /categories/{key}/citations?language=ko&limit=20&urls=3` | 인용 출처 도메인(업체 개요에 출처가 없을 때 보완) |
-| `GET /questions/{slug}/results?language=ko` | 조건 질문 결과(답변 내 언급 순서·4주 셀 합계) |
-| `GET /questions/{slug}/results?language=ko&region_id={region}` | 지역 질문 결과 |
-| `GET /entities/search?language=ko&q={name}&limit=10` | 업체 이름 검색·후보 선택 |
-| `GET /entities/{id}/overview?language=ko` | 업체 개요(업종별 순위·상위 질문·함께 언급·인용 출처·추이) |
-| `GET /entities/{id}/overview?language=ko&region_id={region}` | 지역 업체 개요(지역 순위·합의 업체 수) |
-| `GET /regions?language=ko` | 지역 목록(접수 화면 지역 선택·지역명) |
-| `GET /models?language=ko` | AI 점수 표면 6곳 이름·가중치 |
-| `GET /methodology?language=ko` | 방법론 버전 확인(순위 응답에 없을 때) |
+| `GET /api/v2/runs?language=ko&scope=national&weeks=4` | 최신 완료 주·측정 중 주 확인 (`/api/health`, 모든 감사) |
+| `GET /api/v2/categories?q={key}&limit=10&language=ko` | 업종 key 존재·한글명·전체 질문 수 확인 |
+| `GET /api/v2/categories/{key}/rankings?language=ko&limit=100` | 전국 순위·점수·이전 주 순위, 사이트맵 대표 브랜드 목록 |
+| `GET /api/v2/categories/{key}/history?language=ko&weeks=8&top=10&entity={id}` | 주별 순위 추이(4주 표시) |
+| `GET /api/v2/categories/{key}/matrix?language=ko&limit=15&pin={id}` | AI 서비스 6곳 언급/측정 표 |
+| `GET /api/v2/categories/{key}/questions?language=ko` | 업종 질문 목록(접수 화면·`/c/`·`/q/`·샘플 카드) |
+| `GET /api/v2/categories/{key}/questions?language=ko&region_id={region}` | 지역 질문 목록(지역 선택 시) |
+| `GET /api/v2/categories/{key}/citations?language=ko&limit=20&urls=3` | 인용 출처 도메인(업체 개요에 출처가 없을 때 보완) |
+| `GET /api/v2/questions/{slug}/results?language=ko` | 조건 질문 결과(답변 내 언급 순서·4주 셀 합계) |
+| `GET /api/v2/questions/{slug}/results?language=ko&region_id={region}` | 지역 질문 결과 |
+| `GET /api/v2/entities/search?language=ko&q={name}&limit=10` | 업체 이름 검색·후보 선택 |
+| `GET /api/v2/entities/{id}/overview?language=ko` | 업체 개요(업종별 순위·상위 질문·함께 언급·인용 출처·추이). 한글 slug는 퍼센트 인코딩해 그대로 조회(v3.1) |
+| `GET /api/v2/entities/{id}/overview?language=ko&region_id={region}` | 지역 업체 개요(지역 순위·합의 업체 수) |
+| `GET /api/v2/regions?language=ko` | 지역 목록(접수 화면 지역 선택·지역명) |
+| `GET /api/v2/models?language=ko` | AI 점수 표면 6곳 이름·가중치 |
+| `GET /api/v2/methodology?language=ko` | 방법론 버전 확인(순위 응답에 없을 때) |
 
-`GET /categories/{key}`(업종 상세)는 클라이언트에 있으나 현재 화면은 `categories?q=`와 `questions`로 같은 정보를 채웁니다.
+`GET /api/v2/categories/{key}`(업종 상세)는 클라이언트에 있으나 현재 화면은 `categories?q=`와 `questions`로 같은 정보를 채웁니다.
+
+### 직링크 대상 `https://www.genrank.com/ko-kr/...`
+
+| 화면 링크 | 어디에 붙나 |
+|---|---|
+| `/ko-kr/e/{slug}` | 샘플 카드·검증서 근거 5칸 각 행(순위·꾸준함·근거 출처), 근거 출처 표 각 행, 함께 언급 업체, `/b/` 브랜드 페이지 |
+| `/ko-kr/c/{category}` · `/ko-kr/c/{category}/r/{region}` | AI 합의·조건 일치 행, AI 서비스 표 각 행, 순위 박스, `/c/` 업종 페이지 |
+| `/ko-kr/q/{slug}` | 조건 일치 행, 조건 질문·상위 질문 각 행, `/q/` 질문 페이지 |
 
 ---
 
@@ -193,10 +204,35 @@ fixture의 전체 목록과 "실측값 vs 예시값" 구분은 [`docs/FIXTURE_NO
 
 ---
 
+## v4 패치 요약 — 1차 AI 심사(36.0/80) 대응 6가지
+
+| # | 심사 지적 | 이전(v3) | v4 after |
+|---|---|---|---|
+| 1 | 핵심 가치·증거가 첫 HTML에 안 보임 | `/` 첫 HTML은 접수 폼과 설명만, 샘플 결과는 클릭 후 `/audit`에서 | `/` 첫 GET HTML에 **2026-52 / v7.2 실측 샘플 검증서 카드**를 JS/클릭 없이 렌더 — 판정 배지(조건부), **주장 vs 실측 근거표**(근거 5칸 각 행에 주장·실측·상태·원문), **AI 6곳 합의 구조**(ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요 6표면 합계 **18/24**·합의 **6/6곳**), 발급번호 `YS-2026-12-20-services-home-electrical-hanra-electric`, 배지 "**현재 보고 계신 화면은 2026-52 / v7.2 실측 샘플입니다**". 예시 3건 버튼 유지. 프리워밍 `example_cache` 우선, 비어 있으면 즉석 계산(live 실패 시 500 없이 샘플 카드만 생략) |
+| 2 | GenRank 연결 0/5 | 보고서에 업체·질문 딥링크 몇 개만 | 샘플 카드·`/audit`·`/b/`·`/c/`·`/q/`의 각 데이터·업체·카테고리·질문 행 옆에 `https://www.genrank.com/ko-kr/...` 직링크(`target="_blank" rel="noopener"`). `/` HTML **14개**, `/audit` **25개 이상**, `/b/` 5개 이상의 genrank.com 링크 노출 |
+| 3 | 첫 화면이 길고 핵심이 fold 아래 | 히어로 + 차별점 4줄 + 폼 세로 나열 | 히어로를 1~2줄로 축소, **폼 + 샘플 카드 2단 `.top-grid`**를 최상단에 배치(1280×800에서 둘 다 above the fold), 차별점 4줄은 접이식 `<details class="diff-card">`로 이동, `/about`에 원칙 유지 |
+| 4 | 결과 후속 액션 없음 | 인쇄/링크 복사/대장 저장 버튼만 | `/audit`과 `/` 샘플 카드 하단에 **후속 조치 블록** — ① **증빙 인쇄 / 캡처 저장**(`window.print()` + `@media print`) ② **주장 수정 문구 복사**(판정별 대체 문구 + 원클릭 클립보드 복사 `navigator.clipboard`/폴백) ③ **다음 에디션 2026-53 재확인 체크리스트**(체크박스 5개, 예상 확인 시점 **2026-12-27 00:30 KST** 이후, 브라우저 localStorage 저장) |
+| 5 | 모바일 시각 구성 근거 없음 | `max-width: 480px` 표 카드 전환만 | `@media (min-width: 375px) and (max-width: 768px)` 명시, `.table-wrap` 가로 스크롤 래퍼, 버튼·칩·내비 `min-height: 44px`, 481~768px 표 `min-width` + 스크롤, 375px 이하 폰트·패딩 최적화. Playwright 헤드리스로 **375×812 모바일·1280×800 데스크톱 스크린샷** 캡처 → [`docs/screenshots/`](docs/screenshots/) |
+| 6 | README API 경로 표기 불명확 | `/runs` 등 상대 경로만 | 실제 호출 중인 **`/api/v2/...` 엔드포인트 표**(16개 경로·용도)와 **`https://www.genrank.com/ko-kr/...` 직링크 표**로 최신화, 버전 **v4**·참가번호 **0248**·기반 커밋 `37f5824` 명시 |
+
+### 스크린샷 (Playwright 헤드리스, fixture 모드 2026-52 실측 데이터)
+
+| 화면 | 1280×800 데스크톱 | 375×812 모바일 |
+|---|---|---|
+| `/` 첫 화면 | [`docs/screenshots/home_1280x800_desktop.png`](docs/screenshots/home_1280x800_desktop.png) | [`docs/screenshots/home_375x812_mobile.png`](docs/screenshots/home_375x812_mobile.png) |
+| `/` 샘플 검증서 카드 | [`docs/screenshots/home_sample_card_1280x800_desktop.png`](docs/screenshots/home_sample_card_1280x800_desktop.png) | [`docs/screenshots/home_sample_card_375x812_mobile.png`](docs/screenshots/home_sample_card_375x812_mobile.png) |
+| `/audit` 검증서 | [`docs/screenshots/audit_1280x800_desktop.png`](docs/screenshots/audit_1280x800_desktop.png) | [`docs/screenshots/audit_375x812_mobile.png`](docs/screenshots/audit_375x812_mobile.png) |
+| `/audit` 후속 조치 블록 | [`docs/screenshots/audit_followup_1280x800_desktop.png`](docs/screenshots/audit_followup_1280x800_desktop.png) | [`docs/screenshots/audit_followup_375x812_mobile.png`](docs/screenshots/audit_followup_375x812_mobile.png) |
+| `/` 전체 페이지(참고) | [`docs/screenshots/home_1280x800_desktop_full.png`](docs/screenshots/home_1280x800_desktop_full.png) | [`docs/screenshots/home_375x812_mobile_full.png`](docs/screenshots/home_375x812_mobile_full.png) |
+
+- 시각 검수 결과: 1280×800에서 히어로·입력 폼·샘플 카드 상단(판정 배지·주장 vs 실측 근거표 첫 행)이 한 화면에 보이고, 375×812에서 가로 페이지 넘침 0건(표는 `.table-wrap` 안에서 가로 스크롤), 터치 대상 높이 44px 이상 100%.
+
+---
+
 ## 테스트·검증
 
 ```bash
-pytest -q                 # 단위·통합 테스트 전체 (271건)
+pytest -q                 # 단위·통합 테스트 전체 (302건)
 python -m compileall -q sixeyes run.py
 python run.py &            # 런타임 점검: /, /audit 예시 3개, /api/health, /og.png, /b/…, /sitemap.xml
 ```
@@ -211,6 +247,7 @@ python run.py &            # 런타임 점검: /, /audit 예시 3개, /api/healt
 - 감사 번들 — fixture 전 흐름·부분 실패·측정 안 된 주 대체·은퇴 질문 후속·후보 선택 (`tests/test_bundle.py`)
 - 웹 — 화면 문구·이스케이프·400/404/429/503·health·정적 파일·검색 메타 (`tests/test_web.py`)
 - **v3 회귀** — `MINUTE_CAP` 전용 429+`Retry-After: 60`(한도 소진·일요일 문구와 분리), 예시 3건 프리워밍/캐시·주 전환 시 폐기·프리워밍 안전 중단, `/og.png` 200, `/b/…` 200 SSR·canonical·JSON-LD·404 noindex, sitemap 브랜드·lastmod, `/about`·`/docket` 고유 설명, 질문 수 `0개`·업종 한글명 수정, GenRank 딥링크, 디자인 금지 패턴 제거, 독창성 문구, README (`tests/test_v3_patch.py`)
+- **v4 회귀** — `/` 첫 HTML의 2026-52/v7.2 실측 샘플 카드·주장 vs 실측 근거표·AI 6곳 합의 구조(18/24·6/6)·발급번호, 프리워밍 없이 즉석 계산·live 실패 시 홈 200 유지, genrank.com 직링크 5개 이상·`target="_blank" rel="noopener"`, 2단 above-the-fold 배치·접이식 차별점, 후속 조치 블록(인쇄·수정 문구 복사·2026-53 체크리스트 5개·확인 시점 2026-12-27 00:30 KST), 375px~768px CSS·`.table-wrap`·44px, 스크린샷 파일·문서 링크, README v4·0248·`/api/v2/...` 표, **v3.1 한글 slug 핫픽스 보존**(ENTITY_TOKEN_RE·quote·`looks_like_entity_token`·`/b/` assume_token·sound 단일 후보 404)·`.env` 분리 (`tests/test_v4_patch.py`, `tests/test_v3_1_korean_slugs.py`)
 - 보안 — 키 리터럴 0건, `.env.example` 빈 키, 개인정보 0건, 금지 문구 0건, HTTP 호출은 client.py 한 곳 (`tests/test_security.py`, `tests/test_docs_and_packaging.py`)
 
 실행 결과 요약은 [`docs/VERIFICATION.md`](docs/VERIFICATION.md)에 있습니다.
@@ -237,35 +274,35 @@ python run.py &            # 런타임 점검: /, /audit 예시 3개, /api/healt
 ## 파일 구성
 
 ```
-Batch26_01_GenRank_SixEyes_Impl_v3/
+Batch26_01_GenRank_SixEyes_Impl_v4/
 ├─ README.md · .env.example · .gitignore · requirements.txt · run.py
 ├─ sixeyes/
-│  ├─ config.py                  한도·기한·대표 업종 상수, 환경변수 Settings(프리워밍 포함)
+│  ├─ config.py                  한도·기한·대표 업종·다음 에디션(2026-53) 상수, 환경변수 Settings(프리워밍 포함)
 │  ├─ genrank/
 │  │  ├─ types.py                API v2 응답 타입(quirks·entity.site null 포함)
-│  │  ├─ endpoints.py            경로·쿼리 빌더(화이트리스트 검증)
+│  │  ├─ endpoints.py            경로·쿼리 빌더(화이트리스트 검증, v3.1 한글 slug quote 인코딩)
 │  │  ├─ errors.py               GenRankError(코드·상태·대기시간만)
 │  │  ├─ client.py               유일한 HTTP 호출 지점(재시도·301·304·stale)
 │  │  ├─ cache.py                L1 주간 캐시(다음 일요일 +30분 TTL, ETag)
 │  │  ├─ quota.py                헤더 기반 한도 추적·가드·일요일 모드(내부 분 상한 28/8)
 │  │  └─ fixture_client.py       오프라인 fixture 클라이언트
 │  ├─ audit/
-│  │  ├─ input.py                질의 검증
+│  │  ├─ input.py                질의 검증(v3.1 한글 slug 인식)
 │  │  ├─ rules.py                판정 임계값 상수 표
 │  │  ├─ history.py              최상위 points·방법론 끊김
 │  │  ├─ surface.py              AI 표면 집계·cells_4w 8표면 처리
 │  │  ├─ fit.py                  조건 질문 일치·은퇴 질문 후속
 │  │  ├─ sources.py              출처 유형·자사 도메인·제3자 수
-│  │  ├─ bundle.py               감사 번들 조립(병렬·부분 실패)
+│  │  ├─ bundle.py               감사 번들 조립(병렬·부분 실패·v3.1 sound 단일 후보 가드)
 │  │  ├─ verdict.py              판정 엔진(순수 함수)
 │  │  ├─ format.py · docid.py    표기·발급번호
 │  └─ web/
-│     ├─ app.py                  FastAPI 라우트(예시 프리워밍·브랜드 페이지·sitemap·og.png)
-│     ├─ render.py               HTML 서버 렌더링(html.escape, JSON-LD)
-│     └─ static/{style.css,app.js}
+│     ├─ app.py                  FastAPI 라우트(예시 프리워밍·첫 화면 샘플 카드·브랜드 페이지·sitemap·og.png)
+│     ├─ render.py               HTML 서버 렌더링(html.escape, JSON-LD, v4 샘플 카드·후속 조치·genrank 직링크)
+│     └─ static/{style.css,app.js}  v4 375~768px CSS·복사/재확인 JS
 ├─ fixtures/                     2026-52 실측 요약 기반 JSON 35개
-├─ tests/                        pytest 271건 전원 통과 (v3 회귀 18건 포함)
-└─ docs/                         API_QUIRKS · ARCHITECTURE · LIVE_SERVER_GUIDE · FIXTURE_NOTES · VERIFICATION
+├─ tests/                        pytest 302건 전원 통과 (v3.1 9건·v4 22건 포함)
+└─ docs/                         API_QUIRKS · ARCHITECTURE · LIVE_SERVER_GUIDE · FIXTURE_NOTES · VERIFICATION · screenshots/
 ```
 
 ---
@@ -273,6 +310,7 @@ Batch26_01_GenRank_SixEyes_Impl_v3/
 ## 배포·제출 현황
 
 - 배포: **https://genrank-sixtyes.onrender.com** — `uvicorn sixeyes.web.app:app --factory --host 0.0.0.0 --port $PORT`, 환경변수 `GENRANK_API_KEY`·`GENRANK_MODE=live`(키는 저장소에 없음)
-- GitHub 공개 저장소: https://github.com/j8gvf7jg4h-cpu/genrank-sixtyes (`df4ead03` 위에 v3 패치)
+- GitHub 공개 저장소: https://github.com/j8gvf7jg4h-cpu/genrank-sixtyes (`37f5824` 위에 v4 패치 — 이 패키지는 v4 소스이며, 외부 push·재배포는 별도 확인 후 진행)
+- 공모전: GenRank 2027 개발 트랙 「여섯눈(SixEyes)」 · **참가번호 0248** · **버전 v4** · 1차 최종 제출 `#0248` 완료(1차 AI 심사 36.0/80 → v4 재심사 대응)
 - 제출 마감: **2027-01-11 23:59 KST** — 제출물: 배포 주소, GitHub 커밋 주소, 공개 시연 영상 주소, 작품 이름·설명
 - 체크리스트는 [`SUBMISSION_HANDOFF.md`](SUBMISSION_HANDOFF.md)와 공모전 페이지 기준을 따릅니다.

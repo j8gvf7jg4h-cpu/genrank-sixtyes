@@ -27,6 +27,13 @@ LATEST_EDITION = "2026-52"  # week_start 2026-12-20 = 에디션 2026-52
 LATEST_METHODOLOGY = "7.2"
 NEXT_METHODOLOGY = "7.3"
 NEXT_METHODOLOGY_EFFECTIVE = "2026-12-27"
+# v4: 다음 에디션 재확인 안내(다음 일요일 00:00 KST 에디션 전환, 00:30 KST 이후 확인 권장)
+NEXT_EDITION = "2026-53"  # edition_number("2026-12-27") == "2026-53"
+NEXT_EDITION_START = "2026-12-27"
+NEXT_EDITION_CHECK_AT = "2026-12-27 00:30 KST"
+# v4 패치 표기(README·SUBMISSION 문서와 일치)
+APP_VERSION = "v4"
+CONTEST_ENTRY_NO = "0248"
 
 # --- 한도 상수 (API v2.11.2 · v2.12.0) --------------------------------------
 @dataclass(frozen=True)

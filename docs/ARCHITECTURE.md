@@ -41,10 +41,10 @@ GenRank.com API v2  https://www.genrank.com/api/v2
 | `sixeyes/audit/verdict.py` | `evaluate()` — 근거 5칸 상태 + 주장별 기본 일치 + 최종 판정 합성 + 문장 템플릿(숫자 삽입, LLM 없음) + 업체에 확인할 것 |
 | `sixeyes/audit/format.py` | 점수 원값 표기, 순위/증감(신규), 에디션/주 표기, 비율(자체 계산, trials 0 → "측정 답변 없음"), KST 시각, 가중치 스케일 표기 |
 | `sixeyes/audit/docid.py` | `YS-{week_start}-{categoryKey}-{entitySlug}` 결정적 발급번호 |
-| `sixeyes/web/app.py` | FastAPI 팩토리 `create_app()`·`app()`(factory). fixture/live 자동 선택, 기동 시 대표 예시 3건 프리워밍(`example_cache`, `SIXEYES_PREWARM=0`으로 끔), 429 분기(`MINUTE_CAP` → `Retry-After: 60`), `/api/health`, 400/404/429/503/502 안내, `/og.png`, `/b/{category}/{entity}` 200 브랜드 페이지, `/sitemap.xml`(대표 브랜드·`<lastmod>`), `last_meta` 기록 |
-| `sixeyes/web/render.py` | 홈·후보 선택·검증서·업체 페이지·업종/질문 페이지·대장·원칙·오류 HTML. 모든 동적 값 `html.escape`, 페이지별 canonical·OG·JSON-LD, 오류 `noindex`, 근거 5칸 표(`evidence-table`) |
-| `sixeyes/web/static/style.css` | 360px 이하 표→카드 전환, 44px 터치, A4 `@media print`, 흑백 인쇄에서 도장 구분 |
-| `sixeyes/web/static/app.js` | 대장(localStorage `sixeyes.docket.v1`), 링크 복사, 주장·지역 폼 보조. 외부 통신 없음 |
+| `sixeyes/web/app.py` | FastAPI 팩토리 `create_app()`·`app()`(factory). fixture/live 자동 선택, 기동 시 대표 예시 3건 프리워밍(`example_cache`, `SIXEYES_PREWARM=0`으로 끔), `_home_sample()`으로 `/` 첫 HTML에 2026-52/v7.2 실측 샘플 카드(캐시 우선·없으면 즉석 계산, live 실패 시 생략), 429 분기(`MINUTE_CAP` → `Retry-After: 60`), `/api/health`, 400/404/429/503/502 안내, `/og.png`, `/b/{category}/{entity}` 200 브랜드 페이지, `/sitemap.xml`(대표 브랜드·`<lastmod>`), `last_meta` 기록 |
+| `sixeyes/web/render.py` | 홈·후보 선택·검증서·업체 페이지·업종/질문 페이지·대장·원칙·오류 HTML. 모든 동적 값 `html.escape`, 페이지별 canonical·OG·JSON-LD, 오류 `noindex`, 근거 5칸 표(`evidence-table`). v4: `render_home_sample()`(주장 vs 실측 근거표·AI 6곳 합의 구조·발급번호·후속 조치), `followup_block()`(증빙 인쇄·`suggested_claim_revision()` 수정 문구 복사·2026-53 재확인 체크리스트), `genrank_link()` 직링크(`target="_blank" rel="noopener"`), `table_wrap()` |
+| `sixeyes/web/static/style.css` | v4 375px~768px 미디어쿼리(`min-width: 375px`~`max-width: 768px`), `.table-wrap` 가로 스크롤, 44px 터치, 2단 `.top-grid`, `.followup-grid`, 480px 이하 폰트·패딩 최적화, A4 `@media print`, 흑백 인쇄에서 도장 구분 |
+| `sixeyes/web/static/app.js` | 대장(localStorage `sixeyes.docket.v1`), 링크 복사, **주장 수정 문구 클립보드 복사(`data-copy-text`, `navigator.clipboard`/폴백)**, **재확인 체크리스트 저장(localStorage `sixeyes.recheck.v1`)**, 주장·지역 폼 보조. 외부 통신 없음 |
 
 ## 3. 요청 흐름 (`/audit`)
 
@@ -85,3 +85,4 @@ GenRank.com API v2  https://www.genrank.com/api/v2
 - Python 3.11+ · FastAPI · Starlette · Pydantic v2 · httpx · uvicorn · pytest
 - 템플릿 엔진 없이 `html.escape` 기반 서버 렌더링(외부 CDN·폰트·이미지 없음)
 - 저장: 브라우저 localStorage만(계정·DB·쿠키·분석 도구 없음)
+- v4 문서·검증 흔적: `docs/screenshots/`(Playwright 375×812·1280×800 PNG 10장), `docs/VERIFICATION.md`

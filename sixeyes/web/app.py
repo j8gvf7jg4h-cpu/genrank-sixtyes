@@ -7,6 +7,9 @@
 - API 키는 환경변수 `GENRANK_API_KEY`로만 읽고 화면·JSON·로그에 넣지 않는다.
 - v3: 대표 예시 3건은 기동 시 한 번 미리 계산해 메모리(example_cache)에 두고,
   한도(분당 상한 포함)와 무관하게 그 저장본으로 연다. 실패하면 일반 경로로 그대로 동작한다.
+- v4: `/` 첫 GET 응답 HTML에 2026-52 / v7.2 실측 샘플 검증서 카드(주장 vs 실측 근거표·
+  AI 6곳 합의 구조·발급번호·GenRank.com 직링크·후속 조치)를 JS 없이 바로 렌더링한다.
+  예시 캐시가 비어 있으면(프리워밍 전·비활성) 그 자리에서 한 번 계산해 채운다.
 """
 
 from __future__ import annotations
@@ -296,6 +299,31 @@ def _remember_example(app: FastAPI, audit_input: AuditInput, bundle: AuditBundle
         app.state.example_cache[key] = (bundle, verdict, app.state.clock())
 
 
+def _home_sample(app: FastAPI) -> tuple[AuditBundle, Any] | None:
+    """첫 화면에 바로 그릴 2026-52 / v7.2 실측 샘플(예시 1: 한라전기·포항시·지역 1위).
+
+    - 예시 캐시(프리워밍)에 있으면 그대로 쓴다.
+    - 없으면 한 번 계산해 캐시에 넣는다(TestClient 비-컨텍스트·프리워밍 비활성 대비).
+    - live 호출이 실패해도 홈은 500을 내지 않고 샘플 카드 없이 렌더한다.
+    """
+    try:
+        audit_input = parse_audit_input(EXAMPLE_INPUTS[0])
+    except Exception:
+        return None
+    cached = _lookup_example(app, audit_input)
+    if cached is not None:
+        return cached
+    try:
+        bundle = load_audit(app.state.client, audit_input, now=app.state.clock())
+        if bundle.needs_choice or bundle.entity is None:
+            return None
+        verdict = evaluate(bundle)
+    except Exception:
+        return None
+    _remember_example(app, audit_input, bundle, verdict)
+    return bundle, verdict
+
+
 def _health_payload(app: FastAPI) -> dict[str, Any]:
     settings: Settings = app.state.settings
     client = app.state.client
@@ -388,6 +416,7 @@ def create_app(
             selected = DEFAULT_CATEGORY
         regions = _safe_regions(app.state.client)
         questions = _safe_questions(app.state.client, selected, keyword)
+        sample = _home_sample(app)
         html = render.render_home(
             mode=mode,
             categories=render.category_cards(),
@@ -395,6 +424,7 @@ def create_app(
             questions=questions,
             selected_category=selected,
             keyword=keyword or "",
+            sample=sample,
         )
         return HTMLResponse(html)
 

@@ -4,6 +4,7 @@
   "use strict";
 
   var STORAGE_KEY = "sixeyes.docket.v1";
+  var RECHECK_KEY = "sixeyes.recheck.v1";
 
   function readDocket() {
     try {
@@ -25,6 +26,25 @@
     }
   }
 
+  function readRecheck() {
+    try {
+      var raw = window.localStorage.getItem(RECHECK_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeRecheck(state) {
+    try {
+      window.localStorage.setItem(RECHECK_KEY, JSON.stringify(state));
+    } catch (e) {
+      /* 저장소를 쓸 수 없으면 이번 화면에서만 체크 상태를 유지한다 */
+    }
+  }
+
   function toast(message) {
     var el = document.getElementById("action-status");
     if (el) {
@@ -41,6 +61,43 @@
         navigator.clipboard.writeText(url).then(function () { toast("링크를 복사했습니다."); }, function () { toast("링크를 복사하지 못했습니다."); });
       } else {
         toast("이 브라우저에서는 자동 복사가 어렵습니다. 주소창의 링크를 복사해 주세요.");
+      }
+      return;
+    }
+
+    var copyTextBtn = event.target.closest("[data-copy-text]");
+    if (copyTextBtn) {
+      var text = copyTextBtn.getAttribute("data-copy-text") || "";
+      var step = copyTextBtn.closest(".followup-step") || copyTextBtn.parentElement;
+      var status = step ? step.querySelector(".copy-status") : null;
+      var report = function (message) {
+        if (status) {
+          status.textContent = message;
+          status.removeAttribute("hidden");
+        } else {
+          toast(message);
+        }
+      };
+      var fallbackCopy = function () {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          report(ok ? "주장 수정 문구를 복사했습니다." : "복사하지 못했습니다. 문구를 길게 눌러 직접 복사해 주세요.");
+        } catch (e) {
+          report("복사하지 못했습니다. 문구를 길게 눌러 직접 복사해 주세요.");
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { report("주장 수정 문구를 복사했습니다."); }, fallbackCopy);
+      } else {
+        fallbackCopy();
       }
       return;
     }
@@ -161,6 +218,19 @@
     }
     categoryRadios.forEach(function (r) { r.addEventListener("change", syncRegions); });
     syncRegions();
+
+    // 다음 에디션 재확인 체크리스트 — 이 기기의 브라우저에만 저장한다.
+    var recheckState = readRecheck();
+    var recheckBoxes = document.querySelectorAll("input[data-recheck-item]");
+    Array.prototype.forEach.call(recheckBoxes, function (box) {
+      var key = box.getAttribute("data-recheck-key") || "";
+      if (key && recheckState[key]) box.checked = true;
+      box.addEventListener("change", function () {
+        var state = readRecheck();
+        if (box.checked) { state[key] = true; } else { delete state[key]; }
+        writeRecheck(state);
+      });
+    });
 
     renderDocket();
   });
