@@ -27,7 +27,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from ..audit.bundle import AuditBundle, load_audit
-from ..audit.export import build_ics, export_filename, rfp_json, rfp_markdown
+from ..audit.export import build_ics, export_filename, passport_path, rfp_json, rfp_markdown
 from ..audit.fit import order_questions_by_keyword
 from ..audit.format import fmt_kst
 from ..audit.input import AuditInput, InputError, parse_audit_input
@@ -1101,7 +1101,14 @@ def create_app(
         for spot in _home_spots(app, DEFAULT_CATEGORY):
             if spot.measured:
                 add(f"{PUBLIC_BASE_URL}/?category={DEFAULT_CATEGORY}&region={spot.slug}")
-        add(f"{PUBLIC_BASE_URL}/passport/YS-{LATEST_COMPLETED_WEEK}-services-home-electrical-hanra-electric")
+        # 샘플 패스포트는 실제로 열리는 링크(발급번호 + claim·region·h)로 싣는다.
+        # live에서는 발급번호 슬러그가 엔티티별로 달라(한라전기 → …-pohang) 고정 발급번호는 404가 된다.
+        sample = _home_sample(app)
+        if sample is not None and sample[0].entity is not None:
+            epoch = passport_epoch(sample[0], sample[1])
+            add(f"{PUBLIC_BASE_URL}{passport_path(sample[0], sample[1], epoch)}")
+        else:
+            add(f"{PUBLIC_BASE_URL}/passport/YS-{LATEST_COMPLETED_WEEK}-services-home-electrical-hanra-electric")
         for cat in REPRESENTATIVE_CATEGORIES:
             key = cat["key"]
             add(f"{PUBLIC_BASE_URL}/c/{key}")

@@ -561,7 +561,14 @@ def test_사이트맵에_v5_페이지가_들어간다(web):
     sm = web.get("/sitemap.xml").text
     assert "<loc>https://genrank-sixtyes.onrender.com/board</loc>" in sm
     assert "<loc>https://genrank-sixtyes.onrender.com/resilience</loc>" in sm
-    assert "/passport/YS-2026-12-20-services-home-electrical-hanra-electric</loc>" in sm
+    # 샘플 패스포트는 발급번호 + claim·region·h 쿼리까지 붙은 실제로 열리는 링크로 싣는다
+    m = re.search(
+        r"<loc>https://genrank-sixtyes\.onrender\.com(/passport/YS-2026-12-20-services-home-electrical-hanra-electric\?[^<]+)</loc>",
+        sm,
+    )
+    assert m, "샘플 패스포트 링크가 사이트맵에 없다"
+    assert "h=" in m.group(1) and "claim=regional_1st" in m.group(1)
+    assert web.get(m.group(1).replace("&amp;", "&")).status_code == 200
 
 
 # --- 7. 상태별 폴백 UI --------------------------------------------------------
