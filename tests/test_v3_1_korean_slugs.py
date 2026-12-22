@@ -120,8 +120,36 @@ def test_브랜드_경로에_slug가_아닌_이름이_오면_이름검색으로_
     client = KoreanSlugFixtureClient(clock=lambda: NOW)
     app = create_app(Settings(api_key=None, mode="fixture"), client=client, clock=lambda: NOW)
     web = TestClient(app)
-    # fixture에서는 '한라전기'가 slug가 아니므로 overview 404 뒤 이름 검색으로 해석된다
+    # fixture에서는 '한라전기'가 slug가 아니므로 overview 404 뒤 이름 검색(exact)으로 해석된다
     resp = web.get("/b/services-home-electrical/" + quote("한라전기"))
     assert resp.status_code == 200
     assert "한라전기" in client.overview_tokens
     assert "한라전기" in client.search_queries
+
+
+def test_브랜드_경로_이름검색_사운드_후보만_있으면_다른_업체를_보여주지_않고_404():
+    """라이브 '한라전기' 이름 검색은 sound 후보 한일전기 1건만 준다 — 이때 200으로 한일전기를 보여 주면 안 된다."""
+
+    class SoundOnlyFixtureClient(KoreanSlugFixtureClient):
+        SOUND = {
+            "id": "fx-ent-hanil",
+            "slug": "한일전기",
+            "name": "한일전기",
+            "type": "business",
+            "match": {"kind": "sound", "score": 0.4},
+        }
+
+        def entity_search(self, q, region_id=None, limit=10):
+            if q == "한라전기":
+                self.search_queries.append(q)
+                return self._ok({"meta": {"count": 1}, "entities": [dict(self.SOUND)]})
+            return super().entity_search(q, region_id, limit)
+
+    client = SoundOnlyFixtureClient(clock=lambda: NOW)
+    app = create_app(Settings(api_key=None, mode="fixture"), client=client, clock=lambda: NOW)
+    web = TestClient(app)
+    resp = web.get("/b/services-home-electrical/" + quote("한라전기"))
+    assert resp.status_code == 404
+    assert "업체를 찾을 수 없습니다" in resp.text
+    assert "한일전기" not in resp.text
+    assert 'content="noindex"' in resp.text

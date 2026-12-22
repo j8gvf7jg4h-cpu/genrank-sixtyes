@@ -291,7 +291,9 @@ def _resolve_entity(
     chosen: EntitySearchItem | None = None
     if len(exacts) == 1:
         chosen = exacts[0]
-    elif token_like and len(entities) == 1:
+    elif token_like and not assume_token and len(entities) == 1:
+        # 브랜드 경로(assume_token)에서는 overview 조회 실패 뒤 유일 후보가 sound(발음 유사)
+        # 일 때 다른 업체를 보여 주지 않는다. 이름이 정확히 맞는 exact/alias만 선택한다.
         chosen = entities[0]
 
     if chosen is None:
