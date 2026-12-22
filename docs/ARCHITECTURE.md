@@ -86,3 +86,19 @@ GenRank.com API v2  https://www.genrank.com/api/v2
 - 템플릿 엔진 없이 `html.escape` 기반 서버 렌더링(외부 CDN·폰트·이미지 없음)
 - 저장: 브라우저 localStorage만(계정·DB·쿠키·분석 도구 없음)
 - v4 문서·검증 흔적: `docs/screenshots/`(Playwright 375×812·1280×800 PNG 10장), `docs/VERIFICATION.md`
+
+## 7. v5 모듈 — 교차 통계·패스포트·내보내기·차트
+
+```
+sixeyes/insight/metrics.py   순수 지표(정규화 엔트로피·괴리 지수·분위수·균열 신호) + load_insights(client, category, pin)
+sixeyes/audit/passport.py    passport_payload / canonical_json / seal_of / parse_doc_id / verify_prefix
+sixeyes/audit/export.py      rfp_markdown / rfp_json / build_ics / export_filename
+sixeyes/web/charts.py        radar_svg / stack_svg / sparkline_svg / gauge_svg (인라인 SVG, JS 없음)
+```
+
+- **요청 흐름(홈 `/`)**: `_home_sample()`(예시 캐시 우선, 없으면 즉석 1회) → `_home_insights()`(프리워밍 캐시 우선, 3개 API `rankings`·`matrix(pin)`·`history` 주간 캐시) → `render_home(sample, insights)`.
+- **프리워밍 순서**: `_prewarm_examples()`(없는 업체 → 한라전기 → 우일이엔씨) 뒤 `_warm_insights()`(기본 업종·핀=한라전기). 둘 다 실패하면 중단하고 앱은 정상 기동, 홈은 폴백 문구로 렌더. 실패 번들(`is_failure_bundle`)은 저장하지 않는다.
+- **패스포트 재검증**: `parse_doc_id()` → 예시 캐시(입력 일치 → 발급번호 일치) → 없으면 발급 주를 고정해 `load_audit()` 재계산 → `passport_epoch()` → 링크 `h`와 `verify_prefix()`. 봉인 페이로드에서 조회 시각·원문 입력 업체명을 제외해 같은 주·같은 입력이면 해시 고정.
+- **오류 폴백**: `_handled_error_response(exc, snapshot=…)`이 429 분당/일일/일요일·키 오류를 나눠 `render_error(state=…)`로 보낸다. `_error_snapshot()`은 `app.state.last_meta`의 마지막 정상 주·조회 시각.
+- **인사이트 캐시**: `app.state.insights_cache[(category, pin)]` — 주(KST 일요일)가 바뀌면 폐기 후 재계산. `/api/insights/{category}.json`은 `pin=None` 키로 캐시.
+- **로컬 저장소**: `sixeyes.docket.v1`(검증 대장) · `sixeyes.recheck.v1`(2026-53 체크리스트) · `sixeyes.watchlist.v1`(관심 업체 워치리스트). 모두 브라우저에만 저장.

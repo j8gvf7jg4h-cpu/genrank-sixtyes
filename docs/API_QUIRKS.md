@@ -34,3 +34,10 @@
 - 일요일 KST: 분 10 · 일 100, 월은 10,000 유지.
 - 기한 이후(2027-01-20~) 또는 기본 키: 분 10 · 일 100 · 월 1,000.
 - 구현: `sixeyes/config.py`(`DEV_TRACK_WEEKDAY_LIMITS`, `DEV_TRACK_SUNDAY_LIMITS`, `SITE_KEY_LIMITS`, `DEV_TRACK_UNTIL`)와 `sixeyes/genrank/quota.py`.
+
+## v5 교차 통계에 영향을 준 구조 (추가)
+
+- `/matrix`는 `window.from_week`~`to_week` **4주 창 집계**만 제공합니다 — 주별 표면별 수치가 없으므로 주간 합의 균열 신호는 `/history`의 점수·순위 드리프트로 계산하고, 표면 쏠림(괴리 지수)·누락 표면은 `matrix`로 계산합니다(두 축을 섞지 않음).
+- `matrix` `pin=` 요청 시 순위 밖 업체는 `rank: null`, `pinned: true` 행으로 내려옵니다 — 상위 표본(누락 편향 분모)에서는 제외하고 핀 행으로 따로 표시합니다.
+- `/rankings`의 `total`(188)은 응답 행 수(최대 100)보다 클 수 있습니다 — 분위수는 `rank / total`로 계산하고, `rank`가 없으면 `N/A`.
+- `/history` 상위 10곳에 없는 업체는 주간 신호 `unknown`(이력 부족)으로 표시합니다.

@@ -1,10 +1,77 @@
-// 여섯눈 — 대장(localStorage) 저장·목록·주간 재검 한 줄·링크 복사.
+// 여섯눈 — 대장(localStorage) 저장·목록·주간 재검 한 줄·링크 복사·관심 업체 워치리스트·패스포트 해시 재계산.
 // 서버에 개인정보를 보내지 않는다. 이 기기의 브라우저 저장소만 쓴다.
 (function () {
   "use strict";
 
   var STORAGE_KEY = "sixeyes.docket.v1";
   var RECHECK_KEY = "sixeyes.recheck.v1";
+  var WATCH_KEY = "sixeyes.watchlist.v1";
+
+  function readWatchlist() {
+    try {
+      var raw = window.localStorage.getItem(WATCH_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeWatchlist(items) {
+    try {
+      window.localStorage.setItem(WATCH_KEY, JSON.stringify(items.slice(0, 30)));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function watchKeyOf(el) {
+    return [el.getAttribute("data-watch-category") || "", el.getAttribute("data-watch-slug") || el.getAttribute("data-watch-entity") || ""].join("::");
+  }
+
+  function syncWatchButtons() {
+    var items = readWatchlist();
+    var keys = {};
+    items.forEach(function (x) { keys[x.key] = true; });
+    var btns = document.querySelectorAll("[data-watch-toggle]");
+    Array.prototype.forEach.call(btns, function (btn) {
+      var on = !!keys[watchKeyOf(btn)];
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      var label = btn.getAttribute("data-watch-label") || "관심 업체 저장";
+      btn.textContent = (on ? "★ 저장됨 · " : "☆ ") + label;
+    });
+  }
+
+  function renderWatchlist() {
+    var list = document.getElementById("watchlist-items");
+    var empty = document.getElementById("watchlist-empty");
+    if (!list) return;
+    var items = readWatchlist();
+    list.innerHTML = "";
+    if (empty) {
+      if (items.length === 0) { empty.removeAttribute("hidden"); } else { empty.setAttribute("hidden", "hidden"); }
+    }
+    items.forEach(function (item) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = item.url || "/";
+      a.textContent = item.entity || item.slug || "업체";
+      var meta = document.createElement("span");
+      meta.className = "tiny muted";
+      meta.textContent = (item.category || "") + " · " + (item.slug || "");
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "secondary small";
+      rm.setAttribute("data-watch-remove", item.key);
+      rm.textContent = "빼기";
+      li.appendChild(a);
+      li.appendChild(meta);
+      li.appendChild(rm);
+      list.appendChild(li);
+    });
+  }
 
   function readDocket() {
     try {
@@ -131,8 +198,85 @@
       var remaining = readDocket().filter(function (x) { return x.docId !== target; });
       writeDocket(remaining);
       renderDocket();
+      return;
+    }
+
+    var watchBtn = event.target.closest("[data-watch-toggle]");
+    if (watchBtn) {
+      var key = watchKeyOf(watchBtn);
+      var watchItems = readWatchlist();
+      var exists = watchItems.some(function (x) { return x.key === key; });
+      if (exists) {
+        watchItems = watchItems.filter(function (x) { return x.key !== key; });
+      } else {
+        watchItems.unshift({
+          key: key,
+          entity: watchBtn.getAttribute("data-watch-entity") || "",
+          slug: watchBtn.getAttribute("data-watch-slug") || "",
+          category: watchBtn.getAttribute("data-watch-category") || "",
+          url: watchBtn.getAttribute("data-watch-url") || "/"
+        });
+      }
+      if (writeWatchlist(watchItems)) {
+        toast(exists ? "관심 업체에서 뺐습니다." : "이 기기의 관심 업체 워치리스트에 저장했습니다.");
+      } else {
+        toast("이 브라우저에서는 저장할 수 없습니다.");
+      }
+      syncWatchButtons();
+      renderWatchlist();
+      return;
+    }
+
+    var watchRemove = event.target.closest("[data-watch-remove]");
+    if (watchRemove) {
+      var wkey = watchRemove.getAttribute("data-watch-remove");
+      writeWatchlist(readWatchlist().filter(function (x) { return x.key !== wkey; }));
+      syncWatchButtons();
+      renderWatchlist();
+      return;
+    }
+
+    var verifyBtn = event.target.closest("[data-passport-verify]");
+    if (verifyBtn) {
+      verifyPassport(verifyBtn);
     }
   });
+
+  function hexOf(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var out = "";
+    for (var i = 0; i < bytes.length; i++) {
+      out += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+    }
+    return out;
+  }
+
+  function verifyPassport(btn) {
+    var out = document.getElementById(btn.getAttribute("data-verify-target") || "passport-verify-result");
+    var canonical = document.getElementById("passport-canonical");
+    var expected = document.querySelector("[data-seal-full]");
+    var say = function (msg) {
+      if (out) { out.textContent = msg; out.removeAttribute("hidden"); }
+    };
+    if (!canonical || !expected) return;
+    var text = canonical.textContent || "";
+    var want = (expected.getAttribute("data-seal-full") === "true" ? expected.textContent : expected.getAttribute("title") || expected.textContent || "").replace("SHA-256 ", "").trim().toLowerCase();
+    if (!window.crypto || !window.crypto.subtle || !window.crypto.subtle.digest) {
+      say("이 브라우저에서는 Web Crypto를 쓸 수 없어 계산하지 못했습니다. 서버 계산 해시와 직접 대조해 주세요.");
+      return;
+    }
+    var data = new TextEncoder().encode(text);
+    window.crypto.subtle.digest("SHA-256", data).then(function (buf) {
+      var got = hexOf(buf);
+      if (got === want) {
+        say("OK — 브라우저에서 계산한 SHA-256이 서버 봉인과 같습니다: " + got);
+      } else {
+        say("불일치 — 브라우저 계산 " + got + " / 서버 봉인 " + want);
+      }
+    }, function () {
+      say("해시를 계산하지 못했습니다.");
+    });
+  }
 
   function renderDocket() {
     var list = document.getElementById("docket-list");
@@ -188,6 +332,8 @@
           submitBtn.textContent = "조회 중… 잠시만 기다려 주세요";
           submitBtn.setAttribute("aria-busy", "true");
         }
+        var cold = document.getElementById("coldstart-status");
+        if (cold) { cold.removeAttribute("hidden"); }
       });
     }
 
@@ -233,5 +379,7 @@
     });
 
     renderDocket();
+    syncWatchButtons();
+    renderWatchlist();
   });
 })();

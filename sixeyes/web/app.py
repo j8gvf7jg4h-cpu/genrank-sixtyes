@@ -23,21 +23,34 @@ from typing import Any
 from urllib.parse import quote, urlencode
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from ..audit.bundle import AuditBundle, load_audit
+from ..audit.export import build_ics, export_filename, rfp_json, rfp_markdown
 from ..audit.fit import order_questions_by_keyword
 from ..audit.format import fmt_kst
 from ..audit.input import AuditInput, InputError, parse_audit_input
+from ..audit.passport import (
+    ALGORITHM,
+    PASSPORT_SCHEMA,
+    parse_doc_id,
+    passport_epoch,
+    valid_doc_id,
+    verify_prefix,
+)
 from ..audit.verdict import evaluate
+from ..insight.metrics import CategoryInsights, insights_payload, load_insights
 from ..config import (
+    APP_VERSION,
     CONTEST_DEADLINE,
     DEV_TRACK_UNTIL,
     KST,
     LATEST_COMPLETED_WEEK,
     LATEST_EDITION,
     LATEST_METHODOLOGY,
+    NEXT_EDITION,
+    NEXT_EDITION_START,
     NEXT_METHODOLOGY,
     NEXT_METHODOLOGY_EFFECTIVE,
     POHANG_REGION_ID,
@@ -185,7 +198,7 @@ def _category_exists(client, key: str) -> bool:
         return True
 
 
-def _handled_error_response(exc: GenRankError, *, mode: str) -> HTMLResponse | None:
+def _handled_error_response(exc: GenRankError, *, mode: str, snapshot: dict[str, Any] | None = None) -> HTMLResponse | None:
     """한도·설정 오류를 화면 문구와 상태 코드로 분기한다.
 
     - MINUTE_CAP: 이번 분 안의 처리 한도 → 429 + Retry-After: 60, "1분 뒤 다시 시도"
@@ -201,6 +214,8 @@ def _handled_error_response(exc: GenRankError, *, mode: str) -> HTMLResponse | N
                 "대표 예시는 저장된 결과로 계속 볼 수 있고, 저장된 같은 조합의 검증서도 그대로 열립니다.",
                 mode=mode,
                 status=429,
+                snapshot=snapshot,
+                state="rate-limit-minute",
             ),
             status_code=429,
             headers={"Retry-After": "60"},
@@ -212,6 +227,8 @@ def _handled_error_response(exc: GenRankError, *, mode: str) -> HTMLResponse | N
                 "일요일은 주간 측정일이라 새 호출을 줄입니다. 저장된 검증서는 계속 열립니다. 잠시 후 다시 시도해 주세요.",
                 mode=mode,
                 status=429,
+                snapshot=snapshot,
+                state="rate-limit-sunday",
             ),
             status_code=429,
             headers={"Retry-After": "60"},
@@ -227,6 +244,8 @@ def _handled_error_response(exc: GenRankError, *, mode: str) -> HTMLResponse | N
                 "저장된 같은 조합이 있으면 그것으로 보여 드리고, 없으면 내일 00:00(KST) 이후 다시 열립니다. 대표 예시는 계속 볼 수 있습니다.",
                 mode=mode,
                 status=429,
+                snapshot=snapshot,
+                state="rate-limit-day",
             ),
             status_code=429,
         )
@@ -237,10 +256,40 @@ def _handled_error_response(exc: GenRankError, *, mode: str) -> HTMLResponse | N
                 "서버 환경변수 GENRANK_API_KEY가 없거나 이 키로 호출할 수 없습니다. 키 값은 화면에 표시하지 않습니다.",
                 mode=mode,
                 status=503,
+                snapshot=snapshot,
+                state="config",
             ),
             status_code=503,
         )
     return None
+
+
+def is_failure_bundle(bundle: AuditBundle) -> bool:
+    """일시 실패로 끝난 번들(entity=None) — 캐시 금지.
+
+    진짜 "이 업체 없음"(ENTITY_NOT_FOUND만 있고 일시 실패 제한이 없는 번들)만 캐시한다.
+    검색 실패(SEARCH_FAILED)·레이트리밋 등으로 entity=None이 된 번들을 캐시에 넣으면,
+    다음 요청이 정상 복구되어도 실패 결과를 계속 보여 주게 된다.
+    """
+    if bundle.entity is not None or bundle.needs_choice:
+        return False
+    kinds = {item.get("kind") for item in bundle.limits}
+    if "SEARCH_FAILED" in kinds:
+        return True
+    if "ENTITY_NOT_FOUND" in kinds:
+        return False
+    return True
+
+
+def _error_snapshot(app: FastAPI) -> dict[str, Any]:
+    """오류 화면에 붙는 마지막 정상 스냅샷 정보."""
+    last = getattr(app.state, "last_meta", {}) or {}
+    week = last.get("week_start") or LATEST_COMPLETED_WEEK
+    return {
+        "week_start": week,
+        "edition": edition_number(week),
+        "fetched_at": last.get("fetched_at") or week,
+    }
 
 
 def _prewarm_examples(app: FastAPI) -> int:
@@ -269,13 +318,122 @@ def _prewarm_examples(app: FastAPI) -> int:
             verdict = evaluate(bundle)
         except Exception:
             break
+        if is_failure_bundle(bundle):
+            # 일시 실패(entity=None) 번들은 캐시에 넣지 않고 중단한다.
+            break
         store[_example_key_of(audit_input)] = (bundle, verdict, clock())
         warmed += 1
     return warmed
 
 
+def _warm_insights(app: FastAPI) -> int:
+    """v5 교차 통계(맞대결·괴리·균열)를 기동 시 한 번 계산해 캐시에 둔다.
+
+    환영: 홈 첫 요청에서 추가 API 호출이 늘지 않도록 lifespan에서 미리 채운다.
+    실패해도 앱은 그대로 뜨고, 홈은 인사이트 섹션 없이(폴백 문구와 함께) 렌더한다.
+    """
+    settings: Settings = app.state.settings
+    if not getattr(settings, "prewarm", True):
+        return 0
+    client = app.state.client
+    quota = getattr(client, "quota", None)
+    if quota is not None and getattr(quota, "minute_calls", 0) >= max(
+        INTERNAL_MINUTE_CAP_WEEKDAY - PREWARM_MINUTE_ROOM, 1
+    ):
+        return 0
+    pin: str | None = None
+    try:
+        sample_input = parse_audit_input(EXAMPLE_INPUTS[0])
+        cached = _lookup_example(app, sample_input)
+        if cached is not None and cached[0].entity is not None:
+            pin = cached[0].entity.id
+    except Exception:
+        pin = None
+    try:
+        insights = load_insights(client, DEFAULT_CATEGORY, pin=pin, week_key=LATEST_COMPLETED_WEEK)
+    except Exception:
+        insights = None
+    if insights is None:
+        return 0
+    app.state.insights_cache[(DEFAULT_CATEGORY, pin or "")] = (insights, app.state.clock())
+    return 1
+
+
+def _home_insights(app: FastAPI, category: str, pin: str | None) -> CategoryInsights | None:
+    """홈·보드용 교차 통계. 캐시가 없으면 한 번 계산하고, 실패하면 None(폴백 렌더)."""
+    store: dict[tuple[str, str], tuple[CategoryInsights, datetime]] = app.state.insights_cache
+    key = (category.lower(), pin or "")
+    cur_week = _week_start_kst(app.state.clock())
+    entry = store.get(key)
+    if entry is not None:
+        insights, _at = entry
+        if insights.week_start == cur_week:
+            return insights
+        store.pop(key, None)
+    try:
+        insights = load_insights(app.state.client, key[0], pin=pin, week_key=cur_week)
+    except Exception:
+        return None
+    if insights is not None:
+        store[key] = (insights, app.state.clock())
+    return insights
+
+
+def _passport_lookup(app: FastAPI, doc_id: str, params: dict[str, str]) -> tuple[AuditBundle, Any, dict[str, Any]] | None:
+    """발급번호로 검증서를 재계산해 봉인을 대조한다(예시 캐시 우선)."""
+    parsed = parse_doc_id(doc_id)
+    if parsed is None:
+        return None
+    week, cat, slug = parsed
+    q: dict[str, str] = {
+        "entity": (params.get("entity") or slug).strip(),
+        "category": (params.get("category") or cat).lower(),
+        "claim": params.get("claim") or "national_1st",
+    }
+    for extra_key in ("region", "n", "need"):
+        if params.get(extra_key):
+            q[extra_key] = str(params[extra_key])
+    try:
+        base_input = parse_audit_input(q)
+    except InputError:
+        return None
+    # 1) 입력 그대로의 예시 캐시(사용자가 입력한 원문 이름)
+    cached = _lookup_example(app, base_input)
+    if cached is not None and cached[0].doc_id == doc_id:
+        bundle, verdict = cached
+        return bundle, verdict, passport_epoch(bundle, verdict)
+    # 2) 발급번호가 같은 예시 캐시(발급번호로 찾은 경우 — 입력 표기 차이 흡수)
+    for entry in (getattr(app.state, "example_cache", None) or {}).values():
+        bundle, verdict, warmed_at = entry
+        if bundle.doc_id != doc_id or bundle.entity is None:
+            continue
+        if _week_start_kst(warmed_at) != _week_start_kst(app.state.clock()):
+            continue
+        if bundle.input.claim != q["claim"]:
+            continue
+        if (bundle.input.region_id or "") != q.get("region", ""):
+            continue
+        if (bundle.input.need or "") != q.get("need", ""):
+            continue
+        if q.get("n") and str(bundle.input.claim_n or "") != q["n"]:
+            continue
+        return bundle, verdict, passport_epoch(bundle, verdict)
+    # 3) 직접 재계산(발급 주를 고정해 조회)
+    pinned = dict(q)
+    pinned["week"] = week
+    try:
+        pinned_input = parse_audit_input(pinned)
+        bundle = load_audit(app.state.client, pinned_input, now=app.state.clock())
+    except Exception:
+        return None
+    if bundle.entity is None or bundle.needs_choice or bundle.doc_id != doc_id:
+        return None
+    verdict = evaluate(bundle)
+    return bundle, verdict, passport_epoch(bundle, verdict)
+
+
 def _lookup_example(app: FastAPI, audit_input: AuditInput) -> tuple[AuditBundle, Any] | None:
-    """예시 캐시에서 같은 입력의 저장본을 찾는다. 주가 바뀌면 버린다."""
+    """예시 캐시에서 같은 입력의 저장본을 찾는다. 주가 바뀌거나 실패 번들이면 버린다."""
     store = getattr(app.state, "example_cache", None)
     if not store:
         return None
@@ -287,12 +445,20 @@ def _lookup_example(app: FastAPI, audit_input: AuditInput) -> tuple[AuditBundle,
     if _week_start_kst(warmed_at) != _week_start_kst(app.state.clock()):
         store.pop(key, None)
         return None
+    if is_failure_bundle(bundle):
+        store.pop(key, None)
+        return None
     return bundle, verdict
 
 
 def _remember_example(app: FastAPI, audit_input: AuditInput, bundle: AuditBundle, verdict: Any) -> None:
-    """예시 입력이 실제로 열렸을 때도 저장해 둔다(프리워밍이 건너뛴 경우 대비)."""
+    """예시 입력이 실제로 열렸을 때도 저장해 둔다(프리워밍이 건너뛴 경우 대비).
+
+    entity=None인 일시 실패 번들은 저장하지 않는다(진짜 ENTITY_NOT_FOUND만 저장 허용).
+    """
     if audit_input.note is not None:
+        return
+    if is_failure_bundle(bundle):
         return
     key = _example_key_of(audit_input)
     if key in EXAMPLE_KEYS:
@@ -360,6 +526,10 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
         "internalMinuteCap": {"weekday": INTERNAL_MINUTE_CAP_WEEKDAY, "sunday": INTERNAL_MINUTE_CAP_SUNDAY},
         "cache": cache_stats,
         "prewarmedExamples": len(getattr(app.state, "example_cache", {}) or {}),
+        "insightsCache": len(getattr(app.state, "insights_cache", {}) or {}),
+        "appVersion": APP_VERSION,
+        "passport": {"schema": PASSPORT_SCHEMA, "algorithm": ALGORITHM},
+        "calendar": {"nextEdition": NEXT_EDITION, "recheckAt": f"{NEXT_EDITION_START} 00:30 KST"},
         "lastFetchedAt": last_meta.get("fetched_at"),
     }
 
@@ -377,6 +547,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         _prewarm_examples(_app)
+        _warm_insights(_app)
         yield
         close_handler = getattr(client, "close", None)
         if callable(close_handler):
@@ -388,6 +559,7 @@ def create_app(
     app.state.clock = clock
     app.state.mode = mode
     app.state.example_cache = {}
+    app.state.insights_cache = {}
     app.state.last_meta = {
         "week_start": LATEST_COMPLETED_WEEK,
         "methodology_version": LATEST_METHODOLOGY,
@@ -417,6 +589,8 @@ def create_app(
         regions = _safe_regions(app.state.client)
         questions = _safe_questions(app.state.client, selected, keyword)
         sample = _home_sample(app)
+        pin = sample[0].entity.id if (sample is not None and sample[0].entity is not None) else None
+        insights = _home_insights(app, selected, pin)
         html = render.render_home(
             mode=mode,
             categories=render.category_cards(),
@@ -425,6 +599,7 @@ def create_app(
             selected_category=selected,
             keyword=keyword or "",
             sample=sample,
+            insights=insights,
         )
         return HTMLResponse(html)
 
@@ -471,7 +646,7 @@ def create_app(
         try:
             bundle = load_audit(app.state.client, audit_input, now=app.state.clock())
         except GenRankError as exc:
-            handled = _handled_error_response(exc, mode=mode)
+            handled = _handled_error_response(exc, mode=mode, snapshot=_error_snapshot(app))
             if handled is not None:
                 return handled
             logger.warning("audit failed code=%s status=%s", exc.code, exc.status)
@@ -481,6 +656,8 @@ def create_app(
                     "잠시 후 다시 시도해 주세요. 문제가 계속되면 /api/health에서 한도와 설정을 확인할 수 있습니다.",
                     mode=mode,
                     status=502,
+                    snapshot=_error_snapshot(app),
+                    state="server-error",
                 ),
                 status_code=502,
             )
@@ -499,6 +676,188 @@ def create_app(
     @app.get("/about", response_class=HTMLResponse)
     def about() -> HTMLResponse:
         return HTMLResponse(render.render_about(mode=mode))
+
+    # --- v5 라우트 -----------------------------------------------------------
+    @app.get("/board", response_class=HTMLResponse)
+    def board(category: str | None = None) -> HTMLResponse:
+        """비교 보드 — 맞대결 Diff · 주간 합의 붕괴 레이더 · 교차 통계 (실측 2026-52)."""
+        selected = category or DEFAULT_CATEGORY
+        valid_keys = {c["key"] for c in REPRESENTATIVE_CATEGORIES}
+        if selected not in valid_keys:
+            selected = DEFAULT_CATEGORY
+        sample = _home_sample(app) if selected == DEFAULT_CATEGORY else None
+        pin = sample[0].entity.id if (sample is not None and sample[0].entity is not None) else None
+        insights = _home_insights(app, selected, pin)
+        return HTMLResponse(render.render_board_page(insights, sample, mode=mode))
+
+    @app.get("/resilience", response_class=HTMLResponse)
+    def resilience() -> HTMLResponse:
+        """상태별 폴백 UI 데모 — 빈 결과 · 콜드 스타트 · 429 분기 · 5xx 재시도 카드."""
+        return HTMLResponse(render.render_resilience_page(mode=mode))
+
+    @app.get("/passport/{doc_id}", response_class=HTMLResponse)
+    def passport_page(
+        doc_id: str,
+        entity: str | None = None,
+        category: str | None = None,
+        claim: str | None = None,
+        region: str | None = None,
+        n: str | None = None,
+        need: str | None = None,
+        h: str | None = None,
+    ) -> HTMLResponse:
+        """공개 재검증 패스포트 — 발급번호로 검증서를 다시 계산해 SHA-256 봉인을 대조한다."""
+        if not valid_doc_id(doc_id):
+            return HTMLResponse(
+                render.render_error("패스포트를 찾을 수 없습니다", "발급번호 형식이 올바르지 않습니다. 검증서에 찍힌 링크를 그대로 열어 주세요.", mode=mode, status=404),
+                status_code=404,
+            )
+        params = {
+            k: v for k, v in {"entity": entity, "category": category, "claim": claim, "region": region, "n": n, "need": need}.items() if v
+        }
+        found = _passport_lookup(app, doc_id, params)
+        if found is None:
+            return HTMLResponse(
+                render.render_error(
+                    "패스포트를 찾을 수 없습니다",
+                    "발급번호에 해당하는 검증서를 다시 계산하지 못했습니다. 검증서에서 발급한 링크를 그대로 다시 열어 주세요.",
+                    mode=mode,
+                    status=404,
+                ),
+                status_code=404,
+            )
+        bundle, verdict, epoch = found
+        verification = verify_prefix(epoch["seal"], h)
+        return HTMLResponse(
+            render.render_passport_page(bundle, verdict, epoch, mode=mode, h=h, verification=verification)
+        )
+
+    @app.get("/api/passport/{doc_id}.json")
+    def passport_json(
+        doc_id: str,
+        entity: str | None = None,
+        category: str | None = None,
+        claim: str | None = None,
+        region: str | None = None,
+        n: str | None = None,
+        need: str | None = None,
+        h: str | None = None,
+    ) -> JSONResponse:
+        if not valid_doc_id(doc_id):
+            return JSONResponse({"error": "invalid_doc_id"}, status_code=404)
+        params = {
+            k: v for k, v in {"entity": entity, "category": category, "claim": claim, "region": region, "n": n, "need": need}.items() if v
+        }
+        found = _passport_lookup(app, doc_id, params)
+        if found is None:
+            return JSONResponse({"error": "passport_not_found"}, status_code=404)
+        bundle, verdict, epoch = found
+        return JSONResponse(
+            {
+                "schema": epoch["schema"],
+                "doc_id": epoch["doc_id"],
+                "algorithm": epoch["algorithm"],
+                "seal": epoch["seal"],
+                "seal_short": epoch["seal_short"],
+                "seal_prefix": epoch["seal_prefix"],
+                "verification": verify_prefix(epoch["seal"], h),
+                "recompute": "sha256(canonical_json utf-8)",
+                "canonical_json": epoch["canonical_json"],
+                "payload": epoch["payload"],
+                "passport_path": f"/passport/{epoch['doc_id']}",
+                "source": "출처: GenRank.com — 판정·봉인은 여섯눈 자체 계산(공식 견해 아님)",
+            },
+            headers={"Cache-Control": "public, max-age=300"},
+        )
+
+    @app.get("/api/insights/{category}.json")
+    def insights_json(category: str) -> JSONResponse:
+        key = category.lower()
+        try:
+            endpoints.validate_category_key(key)
+        except ValueError:
+            return JSONResponse({"error": "invalid_category"}, status_code=404)
+        insights = _home_insights(app, key, None)
+        if insights is None:
+            if not _category_exists(app.state.client, key):
+                return JSONResponse({"error": "unknown_category", "category": key}, status_code=404)
+            return JSONResponse({"error": "insights_unavailable", "category": key}, status_code=503)
+        return JSONResponse(insights_payload(insights), headers={"Cache-Control": "public, max-age=300"})
+
+    @app.get("/api/export/rfp")
+    def export_rfp(
+        entity: str | None = None,
+        category: str | None = None,
+        claim: str | None = None,
+        region: str | None = None,
+        n: str | None = None,
+        need: str | None = None,
+        week: str | None = None,
+        format: str = "md",
+    ) -> Response:
+        """RFP·제안서 첨부용 증빙 Export — Markdown 또는 JSON(같은 SHA-256 봉인 포함)."""
+        fmt = (format or "md").lower()
+        if fmt not in {"md", "json"}:
+            return JSONResponse({"error": "unsupported_format", "supported": ["md", "json"]}, status_code=400)
+        params = {
+            k: v
+            for k, v in {
+                "entity": entity,
+                "category": category,
+                "claim": claim,
+                "region": region,
+                "n": n,
+                "need": need,
+                "week": week,
+            }.items()
+            if v
+        }
+        try:
+            audit_input = parse_audit_input(params)
+        except InputError as exc:
+            return JSONResponse({"error": "invalid_input", "message": exc.message}, status_code=400)
+        cached = _lookup_example(app, audit_input)
+        if cached is not None:
+            bundle, verdict = cached
+        else:
+            try:
+                bundle = load_audit(app.state.client, audit_input, now=app.state.clock())
+            except GenRankError as exc:
+                if exc.code in {"MINUTE_CAP", "SUNDAY_NEW_CALL_CAP"} or exc.code.startswith("QUOTA") or exc.code in {"DAY_RESERVE", "MONTH_RESERVE", "DAY_CAP"}:
+                    return JSONResponse({"error": exc.code}, status_code=429)
+                if exc.code in {"MISSING_KEY", "UNAUTHORIZED", "FORBIDDEN"}:
+                    return JSONResponse({"error": exc.code}, status_code=503)
+                return JSONResponse({"error": exc.code}, status_code=502)
+            if bundle.needs_choice or bundle.entity is None:
+                return JSONResponse({"error": "entity_not_found", "doc_id": bundle.doc_id}, status_code=404)
+            verdict = evaluate(bundle)
+            _remember(bundle)
+        filename = export_filename(bundle, verdict, fmt)
+        if fmt == "json":
+            return JSONResponse(
+                rfp_json(bundle, verdict),
+                headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"},
+            )
+        return Response(
+            content=rfp_markdown(bundle, verdict),
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"},
+        )
+
+    @app.get("/api/calendar/{edition}.ics")
+    def calendar_ics(edition: str, entity: str | None = None) -> Response:
+        """다음 에디션(2026-53) 재확인 일정 ICS — 2026-12-27 00:30 KST, 15분 전 알림."""
+        if edition != NEXT_EDITION:
+            return JSONResponse({"error": "unknown_edition", "next": NEXT_EDITION}, status_code=404)
+        ics = build_ics(entity_label=entity, url_path="/board")
+        return Response(
+            content=ics,
+            media_type="text/calendar; charset=utf-8",
+            headers={
+                "Content-Disposition": f'inline; filename="sixeyes-recheck-{NEXT_EDITION}.ics"',
+                "Cache-Control": "public, max-age=3600",
+            },
+        )
 
     @app.get("/api/health")
     def health() -> JSONResponse:
@@ -570,7 +929,7 @@ def create_app(
             # 먼저 overview로 바로 조회하고, 없으면 이름 검색으로 떨어진다.
             bundle = load_audit(app.state.client, audit_input, now=app.state.clock(), assume_token=True)
         except GenRankError as exc:
-            handled = _handled_error_response(exc, mode=mode)
+            handled = _handled_error_response(exc, mode=mode, snapshot=_error_snapshot(app))
             if handled is not None:
                 return handled
             logger.warning("brand page failed code=%s status=%s", exc.code, exc.status)
@@ -580,6 +939,8 @@ def create_app(
                     "잠시 후 다시 시도해 주세요. 문제가 계속되면 /api/health에서 한도와 설정을 확인할 수 있습니다.",
                     mode=mode,
                     status=502,
+                    snapshot=_error_snapshot(app),
+                    state="server-error",
                 ),
                 status_code=502,
             )
@@ -611,6 +972,9 @@ def create_app(
         add(f"{PUBLIC_BASE_URL}/")
         add(f"{PUBLIC_BASE_URL}/about")
         add(f"{PUBLIC_BASE_URL}/docket")
+        add(f"{PUBLIC_BASE_URL}/board")
+        add(f"{PUBLIC_BASE_URL}/resilience")
+        add(f"{PUBLIC_BASE_URL}/passport/YS-{LATEST_COMPLETED_WEEK}-services-home-electrical-hanra-electric")
         for cat in REPRESENTATIVE_CATEGORIES:
             key = cat["key"]
             add(f"{PUBLIC_BASE_URL}/c/{key}")

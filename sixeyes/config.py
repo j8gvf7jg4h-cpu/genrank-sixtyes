@@ -31,9 +31,12 @@ NEXT_METHODOLOGY_EFFECTIVE = "2026-12-27"
 NEXT_EDITION = "2026-53"  # edition_number("2026-12-27") == "2026-53"
 NEXT_EDITION_START = "2026-12-27"
 NEXT_EDITION_CHECK_AT = "2026-12-27 00:30 KST"
-# v4 패치 표기(README·SUBMISSION 문서와 일치)
-APP_VERSION = "v4"
+# v5 패치 표기(README·SUBMISSION 문서와 일치)
+APP_VERSION = "v5"
 CONTEST_ENTRY_NO = "0248"
+# v5: 교차 통계·균열 신호 임계값 표기(계산은 sixeyes/insight/metrics.py)
+INSIGHT_FRACTURE_SCORE_DROP_PCT = 10.0
+INSIGHT_RISING_SCORE_GAIN_PCT = 10.0
 
 # --- 한도 상수 (API v2.11.2 · v2.12.0) --------------------------------------
 @dataclass(frozen=True)

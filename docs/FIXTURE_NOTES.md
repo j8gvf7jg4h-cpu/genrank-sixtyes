@@ -51,3 +51,10 @@
 - `pytest -q tests/test_bundle.py` — fixture 클라이언트로 전 흐름·부분 실패·후보 선택·주 대체 단언
 
 fixture를 바꾸면 위 테스트와 `docs/VERIFICATION.md`의 수치를 함께 갱신합니다.
+
+## 5. v5 교차 통계는 새 fixture 없이 기존 실측 fixture에서만 계산
+
+- 새 fixture 파일은 추가하지 않았습니다. `matrix_services-home-electrical.json`(상위 10행 + 핀 행), `rankings_services-home-electrical.json`(15행·`total: 188`), `history_services-home-electrical.json`(4주, 상위 10곳), `overview_hanra-electric_pohang.json`·`overview_wool-enc.json`·`overview_soomgo.json`만으로 계산합니다.
+- 계산값(2026-52): 평균 괴리 D `15.2`, 숨고 `5.8`·우일이엔씨 `21.1`·한라전기 전국 `61.3`/포항 `0.0`, 구글 AI 개요 누락 `6/10`(합계 `7/320`), 균열 지수 `20.0`(경보 2·주의 1·확산 2·안정 5), 당근 `+33.1%`(8→5)·에디슨이앤씨 `+34.6%`(10→8)·KESCO `−21.4%`(7→9)·전기삼촌 순위 5→7·하은전기공사 `−8.9%`(9→10).
+- **실측값 vs 예시값 구분**: 점수·순위·언급 수·4주 이력은 2026-52 실측 요약값입니다. 괴리 지수·누락 편향·분위수·균열 신호·봉인은 여섯눈이 그 값에서 계산한 값입니다. fixture에 없는 값(전국 분위수, 주별 표면별 수치)은 만들지 않고 `N/A`/`unknown`으로 둡니다.
+- 갱신 시: fixture를 새 주 실측으로 바꾸면 `tests/test_v5_patch.py::test_실측_fixture에서_교차통계가_정확히_계산된다`의 기대값과 README·VERIFICATION의 수치를 함께 갱신합니다.

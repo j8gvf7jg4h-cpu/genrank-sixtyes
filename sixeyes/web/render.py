@@ -11,6 +11,16 @@ from typing import Any
 from urllib.parse import quote, urlencode
 
 from ..audit.bundle import AuditBundle
+from ..audit.export import passport_api_path, passport_path
+from ..audit.passport import passport_epoch, seal_short
+from ..insight.metrics import (
+    CategoryInsights,
+    divergence_index,
+    divergence_label,
+    rank_percentile,
+    signal_label,
+)
+from . import charts
 from ..audit.format import (
     fmt_delta,
     fmt_edition,
@@ -171,6 +181,7 @@ def layout(
     og_url_html = f'<meta property="og:url" content="{esc(canonical)}">\n' if canonical else ""
     nav = [
         ("home", "/", "접수"),
+        ("board", "/board", "비교 보드"),
         ("docket", "/docket", "검증 대장"),
         ("about", "/about", "원칙·용어"),
     ]
@@ -319,6 +330,7 @@ def followup_block(bundle: AuditBundle, verdict: VerdictResult, *, compact: bool
     <div class="followup-step">
       <h3>3. 다음 에디션 {esc(NEXT_EDITION)} 재확인 체크리스트</h3>
       <p class="{intro_cls}">예상 확인 시점: <strong>{esc(NEXT_EDITION_CHECK_AT)} 이후</strong> (에디션 전환 {esc(NEXT_EDITION_START)} 00:00 KST · 방법론 v7.3 2026-12-27 적용 예고)</p>
+      <p class="tiny"><a class="no-print" href="/api/calendar/{esc(NEXT_EDITION)}.ics">캘린더 알림(.ics) 받기</a></p>
       <ul class="recheck-list">{''.join(items)}</ul>
     </div>
   </div>
@@ -387,7 +399,648 @@ def _sample_audit_href(bundle: AuditBundle) -> str:
     return "/audit?" + urlencode(params)
 
 
-def render_home_sample(bundle: AuditBundle, verdict: VerdictResult) -> str:
+# --- v5: 공통 표기 도우미 ---------------------------------------------------
+def _pct(value: float | None) -> str:
+    return f"{value:.1f}%" if value is not None else "N/A"
+
+
+def _rate_pct(mentions: int, trials: int) -> str:
+    if not trials or trials <= 0:
+        return "N/A"
+    return f"{100.0 * mentions / trials:.1f}%"
+
+
+def _find_row(insights: CategoryInsights | None, *, slug: str | None = None, name: str | None = None):
+    if insights is None:
+        return None
+    if slug:
+        row = insights.row_for(slug)
+        if row is not None:
+            return row
+    if name:
+        for r in insights.rows:
+            if r.name == name:
+                return r
+    return None
+
+
+def _rates_by_column(row, columns) -> list[float]:
+    out: list[float] = []
+    for col in columns:
+        cell = next((c for c in row.per_surface if c[0] == col.model_id), None)
+        out.append((cell[1] / cell[2]) if (cell is not None and cell[2] > 0) else 0.0)
+    return out
+
+
+def _display_by_column(row, columns) -> list[str]:
+    out: list[str] = []
+    for col in columns:
+        cell = next((c for c in row.per_surface if c[0] == col.model_id), None)
+        out.append(f"{cell[1]}/{cell[2]}" if cell is not None else "—")
+    return out
+
+
+def _sample_rates_by_column(bundle: AuditBundle, columns) -> list[float]:
+    by_id = {i.model_id: i for i in bundle.surfaces.items}
+    out: list[float] = []
+    for col in columns:
+        item = by_id.get(col.model_id)
+        out.append((item.mentions / item.trials) if (item is not None and item.trials > 0) else 0.0)
+    return out
+
+
+def _sample_display_by_column(bundle: AuditBundle, columns) -> list[str]:
+    by_id = {i.model_id: i for i in bundle.surfaces.items}
+    out: list[str] = []
+    for col in columns:
+        item = by_id.get(col.model_id)
+        out.append(f"{item.mentions}/{item.trials}" if item is not None else "—")
+    return out
+
+
+def _wave_text(row) -> str:
+    ranks = [w.get("rank") for w in (row.weekly or []) if w.get("rank") is not None]
+    if not ranks:
+        return "—"
+    return "→".join(str(r) for r in ranks)
+
+
+def _delta_score_text(row) -> str:
+    if row.delta_score_pct is None:
+        return "—"
+    return f"{row.delta_score_pct:+.1f}%"
+
+
+def _delta_rank_text(row) -> str:
+    if row.delta_rank is None:
+        return "—"
+    if row.delta_rank == 0:
+        return "0"
+    return f"{row.delta_rank:+d}계단"
+
+
+def render_seal_badge(bundle: AuditBundle, verdict: VerdictResult, epoch: dict, *, compact: bool = False) -> str:
+    """SHA-256 봉인 배지 — 배지 자체는 JS 없이 값이 보이고, 클릭하면 /passport로 간다."""
+    cls = "seal-badge compact" if compact else "seal-badge"
+    return (
+        f'<span class="{cls}" title="SHA-256 {esc(epoch["seal"])}">'
+        f'<span class="seal-dot" aria-hidden="true"></span>위변조 탐지 봉인 · SHA-256 <code class="seal-code">{esc(epoch["seal_short"])}</code></span>'
+    )
+
+
+def render_passport_links(bundle: AuditBundle, verdict: VerdictResult, epoch: dict) -> str:
+    p_path = passport_path(bundle, verdict, epoch)
+    a_path = passport_api_path(bundle, verdict)
+    return (
+        f'<a href="{esc(p_path)}">공개 재검증 패스포트</a> · '
+        f'<a href="{esc(a_path)}">봉인 JSON</a>'
+    )
+
+
+def _radar_legend(series: list[dict]) -> str:
+    items = "".join(
+        f'<li><span class="swatch {esc(s.get("css", "radar-a"))}" aria-hidden="true"></span>{esc(s.get("label", ""))}</li>'
+        for s in series
+    )
+    return f'<ul class="radar-legend">{items}</ul>'
+
+
+def _sample_radar_series(bundle: AuditBundle, verdict: VerdictResult, insights: CategoryInsights | None) -> tuple[list[str], list[dict]]:
+    """첫 화면 샘플 카드용 레이더: 한라전기(포항) · 한라전기(전국) · 우일이엔씨(전국)."""
+    items = bundle.surfaces.items
+    if not items:
+        return [], []
+    if insights is not None and insights.columns:
+        columns = insights.columns
+        labels = [charts.surface_short(c.model_id, c.name) for c in columns]
+    else:
+        columns = None
+        labels = [i.name for i in items]
+    series: list[dict] = [
+        {
+            "label": "한라전기 · 포항시(지역)",
+            "css": "radar-a",
+            "values": _sample_rates_by_column(bundle, columns) if columns else [float(i.rate or 0.0) for i in items],
+            "display": _sample_display_by_column(bundle, columns) if columns else [f"{i.mentions}/{i.trials}" for i in items],
+        }
+    ]
+    if insights is not None and columns:
+        pinned = insights.pinned or _find_row(insights, slug="hanra-electric", name="한라전기")
+        wool = _find_row(insights, slug="wool-enc", name="우일이엔씨")
+        if pinned is not None:
+            series.append(
+                {
+                    "label": "한라전기 · 전국",
+                    "css": "radar-b",
+                    "values": _rates_by_column(pinned, columns),
+                    "display": _display_by_column(pinned, columns),
+                }
+            )
+        if wool is not None:
+            series.append(
+                {
+                    "label": "우일이엔씨 · 전국",
+                    "css": "radar-c",
+                    "values": _rates_by_column(wool, columns),
+                    "display": _display_by_column(wool, columns),
+                }
+            )
+    return labels, series
+
+
+def render_sample_radar(bundle: AuditBundle, verdict: VerdictResult, insights: CategoryInsights | None) -> str:
+    labels, series = _sample_radar_series(bundle, verdict, insights)
+    if not series:
+        return ""
+    svg = charts.radar_svg(
+        labels,
+        series,
+        aria="AI 6개 표면 합의 레이더 — 한라전기 포항 지역 대 전국, 우일이엔씨 전국",
+    )
+    legend = _radar_legend(series)
+    return f"""<div class="radar-block">
+      <h3>AI 6표면 합의 레이더 <span class="tiny muted">표면별 언급률(%) · 실측 2026-52</span></h3>
+      {svg}
+      {legend}
+      <p class="tiny muted">같은 업체라도 지역(포항시)과 전국은 별개 지수입니다 — 한라전기는 포항에서 6표면 모두 3/4, 전국에서는 2/192입니다.</p>
+    </div>"""
+
+
+def render_diff_board(insights: CategoryInsights | None, sample: tuple[AuditBundle, VerdictResult] | None, *, compact: bool = True) -> str:
+    """② 경쟁사 주장 맞대결 Diff 보드 — 한라전기(포항 1위) vs 우일이엔씨(전국 3위) vs 숨고(전국 1위 기준선)."""
+    cols = insights.columns if insights is not None and insights.columns else []
+    labels = [charts.surface_short(c.model_id, c.name) for c in cols] if cols else []
+    wool = _find_row(insights, slug="wool-enc", name="우일이엔씨")
+    soomgo = _find_row(insights, slug="soomgo", name="숨고")
+    hanra_nat = (insights.pinned if insights is not None else None) or _find_row(insights, slug="hanra-electric", name="한라전기")
+    bundle, verdict = sample if sample else (None, None)
+    reg_total = bundle.regional.total if bundle is not None else None
+    reg_rank = bundle.regional.rank if bundle is not None else None
+    reg_pct = rank_percentile(reg_rank, reg_total)
+    reg_surf = bundle.surfaces if bundle is not None else None
+    reg_d = divergence_index([i.mentions for i in reg_surf.items]) if (reg_surf is not None and reg_surf.available) else None
+
+    # 레이더 시리즈
+    series: list[dict] = []
+    if cols and bundle is not None and bundle.surfaces.items:
+        series.append(
+            {
+                "label": "한라전기 · 포항시(지역)",
+                "css": "radar-a",
+                "values": _sample_rates_by_column(bundle, cols),
+                "display": _sample_display_by_column(bundle, cols),
+            }
+        )
+    if cols and hanra_nat is not None:
+        series.append(
+            {"label": "한라전기 · 전국", "css": "radar-b", "values": _rates_by_column(hanra_nat, cols), "display": _display_by_column(hanra_nat, cols)}
+        )
+    if cols and wool is not None:
+        series.append(
+            {"label": "우일이엔씨 · 전국", "css": "radar-c", "values": _rates_by_column(wool, cols), "display": _display_by_column(wool, cols)}
+        )
+    if cols and soomgo is not None:
+        series.append(
+            {"label": "숨고 · 전국 1위 기준선", "css": "radar-d", "values": _rates_by_column(soomgo, cols), "display": _display_by_column(soomgo, cols)}
+        )
+    radar = charts.radar_svg(labels, series, aria="한라전기·우일이엔씨·숨고 AI 6표면 합의 레이더") if labels and series else ""
+    legend = _radar_legend(series)
+
+    def _reg_cell() -> str:
+        if bundle is None or reg_surf is None or not reg_surf.available:
+            return "—"
+        return f"{reg_surf.consensus_count}/6곳 · {reg_surf.total_mentions}/{reg_surf.total_trials} ({_rate_pct(reg_surf.total_mentions, reg_surf.total_trials)})"
+
+    def _nat_cell(row) -> str:
+        if row is None:
+            return "—"
+        return f"{row.consensus}/6곳 · {row.mentions}/{row.trials} ({_rate_pct(row.mentions, row.trials)})"
+
+    def _rank_cell_nat(row, total) -> str:
+        if row is None or row.rank is None:
+            if total:
+                return f"상위 100위 밖 / {total}곳 · 분위수 N/A"
+            return "—"
+        pct = rank_percentile(row.rank, total if total else (row.rank if False else None))
+        return f"전국 {row.rank}위 / {total}곳 · 상위 {_pct(pct)}" if total else f"전국 {row.rank}위"
+
+    nat_total = insights.total_brands if insights is not None else None
+
+    rows_html: list[tuple[str, str, str, str]] = []
+    # 범위 순위
+    hanra_rank = (
+        f"포항시 지역 {reg_rank}위 / {reg_total}곳 · 상위 {_pct(reg_pct)} · 전국 상위 100위 밖 / {nat_total}곳(N/A)"
+        if reg_rank is not None
+        else "—"
+    )
+    rows_html.append(("범위 순위", hanra_rank, _rank_cell_nat(wool, nat_total), _rank_cell_nat(soomgo, nat_total)))
+    # 주장 판정
+    rows_html.append(
+        (
+            "접수한 주장 → 판정",
+            f"{verdict.claim_sentence if verdict else '—'} → {verdict.verdict_label if verdict else '—'}",
+            "전국 1위라고 합니다 → 뒷받침되지 않음" if wool is not None else "—",
+            "(기준선) 전국 1위 → 확인됨",
+        )
+    )
+    # AI 6표면 합의
+    rows_html.append(
+        (
+            "AI 6표면 합의",
+            f"지역 {_reg_cell()} / 전국 {_nat_cell(hanra_nat)}",
+            _nat_cell(wool),
+            _nat_cell(soomgo),
+        )
+    )
+    # 합의 괴리 지수
+    rows_html.append(
+        (
+            "합의 괴리 지수 D (0=고른 합의·100=쏠림)",
+            f"지역 {reg_d:.1f} ({divergence_label(reg_d)}) / 전국 {hanra_nat.divergence:.1f} ({divergence_label(hanra_nat.divergence)})"
+            if (reg_d is not None and hanra_nat is not None and hanra_nat.divergence is not None)
+            else (f"지역 {reg_d:.1f}" if reg_d is not None else "N/A"),
+            f"{wool.divergence:.1f} ({divergence_label(wool.divergence)})" if (wool is not None and wool.divergence is not None) else "N/A",
+            f"{soomgo.divergence:.1f} ({divergence_label(soomgo.divergence)})" if (soomgo is not None and soomgo.divergence is not None) else "N/A",
+        )
+    )
+    # 누락 표면
+    rows_html.append(
+        (
+            "누락 표면 (언급 0인 AI)",
+            (
+                f"전국 {len(hanra_nat.omitted_names)}곳 ({', '.join(hanra_nat.omitted_names)})"
+                if (hanra_nat is not None and hanra_nat.omitted_names)
+                else ("없음" if hanra_nat is not None else "—")
+            ),
+            (
+                f"{len(wool.omitted_names)}곳 ({', '.join(wool.omitted_names)})"
+                if (wool is not None and wool.omitted_names)
+                else ("없음" if wool is not None else "—")
+            ),
+            (
+                f"{len(soomgo.omitted_names)}곳 ({', '.join(soomgo.omitted_names)})"
+                if (soomgo is not None and soomgo.omitted_names)
+                else ("없음" if soomgo is not None else "—")
+            ),
+        )
+    )
+    # 4주 추이 + 주간 신호
+    reg_wave = "→".join(
+        str(p.get("rank")) for p in (bundle.trend.points if bundle is not None else []) if p.get("rank") is not None
+    )
+    rows_html.append(
+        (
+            "4주 추이 · 주간 신호",
+            (f"포항 {reg_wave} (지역)" if reg_wave else "—"),
+            (f"전국 {_wave_text(wool)} · {wool.signal_label} ({_delta_score_text(wool)})" if wool is not None else "—"),
+            (f"전국 {_wave_text(soomgo)} · {soomgo.signal_label} ({_delta_score_text(soomgo)})" if soomgo is not None else "—"),
+        )
+    )
+    tr = "".join(
+        "<tr>"
+        f'<th scope="row" data-label="비교 항목">{esc(label)}</th>'
+        f'<td data-label="한라전기 (포항 지역 1위)">{esc(a)}</td>'
+        f'<td data-label="우일이엔씨 (전국 3위)">{esc(b)}</td>'
+        f'<td data-label="숨고 (전국 1위 기준선)">{esc(c)}</td>'
+        "</tr>"
+        for label, a, b, c in rows_html
+    )
+    table = table_wrap(
+        f"""<table class="data diff-table">
+      <caption class="small muted" style="text-align:left;">Head-to-Head Claim Diff — 2026-52 / v7.2 실측 (출처: GenRank.com)</caption>
+      <thead><tr><th>비교 항목</th><th>한라전기 · 포항시 지역 1위</th><th>우일이엔씨 · 전국 1위 주장</th><th>숨고 · 전국 1위 기준선</th></tr></thead>
+      <tbody>{tr}</tbody>
+    </table>"""
+    )
+    no_data_note = ""
+    if insights is None:
+        no_data_note = '<p class="small muted">카테고리 교차 통계를 불러오지 못해 샘플 검증서 수치만 표시합니다.</p>'
+    return f"""
+<section class="card product-card" id="diff-board" data-diff-board="hanra-vs-wool">
+  <h2>② 경쟁사 주장 맞대결 Diff 보드 <span class="badge v5">Head-to-Head Claim Diff</span> <span class="tiny muted">2026-52 실측 · 한라전기 vs 우일이엔씨 · 기준선 숨고</span></h2>
+  <p class="small muted">같은 업종에서 "1위"를 주장하는 두 업체를 같은 6개 AI 표면·같은 지표로 맞대결시켰습니다. 한라전기는 <strong>포항 지역에서 6/6·18/24(괴리 0.0)</strong>이지만 전국에서는 <strong>2/6·2/192(괴리 61.3)</strong>로 무너지고, 우일이엔씨는 전국 5/6·22/192에 <strong>구글 AI 개요 0/32</strong>가 통째로 비어 있습니다.</p>
+  {no_data_note}
+  <div class="board-grid">
+    <div class="board-chart">
+      {radar}
+      {legend}
+      <p class="tiny muted">각 축 = 6개 AI 표면의 언급률(%). 바깥이 100%. 축 라벨 옆 수치는 한라전기(포항 지역)의 언급/측정입니다.</p>
+    </div>
+    <div class="board-table">{table}</div>
+  </div>
+</section>"""
+
+
+def render_drift_radar(insights: CategoryInsights | None, *, compact: bool = True) -> str:
+    """③ 주간 AI 합의 붕괴 경보 — 합의 균열 지수 게이지 + 신호별 스파크라인."""
+    if insights is None:
+        return """
+<section class="card product-card" id="consensus-radar">
+  <h2>③ 주간 AI 합의 붕괴 경보 <span class="badge v5">Consensus Drift Radar</span></h2>
+  <p class="small muted">주간 교차 통계를 불러오지 못했습니다. 대표 예시는 저장본으로 계속 열립니다.</p>
+</section>"""
+    fi = insights.fracture_index
+    gauge = charts.gauge_svg(fi, aria=f"카테고리 합의 균열 지수 {fi if fi is not None else 'N/A'}")
+    sig_rows = insights.signal_rows
+    sig_html: list[str] = []
+    for r in sig_rows:
+        scores = [w.get("score") for w in r.weekly] or []
+        spark_css = "spark-fracture" if r.signal == "fracture" else ("spark-watch" if r.signal == "watch" else "spark-rising")
+        spark = charts.sparkline_svg(scores, css=spark_css, aria=f"{r.name} 4주 점수 추이")
+        omitted = f" · 누락 {', '.join(r.omitted_names)}" if r.omitted_names else " · 누락 표면 0곳"
+        sig_html.append(
+            f'<li class="signal-row" data-signal="{esc(r.signal)}">'
+            f'<span class="signal-name"><strong>{esc(r.name)}</strong> <span class="tiny muted">전국 {esc(r.rank)}위</span></span>'
+            f'<span class="badge {esc(r.signal)}">{esc(r.signal_label)}</span>'
+            f'<span class="signal-spark">{spark}</span>'
+            f'<span class="signal-delta">점수 {esc(_delta_score_text(r))} · 순위 {esc(_delta_rank_text(r))}</span>'
+            f'<span class="tiny muted">{esc(omitted)}</span>'
+            f"</li>"
+        )
+    if not sig_rows:
+        sig_html.append('<li class="small muted">이번 주 합의 균열 신호가 없습니다.</li>')
+    # 상위 10곳 요약 표 (신호 포함)
+    top_rows_html = []
+    for r in insights.top_rows:
+        spark = charts.sparkline_svg([w.get("score") for w in r.weekly] or [], css="spark-neutral", aria=f"{r.name} 4주 점수")
+        top_rows_html.append(
+            "<tr>"
+            f'<td data-label="순위" class="num">{esc(r.rank)}</td>'
+            f'<td data-label="업체">{esc(r.name)}</td>'
+            f'<td data-label="점수" class="num">{esc(fmt_score(r.score))}</td>'
+            f'<td data-label="Δ점수" class="num">{esc(_delta_score_text(r))}</td>'
+            f'<td data-label="Δ순위" class="num">{esc(_delta_rank_text(r))}</td>'
+            f'<td data-label="합의" class="num">{esc(r.consensus)}/6</td>'
+            f'<td data-label="괴리 D" class="num">{esc(f"{r.divergence:.1f}" if r.divergence is not None else "N/A")}</td>'
+            f'<td data-label="4주 추이">{spark}</td>'
+            f'<td data-label="신호"><span class="badge {esc(r.signal)}">{esc(r.signal_label)}</span></td>'
+            "</tr>"
+        )
+    top_table = table_wrap(
+        f"""<table class="data drift-table">
+      <caption class="small muted" style="text-align:left;">주간 합의 균열 스캔 — 이 업종 상위 {insights.sample_size}곳 · 직전 주(2026-12-13) → 현재 주(2026-12-20) · 점수는 실측, Δ·신호는 여섯눈 자체 계산</caption>
+      <thead><tr><th class="num">순위</th><th>업체</th><th class="num">점수</th><th class="num">Δ점수</th><th class="num">Δ순위</th><th class="num">합의</th><th class="num">괴리 D</th><th>4주 추이</th><th>신호</th></tr></thead>
+      <tbody>{''.join(top_rows_html)}</tbody>
+    </table>"""
+    )
+    full_note = (
+        '\n  <details class="drift-details"><summary>상위 %d곳 전체 스캔 표 보기</summary>%s</details>'
+        % (insights.sample_size, top_table)
+        if compact
+        else top_table
+    )
+    return f"""
+<section class="card product-card" id="consensus-radar" data-drift-radar="consensus-fracture">
+  <h2>③ 주간 AI 합의 붕괴 경보 <span class="badge v5">Consensus Drift Radar / Alert</span> <span class="tiny muted">{esc(insights.edition)} · 상위 {esc(insights.sample_size)}곳 스캔</span></h2>
+  <div class="radar-top">
+    <div class="gauge-box">
+      {gauge}
+      <div class="tiny muted">카테고리 합의 균열 지수 <strong>{esc(f"{fi:.1f}" if fi is not None else "N/A")}</strong> / 100</div>
+    </div>
+    <div class="radar-summary">
+      <p class="small"><span class="badge fracture">합의 균열 경보 {esc(insights.fracture_count)}</span> <span class="badge watch">주의 관찰 {esc(insights.count_signal('watch'))}</span> <span class="badge rising">확산 급등 {esc(insights.count_signal('rising'))}</span> <span class="badge stable">안정 {esc(insights.count_signal('stable'))}</span></p>
+      <p class="small muted">직전 주 대비 점수 −10% 이하 또는 순위 2계단 하락 = <strong>합의 균열 경보</strong>, −3% 이하·1계단 하락 = 주의. 주별 표면별 수치는 API v2에 없어 <strong>점수·순위 드리프트</strong>로 판정하고, 4주 창 matrix의 <strong>표면 쏠림(괴리 지수)·누락 표면</strong>을 함께 봅니다.</p>
+      <p class="tiny muted">4주 창: {esc(insights.window_from or '—')} ~ {esc(insights.window_to or '—')} ({esc(insights.weeks or '—')}주) · 원문 링크: {genrank_link(genrank_category_href(insights.category), 'GenRank.com 업종 순위')}</p>
+    </div>
+  </div>
+  <ul class="signal-list">{''.join(sig_html)}</ul>
+  {full_note}
+</section>"""
+
+
+def render_indices_card(insights: CategoryInsights | None, sample: tuple[AuditBundle, VerdictResult] | None, *, compact: bool = True) -> str:
+    """데이터의 새 쓰임 — 합의 괴리 지수·표면 누락 편향·분위수 스택 바·누락 표."""
+    if insights is None:
+        return """
+<section class="card product-card" id="data-indices">
+  <h2>데이터의 새 쓰임 — 교차 통계 <span class="badge v5">Disagreement · Omission · Percentile</span></h2>
+  <p class="small muted">교차 통계를 불러오지 못했습니다.</p>
+</section>"""
+    max_om = insights.max_omission
+    bundle = sample[0] if sample else None
+    reg_pct = rank_percentile(bundle.regional.rank, bundle.regional.total) if bundle is not None else None
+    nat_pct = rank_percentile(bundle.national.rank, bundle.national.total) if (bundle is not None and bundle.national.rank is not None) else None
+    nat_label = _pct(nat_pct) if nat_pct is not None else (
+        f"N/A (전국 상위 100위 밖 · {bundle.national.total}곳)" if (bundle is not None and bundle.national.total) else "N/A"
+    )
+
+    # 1) 스택 바: 상위 5곳 + 한라전기(전국 핀)
+    stack_rows = list(insights.top_rows[:5])
+    if insights.pinned is not None:
+        stack_rows.append(insights.pinned)
+    bar_items: list[str] = []
+    for r in stack_rows:
+        segments = []
+        for mid, m, t in r.per_surface:
+            tip = f"{charts.surface_short(mid)} {m}/{t}"
+            segments.append((charts.surface_css(mid), float(m) if t > 0 else 0.0, tip))
+        bar = charts.stack_svg(segments, aria=f"{r.name} 표면별 언급 비중", width=300, height=16)
+        rank_text = f"{r.rank}위" if r.rank is not None else "전국 핀"
+        d_text = f"{r.divergence:.1f}" if r.divergence is not None else "N/A"
+        bar_items.append(
+            f'<li class="bar-row"><span class="bar-name"><strong>{esc(r.name)}</strong> <span class="tiny muted">{esc(rank_text)}</span></span>'
+            f'<span class="bar-svg">{bar}</span>'
+            f'<span class="bar-meta">합의 <strong>{esc(r.consensus)}/6</strong> · 괴리 D <strong>{esc(d_text)}</strong> ({esc(divergence_label(r.divergence))})</span></li>'
+        )
+    surface_legend = "".join(
+        f'<li><span class="swatch {charts.surface_css(c.model_id)}" aria-hidden="true"></span>{esc(charts.surface_short(c.model_id, c.name))}</li>'
+        for c in insights.columns
+    )
+
+    # 2) 누락 편향 표
+    om_rows = []
+    for o in insights.omission:
+        om_rows.append(
+            "<tr>"
+            f'<td data-label="AI 표면">{esc(o.name)}</td>'
+            f'<td data-label="누락(0언급)" class="num"><strong>{esc(o.zero_count)}/{esc(o.sample)}</strong></td>'
+            f'<td data-label="합계" class="num">{esc(o.mentions)}/{esc(o.trials)}</td>'
+            f'<td data-label="비율" class="num">{esc(_rate_pct(o.mentions, o.trials))}</td>'
+            f'<td data-label="가중치" class="num">{esc(fmt_weight(o.weight, "matrix100")) if o.weight is not None else "—"}</td>'
+            "</tr>"
+        )
+    om_table = table_wrap(
+        f"""<table class="data omission-table">
+      <caption class="small muted" style="text-align:left;">표면별 누락 편향 — 이 업종 상위 {insights.sample_size}곳 중 mentions=0인 업체 수 (4주 창 {esc(insights.window_from or '—')} ~ {esc(insights.window_to or '—')})</caption>
+      <thead><tr><th>AI 표면</th><th class="num">누락(0언급)</th><th class="num">합계 언급/측정</th><th class="num">비율(자체 계산)</th><th class="num">가중치</th></tr></thead>
+      <tbody>{''.join(om_rows)}</tbody>
+    </table>"""
+    )
+
+    # 3) 상위 5곳 누락 사각지대
+    blind = insights.top5_omitted
+    blind_text = (
+        "; ".join(f"{r.name}({r.rank}위) — {', '.join(r.omitted_names)}" for r in blind) if blind else "상위 5곳 중 누락 표면 없음"
+    )
+    tiles = f"""
+  <div class="stat-tiles">
+    <div class="stat-tile"><div class="stat-kicker">평균 합의 괴리 지수 D</div><div class="stat-value">{esc(f"{insights.mean_divergence:.1f}" if insights.mean_divergence is not None else "N/A")}</div><div class="tiny muted">상위 {esc(insights.sample_size)}곳 평균 · 0에 가까울수록 6표면에 고르게 퍼짐</div></div>
+    <div class="stat-tile"><div class="stat-kicker">가장 많이 누락되는 표면</div><div class="stat-value">{esc(max_om.name if max_om else "N/A")}</div><div class="tiny muted">{esc(f"상위 {max_om.sample}곳 중 {max_om.zero_count}곳 0언급 · 합계 {max_om.mentions}/{max_om.trials} ({_rate_pct(max_om.mentions, max_om.trials)})" if max_om else "데이터 없음")}</div></div>
+    <div class="stat-tile"><div class="stat-kicker">카테고리 분위수 (한라전기)</div><div class="stat-value">포항 상위 {esc(_pct(reg_pct))}</div><div class="tiny muted">포항시 1위/53곳 · 전국 {esc(nat_label)}</div></div>
+  </div>"""
+
+    return f"""
+<section class="card product-card" id="data-indices" data-indices="disagreement-omission-percentile">
+  <h2>데이터의 새 쓰임 — 교차 통계 3종 <span class="badge v5">Disagreement Index · Surface Omission Bias · Percentile</span></h2>
+  <p class="small muted">GenRank.com 원본 JSON에는 없는 <strong>합의 괴리 지수(Disagreement / Entropy Index)</strong>, <strong>표면 누락 편향(Surface Omission Bias)</strong>, <strong>카테고리 분위수</strong>를 실측 응답에서만 계산합니다. 데이터가 없는 칸은 숨기지 않고 <code>N/A</code>로 둡니다(허위 수치 0건).</p>
+  {tiles}
+  <h3>업체별 합의 vs 괴리 — 표면별 언급 비중 스택 바 <span class="tiny muted">상위 5곳 + 한라전기 전국 핀</span></h3>
+  <ul class="bar-list">{''.join(bar_items)}</ul>
+  <ul class="radar-legend">{surface_legend}</ul>
+  <h3>표면 누락 편향 — 최상위권인데 특정 AI에서만 사라지는 사각지대</h3>
+  {om_table}
+  <p class="small muted"><strong>상위 5곳 누락 사각지대:</strong> {esc(blind_text)}</p>
+  <p class="tiny muted">괴리 지수 D = 100 × (1 − H/ln 6), H는 6개 점수 표면의 언급 비중으로 계산한 정규화 엔트로피. 분위수 = 100 × 순위 / 전체 규모. 모두 여섯눈 자체 계산이며 GenRank.com 공식 지표가 아닙니다.</p>
+</section>"""
+
+
+def render_passport_card(bundle: AuditBundle, verdict: VerdictResult, epoch: dict, *, compact: bool = False) -> str:
+    """위변조 탐지 공개 검증 패스포트 블록."""
+    p_path = passport_path(bundle, verdict, epoch)
+    a_path = passport_api_path(bundle, verdict)
+    entity_label = bundle.entity.name if bundle.entity else bundle.input.entity
+    return f"""
+<section class="card product-card passport-card" id="passport" data-passport="{esc(epoch['doc_id'])}">
+  <h2>① 위변조 탐지 공개 검증 패스포트 <span class="badge v5">Tamper-Evident AI Claim Passport</span></h2>
+  <p class="small muted">이 검증서의 판정·근거 5칸·AI 6표면 수치를 하나의 <strong>SHA-256 봉인 지문</strong>으로 묶었습니다. 같은 주·같은 입력이면 언제 다시 계산해도 같은 해시가 나오고, 데이터나 링크가 한 글자라도 바뀌면 해시가 달라집니다.</p>
+  <dl class="passport-grid">
+    <dt>발급번호</dt><dd><span class="doc-id">{esc(epoch['doc_id'])}</span></dd>
+    <dt>에디션 · 방법론</dt><dd>{esc(bundle.meta.edition)} ({esc(bundle.meta.week_start)}) · v{esc(bundle.meta.methodology_version or LATEST_METHODOLOGY)}</dd>
+    <dt>대상</dt><dd>{esc(entity_label)} · {esc(category_display_name(bundle.input.category, bundle.category_name))}{(' · ' + esc(bundle.regional.region_name)) if bundle.regional.region_name else ''}</dd>
+    <dt>판정</dt><dd><span class="badge {esc(verdict.verdict)}">{esc(verdict.verdict_label)}</span> {esc(verdict.headline)}</dd>
+    <dt>봉인 알고리즘</dt><dd>{esc(epoch['algorithm'])} · payload 정규 JSON(정렬 키·공백 없음) UTF-8</dd>
+    <dt>봉인 지문</dt><dd>{render_seal_badge(bundle, verdict, epoch)} <code class="passport-hash" data-seal-full="true">{esc(epoch['seal'])}</code></dd>
+    <dt>검증 시점</dt><dd>{esc(fmt_kst(bundle.meta.fetched_at))} <span class="tiny muted">(검증 시각은 봉인 대상에서 제외 — 같은 주면 해시 고정)</span></dd>
+  </dl>
+  <div class="actions-row no-print">
+    <a class="button secondary" href="{esc(p_path)}">공개 재검증 패스포트 열기</a>
+    <a class="button secondary" href="{esc(a_path)}">봉인 JSON 보기</a>
+  </div>
+  <p class="tiny muted">봉인 대상: 에디션·방법론·입력(업체·업종·주장·지역·조건 질문)·판정·근거 5칸 상태/값·AI 6표면 언급/측정·순위. 제외: 조회 시각. 재계산: <code>sha256(payload 정규 JSON)</code> → 같은 64자 해시.</p>
+</section>"""
+
+
+def _watch_button(entity: str, slug: str, category: str, url: str, *, label: str | None = None) -> str:
+    text = label or f"{entity} 관심 저장"
+    return (
+        f'<button type="button" class="secondary watch-btn" data-watch-toggle '
+        f'data-watch-entity="{esc(entity)}" data-watch-slug="{esc(slug)}" data-watch-category="{esc(category)}" data-watch-url="{esc(url)}" data-watch-label="{esc(text)}">'
+        f'☆ {esc(text)}</button>'
+    )
+
+
+def render_watchlist_card(sample: tuple[AuditBundle, VerdictResult] | None, insights: CategoryInsights | None) -> str:
+    """관심 업체 워치리스트(localStorage) + 다음 에디션 2026-53 .ics + RFP export."""
+    items: list[tuple[str, str, str, str]] = []
+    if sample is not None and sample[0].entity is not None:
+        b = sample[0]
+        items.append(
+            (
+                b.entity.name,
+                b.entity.slug,
+                b.input.category,
+                _sample_audit_href(b),
+            )
+        )
+    if insights is not None:
+        for row in (
+            _find_row(insights, slug="wool-enc", name="우일이엔씨"),
+            _find_row(insights, slug="soomgo", name="숨고"),
+            *insights.top_rows[:2],
+        ):
+            if row is None or any(name == row.name for name, _, _, _ in items):
+                continue
+            items.append((row.name, row.slug or row.id, insights.category, f"/b/{insights.category}/{quote(str(row.slug or row.id), safe='')}"))
+    buttons = "".join(_watch_button(name, slug, cat, url) for name, slug, cat, url in items[:4])
+    rfp_md = rfp_json = ""
+    if sample is not None:
+        b, v = sample
+        base = f"entity={quote(str(b.entity.slug if b.entity else b.input.entity), safe='')}&category={quote(b.input.category, safe='')}&claim={quote(b.input.claim, safe='')}"
+        if b.input.region_id:
+            base += f"&region={quote(b.input.region_id, safe='')}"
+        if b.input.claim_n:
+            base += f"&n={b.input.claim_n}"
+        if b.input.need:
+            base += f"&need={quote(b.input.need, safe='')}"
+        rfp_md = f"/api/export/rfp?{base}&format=md"
+        rfp_json = f"/api/export/rfp?{base}&format=json"
+    export_row = ""
+    if rfp_md:
+        export_row = f"""
+  <div class="actions-row no-print">
+    <a class="button secondary" href="{esc(rfp_md)}">RFP 첨부용 Markdown</a>
+    <a class="button secondary" href="{esc(rfp_json)}">RFP 증빙 JSON</a>
+  </div>"""
+    return f"""
+<section class="card" id="watchlist" data-watchlist-card="1">
+  <h2>관심 업체 워치리스트 · 다음 에디션 2026-53 재확인 <span class="badge v5">localStorage · .ics</span></h2>
+  <div class="watch-grid">
+    <div>
+      <h3>관심 업체 저장 <span class="tiny muted">이 기기 브라우저(localStorage)에만 저장 · 서버 전송 없음</span></h3>
+      <p class="small muted">☆ 버튼을 누르면 이 기기의 워치리스트에 저장되고, 아래 패널에서 모아 봅니다. 로그인·쿠키·분석 도구는 없습니다.</p>
+      <div class="actions-row">{buttons}</div>
+      <div class="watch-panel" id="watchlist-panel" data-watchlist-list="sixeyes.watchlist.v1">
+        <p class="small muted" id="watchlist-empty">저장한 관심 업체가 없습니다. ★ 버튼을 누르면 여기에 쌓입니다.</p>
+        <ul class="watch-list" id="watchlist-items"></ul>
+      </div>
+    </div>
+    <div>
+      <h3>2026-53 에디션 재확인 캘린더 알림</h3>
+      <p class="small muted">다음 에디션은 <strong>2026-12-27 00:00 KST</strong>에 바뀌고, <strong>2026-12-27 00:30 KST</strong> 이후 같은 입력으로 다시 대조하는 것이 안전합니다(방법론 v7.3 적용 예고).</p>
+      <div class="actions-row no-print">
+        <a class="button" href="/api/calendar/{esc(NEXT_EDITION)}.ics">2026-53 재확인 .ics 받기</a>
+      </div>
+      <p class="tiny muted">달력 앱에서 열면 15분 전 알림이 걸립니다. 서버에 일정을 저장하지 않고 파일로만 내려드립니다.</p>
+      {export_row}
+      <p class="tiny muted">RFP 제출용 검증 첨부 Export — 제안서·계약 품의서 첨부용 Markdown/JSON 모두 같은 SHA-256 봉인과 근거 5칸을 담습니다.</p>
+    </div>
+  </div>
+</section>"""
+
+
+def render_resilience_strip() -> str:
+    """첫 HTML에 노출하는 상태별 폴백 UI 요약(실제 컴포넌트·테스트 증빙 포함)."""
+    return f"""
+<section class="card resilience-strip" id="state-fallbacks" data-resilience="empty-coldstart-429-5xx">
+  <h2>상태별 폴백 UI <span class="badge v5">Empty · Cold start · 429 · 5xx</span> <span class="tiny muted">실제 화면 컴포넌트 — <a href="/resilience">상태별 폴백 데모</a></span></h2>
+  <div class="resilience-grid">
+    <div class="resilience-card" data-state="empty">
+      <h3>① 검색 결과 없음</h3>
+      <p class="small muted">업체 이름이 지수에 없으면 빈 화면을 내지 않습니다. 무엇을 다시 확인해야 하는지 안내하고 <strong>예시 1·2·3 바로가기</strong>를 함께 둡니다.</p>
+      <p class="tiny"><a href="/audit?entity=%EC%97%86%EB%8A%94%EC%97%85%EC%B2%B4xyz&amp;category=services-home-electrical&amp;claim=national_1st">빈 결과 상태 실제 예시 열기</a></p>
+    </div>
+    <div class="resilience-card" data-state="cold-start">
+      <h3>② 콜드 스타트 지연 안내</h3>
+      <p class="small muted">첫 조회가 1~2초 이상 걸릴 때 버튼이 <strong>"조회 중… 잠시만 기다려 주세요"</strong>(aria-busy)로 바뀌고, 스켈레톤 상태 배지를 표시합니다. 대표 예시 3건은 저장본으로 즉시 열립니다.</p>
+      <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+    <div class="resilience-card" data-state="rate-limit-minute">
+      <h3>③ API 429 — 분당 한도</h3>
+      <p class="small muted">"잠시 요청이 몰렸습니다" + <code>Retry-After: 60</code> + <strong>1분 뒤 다시 시도</strong> 안내. 일일 한도 소진("오늘 API 한도를 다 썼습니다 · 내일 00:00(KST)")과 문구·헤더를 분리합니다.</p>
+    </div>
+    <div class="resilience-card" data-state="server-error">
+      <h3>④ API 5xx — 재시도 카드 + 마지막 정상 스냅샷</h3>
+      <p class="small muted">502·503이면 재시도 카드와 함께 <strong>마지막 정상 스냅샷(2026-52 · 2026-12-20)</strong>과 예시 바로가기를 보여 줍니다. 실패 번들(entity=None)은 캐시하지 않습니다.</p>
+    </div>
+  </div>
+</section>"""
+
+
+def render_insight_sections(insights: CategoryInsights | None, sample: tuple[AuditBundle, VerdictResult] | None) -> str:
+    """첫 화면 상단 3대 대표 제품 + 워치리스트 + 상태 폴백 스트립."""
+    parts: list[str] = []
+    parts.append(render_diff_board(insights, sample, compact=True))
+    parts.append(render_drift_radar(insights, compact=True))
+    parts.append(render_indices_card(insights, sample, compact=True))
+    if sample is not None:
+        epoch = passport_epoch(sample[0], sample[1])
+        parts.append(render_passport_card(sample[0], sample[1], epoch, compact=True))
+    parts.append(render_watchlist_card(sample, insights))
+    parts.append(render_resilience_strip())
+    return "\n".join(parts)
+
+
+def render_home_sample(bundle: AuditBundle, verdict: VerdictResult, *, insights: CategoryInsights | None = None, epoch: dict | None = None) -> str:
     """`/` 첫 GET 응답 HTML에 JS 없이 바로 그리는 2026-52 / v7.2 실측 샘플 검증서 카드."""
     inp = bundle.input
     entity = bundle.entity
@@ -471,12 +1124,33 @@ def render_home_sample(bundle: AuditBundle, verdict: VerdictResult) -> str:
         if line
     )
     audit_href = _sample_audit_href(bundle)
+    epoch = epoch or passport_epoch(bundle, verdict)
+    passport_strip = f"""
+  <div class="passport-strip" id="passport-seal" data-seal="{esc(epoch['seal'])}">
+    {render_seal_badge(bundle, verdict, epoch, compact=True)}
+    <span class="tiny">{render_passport_links(bundle, verdict, epoch)}</span>
+    <span class="tiny muted">검증 시점 {esc(fmt_kst(bundle.meta.fetched_at))} · 에디션 {esc(edition)} · 봉인 대상: 에디션·입력·판정·근거 5칸·AI 6표면 수치</span>
+  </div>"""
+    radar_html = render_sample_radar(bundle, verdict, insights)
+    rfp_base = urlencode(
+        {
+            "entity": (entity.slug if entity else inp.entity),
+            "category": inp.category,
+            "claim": inp.claim,
+            **({"region": inp.region_id} if inp.region_id else {}),
+            **({"n": str(inp.claim_n)} if inp.claim_n else {}),
+            **({"need": inp.need} if inp.need else {}),
+        }
+    )
+    sample_slug = entity.slug if entity else inp.entity
+    watch_btn = _watch_button(entity_label, str(sample_slug), inp.category, audit_href)
     return f"""
 <section class="card sample-card" id="sample-report" aria-labelledby="sample-title">
   <div class="sample-top">
     <h2 id="sample-title">{esc(edition)} / v{esc(methodology)} 실측 샘플 검증서 <span class="badge {esc(verdict.verdict)}">{esc(verdict.verdict_label)}</span></h2>
     {sample_badge}
   </div>
+  {passport_strip}
   <p class="small" style="margin:4px 0 8px;"><strong>{esc(entity_label)}</strong> · {esc(category_label)}{(' · ' + esc(region_name)) if region_name else ''} · 발급번호 <span class="doc-id">{esc(verdict.doc_id)}</span> · 측정 주 {esc(edition)} ({esc(week_start)}) · 방법론 v{esc(methodology)}</p>
   <div class="claim-box sample-claim">
     <div class="claim-title small">접수한 주장</div>
@@ -485,9 +1159,14 @@ def render_home_sample(bundle: AuditBundle, verdict: VerdictResult) -> str:
   </div>
   {claim_vs_table}
   {surfaces_html}
+  {radar_html}
   <p class="tiny muted">원문: {links_line} · 조회 {esc(fmt_kst(bundle.meta.fetched_at))}</p>
   <div class="actions-row no-print">
     <a class="button secondary" href="{esc(audit_href)}">이 샘플 검증서 전체 열기</a>
+    <a class="button secondary" href="/api/export/rfp?{esc(rfp_base)}&amp;format=md">RFP 첨부용 Markdown</a>
+    <a class="button secondary" href="/api/export/rfp?{esc(rfp_base)}&amp;format=json">RFP 증빙 JSON</a>
+    <a class="button secondary" href="/api/calendar/{esc(NEXT_EDITION)}.ics">2026-53 재확인 .ics</a>
+    {watch_btn}
   </div>
   {followup_block(bundle, verdict, compact=True)}
   <p class="small muted">판정·비율·근거 5칸은 여섯눈이 계산한 것이며 GenRank.com 공식 견해가 아닙니다. 출처: GenRank.com</p>
@@ -506,6 +1185,7 @@ def render_home(
     notice: str | None = None,
     notice_kind: str = "info",
     sample: tuple[AuditBundle, VerdictResult] | None = None,
+    insights: CategoryInsights | None = None,
 ) -> str:
     category_chips = []
     for cat in categories:
@@ -562,7 +1242,7 @@ def render_home(
     )
 
     if sample is not None:
-        sample_html = render_home_sample(sample[0], sample[1])
+        sample_html = render_home_sample(sample[0], sample[1], insights=insights)
     else:
         sample_html = f"""
 <section class="card sample-card" id="sample-report" aria-labelledby="sample-title">
@@ -574,11 +1254,14 @@ def render_home(
   <p class="actions-row no-print"><a class="button secondary" href="{esc(ex1)}">예시 1 · 포항 한라전기 · 지역 1위 열기</a></p>
 </section>"""
 
+    insight_sections = render_insight_sections(insights, sample)
+
     body = f"""
 <section class="card hero hero-compact">
   <div>{mode_badge(mode)} <span class="badge">측정 주 {esc(LATEST_EDITION)} · 방법론 v{esc(LATEST_METHODOLOGY)}</span> <span class="tiny muted">출처: GenRank.com · 로그인 없음</span></div>
   <h1>협력업체가 보낸 "AI 추천 1위", 사실일까요?</h1>
   <p>업체 이름과 업종을 넣으면, 여섯 개 AI 서비스가 실제로 각각 무엇을 말했는지 대조해 한 장의 검증서로 만들어 드립니다.</p>
+  <p class="hero-products no-print"><span class="tiny muted">v5 대표 제품 3종:</span> <a href="#passport">① 위변조 탐지 공개 검증 패스포트</a> · <a href="#diff-board">② 경쟁사 주장 맞대결 Diff 보드</a> · <a href="#consensus-radar">③ 주간 AI 합의 붕괴 경보</a> <span class="tiny muted">— 2026-52 실측 수치로 바로 계산</span></p>
   <div class="actions-row no-print">
     <a class="button secondary" href="{esc(ex1)}">예시 1 · 포항 한라전기 · 지역 1위</a>
     <a class="button secondary" href="{esc(ex2)}">예시 2 · 우일이엔씨 · 전국 1위</a>
@@ -631,10 +1314,12 @@ def render_home(
   </div>
 
   <button type="submit">대조해서 검증서 만들기</button>
+  <p id="coldstart-status" class="small muted" data-state="cold-start" hidden aria-live="polite">조회 중… 첫 조회는 1~2초 걸릴 수 있습니다. 대표 예시 3건은 저장본으로 즉시 열립니다.</p>
   <p class="small muted" style="margin-top:10px;">지수는 매주 일요일 00:00(KST)에 바뀝니다 · 계정·쿠키·분석 도구 없음</p>
 </form>
 {sample_html}
 </div>
+{insight_sections}
 <details class="card diff-card">
   <summary>이미 많이 나온 리포트·대시보드·합의 비교 화면과 무엇이 다른가 — 결정적 규칙 기반 판정서 · 빈칸 근거 · 업체 확인 체크리스트 · 발급번호</summary>
   <div class="diff-box">
@@ -707,6 +1392,9 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
 
     entity_label = entity.name if entity else inp.entity
     claim_text = verdict.claim_sentence if hasattr(verdict, "claim_sentence") else bundle.claim_sentence
+    epoch = passport_epoch(bundle, verdict)
+    p_path = passport_path(bundle, verdict, epoch)
+    a_path = passport_api_path(bundle, verdict)
 
     # --- 헤더/배지 -------------------------------------------------------
     top_badges = []
@@ -736,6 +1424,7 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
   <div>
     <h1>여섯눈 · AI 추천 주장 검증서</h1>
     <div class="doc-id">발급번호 {esc(verdict.doc_id)}</div>
+    <div class="passport-strip" data-seal="{esc(epoch['seal'])}">{render_seal_badge(bundle, verdict, epoch, compact=True)} <span class="tiny">{render_passport_links(bundle, verdict, epoch)}</span></div>
   </div>
   <div class="small" style="text-align:right;">
     {' '.join(top_badges)}<br>
@@ -743,6 +1432,21 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
   </div>
 </header>
 """
+
+    # --- v5: 검색 결과 없음 빈 상태 -------------------------------------
+    empty_state = ""
+    if bundle.not_found or (entity is None and not bundle.needs_choice):
+        empty_state = f"""
+<section class="card empty-state" data-state="empty">
+  <h2>검색 결과 없음 <span class="tiny muted">이 이름의 업체를 GenRank.com 한국어 지수에서 찾지 못했습니다</span></h2>
+  <p class="small">철자를 다시 확인하거나, 업체가 제시한 공식 상호·업종을 바짝 다시 물어보세요. 아래 예시로 화면을 바로 확인할 수도 있습니다.</p>
+  <div class="actions-row no-print">
+    <a class="button secondary" href="/">업체 이름 다시 검색</a>
+    <a class="button secondary" href="/audit?entity=%ED%95%9C%EB%9D%BC%EC%A0%84%EA%B8%B0&amp;category=services-home-electrical&amp;region={esc(POHANG_REGION_ID)}&amp;claim=regional_1st">예시 1 · 포항 한라전기 · 지역 1위</a>
+    <a class="button secondary" href="/audit?entity=%EC%9A%B0%EC%9D%BC%EC%9D%B4%EC%97%94%EC%94%A8&amp;category=services-home-electrical&amp;claim=national_1st">예시 2 · 우일이엔씨 · 전국 1위</a>
+  </div>
+  <p class="tiny muted">빈 결과일 때도 무엇을 다시 확인해야 하는지 안내하고, 예시 바로가기를 함께 둡니다.</p>
+</section>"""
 
     # --- 주장 상자 -------------------------------------------------------
     category_label = category_display_name(inp.category, bundle.category_name)
@@ -908,14 +1612,27 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
         if surfaces.to_week:
             weeks_label = f"{surfaces.weeks}주" if surfaces.weeks else "기간 미표시"
             window_note = f"<p class=\"small muted\">4주 창: {esc(surfaces.from_week or '—')} ~ {esc(surfaces.to_week)} ({esc(weeks_label)}) · 합의 {surfaces.consensus_count}/6곳 · 합계 {surfaces.total_mentions}/{surfaces.total_trials}</p>"
+        surf_div = divergence_index([i.mentions for i in surfaces.items])
+        omitted_surfaces = [i.name for i in surfaces.items if i.trials > 0 and i.mentions == 0]
+        nat_pct = rank_percentile(national.rank, national.total)
+        reg_pct = rank_percentile(regional.rank, regional.total) if (regional.measured and regional.rank is not None) else None
+        diagnosis_html = (
+            '<div class="diagnosis-strip">'
+            f'<span><strong>합의 괴리 지수 D</strong> {esc(f"{surf_div:.1f} ({divergence_label(surf_div)})" if surf_div is not None else "N/A")}</span>'
+            f'<span><strong>누락 표면</strong> {esc(", ".join(omitted_surfaces) if omitted_surfaces else "없음")}</span>'
+            f'<span><strong>분위수</strong> 전국 {esc("상위 " + _pct(nat_pct) if nat_pct is not None else "N/A")}'
+            + (f' · {esc(region_name or "지역")} 상위 {esc(_pct(reg_pct))}' if reg_pct is not None else "")
+            + '</span></div>'
+        )
         surfaces_block = f"""
 <section class="card">
   <h2>2. AI 서비스별 차이 <span class="tiny muted">6개 점수 표면</span></h2>
   {window_note}
+  {diagnosis_html}
   {table_wrap(f'<table class="data">\n    <thead><tr><th>AI 서비스</th><th class="num">언급/측정</th><th class="num">비율</th><th>원문</th></tr></thead>\n    <tbody>{"".join(surface_rows)}</tbody>\n  </table>')}
   {excluded_note}
   {weight_scale_note}
-  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 여섯눈 자체 계산입니다. AI 서비스 이름과 가중치는 응답의 표면 값을 그대로 표시합니다.</p>
+  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 여섯눈 자체 계산입니다. AI 서비스 이름과 가중치는 응답의 표면 값을 그대로 표시합니다. 괴리 지수·누락 표면·분위수도 여섯눈 자체 계산입니다.</p>
 </section>"""
     else:
         surfaces_block = """
@@ -1160,12 +1877,33 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
         f'data-headline="{esc(verdict.headline)}" data-week-start="{esc(week_start)}" data-edition="{esc(edition)}"'
     )
 
+    export_params = {
+        "entity": entity.slug if entity else inp.entity,
+        "category": inp.category,
+        "claim": inp.claim,
+    }
+    if inp.region_id:
+        export_params["region"] = inp.region_id
+    if inp.claim_n:
+        export_params["n"] = str(inp.claim_n)
+    if inp.need:
+        export_params["need"] = inp.need
+    if inp.week:
+        export_params["week"] = inp.week
+    export_base = urlencode(export_params)
+    watch_btn = _watch_button(entity_label, str(entity.slug if entity else inp.entity), inp.category, share_url)
+    passport_section = render_passport_card(bundle, verdict, epoch, compact=True)
+
     footer = f"""
 <section class="card">
   <div class="actions-row no-print">
     <button type="button" onclick="window.print()">인쇄 / PDF</button>
     <button type="button" class="secondary" data-copy-link data-share-url="{esc(share_url)}">링크 복사</button>
     <button type="button" class="secondary" {docket_attrs}>이 기기 대장에 저장</button>
+    <a class="button secondary" href="/api/export/rfp?{esc(export_base)}&amp;format=md">RFP 첨부용 Markdown</a>
+    <a class="button secondary" href="/api/export/rfp?{esc(export_base)}&amp;format=json">RFP 증빙 JSON</a>
+    <a class="button secondary" href="/api/calendar/{esc(NEXT_EDITION)}.ics">2026-53 재확인 .ics</a>
+    {watch_btn}
     <a class="button secondary" href="/">새 주장 접수</a>
   </div>
   <p id="action-status" class="small" hidden aria-live="polite"></p>
@@ -1201,6 +1939,7 @@ GET /entities/…/overview?language=ko{('&amp;region_id=' + esc(inp.region_id)) 
     body = f"""
 <article class="report" id="report">
 {header}
+{empty_state}
 {claim_box}
 {stamp}
 {evidence}
@@ -1211,6 +1950,7 @@ GET /entities/…/overview?language=ko{('&amp;region_id=' + esc(inp.region_id)) 
 {co_html}
 {limits_block}
 {actions_block}
+{passport_section}
 {followup_block(bundle, verdict)}
 {footer}
 </article>
@@ -1608,15 +2348,273 @@ def render_brand_page(
 
 
 # --- 오류 ---------------------------------------------------------------
-def render_error(title: str, message: str, *, mode: str, status: int = 400) -> str:
+def render_error(
+    title: str,
+    message: str,
+    *,
+    mode: str,
+    status: int = 400,
+    snapshot: dict[str, Any] | None = None,
+    state: str | None = None,
+) -> str:
+    """오류 페이지. 429·5xx에는 재시도 카드 + 마지막 정상 스냅샷 + 예시 바로가기를 함께 둔다."""
+    fallback_html = ""
+    if snapshot is not None or status in {429, 502, 503}:
+        snap = snapshot or {}
+        snap_bits: list[str] = []
+        if snap.get("week_start"):
+            snap_bits.append(f"{snap.get('edition', '')} ({snap.get('week_start')})")
+        if snap.get("fetched_at"):
+            snap_bits.append(f"마지막 조회 {snap.get('fetched_at')}")
+        snap_text = " · ".join(snap_bits) if snap_bits else "2026-52 (2026-12-20)"
+        state_attr = state or ("rate-limit" if status == 429 else "server-error")
+        fallback_html = f"""
+  <section class="fallback-card" data-state="{esc(state_attr)}">
+    <h2>지금 할 수 있는 것 <span class="tiny muted">재시도 카드 · 마지막 정상 스냅샷</span></h2>
+    <p class="small"><strong>마지막 정상 스냅샷:</strong> {esc(snap_text)} — 대표 예시 3건은 저장본으로 계속 열립니다.</p>
+    <div class="actions-row no-print">
+      <a class="button" href="/">처음 화면으로</a>
+      <a class="button secondary" href="/audit?entity=%ED%95%9C%EB%9D%BC%EC%A0%84%EA%B8%B0&amp;category=services-home-electrical&amp;region={esc(POHANG_REGION_ID)}&amp;claim=regional_1st">예시 1 · 포항 한라전기</a>
+      <a class="button secondary" href="/audit?entity=%EC%9A%B0%EC%9D%BC%EC%9D%B4%EC%97%94%EC%94%A8&amp;category=services-home-electrical&amp;claim=national_1st">예시 2 · 우일이엔씨</a>
+      <a class="button secondary" href="/api/health">/api/health 한도 확인</a>
+    </div>
+    <p class="tiny muted">실패한 번들(entity=None)은 캐시하지 않아, 다음 시도에서 정상 응답으로 바로 복구됩니다.</p>
+  </section>"""
     body = f"""
 <section class="card">
   <h1>{esc(title)}</h1>
   <div class="error-box" role="alert">{esc(message)}</div>
+  {fallback_html}
   <p class="actions-row"><a class="button" href="/">처음으로 돌아가기</a></p>
   <p class="tiny muted">오류 코드: HTTP {esc(status)}</p>
 </section>"""
     return layout(title, body, mode=mode, active="home", noindex=True, path=None)
+
+
+# --- v5: 공개 재검증 패스포트 페이지 ---------------------------------------
+PASSPORT_DESCRIPTION = (
+    "여섯눈 AI 추천 주장 검증서의 위변조 탐지 공개 검증 패스포트 — 발급번호·에디션·입력·판정·근거 5칸·"
+    "AI 6표면 수치를 SHA-256 해시로 봉인하고, 같은 주·같은 입력이면 다시 계산해 같은 해시가 나오는지 검증합니다. "
+    f"측정 주 {LATEST_EDITION} · 출처: GenRank.com."
+)
+
+
+def render_passport_page(
+    bundle: AuditBundle,
+    verdict: VerdictResult,
+    epoch: dict,
+    *,
+    mode: str,
+    h: str | None = None,
+    verification: str = "none",
+) -> str:
+    entity_label = bundle.entity.name if bundle.entity else bundle.input.entity
+    cat_label = category_display_name(bundle.input.category, bundle.category_name)
+    audit_href = _sample_audit_href(bundle)
+    if verification == "match":
+        verify_box = '<div class="verify-box match" data-verify="match"><strong>봉인 일치</strong> — 링크의 지문과 다시 계산한 SHA-256 해시가 같습니다. 데이터가 바뀌지 않았습니다.</div>'
+        verify_short = "봉인 일치"
+    elif verification == "mismatch":
+        verify_box = '<div class="verify-box mismatch" data-verify="mismatch" role="alert"><strong>봉인 불일치</strong> — 링크의 지문과 다시 계산한 해시가 다릅니다. 데이터가 갱신되었거나 링크의 <code>h</code> 값이 변조되었습니다. 아래 새 해시와 발급번호를 확인하세요.</div>'
+        verify_short = "봉인 불일치"
+    else:
+        verify_box = '<div class="verify-box none" data-verify="none"><strong>재검증</strong> — 아래 정규 JSON을 정렬 키·공백 없이 UTF-8로 직렬화해 SHA-256을 계산하면 같은 해시가 나와야 합니다.</div>'
+        verify_short = "지문 없음"
+
+    other_params = {
+        "claim": bundle.input.claim,
+    }
+    if bundle.input.claim_n:
+        other_params["n"] = str(bundle.input.claim_n)
+    if bundle.input.region_id:
+        other_params["region"] = bundle.input.region_id
+    if bundle.input.need:
+        other_params["need"] = bundle.input.need
+    api_query = urlencode(other_params)
+    json_href = f"/api/passport/{epoch['doc_id']}.json?{api_query}"
+    rfp_query = dict(other_params)
+    rfp_query["entity"] = bundle.entity.slug if bundle.entity else bundle.input.entity
+    rfp_query["category"] = bundle.input.category
+    md_href = f"/api/export/rfp?{urlencode(rfp_query)}&format=md"
+    ics_href = f"/api/calendar/{NEXT_EDITION}.ics"
+
+    body = f"""
+<section class="card passport-page" data-passport="{esc(epoch['doc_id'])}" data-verification="{esc(verification)}">
+  <div>{mode_badge(mode)} <span class="badge v5">Tamper-Evident AI Claim Passport</span> <span class="badge">측정 주 {esc(bundle.meta.edition)} · 방법론 v{esc(bundle.meta.methodology_version or LATEST_METHODOLOGY)}</span></div>
+  <h1>공개 검증 패스포트 <span class="tiny muted">{esc(entity_label)} · {esc(cat_label)}</span></h1>
+  <p class="small muted">이 페이지는 검증서에 찍힌 SHA-256 봉인을 누구나 다시 계산해 대조할 수 있게 공개한 재검증용 문서입니다. 같은 주·같은 입력이면 같은 해시가 나옵니다.</p>
+  {verify_box}
+  <dl class="passport-grid">
+    <dt>발급번호</dt><dd><span class="doc-id">{esc(epoch['doc_id'])}</span></dd>
+    <dt>판정</dt><dd><span class="badge {esc(verdict.verdict)}">{esc(verdict.verdict_label)}</span> {esc(verdict.headline)}</dd>
+    <dt>봉인 알고리즘</dt><dd>{esc(epoch['algorithm'])} · canonical JSON(정렬 키·공백 없음) UTF-8</dd>
+    <dt>링크 지문 (h)</dt><dd>{esc(h) if h else '— (지문 없이 열림)'}</dd>
+    <dt>다시 계산한 봉인</dt><dd>{render_seal_badge(bundle, verdict, epoch)} <code class="passport-hash" id="passport-seal-full" data-seal-full="true">{esc(epoch['seal'])}</code></dd>
+    <dt>검증 시점</dt><dd>{esc(fmt_kst(bundle.meta.fetched_at))} <span class="tiny muted">(검증 시각은 봉인 대상에서 제외)</span></dd>
+    <dt>에디션</dt><dd>{esc(bundle.meta.edition)} ({esc(bundle.meta.week_start)}) · 방법론 v{esc(bundle.meta.methodology_version or LATEST_METHODOLOGY)}</dd>
+    <dt>출처</dt><dd><a href="{GENRANK_URL}" target="_blank" rel="noopener">출처: GenRank.com</a> · 한국어 지수 API v2</dd>
+  </dl>
+  <h2>봉인 대상 정규 JSON <span class="tiny muted">이 문자열 그대로 SHA-256 → {esc(epoch['seal_short'])}</span></h2>
+  <pre id="passport-canonical" class="canonical-json">{esc(epoch['canonical_json'])}</pre>
+  <div class="actions-row no-print">
+    <button type="button" class="secondary" data-passport-verify data-verify-target="passport-verify-result">브라우저에서 해시 다시 계산</button>
+    <a class="button secondary" href="{esc(json_href)}">봉인 JSON 내려받기</a>
+    <a class="button secondary" href="{esc(audit_href)}">검증서 전체 보기</a>
+    <a class="button secondary" href="{esc(md_href)}">RFP 첨부용 Markdown</a>
+    <a class="button secondary" href="{esc(ics_href)}">{esc(NEXT_EDITION)} 재확인 .ics</a>
+  </div>
+  <p id="passport-verify-result" class="small" hidden aria-live="polite"></p>
+  <p class="tiny muted">브라우저 계산은 Web Crypto(<code>crypto.subtle.digest('SHA-256')</code>)로 이 페이지 안에서만 하고, 어느 서버로도 보내지 않습니다. 서버 계산: <code>sha256(정규 JSON UTF-8)</code>.</p>
+  <p class="tiny muted">봉인 대상: 에디션·방법론·입력·판정·근거 5칸 상태/값·AI 6표면 언급/측정·순위. 제외: 조회 시각. 판정·비율·봉인은 여섯눈 자체 계산이며 GenRank.com 공식 견해가 아닙니다.</p>
+</section>"""
+    return layout(
+        f"공개 검증 패스포트 · {entity_label}",
+        body,
+        mode=mode,
+        active="board",
+        description=PASSPORT_DESCRIPTION,
+        path=f"/passport/{epoch['doc_id']}",
+        jsonld={
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": f"여섯눈 공개 검증 패스포트 · {entity_label}",
+            "description": PASSPORT_DESCRIPTION,
+            "dateModified": bundle.meta.week_start,
+            "inLanguage": "ko",
+            "mainEntityOfPage": f"{PUBLIC_BASE_URL}/passport/{epoch['doc_id']}",
+            "isPartOf": _webapp_ref(),
+        },
+    )
+
+
+# --- v5: 비교 보드 페이지 ----------------------------------------------------
+BOARD_DESCRIPTION = (
+    "여섯눈 비교 보드 — 같은 업종에서 '1위'를 주장하는 업체들의 AI 6표면 합의 구조를 육각 레이더와 "
+    "Head-to-Head Diff 표로 맞대결하고, 주간 합의 균열 신호(점수·순위 드리프트), 합의 괴리 지수, "
+    f"표면 누락 편향, 카테고리 분위수를 실측 2026-52 데이터에서 계산합니다. 출처: GenRank.com."
+)
+
+
+def render_board_page(insights: CategoryInsights | None, sample: tuple[AuditBundle, VerdictResult] | None, *, mode: str) -> str:
+    epoch = passport_epoch(sample[0], sample[1]) if sample else None
+    passport_links = ""
+    if sample is not None and epoch is not None:
+        passport_links = f"""
+  <p class="small">샘플 패스포트: <a href="{esc(passport_path(sample[0], sample[1], epoch))}">공개 재검증 페이지</a> · <a href="{esc(passport_api_path(sample[0], sample[1]))}">봉인 JSON</a> · <span class="doc-id">{esc(epoch['doc_id'])}</span> · SHA-256 <code>{esc(epoch['seal_short'])}</code></p>"""
+    body = f"""
+<section class="card hero hero-compact">
+  <div>{mode_badge(mode)} <span class="badge">측정 주 {esc(LATEST_EDITION)} · 방법론 v{esc(LATEST_METHODOLOGY)}</span> <span class="badge v5">v5 비교 보드</span> <span class="tiny muted">출처: GenRank.com · 로그인 없음</span></div>
+  <h1>맞대결 Diff 보드 · 주간 AI 합의 붕괴 레이더</h1>
+  <p>한 업종의 실측 응답을 교차 계산해 <strong>주장 맞대결</strong>, <strong>합의 균열 신호</strong>, <strong>표면 누락 편향</strong>, <strong>합의 괴리 지수</strong>를 한 화면에 정리했습니다. 모든 수치는 실측 응답에서만 계산하며 데이터가 없으면 <code>N/A</code>로 둡니다.</p>
+  {passport_links}
+</section>
+{render_diff_board(insights, sample, compact=False)}
+{render_drift_radar(insights, compact=False)}
+{render_indices_card(insights, sample, compact=False)}
+{render_passport_card(sample[0], sample[1], epoch, compact=True) if (sample is not None and epoch is not None) else ''}
+{render_resilience_strip()}
+<p class="small muted">출처: GenRank.com · 측정 주 {esc(LATEST_EDITION)} 기준 · 여섯눈 자체 계산이며 GenRank.com 공식 견해가 아닙니다.</p>
+"""
+    return layout(
+        "비교 보드 — 맞대결 Diff · 합의 균열 레이더",
+        body,
+        mode=mode,
+        active="board",
+        description=BOARD_DESCRIPTION,
+        path="/board",
+        jsonld={
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "여섯눈 비교 보드",
+            "description": BOARD_DESCRIPTION,
+            "url": f"{PUBLIC_BASE_URL}/board",
+            "inLanguage": "ko",
+            "isPartOf": _webapp_ref(),
+        },
+    )
+
+
+# --- v5: 상태별 폴백 데모 페이지 ---------------------------------------------
+RESILIENCE_DESCRIPTION = (
+    "여섯눈 상태별 폴백 UI — 검색 결과 없음(빈 상태 + 예시 바로가기), 콜드 스타트 지연 안내(스켈레톤·상태 배지), "
+    "API 429 분당/일일 한도 분리, 5xx 재시도 카드 + 마지막 정상 스냅샷, 실패 번들(entity=None) 캐시 방지를 실제 컴포넌트로 보여 줍니다."
+)
+
+
+def render_resilience_page(*, mode: str) -> str:
+    body = f"""
+<section class="card">
+  <div>{mode_badge(mode)} <span class="badge v5">Resilience & Fallbacks</span> <span class="badge">측정 주 {esc(LATEST_EDITION)}</span></div>
+  <h1>상태별 폴백 UI <span class="tiny muted">빈 결과 · 지연 · 429 · 5xx</span></h1>
+  <p class="small muted">오류마다 같은 화면을 보여 주지 않습니다. 지금 무엇이 문제이고, 지금 무엇을 볼 수 있는지(마지막 정상 스냅샷·예시 저장본)를 상태별로 나눠 안내합니다.</p>
+
+  <h2>① 검색 결과 없음 (Empty state)</h2>
+  <div class="fallback-card" data-state="empty">
+    <h3>검색 결과 없음 — 이 이름의 업체를 찾지 못했습니다</h3>
+    <p class="small">철자를 다시 확인하거나, 업체가 제시한 공식 상호·업종을 확인하세요.</p>
+    <div class="actions-row">
+      <a class="button secondary" href="/">업체 이름 다시 검색</a>
+      <a class="button secondary" href="/audit?entity=%ED%95%9C%EB%9D%BC%EC%A0%84%EA%B8%B0&amp;category=services-home-electrical&amp;region={esc(POHANG_REGION_ID)}&amp;claim=regional_1st">예시 1 · 포항 한라전기</a>
+      <a class="button secondary" href="/audit?entity=%EC%9A%B0%EC%9D%BC%EC%9D%B4%EC%97%94%EC%94%A8&amp;category=services-home-electrical&amp;claim=national_1st">예시 2 · 우일이엔씨</a>
+      <a class="button secondary" href="/audit?entity=%EC%97%86%EB%8A%94%EC%97%85%EC%B2%B4xyz&amp;category=services-home-electrical&amp;claim=national_1st">예시 3 · 없는 업체</a>
+    </div>
+  </div>
+
+  <h2>② 콜드 스타트 지연 안내 (Cold start)</h2>
+  <div class="fallback-card" data-state="cold-start">
+    <p class="small">첫 조회가 1~2초 이상 걸리면 제출 버튼이 <strong>"조회 중… 잠시만 기다려 주세요"</strong>로 바뀌고 <code>aria-busy="true"</code>가 붙습니다. 대표 예시 3건은 기동 시 미리 계산한 저장본으로 즉시 열립니다.</p>
+    <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="tiny muted">스켈레톤은 CSS만으로 그리며 JavaScript 없이도 상태 배지가 보입니다. <a href="/audit?entity=%ED%95%9C%EB%9D%BC%EC%A0%84%EA%B8%B0&amp;category=services-home-electrical&amp;region={esc(POHANG_REGION_ID)}&amp;claim=regional_1st">저장본 바로 열기 (예시 1)</a></p>
+  </div>
+
+  <h2>③ API 429 — 분당 한도와 일일 한도 분리</h2>
+  <div class="fallback-grid">
+    <div class="fallback-card" data-state="rate-limit-minute">
+      <h3>분당 한도 (MINUTE_CAP)</h3>
+      <p class="small">"잠시 요청이 몰렸습니다" · <code>Retry-After: 60</code> · "잠시 후 1분 뒤 다시 시도해 주세요" · HTTP 429. 일일 한도 문구("내일 00:00")는 나오지 않습니다.</p>
+    </div>
+    <div class="fallback-card" data-state="rate-limit-day">
+      <h3>일일·월 한도 (QUOTA_EXCEEDED)</h3>
+      <p class="small">"오늘 API 한도를 다 썼습니다" · "내일 00:00(KST) 이후 다시 열립니다" · HTTP 429 · <code>Retry-After</code> 없음. 1분 뒤 재시도 문구와 분리되어 있습니다.</p>
+    </div>
+  </div>
+
+  <h2>④ API 5xx — 재시도 카드 + 마지막 정상 스냅샷</h2>
+  <div class="fallback-card" data-state="server-error">
+    <p class="small">502·503이면 "지금 GenRank.com 데이터를 불러오지 못했습니다" 안내와 함께 <strong>재시도 카드</strong>, <strong>마지막 정상 스냅샷(2026-52 · 2026-12-20)</strong>, 예시 바로가기, <code>/api/health</code> 한도 확인 링크를 보여 줍니다.</p>
+  </div>
+
+  <h2>⑤ 실패 번들(entity=None) 캐시 방지</h2>
+  <div class="fallback-card" data-state="cache-guard">
+    <p class="small">업체 검색이 일시 실패해 <code>entity=None</code>으로 끝난 번들은 예시·인사이트 캐시에 저장하지 않습니다. 진짜 "찾을 수 없음(ENTITY_NOT_FOUND)"만 캐시하고, 일시 실패는 다음 요청에서 다시 조회해 정상 응답으로 복구됩니다. 회귀 테스트: <code>tests/test_v5_patch.py</code>.</p>
+  </div>
+
+  <h2>증빙 (코드·테스트)</h2>
+  <ul class="notes">
+    <li><code>sixeyes/web/app.py</code> — <code>_handled_error_response</code>(429 분당/일일 분기), <code>_error_snapshot</code>(마지막 정상 스냅샷), <code>is_failure_bundle</code>(캐시 방지)</li>
+    <li><code>sixeyes/web/render.py</code> — <code>render_error</code>의 <code>data-state</code> 폴백 카드, <code>empty_state</code>(검색 결과 없음), <code>render_resilience_strip</code></li>
+    <li><code>sixeyes/web/static/app.js</code> — 제출 중 "조회 중…" 상태·<code>aria-busy</code>, 스켈레톤</li>
+    <li><code>tests/test_v5_patch.py</code> — 빈 상태·429 분기·5xx 재시도 카드·실패 번들 캐시 방지 회귀</li>
+  </ul>
+  <p class="small"><a href="/">처음으로</a> · <a href="/board">비교 보드</a> · <a href="/api/health">/api/health</a></p>
+</section>"""
+    return layout(
+        "상태별 폴백 UI — 빈 결과 · 지연 · 429 · 5xx",
+        body,
+        mode=mode,
+        active="board",
+        description=RESILIENCE_DESCRIPTION,
+        path="/resilience",
+        jsonld={
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": "여섯눈 상태별 폴백 UI",
+            "description": RESILIENCE_DESCRIPTION,
+            "url": f"{PUBLIC_BASE_URL}/resilience",
+            "inLanguage": "ko",
+            "isPartOf": _webapp_ref(),
+        },
+    )
 
 
 # --- 예시 목록(접수 화면에서 사용) ---------------------------------------
