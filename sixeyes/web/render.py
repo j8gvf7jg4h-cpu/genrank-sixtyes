@@ -558,11 +558,25 @@ def render_sample_radar(bundle: AuditBundle, verdict: VerdictResult, insights: C
         aria="AI 6개 표면 합의 레이더 — 한라전기 포항 지역 대 전국, 우일이엔씨 전국",
     )
     legend = _radar_legend(series)
+    srf = bundle.surfaces
+    pin = (
+        (insights.pinned or _find_row(insights, slug="hanra-electric", name="한라전기"))
+        if insights is not None
+        else None
+    )
+    if srf is not None and srf.available and pin is not None:
+        footnote = (
+            "같은 업체라도 지역(포항시)과 전국은 별개 지수입니다 — 한라전기는 포항에서 "
+            f"{srf.consensus_count}/6곳·{srf.total_mentions}/{srf.total_trials}, 전국에서는 "
+            f"{pin.consensus}/6곳·{pin.mentions}/{pin.trials}입니다."
+        )
+    else:
+        footnote = "같은 업체라도 지역(포항시)과 전국은 별개 지수입니다."
     return f"""<div class="radar-block">
       <h3>AI 6표면 합의 레이더 <span class="tiny muted">표면별 언급률(%) · 실측 2026-52</span></h3>
       {svg}
       {legend}
-      <p class="tiny muted">같은 업체라도 지역(포항시)과 전국은 별개 지수입니다 — 한라전기는 포항에서 6표면 모두 3/4, 전국에서는 2/192입니다.</p>
+      <p class="tiny muted">{esc(footnote)}</p>
     </div>"""
 
 
@@ -715,10 +729,40 @@ def render_diff_board(insights: CategoryInsights | None, sample: tuple[AuditBund
     no_data_note = ""
     if insights is None:
         no_data_note = '<p class="small muted">카테고리 교차 통계를 불러오지 못해 샘플 검증서 수치만 표시합니다.</p>'
+    # 도입 산문은 아래 표와 같은 실측 값에서 계산한다(주간 데이터가 바뀌어도 표와 어긋나지 않게).
+    lead_html = "같은 업종에서 \"1위\"를 주장하는 두 업체를 같은 6개 AI 표면·같은 지표로 맞대결시켰습니다."
+    if (
+        bundle is not None
+        and reg_surf is not None
+        and reg_surf.available
+        and reg_d is not None
+        and hanra_nat is not None
+        and wool is not None
+    ):
+        reg_txt = f"{reg_surf.consensus_count}/6·{reg_surf.total_mentions}/{reg_surf.total_trials}(괴리 {reg_d:.1f})"
+        nat_d_txt = f"(괴리 {hanra_nat.divergence:.1f})" if hanra_nat.divergence is not None else "(괴리 N/A)"
+        nat_txt = f"{hanra_nat.consensus}/6·{hanra_nat.mentions}/{hanra_nat.trials}{nat_d_txt}"
+        wool_txt = f"{wool.consensus}/6·{wool.mentions}/{wool.trials}"
+        name_by_id = {c.model_id: c.name for c in cols}
+        omit_bits = [
+            f"{esc(name_by_id.get(mid, mid))} 0/{tr}"
+            for mid, m, tr in wool.per_surface
+            if m == 0
+        ]
+        omit_html = (
+            f"<strong>{' · '.join(omit_bits)}</strong>가 통째로 비어 있습니다."
+            if omit_bits
+            else "누락 표면이 없습니다."
+        )
+        lead_html = (
+            lead_html
+            + f" 한라전기는 <strong>포항 지역에서 {esc(reg_txt)}</strong>이지만 전국에서는 "
+            f"<strong>{esc(nat_txt)}</strong>로 무너지고, 우일이엔씨는 전국 {esc(wool_txt)}에 {omit_html}"
+        )
     return f"""
 <section class="card product-card" id="diff-board" data-diff-board="hanra-vs-wool">
   <h2>② 경쟁사 주장 맞대결 Diff 보드 <span class="badge v5">Head-to-Head Claim Diff</span> <span class="tiny muted">2026-52 실측 · 한라전기 vs 우일이엔씨 · 기준선 숨고</span></h2>
-  <p class="small muted">같은 업종에서 "1위"를 주장하는 두 업체를 같은 6개 AI 표면·같은 지표로 맞대결시켰습니다. 한라전기는 <strong>포항 지역에서 6/6·18/24(괴리 0.0)</strong>이지만 전국에서는 <strong>2/6·2/192(괴리 61.3)</strong>로 무너지고, 우일이엔씨는 전국 5/6·22/192에 <strong>구글 AI 개요 0/32</strong>가 통째로 비어 있습니다.</p>
+  <p class="small muted">{lead_html}</p>
   {no_data_note}
   <div class="board-grid">
     <div class="board-chart">
