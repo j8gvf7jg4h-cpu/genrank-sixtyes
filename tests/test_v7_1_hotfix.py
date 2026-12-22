@@ -92,3 +92,36 @@ def test_live_선택기에는_4대_광역시만_노출한다():
     assert html.count('data-pick="region"') == 4
     for banned in ("인천", "울산", "세종", "서울", "포항"):
         assert banned not in html
+
+
+def test_최상위_entities_이름으로_UUID_대신_업체명을_쓴다():
+    """실측(v2): responses[].entities에는 없고 최상위 entities[]에만 이름이 있는 업체가
+    UUID를 업체명으로 쓰던 문제(v7.2) — 숨고(부산 지붕공사)가 '숨고'로 나와야 한다."""
+    from sixeyes.genrank.types import QuestionResultsResponse
+    from sixeyes.insight.blindspot import build_region_spot
+
+    uid = "52eb7c3d-3370-4125-b1fe-285f89ce199a"
+    data = {
+        "question": {"slug": "services-home-roofing--busan", "text": "부산 지붕공사 업체 추천해 줘"},
+        "week_start": "2026-12-20",
+        "methodology_version": "7.2",
+        "models": [{"model_id": "chatgpt", "name": "GPT-6 Luna"}],
+        "responses": [],
+        "cells_4w": {"cells": [
+            {"entity_id": uid, "model_id": "chatgpt", "trials": 4, "mentions": 2, "mean_rank": 2.0},
+            {"entity_id": "e-1", "model_id": "chatgpt", "trials": 4, "mentions": 4, "mean_rank": 1.0},
+        ]},
+        "entities": [
+            {"id": uid, "slug": "숨고-busan", "name": "숨고"},
+            {"id": "e-1", "slug": "포스코지붕공사-busan", "name": "포스코지붕공사"},
+        ],
+    }
+    results = QuestionResultsResponse.model_validate(data)
+    spot = build_region_spot(
+        slug="busan", name_ko="부산광역시", level="sido", lat=None, lon=None,
+        region_id="r-1", parent_slug=None, results=results, category_key="services-home-roofing",
+    )
+    by_id = {b.id: b for b in spot.brands}
+    assert by_id[uid].name == "숨고"
+    assert by_id[uid].slug == "숨고-busan"
+    assert uid not in by_id[uid].name

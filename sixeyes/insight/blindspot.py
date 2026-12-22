@@ -348,6 +348,12 @@ def build_region_spot(
             if e.id:
                 ent_names[e.id] = e.name or e.id
                 ent_slugs[e.id] = e.slug
+    # v7.2: 최상위 entities[](id·slug·name)로 표시 이름을 보완 — responses[].entities에 없는 업체
+    # (예: 부산 지붕공사 숨고)가 UUID를 이름으로 쓰던 문제를 막는다.
+    for e in getattr(results, "entities", None) or []:
+        if e.id and e.name:
+            ent_names[e.id] = e.name
+            ent_slugs[e.id] = ent_slugs.get(e.id) or e.slug
 
     cells_4w = results.cells_4w
     raw_cells: list[Any] = []
