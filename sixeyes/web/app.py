@@ -13,9 +13,10 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from ..audit.bundle import AuditBundle, load_audit
@@ -33,13 +34,14 @@ from ..config import (
     NEXT_METHODOLOGY_EFFECTIVE,
     POHANG_REGION_ID,
     POHANG_REGION_SLUG,
+    PUBLIC_BASE_URL,
     REPRESENTATIVE_CATEGORIES,
     Settings,
     edition_number,
     limits_for,
     now_kst,
 )
-from ..genrank import FixtureClient, GenRankClient, GenRankError
+from ..genrank import FixtureClient, GenRankClient, GenRankError, endpoints
 from ..genrank.quota import QuotaTracker
 from ..genrank.types import CategoriesResponse, QuestionsResponse, RegionsResponse
 from . import render
@@ -276,9 +278,77 @@ def create_app(
     def health() -> JSONResponse:
         return JSONResponse(_health_payload(app))
 
+    @app.get("/c/{category}", response_class=HTMLResponse)
+    def category_page(category: str) -> HTMLResponse:
+        key = category.lower()
+        try:
+            endpoints.validate_category_key(key)
+        except ValueError:
+            return HTMLResponse(
+                render.render_error("업종을 찾을 수 없습니다", "업종 주소가 올바르지 않습니다. 접수 화면에서 업종을 다시 골라 주세요.", mode=mode, status=404),
+                status_code=404,
+            )
+        meta = next((c for c in REPRESENTATIVE_CATEGORIES if c["key"] == key), None)
+        questions = _safe_questions(app.state.client, key)
+        if meta is None and not questions:
+            return HTMLResponse(
+                render.render_error("업종을 찾을 수 없습니다", "이 주소의 업종을 찾지 못했습니다. 접수 화면에서 업종을 다시 골라 주세요.", mode=mode, status=404),
+                status_code=404,
+            )
+        name_ko = meta["name_ko"] if meta else key
+        return HTMLResponse(render.render_category_page(key, name_ko, questions, mode=mode))
+
+    @app.get("/q/{slug}", response_class=HTMLResponse)
+    def question_page(slug: str) -> HTMLResponse:
+        try:
+            endpoints.validate_question_slug(slug)
+        except ValueError:
+            return HTMLResponse(
+                render.render_error("질문을 찾을 수 없습니다", "질문 주소가 올바르지 않습니다.", mode=mode, status=404),
+                status_code=404,
+            )
+        for cat in REPRESENTATIVE_CATEGORIES:
+            questions = _safe_questions(app.state.client, cat["key"])
+            for q in questions:
+                if getattr(q, "slug", None) == slug:
+                    return HTMLResponse(render.render_question_page(cat["key"], cat["name_ko"], q, mode=mode))
+        return HTMLResponse(
+            render.render_error("질문을 찾을 수 없습니다", "이 주소의 질문을 찾지 못했습니다. 접수 화면에서 업종과 질문을 다시 골라 주세요.", mode=mode, status=404),
+            status_code=404,
+        )
+
+    @app.get("/b/{category}/{entity}")
+    def brand_page(category: str, entity: str, region: str | None = None, need: str | None = None, n: str | None = None) -> RedirectResponse:
+        params: dict[str, str] = {"entity": entity, "category": category.lower(), "claim": "national_1st"}
+        if region:
+            params["region"] = region
+        if need:
+            params["need"] = need
+        if n:
+            params["n"] = n
+        return RedirectResponse("/audit?" + urlencode(params), status_code=302)
+
+    @app.get("/sitemap.xml", response_class=HTMLResponse)
+    def sitemap() -> HTMLResponse:
+        urls = [f"{PUBLIC_BASE_URL}/", f"{PUBLIC_BASE_URL}/about", f"{PUBLIC_BASE_URL}/docket"]
+        for cat in REPRESENTATIVE_CATEGORIES:
+            urls.append(f"{PUBLIC_BASE_URL}/c/{cat['key']}")
+            for q in _safe_questions(app.state.client, cat["key"]):
+                urls.append(f"{PUBLIC_BASE_URL}/q/{q.slug}")
+        body = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
+            + "</urlset>\n"
+        )
+        return HTMLResponse(body, media_type="application/xml")
+
     @app.get("/robots.txt", response_class=HTMLResponse)
     def robots() -> HTMLResponse:
-        return HTMLResponse("User-agent: *\nDisallow: /audit\n")
+        return HTMLResponse(
+            f"User-agent: *\nAllow: /\nSitemap: {PUBLIC_BASE_URL}/sitemap.xml\n",
+            media_type="text/plain",
+        )
 
     return app
 

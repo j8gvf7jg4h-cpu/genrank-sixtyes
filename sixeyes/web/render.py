@@ -34,6 +34,7 @@ from ..config import (
     LATEST_EDITION,
     LATEST_METHODOLOGY,
     POHANG_REGION_ID,
+    PUBLIC_BASE_URL,
     REPRESENTATIVE_CATEGORIES,
 )
 
@@ -53,7 +54,29 @@ def mode_badge(mode: str) -> str:
     return ""
 
 
-def layout(title: str, body: str, *, mode: str, active: str = "home", body_attrs: str = "") -> str:
+SITE_DESCRIPTION = (
+    "협력업체가 보낸 'AI 추천 1위' 주장을 GenRank.com 한국어 지수의 여섯 개 AI 서비스"
+    "(ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요) 답변 데이터와 대조해 "
+    "확인됨·조건부·뒷받침되지 않음·확인 불가로 판정하는 검증서를 발급합니다. "
+    "출처: GenRank.com · 측정 주 2026-52 · 방법론 v7.2 · 로그인 없음."
+)
+
+
+def layout(
+    title: str,
+    body: str,
+    *,
+    mode: str,
+    active: str = "home",
+    body_attrs: str = "",
+    description: str | None = None,
+    path: str = "/",
+    og_type: str = "website",
+) -> str:
+    desc = (description or SITE_DESCRIPTION).strip()
+    canonical = f"{PUBLIC_BASE_URL}{path}"
+    og_image = f"{PUBLIC_BASE_URL}/static/og.png"
+    full_title = f"{esc(title)} · 여섯눈"
     nav = [
         ("home", "/", "접수"),
         ("docket", "/docket", "검증 대장"),
@@ -69,7 +92,17 @@ def layout(title: str, body: str, *, mode: str, active: str = "home", body_attrs
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} · 여섯눈</title>
+<title>{full_title}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{esc(canonical)}">
+<meta property="og:site_name" content="여섯눈 (SixEyes) — AI 추천 주장 검증서">
+<meta property="og:type" content="{esc(og_type)}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{full_title}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{esc(canonical)}">
+<meta property="og:image" content="{esc(og_image)}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body {body_attrs}>
@@ -259,7 +292,7 @@ def render_candidates(bundle: AuditBundle, *, mode: str) -> str:
   <ul class="candidate-list">{''.join(cards)}</ul>
   <p class="small muted"><a href="/">처음으로 돌아가기</a></p>
 </section>"""
-    return layout("업체 선택", body, mode=mode, active="home")
+    return layout("업체 선택", body, mode=mode, active="home", path="/audit")
 
 
 # --- 검증서 -------------------------------------------------------------
@@ -757,7 +790,21 @@ GET /entities/…/overview?language=ko{('&amp;region_id=' + esc(inp.region_id)) 
 </article>
 """
     body_attrs = f'data-current-week="{esc(week_start)}" data-current-edition="{esc(edition)}"'
-    return layout(f"검증서 · {entity_label}", body, mode=mode, active="home", body_attrs=body_attrs)
+    report_desc = (
+        f"{entity_label} · {bundle.category_name or inp.category}"
+        + (f" · {region_name}" if region_name else "")
+        + f" · 주장: {claim_text} → 여섯눈 판정 {verdict.verdict_label}. {verdict.headline}"
+        f" GenRank.com 한국어 지수 측정 주 {edition}({week_start}) · 방법론 v{methodology} · 출처: GenRank.com"
+    )[:300]
+    return layout(
+        f"검증서 · {entity_label}",
+        body,
+        mode=mode,
+        active="home",
+        body_attrs=body_attrs,
+        description=report_desc,
+        path=share_url,
+    )
 
 
 # --- 대장 ---------------------------------------------------------------
@@ -770,7 +817,7 @@ def render_docket(*, mode: str) -> str:
   <ul id="docket-list" class="candidate-list" data-current-week="{esc(LATEST_COMPLETED_WEEK)}" data-current-edition="{esc(LATEST_EDITION)}"></ul>
   <p class="small"><a href="/">새 주장 접수</a></p>
 </section>"""
-    return layout("검증 대장", body, mode=mode, active="docket")
+    return layout("검증 대장", body, mode=mode, active="docket", path="/docket")
 
 
 # --- 원칙·용어 -----------------------------------------------------------
@@ -801,7 +848,59 @@ def render_about(*, mode: str) -> str:
   <h2>한도</h2>
   <p class="small muted">개발 트랙 한도: 평일 분 30 · 일 1,000 · 월 10,000 (일요일 KST는 분 10 · 일 100, 월 10,000 유지). 상향 기한은 2027-01-19 KST까지이며 이후에는 기본 키 한도(분 10 · 일 100 · 월 1,000)로 동작합니다.</p>
 </section>"""
-    return layout("원칙·용어", body, mode=mode, active="about")
+    return layout("원칙·용어", body, mode=mode, active="about", path="/about")
+
+
+# --- 업종별 페이지 -------------------------------------------------------
+def render_category_page(category: str, name_ko: str, questions: list[Any], *, mode: str) -> str:
+    items = []
+    for q in questions:
+        intent = INTENT_LABELS.get(q.intent or "", q.intent or "")
+        intent_html = f' <span class="tiny muted">{esc(intent)}</span>' if intent else ""
+        items.append(f'<li><a href="/q/{esc(q.slug)}">{esc(q.text)}</a>{intent_html}</li>')
+    if items:
+        q_html = "".join(items)
+    else:
+        q_html = (
+            '<li class="muted">질문 목록을 불러오지 못했습니다. '
+            f'<a href="/?category={esc(category)}">접수 화면</a>에서 다시 시도해 주세요.</li>'
+        )
+    body = f"""
+<section class="card">
+  <h1>{esc(name_ko)} <span class="tiny muted">({esc(category)})</span></h1>
+  <p class="muted">GenRank.com 한국어 지수의 <strong>{esc(name_ko)}</strong> 업종입니다. 측정 주 {esc(LATEST_EDITION)} · 방법론 v{esc(LATEST_METHODOLOGY)} · <a href="{GENRANK_KO_URL}/c/{esc(category)}" rel="noopener">GenRank.com에서 이 업종 순위 보기</a></p>
+  <p><a class="button" href="/?category={esc(category)}">이 업종으로 검증서 만들기</a></p>
+  <h2>이 업종의 측정 질문</h2>
+  <ul class="notes">{q_html}</ul>
+</section>"""
+    return layout(
+        f"{name_ko} — AI 추천 주장 검증서",
+        body,
+        mode=mode,
+        active="home",
+        description=f"{name_ko} 업종의 AI 추천 주장을 GenRank.com 한국어 지수(측정 주 {LATEST_EDITION}, 방법론 v{LATEST_METHODOLOGY})로 대조해 검증서로 판정합니다. 출처: GenRank.com.",
+        path=f"/c/{category}",
+    )
+
+
+# --- 질문별 페이지 -------------------------------------------------------
+def render_question_page(category: str, category_name: str, question: Any, *, mode: str) -> str:
+    body = f"""
+<section class="card">
+  <h1>{esc(question.text)}</h1>
+  <p class="muted">업종: <a href="/c/{esc(category)}">{esc(category_name)}</a> · 측정 주 {esc(LATEST_EDITION)} · 방법론 v{esc(LATEST_METHODOLOGY)}</p>
+  <p class="muted">GenRank.com 한국어 지수가 여섯 개 AI 서비스에 이 질문을 묻고, 답변에 업체가 몇 번 언급됐는지 잰 질문입니다. <a href="{GENRANK_KO_URL}/q/{esc(question.slug)}" rel="noopener">GenRank.com에서 이 질문의 결과 보기</a></p>
+  <p><a class="button" href="/?category={esc(category)}">이 업종으로 검증서 만들기</a></p>
+  <p class="tiny muted">검증서에서 “우리 조건 질문”으로 고르면 답변에 불렸는지와 4주 셀 합계를 볼 수 있습니다. 질문 slug: <code>{esc(question.slug)}</code></p>
+</section>"""
+    return layout(
+        f"{question.text} — AI 추천 주장 검증서",
+        body,
+        mode=mode,
+        active="home",
+        description=f"'{question.text}' 질문에 대한 GenRank.com 한국어 지수 AI 6곳의 답변에서 업체 언급을 대조해 검증서로 판정합니다. 측정 주 {LATEST_EDITION} · 출처: GenRank.com.",
+        path=f"/q/{question.slug}",
+    )
 
 
 # --- 오류 ---------------------------------------------------------------

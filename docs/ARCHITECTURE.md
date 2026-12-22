@@ -8,7 +8,7 @@
   │ (로그인 없음, localStorage는 대장만)
   ▼
 FastAPI (sixeyes/web/app.py, 서버 렌더링)
-  ├─ 라우트: /, /audit, /docket, /about, /api/health, /robots.txt, /static/*
+  ├─ 라우트: /, /audit, /c/{category}, /q/{slug}, /b/{category}/{entity}(→/audit), /docket, /about, /api/health, /robots.txt, /sitemap.xml, /static/*
   ├─ sixeyes/audit/input.py     질의 → AuditInput 검증(화이트리스트 정규식)
   ├─ sixeyes/audit/bundle.py    load_audit(): 병렬 호출(ThreadPoolExecutor 8) → AuditBundle
   ├─ sixeyes/audit/verdict.py   evaluate(): 순수 판정 함수 → VerdictResult

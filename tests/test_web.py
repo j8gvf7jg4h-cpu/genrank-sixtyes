@@ -341,7 +341,36 @@ def test_대장_화면과_원칙_화면과_정적파일(web):
 
     robots = web.get("/robots.txt")
     assert robots.status_code == 200
-    assert "Disallow: /audit" in robots.text
+    assert "Disallow" not in robots.text
+    assert "Allow: /" in robots.text
+    assert "Sitemap:" in robots.text
+
+
+def test_검색_노출용_메타와_업종_질문_주소가_있다(web):
+    home = web.get("/").text
+    assert '<meta name="description"' in home
+    assert 'rel="canonical"' in home
+    assert 'property="og:image"' in home and "og.png" in home
+    assert "noindex" not in home.lower()
+
+    cat = web.get("/c/services-home-electrical")
+    assert cat.status_code == 200
+    assert "전기 공사업체" in cat.text
+    assert 'meta name="description"' in cat.text
+
+    slug = "home-electrical-best-commercial-electrical-2"
+    q = web.get(f"/q/{slug}")
+    assert q.status_code == 200
+    assert slug in q.text
+
+    sm = web.get("/sitemap.xml")
+    assert sm.status_code == 200
+    assert f"/q/{slug}" in sm.text
+    assert "/c/services-home-electrical" in sm.text
+
+    b = web.get("/b/services-home-electrical/한라전기", follow_redirects=False)
+    assert b.status_code == 302
+    assert "/audit?" in b.headers["location"]
 
 
 def test_검증서의_공유파라미터가_같은_결과를_재현한다(web):

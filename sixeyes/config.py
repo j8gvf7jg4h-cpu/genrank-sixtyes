@@ -16,6 +16,8 @@ KST = ZoneInfo("Asia/Seoul")
 
 LANGUAGE = "ko"
 BASE_URL_DEFAULT = "https://www.genrank.com/api/v2"
+# 공개 배포 주소 (canonical·og:image·sitemap용). 환경변수 GENRANK_PUBLIC_URL로 덮어쓸 수 있다.
+PUBLIC_BASE_URL = os.environ.get("GENRANK_PUBLIC_URL", "https://genrank-sixtyes.onrender.com").rstrip("/")
 
 # --- 기한·기준 에디션 (2026-12-21 실측) -------------------------------------
 CONTEST_DEADLINE = datetime(2027, 1, 11, 23, 59, tzinfo=KST)  # 공모전 제출 마감
