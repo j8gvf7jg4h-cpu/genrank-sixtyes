@@ -109,6 +109,8 @@ class Settings:
     mode: str = "auto"  # auto | live | fixture
     base_url: str = BASE_URL_DEFAULT
     dev_track: bool = True
+    # 기동 시 대표 예시 3건을 메모리(예시 캐시)에 미리 계산해 둘지 여부. SIXEYES_PREWARM=0 이면 끈다.
+    prewarm: bool = True
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -117,7 +119,8 @@ class Settings:
         mode = os.environ.get("GENRANK_MODE", "auto").strip().lower() or "auto"
         base_url = os.environ.get("GENRANK_BASE_URL", BASE_URL_DEFAULT).rstrip("/")
         dev_track = os.environ.get("GENRANK_DEV_TRACK", "1").strip().lower() not in {"0", "false", "no"}
-        return cls(api_key=api_key, mode=mode, base_url=base_url, dev_track=dev_track)
+        prewarm = os.environ.get("SIXEYES_PREWARM", "1").strip().lower() not in {"0", "false", "no"}
+        return cls(api_key=api_key, mode=mode, base_url=base_url, dev_track=dev_track, prewarm=prewarm)
 
     @property
     def configured(self) -> bool:

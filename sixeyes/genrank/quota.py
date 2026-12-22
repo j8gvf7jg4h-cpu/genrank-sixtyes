@@ -24,8 +24,10 @@ from ..config import (
     now_kst,
 )
 
-# 내부 안전 상한 (설계: 동시 8개, 분당 상한은 한도보다 낮게)
-INTERNAL_MINUTE_CAP_WEEKDAY = 15
+# 내부 안전 상한 (설계: 동시 8개, 분당 상한은 공식 한도 30/분보다 낮게)
+# v3: 평일 15 → 28. 예시 3건(감사 1건당 6~8회 × 3 ≈ 22~25회)을 1분 안에 연달아 열어도
+# 공식 한도 30/분 안에서 2회 여유를 남기고 전부 처리되도록 상향했다. 일요일 8회는 유지.
+INTERNAL_MINUTE_CAP_WEEKDAY = 28
 INTERNAL_MINUTE_CAP_SUNDAY = 8
 MAX_CONCURRENT = 8
 

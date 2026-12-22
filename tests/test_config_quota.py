@@ -161,11 +161,17 @@ def test_일요일에는_새_호출을_30회까지만_받는다():
     assert decision.reason == "SUNDAY_NEW_CALL_CAP"
 
 
-def test_평일_분당_내부상한은_15_일요일은_8이다():
+def test_평일_분당_내부상한은_28_일요일은_8이다():
+    from sixeyes.genrank.quota import INTERNAL_MINUTE_CAP_SUNDAY, INTERNAL_MINUTE_CAP_WEEKDAY
+
+    assert INTERNAL_MINUTE_CAP_WEEKDAY == 28
+    assert INTERNAL_MINUTE_CAP_SUNDAY == 8
     monday = kst(2026, 12, 21, 10, 0)
     tracker = QuotaTracker(clock=lambda: monday)
-    for _ in range(15):
+    for _ in range(27):
         tracker.record_call(monday)
+    assert tracker.can_call(monday).allowed
+    tracker.record_call(monday)
     assert tracker.can_call(monday).reason == "MINUTE_CAP"
 
     sunday = kst(2026, 12, 20, 10, 0)
@@ -178,7 +184,7 @@ def test_평일_분당_내부상한은_15_일요일은_8이다():
 def test_분_창은_다음_분에_초기화된다():
     minute1 = kst(2026, 12, 21, 10, 1)
     tracker = QuotaTracker(clock=lambda: minute1)
-    for _ in range(15):
+    for _ in range(28):
         tracker.record_call(kst(2026, 12, 21, 10, 1))
     assert tracker.can_call(kst(2026, 12, 21, 10, 2)).allowed
 

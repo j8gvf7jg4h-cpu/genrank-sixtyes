@@ -1,11 +1,11 @@
 # LIVE_SERVER_GUIDE — 실서버 키 연결·교차 검증 가이드
 
-이 문서는 인수 측이 발급받은 개발 트랙 키로 여섯눈을 **실서버(live)** 로 전환해 확인하는 절차입니다. API 키 값은 문서·코드·저장소·채팅에 남기지 않습니다.
+이 문서는 발급받은 개발 트랙 키로 여섯눈을 **실서버(live)** 로 전환해 확인하는 절차입니다. API 키 값은 문서·코드·저장소·채팅에 남기지 않습니다.
 
 ## 1. 준비
 
 ```bash
-cd Batch26_01_GenRank_SixEyes_Impl
+cd Batch26_01_GenRank_SixEyes_Impl_v3
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pytest -q                     # fixture 모드 테스트 전체 통과 확인
@@ -74,7 +74,8 @@ curl -s -D - -o /dev/null \
    - `https://www.genrank.com/ko-kr/c/services-home-electrical/r/pohang`
    - 검증서의 측정 주 `2026-52`, 방법론 `v7.2`, 출처: GenRank.com 표시 확인
    - 2026-12-21 실서버 교차 검증 정정: 지역명 `포항시`, 공장 질문 slug `home-electrical-best-commercial-electrical-2`, 평탄 `cells_4w.cells` + `entity_id` 필터(`docs/API_QUIRKS.md` 표의 `+ (v2)` 항목)
-7. `/api/health`의 `cache.hits/misses`와 `quota.remaining`이 호출에 따라 변하는지 확인
+7. `/api/health`의 `cache.hits/misses`, `quota.remaining`, `prewarmedExamples`(기동 직후 3), `internalMinuteCap`(`{weekday:28,sunday:8}`) 확인
+8. 검색 노출 점검: `/og.png`(200, image/png), `/b/services-home-electrical/hanra-electric`(200 브랜드 페이지), `/sitemap.xml`(`<lastmod>`·`/b/` 포함), `/about`·`/docket` meta description이 홈과 다른지 확인
 
 ## 4. 모드 전환과 안전장치
 
@@ -82,10 +83,13 @@ curl -s -D - -o /dev/null \
 - fixture와 live는 화면 배지로 구분됩니다: fixture는 "예시 데이터(fixture) — 실제 API 응답이 아닙니다", live는 배지 없음.
 - 실패 대응:
   - `401 UNAUTHORIZED`/`403 FORBIDDEN` → "GenRank 연결 설정을 확인해 주세요" 화면(키 값 비노출)
+  - `MINUTE_CAP`(내부 평일 분당 28회) → 429 + `Retry-After: 60`, "잠시 요청이 몰렸습니다 · 잠시 후 1분 뒤 다시 시도해 주세요" 화면(대표 예시 3건은 프리워밍 저장본으로 계속 열림)
   - `429 QUOTA_EXCEEDED` 또는 가드 → "오늘 API 한도를 다 썼습니다" 화면. 캐시가 있으면 캐시로 제공
+  - `SUNDAY_NEW_CALL_CAP` → 429 + `Retry-After: 60`, "일요일은 주간 측정일이라 새 호출을 줄입니다" 화면
   - `503 UNAVAILABLE`·타임아웃 → 1회 재시도 후 부분 결과(`limits[]`에 표시)
   - `X-GenRank-Stale` → "지연 대체 응답" 배지와 시각 표시
-- 한도 보호: 평일 일 잔여 ≤20, 일요일 ≤25, 월 잔여 ≤300이면 새 호출 중단. 일요일(KST)은 새 호출 30회 상한·`/runs` 5분 스로틀·분당 내부 상한 8회.
+- 한도 보호: 평일 일 잔여 ≤20, 일요일 ≤25, 월 잔여 ≤300이면 새 호출 중단. 평일 분당 내부 상한 28회, 일요일(KST)은 새 호출 30회 상한·`/runs` 5분 스로틀·분당 내부 상한 8회.
+- 프리워밍: 기동 시 대표 예시 3건을 한 번만 계산해 `example_cache`에 둡니다(분당 상한에서 8회 여유를 남기고 중단, 실패 시 즉시 중단·재시도 없음). `SIXEYES_PREWARM=0`으로 끕니다. live에서는 업종 공유 호출 캐시 적중으로 총 16회 안팎의 호출만 씁니다.
 - **2027-01-19 KST** 이후에는 개발 트랙 한도 상향이 끝나 기본 키 한도(분 10 · 일 100 · 월 1,000)로 자동 전환됩니다(`DEV_TRACK_UNTIL`). `GENRANK_DEV_TRACK=0`으로 미리 기본 한도 동작을 시험할 수 있습니다.
 - 공모전 제출 마감: **2027-01-11 23:59 KST**.
 

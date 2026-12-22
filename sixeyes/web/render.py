@@ -5,9 +5,10 @@
 
 from __future__ import annotations
 
+import json
 from html import escape
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from ..audit.bundle import AuditBundle
 from ..audit.format import (
@@ -54,12 +55,50 @@ def mode_badge(mode: str) -> str:
     return ""
 
 
+SITE_NAME = "여섯눈 (SixEyes) — AI 추천 주장 검증서"
 SITE_DESCRIPTION = (
     "협력업체가 보낸 'AI 추천 1위' 주장을 GenRank.com 한국어 지수의 여섯 개 AI 서비스"
     "(ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요) 답변 데이터와 대조해 "
     "확인됨·조건부·뒷받침되지 않음·확인 불가로 판정하는 검증서를 발급합니다. "
     "출처: GenRank.com · 측정 주 2026-52 · 방법론 v7.2 · 로그인 없음."
 )
+ABOUT_DESCRIPTION = (
+    "여섯눈이 GenRank.com 한국어 지수를 어떤 원칙으로 읽고 '확인됨·조건부·뒷받침되지 않음·확인 불가'로 "
+    "판정하는지, 결정적 규칙 기반 판정서의 근거 5칸·빈칸 근거·업체 확인 체크리스트·발급번호와 용어·API 한도를 설명합니다. "
+    f"측정 주 {LATEST_EDITION} · 방법론 v{LATEST_METHODOLOGY} · 출처: GenRank.com."
+)
+DOCKET_DESCRIPTION = (
+    "이 기기 브라우저에만 저장되는 검증서 대장. 협력업체 'AI 추천 1위' 주장 검증 기록과 "
+    "주간 에디션이 바뀔 때 달라진 점을 다시 확인합니다. "
+    f"측정 주 {LATEST_EDITION} · 출처: GenRank.com."
+)
+
+
+def category_display_name(category: str, name_ko: str | None = None) -> str:
+    """업종 한글명. 없으면 대표 업종 표에서 찾고, 그래도 없으면 key를 그대로 쓴다."""
+    if name_ko:
+        return name_ko
+    for cat in REPRESENTATIVE_CATEGORIES:
+        if cat["key"] == category:
+            return cat["name_ko"]
+    return category
+
+
+def _jsonld_script(data: dict[str, Any] | list[dict[str, Any]]) -> str:
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{payload}</script>'
+
+
+def _webapp_ref() -> dict[str, Any]:
+    return {
+        "@type": "WebApplication",
+        "name": SITE_NAME,
+        "url": f"{PUBLIC_BASE_URL}/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "ko",
+        "isAccessibleForFree": True,
+    }
 
 
 def layout(
@@ -70,13 +109,24 @@ def layout(
     active: str = "home",
     body_attrs: str = "",
     description: str | None = None,
-    path: str = "/",
+    path: str | None = "/",
     og_type: str = "website",
+    noindex: bool = False,
+    jsonld: dict[str, Any] | list[dict[str, Any]] | None = None,
 ) -> str:
     desc = (description or SITE_DESCRIPTION).strip()
-    canonical = f"{PUBLIC_BASE_URL}{path}"
-    og_image = f"{PUBLIC_BASE_URL}/static/og.png"
+    canonical = f"{PUBLIC_BASE_URL}{path}" if path is not None else None
+    og_image = f"{PUBLIC_BASE_URL}/og.png"
     full_title = f"{esc(title)} · 여섯눈"
+    if jsonld is None and not noindex:
+        graph: dict[str, Any] = {"@context": "https://schema.org", **_webapp_ref()}
+        if canonical:
+            graph["url"] = canonical
+        jsonld = graph
+    jsonld_html = _jsonld_script(jsonld) if (jsonld is not None and not noindex) else ""
+    robots_html = '<meta name="robots" content="noindex">\n' if noindex else ""
+    canonical_html = f'<link rel="canonical" href="{esc(canonical)}">\n' if canonical else ""
+    og_url_html = f'<meta property="og:url" content="{esc(canonical)}">\n' if canonical else ""
     nav = [
         ("home", "/", "접수"),
         ("docket", "/docket", "검증 대장"),
@@ -94,15 +144,16 @@ def layout(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{full_title}</title>
 <meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{esc(canonical)}">
-<meta property="og:site_name" content="여섯눈 (SixEyes) — AI 추천 주장 검증서">
+{robots_html}{canonical_html}<meta property="og:site_name" content="여섯눈 (SixEyes) — AI 추천 주장 검증서">
 <meta property="og:type" content="{esc(og_type)}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="{full_title}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{esc(canonical)}">
-<meta property="og:image" content="{esc(og_image)}">
+{og_url_html}<meta property="og:image" content="{esc(og_image)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+{jsonld_html}
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body {body_attrs}>
@@ -200,6 +251,15 @@ def render_home(
   <div>{mode_badge(mode)} <span class="badge">측정 주 {esc(LATEST_EDITION)} · 방법론 v{esc(LATEST_METHODOLOGY)}</span></div>
   <h1>협력업체가 보낸 "AI 추천 1위", 사실일까요?</h1>
   <p>업체 이름과 업종을 넣으면, 여섯 개 AI 서비스가 실제로 각각 무엇을 말했는지 대조해 한 장의 검증서로 만들어 드립니다.</p>
+  <div class="diff-box">
+    <p class="diff-title">이미 많이 나온 리포트·대시보드·합의 비교 화면이 아닙니다.</p>
+    <ul class="diff-list">
+      <li><strong>결정적 규칙 기반 판정서</strong> — LLM 추측 없이 숫자에서만 확인됨·조건부·뒷받침되지 않음·확인 불가를 계산합니다.</li>
+      <li><strong>빈칸 근거</strong> — 근거 5칸에서 없는 근거를 숨기지 않고 빈칸으로 드러냅니다.</li>
+      <li><strong>업체 확인 체크리스트</strong> — 계약 품의 전에 업체에 물어볼 질문을 검증서에 담습니다.</li>
+      <li><strong>발급번호</strong> — 측정 주·방법론·발급번호를 남겨 같은 입력이면 같은 문서로 다시 열립니다.</li>
+    </ul>
+  </div>
   <div class="actions-row no-print">
     <a class="button secondary" href="{esc(ex1)}">예시 1 · 포항 한라전기 · 지역 1위</a>
     <a class="button secondary" href="{esc(ex2)}">예시 2 · 우일이엔씨 · 전국 1위</a>
@@ -288,7 +348,7 @@ def render_candidates(bundle: AuditBundle, *, mode: str) -> str:
     body = f"""
 <section class="card">
   <h1>어느 업체인가요?</h1>
-  <p class="muted">"<strong>{esc(inp.entity)}</strong>" 이름으로 <strong>{esc(bundle.category_name or inp.category)}</strong> 업종에서 {len(bundle.candidates)}곳이 검색되었습니다. 맞는 곳을 골라 주세요.</p>
+  <p class="muted">"<strong>{esc(inp.entity)}</strong>" 이름으로 <strong>{esc(category_display_name(inp.category, bundle.category_name))}</strong> 업종에서 {len(bundle.candidates)}곳이 검색되었습니다. 맞는 곳을 골라 주세요.</p>
   <ul class="candidate-list">{''.join(cards)}</ul>
   <p class="small muted"><a href="/">처음으로 돌아가기</a></p>
 </section>"""
@@ -327,6 +387,12 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
     if bundle.meta.stale_at:
         top_badges.append(f'<span class="badge caution">지연 대체 응답 {esc(bundle.meta.stale_at)}</span>')
 
+    entity_source_html = ""
+    if entity is not None and (entity.slug or entity.id):
+        entity_source_html = (
+            f' · <a href="{esc(GENRANK_KO_URL)}/e/{esc(entity.slug or entity.id)}" rel="noopener">'
+            f'GenRank.com에서 {esc(entity_label)} 보기</a>'
+        )
     header = f"""
 <header class="report-header">
   <div>
@@ -335,24 +401,24 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
   </div>
   <div class="small" style="text-align:right;">
     {' '.join(top_badges)}<br>
-    <span class="muted">원문: <a href="{esc(region_link(bundle))}" rel="noopener">GenRank.com {esc(inp.category)}</a> · 조회 {esc(fmt_kst(bundle.meta.fetched_at))}</span>
+    <span class="muted">원문: <a href="{esc(region_link(bundle))}" rel="noopener">GenRank.com {esc(inp.category)}</a>{entity_source_html} · 조회 {esc(fmt_kst(bundle.meta.fetched_at))}</span>
   </div>
 </header>
 """
 
     # --- 주장 상자 -------------------------------------------------------
-    region_part = ""
-    if inp.region_id:
-        region_part = f" · 지역 \"{esc(region_name or inp.region_id)}\""
+    category_label = category_display_name(inp.category, bundle.category_name)
+    category_key_html = f' <span class="tiny muted">({esc(inp.category)})</span>' if category_label != inp.category else ""
     note_html = ""
     if inp.note:
         note_html = f'<div class="claim-quote">업체가 보낸 문구(사용자 입력): "{esc(inp.note)}"</div>'
     claim_box = f"""
 <section class="card">
   <div class="claim-box">
+    <div class="claim-title small">접수한 주장</div>
     <dl>
       <dt>업체</dt><dd>{esc(entity_label)}</dd>
-      <dt>업종</dt><dd>{esc(bundle.category_name or inp.category)} <span class="tiny muted">({esc(inp.category)})</span></dd>
+      <dt>업종</dt><dd>{esc(category_label)}{category_key_html}</dd>
       <dt>지역</dt><dd>{esc(region_name) if region_name else '— (전국 기준)'}</dd>
       <dt>주장</dt><dd>{esc(claim_text)}</dd>
     </dl>
@@ -369,22 +435,27 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
     <div class="verdict-headline">{esc(verdict.headline)}</div>
     <p class="verdict-reason">{esc(verdict.reason)}</p>
   </div>
-  <div class="small muted">판정은 결정적 규칙으로 계산한 여섯눈의 자체 판정이며 GenRank.com 공식 견해가 아닙니다.</div>
+  <p class="small muted">리포트가 아니라 결정적 규칙 기반 판정서입니다 — 빈칸 근거는 숨기지 않고 표시하며, 업체 확인 체크리스트와 발급번호를 남깁니다. 판정은 결정적 규칙으로 계산한 여섯눈의 자체 판정이며 GenRank.com 공식 견해가 아닙니다.</p>
 </section>"""
 
-    # --- 근거 5칸 --------------------------------------------------------
+    # --- 근거 5칸: 숫자 상자 격자 대신 표 -------------------------------------------------
     panel_items = []
     for panel in verdict.panels:
         panel_items.append(
-            f'<li><div class="panel-label">{esc(panel.label)} '
-            f'<span class="badge {esc(panel.status)}">{esc(panel.status_label)}</span></div>'
-            f'<div class="panel-value">{esc(panel.value)}</div>'
-            f'<div class="panel-text">{esc(panel.text)}</div></li>'
+            "<tr>"
+            f'<td data-label="근거 칸"><strong>{esc(panel.label)}</strong></td>'
+            f'<td data-label="상태"><span class="badge {esc(panel.status)}">{esc(panel.status_label)}</span></td>'
+            f'<td data-label="값">{esc(panel.value)}</td>'
+            f'<td data-label="설명">{esc(panel.text)}</td>'
+            "</tr>"
         )
     evidence = f"""
 <section class="card">
   <h2>근거 5칸 <span class="tiny muted">상태는 숫자에서만 계산</span></h2>
-  <ul class="evidence-grid">{''.join(panel_items)}</ul>
+  <table class="data evidence-table">
+    <thead><tr><th>근거 칸</th><th>상태</th><th>값</th><th>설명</th></tr></thead>
+    <tbody>{''.join(panel_items)}</tbody>
+  </table>
 </section>"""
 
     # --- 1. 순위 ---------------------------------------------------------
@@ -571,7 +642,7 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
             )
             fit_body = f"""
     {followed_note}
-    <p class="small"><strong>질문:</strong> {esc(fit.need_text or fit.need_slug)} <span class="tiny muted">({esc(fit.need_slug)})</span></p>
+    <p class="small"><strong>질문:</strong> <a href="/q/{esc(fit.need_slug)}">{esc(fit.need_text or fit.need_slug)}</a> <span class="tiny muted">({esc(fit.need_slug)})</span> · <a href="{esc(GENRANK_KO_URL)}/q/{esc(fit.need_slug)}" rel="noopener">GenRank.com 질문 결과 보기</a></p>
     <p class="small"><strong>이 업체:</strong> {esc(mentioned_label)} · 답변 내 언급 순서 {esc(rank_label)}</p>
     <p class="small"><strong>답변 내 언급 순서 상위 3곳:</strong> {esc(top3)}</p>
     <p class="small muted">응답 상태: 응답한 AI {esc(statuses.get('ok', 0))}곳 · 빈 응답 {esc(statuses.get('empty', 0))}곳 · 실패 {esc(statuses.get('failed', 0))}곳</p>
@@ -582,24 +653,34 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
     <p class="tiny muted">카테고리 순위에 어느 질문이 합산되는지에 대한 단정은 하지 않습니다(방법론 v7.3(2026-12-27 적용 예고) 기준 질문별 결과만 봅니다).</p>"""
     else:
         if fit.top_questions:
-            tq_rows = "".join(
-                "<tr>"
-                f'<td data-label="질문">{esc(q.get("text"))}<div class="tiny muted">{esc(q.get("slug"))}</div></td>'
-                f'<td data-label="4주 포함률" class="num">{esc(f"{q["inclusion_rate_4w"] * 100:.1f}%" if q.get("inclusion_rate_4w") is not None else "—")}</td>'
-                f'<td data-label="평균 순위" class="num">{esc(round(q["mean_rank"], 1) if q.get("mean_rank") is not None else "—")}</td>'
-                "</tr>"
-                for q in fit.top_questions
-            )
+            tq_rows = []
+            for q in fit.top_questions:
+                q_slug = q.get("slug")
+                if q_slug:
+                    q_cell = (
+                        f'<a href="{esc(GENRANK_KO_URL)}/q/{esc(q_slug)}" rel="noopener">{esc(q.get("text"))}</a>'
+                        f'<div class="tiny muted"><a href="/q/{esc(q_slug)}">{esc(q_slug)}</a> · GenRank.com 질문</div>'
+                    )
+                else:
+                    q_cell = esc(q.get("text"))
+                tq_rows.append(
+                    "<tr>"
+                    f'<td data-label="질문">{q_cell}</td>'
+                    f'<td data-label="4주 포함률" class="num">{esc(f"{q["inclusion_rate_4w"] * 100:.1f}%" if q.get("inclusion_rate_4w") is not None else "—")}</td>'
+                    f'<td data-label="평균 순위" class="num">{esc(round(q["mean_rank"], 1) if q.get("mean_rank") is not None else "—")}</td>'
+                    "</tr>"
+                )
             tq_html = f"""
     <table class="data">
       <caption class="small muted" style="text-align:left;">이 업체가 주로 불린 질문 (4주 포함률 상위, 업체 개요 questions[])</caption>
       <thead><tr><th>질문</th><th class="num">4주 포함률</th><th class="num">평균 순위</th></tr></thead>
-      <tbody>{tq_rows}</tbody>
+      <tbody>{''.join(tq_rows)}</tbody>
     </table>"""
         else:
             tq_html = '<p class="small muted">업체 개요의 질문 목록이 비어 있습니다.</p>'
+        scored_question_count = fit.category_questions if fit.category_questions is not None else 0
         fit_body = tq_html + (
-            f'<p class="small muted">이 업체가 점수를 받은 질문 수: {esc(fit.category_questions)}개'
+            f'<p class="small muted">이 업체가 점수를 받은 질문 수: {esc(scored_question_count)}개'
             + (f' · 이 업종 전체 질문 {esc(bundle.category_questions_total)}개(하위 카테고리 포함)' if bundle.category_questions_total else "")
             + "</p>"
             + '<p class="tiny muted">카테고리 순위에 어느 질문이 합산되는지에 대한 단정은 하지 않습니다(방법론 v7.3(2026-12-27 적용 예고) 기준 질문별 결과만 봅니다).</p>'
@@ -655,10 +736,18 @@ def render_report(bundle: AuditBundle, verdict: VerdictResult, *, mode: str) -> 
     # --- 5. 함께 언급된 업체 --------------------------------------------
     co_html = ""
     if bundle.co_mentions:
-        co_items = "".join(
-            f'<li><span>{esc(c.get("name"))}</span><span class="muted">{esc(c.get("answers"))}개 답변에서 함께 언급</span></li>'
-            for c in bundle.co_mentions
-        )
+        co_parts = []
+        for c in bundle.co_mentions:
+            co_slug = c.get("slug") or c.get("id")
+            name_html = esc(c.get("name"))
+            if co_slug:
+                name_html = f'<a href="{esc(GENRANK_KO_URL)}/e/{esc(co_slug)}" rel="noopener">{esc(c.get("name"))}</a>'
+                if c.get("slug"):
+                    name_html += f' · <a href="/b/{esc(inp.category)}/{esc(quote(str(c.get("slug")), safe=""))}">업체 페이지</a>'
+            co_parts.append(
+                f'<li><span>{name_html}</span><span class="muted">{esc(c.get("answers"))}개 답변에서 함께 언급</span></li>'
+            )
+        co_items = "".join(co_parts)
         co_html = f"""
 <section class="card">
   <h2>5. 함께 언급된 업체 <span class="tiny muted">다른 견적 후보</span></h2>
@@ -791,11 +880,22 @@ GET /entities/…/overview?language=ko{('&amp;region_id=' + esc(inp.region_id)) 
 """
     body_attrs = f'data-current-week="{esc(week_start)}" data-current-edition="{esc(edition)}"'
     report_desc = (
-        f"{entity_label} · {bundle.category_name or inp.category}"
+        f"{entity_label} · {category_label}"
         + (f" · {region_name}" if region_name else "")
         + f" · 주장: {claim_text} → 여섯눈 판정 {verdict.verdict_label}. {verdict.headline}"
         f" GenRank.com 한국어 지수 측정 주 {edition}({week_start}) · 방법론 v{methodology} · 출처: GenRank.com"
     )[:300]
+    report_jsonld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": f"여섯눈 검증서 · {entity_label} · {claim_text}",
+        "description": report_desc,
+        "dateModified": week_start,
+        "inLanguage": "ko",
+        "mainEntityOfPage": f"{PUBLIC_BASE_URL}{share_url}",
+        "isPartOf": _webapp_ref(),
+        "about": {"@type": "Thing", "name": entity_label},
+    }
     return layout(
         f"검증서 · {entity_label}",
         body,
@@ -804,6 +904,7 @@ GET /entities/…/overview?language=ko{('&amp;region_id=' + esc(inp.region_id)) 
         body_attrs=body_attrs,
         description=report_desc,
         path=share_url,
+        jsonld=report_jsonld,
     )
 
 
@@ -817,7 +918,23 @@ def render_docket(*, mode: str) -> str:
   <ul id="docket-list" class="candidate-list" data-current-week="{esc(LATEST_COMPLETED_WEEK)}" data-current-edition="{esc(LATEST_EDITION)}"></ul>
   <p class="small"><a href="/">새 주장 접수</a></p>
 </section>"""
-    return layout("검증 대장", body, mode=mode, active="docket", path="/docket")
+    return layout(
+        "검증 대장",
+        body,
+        mode=mode,
+        active="docket",
+        path="/docket",
+        description=DOCKET_DESCRIPTION,
+        jsonld={
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "검증 대장 — 여섯눈",
+            "description": DOCKET_DESCRIPTION,
+            "url": f"{PUBLIC_BASE_URL}/docket",
+            "inLanguage": "ko",
+            "isPartOf": _webapp_ref(),
+        },
+    )
 
 
 # --- 원칙·용어 -----------------------------------------------------------
@@ -825,6 +942,14 @@ def render_about(*, mode: str) -> str:
     body = """
 <section class="card">
   <h1>원칙 · 용어</h1>
+  <h2>무엇이 새로운가 — 이미 많이 나온 형식과 다른 점</h2>
+  <p class="small">순위·언급률을 다시 보여 주는 리포트나 대시보드, AI 서비스별 합의를 견주는 화면이 아닙니다. 업체가 보낸 "AI 추천 1위"라는 <strong>주장을 입력으로 받아</strong> 이렇게 만듭니다.</p>
+  <ul class="notes">
+    <li><strong>결정적 규칙 기반 판정서</strong> — 확인됨 / 조건부 / 뒷받침되지 않음 / 확인 불가를 LLM 추측 없이 숫자에서만 계산합니다.</li>
+    <li><strong>빈칸 근거</strong> — 근거 5칸(순위·꾸준함·AI 합의·근거 출처·조건 일치)에서 없는 근거는 숨기지 않고 빈칸으로 표시합니다.</li>
+    <li><strong>업체 확인 체크리스트</strong> — 계약 품의 전에 업체에 물어볼 질문과 확인 항목을 검증서에 남깁니다.</li>
+    <li><strong>발급번호</strong> — 측정 주·방법론·발급번호로 같은 입력이면 같은 문서를 다시 열 수 있습니다.</li>
+  </ul>
   <h2>데이터 원칙</h2>
   <ul class="notes">
     <li>원자료(순위·점수·횟수)는 GenRank.com API v2 응답 값을 변형 없이 표시합니다.</li>
@@ -847,8 +972,25 @@ def render_about(*, mode: str) -> str:
   </table>
   <h2>한도</h2>
   <p class="small muted">개발 트랙 한도: 평일 분 30 · 일 1,000 · 월 10,000 (일요일 KST는 분 10 · 일 100, 월 10,000 유지). 상향 기한은 2027-01-19 KST까지이며 이후에는 기본 키 한도(분 10 · 일 100 · 월 1,000)로 동작합니다.</p>
+  <p class="small muted">여섯눈 내부 안전 상한: 평일 분 28회 · 일요일 분 8회. 대표 예시 3건은 기동 시 미리 계산해 둔 저장본으로 열여 한도와 무관하게 볼 수 있습니다. 내부 상한에 걸리면 "잠시 요청이 몰렸습니다" 안내와 함께 1분 뒤 다시 시도하게 합니다.</p>
 </section>"""
-    return layout("원칙·용어", body, mode=mode, active="about", path="/about")
+    return layout(
+        "원칙·용어",
+        body,
+        mode=mode,
+        active="about",
+        path="/about",
+        description=ABOUT_DESCRIPTION,
+        jsonld={
+            "@context": "https://schema.org",
+            "@type": "AboutPage",
+            "name": "원칙·용어 — 여섯눈",
+            "description": ABOUT_DESCRIPTION,
+            "url": f"{PUBLIC_BASE_URL}/about",
+            "inLanguage": "ko",
+            "isPartOf": _webapp_ref(),
+        },
+    )
 
 
 # --- 업종별 페이지 -------------------------------------------------------
@@ -880,6 +1022,14 @@ def render_category_page(category: str, name_ko: str, questions: list[Any], *, m
         active="home",
         description=f"{name_ko} 업종의 AI 추천 주장을 GenRank.com 한국어 지수(측정 주 {LATEST_EDITION}, 방법론 v{LATEST_METHODOLOGY})로 대조해 검증서로 판정합니다. 출처: GenRank.com.",
         path=f"/c/{category}",
+        jsonld={
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": f"{name_ko} — AI 추천 주장 검증서",
+            "url": f"{PUBLIC_BASE_URL}/c/{category}",
+            "inLanguage": "ko",
+            "isPartOf": _webapp_ref(),
+        },
     )
 
 
@@ -900,6 +1050,218 @@ def render_question_page(category: str, category_name: str, question: Any, *, mo
         active="home",
         description=f"'{question.text}' 질문에 대한 GenRank.com 한국어 지수 AI 6곳의 답변에서 업체 언급을 대조해 검증서로 판정합니다. 측정 주 {LATEST_EDITION} · 출처: GenRank.com.",
         path=f"/q/{question.slug}",
+        jsonld={
+            "@context": "https://schema.org",
+            "@type": "QAPage",
+            "name": question.text,
+            "url": f"{PUBLIC_BASE_URL}/q/{question.slug}",
+            "inLanguage": "ko",
+            "mainEntity": {"@type": "Question", "name": question.text},
+            "isPartOf": _webapp_ref(),
+        },
+    )
+
+
+# --- 업체별 페이지(v3) ---------------------------------------------------
+def render_brand_page(
+    bundle: AuditBundle,
+    verdict: VerdictResult,
+    *,
+    category: str,
+    mode: str,
+    audit_extra: dict[str, str] | None = None,
+) -> str:
+    """브랜드 전용 200 SSR 페이지. 예전 302 /audit 리다이렉트를 대체한다."""
+    entity = bundle.entity
+    entity_label = entity.name if entity else bundle.input.entity
+    entity_slug = (entity.slug or entity.id) if entity else bundle.input.entity
+    category_name = category_display_name(category, bundle.category_name)
+    edition = bundle.meta.edition
+    week_start = bundle.meta.week_start
+    methodology = bundle.meta.methodology_version or LATEST_METHODOLOGY
+    canonical_path = f"/b/{category}/{quote(str(entity_slug), safe='')}"
+    genrank_entity_url = f"{GENRANK_KO_URL}/e/{quote(str(entity_slug), safe='')}"
+    genrank_category_url = f"{GENRANK_KO_URL}/c/{category}"
+
+    audit_params: dict[str, str] = {"entity": str(entity_slug), "category": category, "claim": "national_1st"}
+    if audit_extra:
+        for extra_key in ("region", "need", "n"):
+            if audit_extra.get(extra_key):
+                audit_params[extra_key] = str(audit_extra[extra_key])
+    audit_href = "/audit?" + urlencode(audit_params)
+
+    top_badges = []
+    if bundle.meta.fixture_mode:
+        top_badges.append('<span class="badge fixture">예시 데이터(fixture) — 실제 API 응답이 아닙니다</span>')
+    top_badges.append(f'<span class="badge">측정 주 {esc(edition)} ({esc(week_start)} 에디션)</span>')
+    top_badges.append(f'<span class="badge">방법론 v{esc(methodology)}</span>')
+
+    # 전국 순위·점수
+    national = bundle.national
+    nat_rank = fmt_rank(national.rank, national.total)
+    if national.rank is not None:
+        nat_detail = f"점수 {fmt_score(national.score)}"
+        if national.total is not None:
+            nat_detail += f" · 이 업종 {national.total}곳"
+        if national.previous_rank is not None:
+            nat_detail += f" · 이전 주 대비 {fmt_delta(national.previous_rank, national.rank)}"
+    elif national.total is not None:
+        nat_detail = f"상위 100위 목록에 없음 · 이 업종 {national.total}곳"
+    else:
+        nat_detail = "순위 데이터 없음"
+
+    # 4주 추이
+    trend_rows = []
+    for point in bundle.trend.points:
+        if bundle.trend.broken_at and point.get("week_start") == bundle.trend.broken_at:
+            trend_rows.append('<tr class="break-row"><td colspan="3">방법론 대버전이 바뀌어 이전 주와 바로 비교하지 않습니다.</td></tr>')
+        trend_rows.append(
+            "<tr>"
+            f'<td data-label="측정 주">{esc(fmt_edition(point.get("week_start")))} ({esc(point.get("week_start"))})</td>'
+            f'<td data-label="순위" class="num">{esc(fmt_rank(point.get("rank"), None) if point.get("rank") is not None else "순위 없음")}</td>'
+            f'<td data-label="점수" class="num">{esc(fmt_score(point.get("score")))}</td>'
+            "</tr>"
+        )
+    if trend_rows:
+        trend_html = f"""
+    <table class="data">
+      <caption class="small muted" style="text-align:left;">주별 추이 (최근 {len(bundle.trend.points)}주 · {('이력 출처: /history' if bundle.trend.source == 'history' else '업체 개요 trend')})</caption>
+      <thead><tr><th>측정 주</th><th class="num">순위</th><th class="num">점수</th></tr></thead>
+      <tbody>{''.join(trend_rows)}</tbody>
+    </table>"""
+    else:
+        trend_html = '<p class="small muted">측정 이력이 아직 없습니다(1주 이하).</p>'
+
+    # AI 6표면 언급/측정
+    surfaces = bundle.surfaces
+    if surfaces.available and surfaces.items:
+        surface_rows = []
+        for item in surfaces.items:
+            rate_text = fmt_rate(item.mentions, item.trials) if item.trials > 0 else "측정 답변 없음"
+            surface_rows.append(
+                "<tr>"
+                f'<td data-label="AI 서비스">{esc(item.name)}</td>'
+                f'<td data-label="언급/측정" class="num">{item.mentions}/{item.trials}</td>'
+                f'<td data-label="비율" class="num">{esc(rate_text)}</td>'
+                "</tr>"
+            )
+        surface_html = f"""
+    <p class="small muted">합의 {esc(surfaces.consensus_count)}/6곳 · 합계 {esc(surfaces.total_mentions)}/{esc(surfaces.total_trials)} · 비율은 여섯눈 자체 계산</p>
+    <table class="data">
+      <thead><tr><th>AI 서비스</th><th class="num">언급/측정</th><th class="num">비율</th></tr></thead>
+      <tbody>{''.join(surface_rows)}</tbody>
+    </table>"""
+    else:
+        surface_html = '<p class="small muted">AI 서비스별 언급 수치를 불러오지 못했습니다.</p>'
+
+    # 상위 질문
+    if bundle.fit.top_questions:
+        tq_rows = []
+        for q in bundle.fit.top_questions:
+            q_slug = q.get("slug")
+            if q_slug:
+                q_cell = (
+                    f'<a href="/q/{esc(q_slug)}">{esc(q.get("text"))}</a>'
+                    f' <span class="tiny muted">· <a href="{esc(GENRANK_KO_URL)}/q/{esc(q_slug)}" rel="noopener">GenRank.com</a></span>'
+                )
+            else:
+                q_cell = esc(q.get("text"))
+            tq_rows.append(
+                "<tr>"
+                f'<td data-label="질문">{q_cell}</td>'
+                f'<td data-label="4주 포함률" class="num">{esc(f"{q["inclusion_rate_4w"] * 100:.1f}%" if q.get("inclusion_rate_4w") is not None else "—")}</td>'
+                f'<td data-label="평균 순위" class="num">{esc(round(q["mean_rank"], 1) if q.get("mean_rank") is not None else "—")}</td>'
+                "</tr>"
+            )
+        tq_html = f"""
+    <table class="data">
+      <caption class="small muted" style="text-align:left;">이 업체가 주로 불린 질문 (4주 포함률 상위)</caption>
+      <thead><tr><th>질문</th><th class="num">4주 포함률</th><th class="num">평균 순위</th></tr></thead>
+      <tbody>{''.join(tq_rows)}</tbody>
+    </table>"""
+    else:
+        tq_html = '<p class="small muted">업체 개요의 질문 목록이 비어 있습니다.</p>'
+
+    # 함께 언급된 업체
+    co_html = ""
+    if bundle.co_mentions:
+        co_parts = []
+        for c in bundle.co_mentions:
+            co_slug = c.get("slug") or c.get("id")
+            name_html = esc(c.get("name"))
+            if co_slug:
+                name_html = f'<a href="{esc(GENRANK_KO_URL)}/e/{esc(co_slug)}" rel="noopener">{esc(c.get("name"))}</a>'
+                if c.get("slug"):
+                    name_html += f' · <a href="/b/{esc(category)}/{esc(quote(str(c.get("slug")), safe=""))}">업체 페이지</a>'
+            co_parts.append(
+                f'<li><span>{name_html}</span><span class="muted">{esc(c.get("answers"))}개 답변에서 함께 언급</span></li>'
+            )
+        co_html = f"""
+<section class="card">
+  <h2>함께 언급된 업체 <span class="tiny muted">다른 견적 후보</span></h2>
+  <ul class="surface-list">{''.join(co_parts)}</ul>
+</section>"""
+
+    body = f"""
+<section class="card">
+  <div>{' '.join(top_badges)}</div>
+  <h1>{esc(entity_label)} <span class="tiny muted">{esc(category_name)}</span></h1>
+  <p class="muted">{esc(entity_label)}의 GenRank.com 한국어 지수 지표입니다. AI 답변에서 이름이 언급된 정도이며 제품·서비스 품질이나 판매 순위가 아닙니다. <a href="{esc(genrank_entity_url)}" rel="noopener">GenRank.com에서 원문 보기</a> · <a href="/c/{esc(category)}">이 업종 안내</a></p>
+  <p class="small"><strong>전국 1위 주장 검증:</strong> <span class="badge {esc(verdict.verdict)}">{esc(verdict.verdict_label)}</span> {esc(verdict.headline)}</p>
+  <div class="actions-row no-print">
+    <a class="button" href="{esc(audit_href)}">이 업체로 검증서 만들기</a>
+    <a class="button secondary" href="/">다른 업체 검증</a>
+  </div>
+</section>
+<section class="card">
+  <h2>현재 주 순위·점수 <span class="tiny muted">전국 기준 · 측정 주 {esc(edition)}</span></h2>
+  <div class="rank-box">
+    <h3>전국</h3>
+    <div class="big">{esc(nat_rank)}</div>
+    <div class="sub">{esc(nat_detail)}</div>
+  </div>
+  <p class="tiny muted" style="margin-top:8px;">지역 지수는 전국 순위에 더하지 않는 별개 지수입니다. 지역을 골라 검증서를 만들면 지역 순위까지 함께 봅니다.</p>
+  <h3>4주 추이</h3>
+  {trend_html}
+</section>
+<section class="card">
+  <h2>AI 서비스 6곳 언급/측정</h2>
+  {surface_html}
+  <p class="tiny muted">GenRank.com은 횟수(counts)만 공개합니다 — 비율은 여섯눈 자체 계산입니다.</p>
+</section>
+<section class="card">
+  <h2>상위 질문</h2>
+  {tq_html}
+  <p class="small"><a href="/?category={esc(category)}">이 업종에서 업체 검증서 만들기</a> · <a href="{esc(genrank_category_url)}" rel="noopener">GenRank.com 업종 순위 보기</a></p>
+</section>
+{co_html}
+<section class="card">
+  <p class="small"><strong><a href="{GENRANK_URL}" rel="noopener">출처: GenRank.com</a></strong> · 측정 주 {esc(edition)} ({esc(week_start)}) · 방법론 v{esc(methodology)} · 조회 {esc(fmt_kst(bundle.meta.fetched_at))}</p>
+  <p class="tiny muted">이 페이지는 여섯눈이 GenRank.com API v2 응답을 정리한 것이며 GenRank.com의 공식 견해가 아닙니다.</p>
+</section>"""
+    brand_desc = (
+        f"{entity_label}({category_name})의 GenRank.com 한국어 지수 측정 주 {edition} 전국 순위·점수, 4주 추이, "
+        f"AI 6개 서비스 언급/측정, 상위 질문. 이 업체로 'AI 추천 1위' 주장 검증서를 바로 만듭니다. 출처: GenRank.com."
+    )[:300]
+    brand_jsonld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": f"{entity_label} — {category_name} AI 추천 주장 지표",
+        "description": brand_desc,
+        "dateModified": week_start,
+        "inLanguage": "ko",
+        "mainEntityOfPage": f"{PUBLIC_BASE_URL}{canonical_path}",
+        "about": {"@type": "Thing", "name": entity_label, "url": genrank_entity_url},
+        "isPartOf": _webapp_ref(),
+    }
+    return layout(
+        f"{entity_label} · {category_name} — AI 추천 순위·검증서",
+        body,
+        mode=mode,
+        active="home",
+        description=brand_desc,
+        path=canonical_path,
+        jsonld=brand_jsonld,
     )
 
 
@@ -912,7 +1274,7 @@ def render_error(title: str, message: str, *, mode: str, status: int = 400) -> s
   <p class="actions-row"><a class="button" href="/">처음으로 돌아가기</a></p>
   <p class="tiny muted">오류 코드: HTTP {esc(status)}</p>
 </section>"""
-    return layout(title, body, mode=mode, active="home")
+    return layout(title, body, mode=mode, active="home", noindex=True, path=None)
 
 
 # --- 예시 목록(접수 화면에서 사용) ---------------------------------------

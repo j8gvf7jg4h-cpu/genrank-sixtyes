@@ -8,7 +8,7 @@
   │ (로그인 없음, localStorage는 대장만)
   ▼
 FastAPI (sixeyes/web/app.py, 서버 렌더링)
-  ├─ 라우트: /, /audit, /c/{category}, /q/{slug}, /b/{category}/{entity}(→/audit), /docket, /about, /api/health, /robots.txt, /sitemap.xml, /static/*
+  ├─ 라우트: /, /audit, /c/{category}, /q/{slug}, /b/{category}/{entity}(200 브랜드 페이지), /docket, /about, /api/health, /robots.txt, /sitemap.xml, /og.png, /static/*
   ├─ sixeyes/audit/input.py     질의 → AuditInput 검증(화이트리스트 정규식)
   ├─ sixeyes/audit/bundle.py    load_audit(): 병렬 호출(ThreadPoolExecutor 8) → AuditBundle
   ├─ sixeyes/audit/verdict.py   evaluate(): 순수 판정 함수 → VerdictResult
@@ -29,7 +29,7 @@ GenRank.com API v2  https://www.genrank.com/api/v2
 | `sixeyes/genrank/errors.py` | `GenRankError(code, status, retry_after_ms)` — 키·헤더·URL을 담지 않음 |
 | `sixeyes/genrank/client.py` | `GenRankClient`: Bearer 헤더, 8초 타임아웃, 503·네트워크·타임아웃 1회 재시도(600ms+지터), 429 RATE_LIMITED(≤2초만 재시도)·QUOTA_EXCEEDED(재시도 없음), 301 병합 1회 재요청, 304 ETag 재사용, `X-GenRank-Stale`, stale-if-error, 헤더 한도 갱신, 로그에는 경로·상태·ms만 |
 | `sixeyes/genrank/cache.py` | `WeekCache`: 프로세스 메모리 L1(최대 200개), 다음 일요일 00:00 KST+30분 TTL(1시간~7일 클램프), 종류별 TTL(runs 60초, search 6시간, categories 24시간, static 7일), ETag 저장, 적중/미스 카운터 |
-| `sixeyes/genrank/quota.py` | `QuotaTracker`: 헤더 기록(`X-RateLimit-*`, `X-Quota-*`, `Retry-After`), KST 날짜·분 창 롤오버, 일요일 분기, 일요일 새 호출 30회 상한, 일요일 `/runs` 5분 스로틀, 일·월 잔여 바닥 보호(20/25/300), 내부 분당 상한(15/8) |
+| `sixeyes/genrank/quota.py` | `QuotaTracker`: 헤더 기록(`X-RateLimit-*`, `X-Quota-*`, `Retry-After`), KST 날짜·분 창 롤오버, 일요일 분기, 일요일 새 호출 30회 상한, 일요일 `/runs` 5분 스로틀, 일·월 잔여 바닥 보호(20/25/300), 내부 분당 상한(28/8, v3) |
 | `sixeyes/genrank/fixture_client.py` | `FixtureClient`: `fixtures/*.json`을 API 응답처럼 반환(같은 메서드 시그니처). 응답 `source="fixture"` |
 | `sixeyes/audit/input.py` | `parse_audit_input()` — 필수·정규식 검증, claim 4종, top_n 숫자, 60자 메모 절단 |
 | `sixeyes/audit/rules.py` | 판정 임계값 상수 표, 라벨 표, 도메인 유형 9종 이름 |
@@ -41,8 +41,8 @@ GenRank.com API v2  https://www.genrank.com/api/v2
 | `sixeyes/audit/verdict.py` | `evaluate()` — 근거 5칸 상태 + 주장별 기본 일치 + 최종 판정 합성 + 문장 템플릿(숫자 삽입, LLM 없음) + 업체에 확인할 것 |
 | `sixeyes/audit/format.py` | 점수 원값 표기, 순위/증감(신규), 에디션/주 표기, 비율(자체 계산, trials 0 → "측정 답변 없음"), KST 시각, 가중치 스케일 표기 |
 | `sixeyes/audit/docid.py` | `YS-{week_start}-{categoryKey}-{entitySlug}` 결정적 발급번호 |
-| `sixeyes/web/app.py` | FastAPI 팩토리 `create_app()`·`app()`(factory). fixture/live 자동 선택, `/api/health`, 400/404/429/503 안내, `last_meta` 기록 |
-| `sixeyes/web/render.py` | 홈·후보 선택·검증서·대장·원칙·오류 HTML. 모든 동적 값 `html.escape` |
+| `sixeyes/web/app.py` | FastAPI 팩토리 `create_app()`·`app()`(factory). fixture/live 자동 선택, 기동 시 대표 예시 3건 프리워밍(`example_cache`, `SIXEYES_PREWARM=0`으로 끔), 429 분기(`MINUTE_CAP` → `Retry-After: 60`), `/api/health`, 400/404/429/503/502 안내, `/og.png`, `/b/{category}/{entity}` 200 브랜드 페이지, `/sitemap.xml`(대표 브랜드·`<lastmod>`), `last_meta` 기록 |
+| `sixeyes/web/render.py` | 홈·후보 선택·검증서·업체 페이지·업종/질문 페이지·대장·원칙·오류 HTML. 모든 동적 값 `html.escape`, 페이지별 canonical·OG·JSON-LD, 오류 `noindex`, 근거 5칸 표(`evidence-table`) |
 | `sixeyes/web/static/style.css` | 360px 이하 표→카드 전환, 44px 터치, A4 `@media print`, 흑백 인쇄에서 도장 구분 |
 | `sixeyes/web/static/app.js` | 대장(localStorage `sixeyes.docket.v1`), 링크 복사, 주장·지역 폼 보조. 외부 통신 없음 |
 
@@ -65,7 +65,8 @@ GenRank.com API v2  https://www.genrank.com/api/v2
 - 캐시 키: `{route}:{language}:{path}:{sorted query}:{weekOrWindow}`. bundle은 기준 주(`week_start`)를 `week_key`로 넘겨 새 에디션이 오면 키가 바뀐다.
 - TTL: 주간 데이터 → 다음 일요일 00:00 KST+30분(1h~7d 클램프), `/runs` 60초, `/entities/search` 6시간, `/categories` 검색 24시간, `/regions`·`/models`·`/methodology` 7일.
 - 한도: 모든 응답 헤더를 `QuotaTracker`에 기록. 남은 일 한도 ≤20(일요일 25), 월 ≤300이면 새 호출 중단(캐시 있으면 제공). 일요일 새 호출 30회 상한. `429 QUOTA_EXCEEDED` 수신 시 당일 자동 호출 중단 플래그.
-- `/api/health`는 `configured`·`mode`·`week`·`edition`·`methodologyVersion`·`sundayMode`·`devTrackActive`·`devTrackUntil`·`contestDeadline`·`quota`·`cache`를 반환하고 키·업체명은 넣지 않는다.
+- `/api/health`는 `configured`·`mode`·`week`·`edition`·`methodologyVersion`·`sundayMode`·`devTrackActive`·`devTrackUntil`·`contestDeadline`·`quota`·`internalMinuteCap`·`cache`·`prewarmedExamples`를 반환하고 키·업체명은 넣지 않는다.
+- 예시 캐시: 기동 시 `PREWARM_ORDER`(없는 업체 → 한라전기 → 우일이엔씨) 순으로 한 번씩만 계산한다. 분당 상한에서 8회 여유가 남지 않으면 중단하고, 실패하면 즉시 멈춘다(재시도 없음). 주(KST 일요일 시작)가 바뀌면 저장본을 버리고 일반 경로로 다시 계산한다.
 
 ## 5. 환경변수
 
@@ -75,6 +76,8 @@ GenRank.com API v2  https://www.genrank.com/api/v2
 | `GENRANK_MODE` | – | `auto`(기본, 키 있으면 live) / `fixture` / `live` |
 | `GENRANK_BASE_URL` | – | 기본 `https://www.genrank.com/api/v2` |
 | `GENRANK_DEV_TRACK` | – | `1`(기본) 개발 트랙 한도 적용, `0` 기본 키 한도 |
+| `GENRANK_PUBLIC_URL` | – | canonical·sitemap·og:image 공개 주소(기본 `https://genrank-sixtyes.onrender.com`) |
+| `SIXEYES_PREWARM` | – | `1`(기본) 기동 시 대표 예시 3건 프리워밍, `0` 끄기 |
 | `SIXEYES_HOST` / `SIXEYES_PORT` | – | `run.py` 로컬 바인딩(기본 127.0.0.1:8000) |
 
 ## 6. 기술 스택

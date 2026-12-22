@@ -122,6 +122,18 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    // 느린 응답(2~3초) 동안 버튼에 조회 중 안내를 띄운다. 서버 렌더 전 공백을 줄이는 용도다.
+    var intakeForm = document.querySelector("form.intake");
+    if (intakeForm) {
+      intakeForm.addEventListener("submit", function () {
+        var submitBtn = intakeForm.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.textContent = "조회 중… 잠시만 기다려 주세요";
+          submitBtn.setAttribute("aria-busy", "true");
+        }
+      });
+    }
+
     var claimRadios = document.querySelectorAll('input[name="claim"]');
     var topnField = document.getElementById("topn-field");
     function syncTopn() {

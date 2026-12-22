@@ -369,8 +369,9 @@ def test_검색_노출용_메타와_업종_질문_주소가_있다(web):
     assert "/c/services-home-electrical" in sm.text
 
     b = web.get("/b/services-home-electrical/한라전기", follow_redirects=False)
-    assert b.status_code == 302
-    assert "/audit?" in b.headers["location"]
+    assert b.status_code == 200
+    assert "한라전기" in b.text
+    assert 'rel="canonical"' in b.text
 
 
 def test_검증서의_공유파라미터가_같은_결과를_재현한다(web):

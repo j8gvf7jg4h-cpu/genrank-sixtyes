@@ -136,7 +136,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .report-header h1 { font-size: 22px; margin: 0; }
 .doc-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); word-break: break-all; }
 
-.claim-box { background: #f8fafb; border-left: 5px solid var(--accent); padding: 12px 14px; border-radius: 4px; }
+.claim-box { background: #f8fafb; border: 1px solid var(--line); padding: 12px 14px; border-radius: 8px; }
+.claim-title { font-weight: 700; color: var(--muted); margin-bottom: 6px; }
 .claim-box dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
 .claim-box dt { color: var(--muted); font-size: 14px; }
 .claim-box dd { margin: 0; font-weight: 600; }
@@ -157,11 +158,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .stamp.not_supported { color: var(--weak); background: var(--weak-bg); }
 .stamp.unknown { color: var(--unknown); background: var(--unknown-bg); }
 
-.evidence-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; list-style: none; padding: 0; margin: 0; }
-.evidence-grid li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; }
-.evidence-grid .panel-label { font-weight: 700; font-size: 14px; }
-.evidence-grid .panel-value { font-size: 13px; margin: 2px 0; }
-.evidence-grid .panel-text { font-size: 12px; color: var(--muted); }
+.diff-box { margin: 4px 0 14px; }
+.diff-title { font-weight: 700; margin: 0 0 4px; color: var(--ink); }
+.diff-list { margin: 0; padding-left: 20px; font-size: 14px; color: var(--muted); }
+.diff-list li { margin: 3px 0; }
+.diff-list strong { color: var(--ink); }
+
+.evidence-table td[data-label="근거 칸"] { font-weight: 700; }
+.evidence-table td[data-label="상태"] { white-space: nowrap; }
+.evidence-table td[data-label="값"] { font-variant-numeric: tabular-nums; }
 
 table.data { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
 table.data th, table.data td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
@@ -202,7 +207,6 @@ footer.site-footer p { margin: 4px 0; }
 @media (max-width: 480px) {
   body { font-size: 16px; }
   .hero h1 { font-size: 24px; }
-  .evidence-grid { grid-template-columns: 1fr; }
   .rank-rows { grid-template-columns: 1fr; }
   .site-header .wrap { flex-wrap: wrap; }
   table.data thead { display: none; }
@@ -224,7 +228,8 @@ footer.site-footer p { margin: 4px 0; }
   .stamp { color: #000 !important; background: #fff !important; border-color: #000 !important; }
   .stamp .verdict-label { font-size: 20pt; }
   .badge { border: 1px solid #000; background: #fff !important; color: #000 !important; }
-  table.data tr, .surface-list li, .evidence-grid li, .rank-box { page-break-inside: avoid; }
+  table.data tr, .surface-list li, .evidence-table tr, .rank-box { page-break-inside: avoid; }
+  .evidence-table td[data-label="상태"] { white-space: normal; }
   table.data th { background: #fff; }
   a { color: #000; text-decoration: underline; }
   details { display: none; }

@@ -1,32 +1,37 @@
 """여섯눈 FastAPI 앱.
 
 - `/` 접수 화면, `/audit` 검증서(서버 렌더링), `/docket` 대장, `/about` 원칙,
-  `/api/health` 운영 상태 JSON
+  `/c/{category}` 업종 페이지, `/q/{slug}` 질문 페이지, `/b/{category}/{entity}` 업체 페이지,
+  `/sitemap.xml`, `/robots.txt`, `/og.png`, `/api/health` 운영 상태 JSON
 - GenRank 호출은 `sixeyes.genrank.client.GenRankClient` 한 곳에서만 나간다.
 - API 키는 환경변수 `GENRANK_API_KEY`로만 읽고 화면·JSON·로그에 넣지 않는다.
+- v3: 대표 예시 3건은 기동 시 한 번 미리 계산해 메모리(example_cache)에 두고,
+  한도(분당 상한 포함)와 무관하게 그 저장본으로 연다. 실패하면 일반 경로로 그대로 동작한다.
 """
 
 from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
-from datetime import datetime
+from dataclasses import replace
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from ..audit.bundle import AuditBundle, load_audit
 from ..audit.fit import order_questions_by_keyword
 from ..audit.format import fmt_kst
-from ..audit.input import InputError, parse_audit_input
+from ..audit.input import AuditInput, InputError, parse_audit_input
 from ..audit.verdict import evaluate
 from ..config import (
     CONTEST_DEADLINE,
     DEV_TRACK_UNTIL,
+    KST,
     LATEST_COMPLETED_WEEK,
     LATEST_EDITION,
     LATEST_METHODOLOGY,
@@ -42,12 +47,20 @@ from ..config import (
     now_kst,
 )
 from ..genrank import FixtureClient, GenRankClient, GenRankError, endpoints
-from ..genrank.quota import QuotaTracker
-from ..genrank.types import CategoriesResponse, QuestionsResponse, RegionsResponse
+from ..genrank.quota import (
+    INTERNAL_MINUTE_CAP_SUNDAY,
+    INTERNAL_MINUTE_CAP_WEEKDAY,
+    QuotaTracker,
+)
+from ..genrank.types import CategoriesResponse, QuestionsResponse, RankingsResponse, RegionsResponse
 from . import render
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+OG_IMAGE_FILE = STATIC_DIR / "og.png"
 DEFAULT_CATEGORY = "services-home-electrical"
+SITEMAP_BRAND_LIMIT = 5
+# 프리워밍은 분당 상한에서 이만큼을 남겨 두고 멈춘다(사용자 새 감사 1건이 들어올 여유).
+PREWARM_MINUTE_ROOM = 8
 FALLBACK_REGIONS = [
     {
         "id": POHANG_REGION_ID,
@@ -56,6 +69,68 @@ FALLBACK_REGIONS = [
         "leaves": [{"key": "services-home-electrical", "published": True, "weeks_measured": 12}],
     }
 ]
+
+# 접수 화면의 예시 3개와 같은 입력. 이 입력들은 기동 시 미리 계산해 example_cache에 둔다.
+EXAMPLE_INPUTS: tuple[dict[str, str], ...] = (
+    {"entity": "한라전기", "category": DEFAULT_CATEGORY, "region": POHANG_REGION_ID, "claim": "regional_1st"},
+    {"entity": "우일이엔씨", "category": DEFAULT_CATEGORY, "claim": "national_1st"},
+    {"entity": "없는업체xyz", "category": DEFAULT_CATEGORY, "claim": "national_1st"},
+)
+# 프리워밍 순서: 가장 싼 '없는 업체' 먼저, 다음에 업종 공유 호출을 채우는 한라전기, 마지막으로 캐시 적중이 많은 우일이엔씨.
+PREWARM_ORDER: tuple[dict[str, str], ...] = (
+    EXAMPLE_INPUTS[2],
+    EXAMPLE_INPUTS[0],
+    EXAMPLE_INPUTS[1],
+)
+
+
+def _example_key(
+    entity: str,
+    category: str,
+    claim: str,
+    region_id: str | None = None,
+    claim_n: int | None = None,
+    need: str | None = None,
+    week: str | None = None,
+) -> tuple[str, str, str, str, str, str, str]:
+    return (
+        str(entity or "").strip().casefold(),
+        str(category or "").lower(),
+        str(claim or ""),
+        str(region_id or ""),
+        "" if claim_n is None else str(claim_n),
+        str(need or ""),
+        str(week or ""),
+    )
+
+
+def _example_key_of(audit_input: AuditInput) -> tuple[str, str, str, str, str, str, str]:
+    return _example_key(
+        audit_input.entity,
+        audit_input.category,
+        audit_input.claim,
+        audit_input.region_id,
+        audit_input.claim_n,
+        audit_input.need,
+        audit_input.week,
+    )
+
+
+EXAMPLE_KEYS = frozenset(
+    _example_key(
+        raw["entity"],
+        raw["category"],
+        raw.get("claim", "national_1st"),
+        raw.get("region"),
+    )
+    for raw in EXAMPLE_INPUTS
+)
+
+
+def _week_start_kst(value: datetime) -> str:
+    """KST 기준 그 주의 일요일 날짜(ISO). GenRank 주간 에디션 전환점과 같다."""
+    day = value.astimezone(KST).date()
+    return (day - timedelta(days=(day.weekday() + 1) % 7)).isoformat()
 
 
 def _safe_regions(client) -> list[dict[str, Any]]:
@@ -87,6 +162,16 @@ def _safe_questions(client, category: str, keyword: str | None = None) -> list[A
         return []
 
 
+def _safe_rankings(client, category: str, limit: int = 100) -> list[Any]:
+    """사이트맵용 대표 브랜드 목록. 실패해도 사이트맵의 나머지 URL은 그대로 만든다."""
+    try:
+        response = client.rankings(category, limit=limit, week_key=LATEST_COMPLETED_WEEK)
+        data = RankingsResponse.model_validate(response.data)
+        return data.rankings[:SITEMAP_BRAND_LIMIT]
+    except Exception:
+        return []
+
+
 def _category_exists(client, key: str) -> bool:
     try:
         response = client.categories_search(q=key, limit=10)
@@ -95,6 +180,120 @@ def _category_exists(client, key: str) -> bool:
     except Exception:
         # 카테고리 검색을 못 해도(한도 등) 요청 자체는 진행하고 번들 단계에서 판단한다.
         return True
+
+
+def _handled_error_response(exc: GenRankError, *, mode: str) -> HTMLResponse | None:
+    """한도·설정 오류를 화면 문구와 상태 코드로 분기한다.
+
+    - MINUTE_CAP: 이번 분 안의 처리 한도 → 429 + Retry-After: 60, "1분 뒤 다시 시도"
+    - SUNDAY_NEW_CALL_CAP: 일요일 새 호출 상한 → 429 + Retry-After: 60
+    - QUOTA_EXCEEDED*/DAY_RESERVE/MONTH_RESERVE/DAY_CAP: 오늘·이번 달 한도 소진 → 429, 내일 00:00(KST) 안내
+    - 키 문제: 503
+    """
+    if exc.code == "MINUTE_CAP":
+        return HTMLResponse(
+            render.render_error(
+                "잠시 요청이 몰렸습니다",
+                "1분에 처리할 수 있는 조회를 넘었습니다. 잠시 후 1분 뒤 다시 시도해 주세요. "
+                "대표 예시는 저장된 결과로 계속 볼 수 있고, 저장된 같은 조합의 검증서도 그대로 열립니다.",
+                mode=mode,
+                status=429,
+            ),
+            status_code=429,
+            headers={"Retry-After": "60"},
+        )
+    if exc.code == "SUNDAY_NEW_CALL_CAP":
+        return HTMLResponse(
+            render.render_error(
+                "일요일 새 호출을 잠시 줄였습니다",
+                "일요일은 주간 측정일이라 새 호출을 줄입니다. 저장된 검증서는 계속 열립니다. 잠시 후 다시 시도해 주세요.",
+                mode=mode,
+                status=429,
+            ),
+            status_code=429,
+            headers={"Retry-After": "60"},
+        )
+    if exc.code == "QUOTA_EXCEEDED" or exc.code.startswith("QUOTA_EXCEEDED") or exc.code in {
+        "DAY_RESERVE",
+        "MONTH_RESERVE",
+        "DAY_CAP",
+    }:
+        return HTMLResponse(
+            render.render_error(
+                "오늘 API 한도를 다 썼습니다",
+                "저장된 같은 조합이 있으면 그것으로 보여 드리고, 없으면 내일 00:00(KST) 이후 다시 열립니다. 대표 예시는 계속 볼 수 있습니다.",
+                mode=mode,
+                status=429,
+            ),
+            status_code=429,
+        )
+    if exc.code in {"MISSING_KEY", "UNAUTHORIZED", "FORBIDDEN"}:
+        return HTMLResponse(
+            render.render_error(
+                "GenRank 연결 설정을 확인해 주세요",
+                "서버 환경변수 GENRANK_API_KEY가 없거나 이 키로 호출할 수 없습니다. 키 값은 화면에 표시하지 않습니다.",
+                mode=mode,
+                status=503,
+            ),
+            status_code=503,
+        )
+    return None
+
+
+def _prewarm_examples(app: FastAPI) -> int:
+    """대표 예시 3건을 기동 시 한 번 계산해 `app.state.example_cache`에 둔다.
+
+    - 외부 API 폭주 방지: 순서대로 한 번씩만, 실패하면 즉시 중단하고 재시도하지 않는다.
+    - 분당 상한에서 PREWARM_MINUTE_ROOM 만큼 남겨 두고, 부족해지면 남은 예시는 건너뛴다.
+    - fixture 모드는 외부 호출이 없어 항상 3건이 채워진다.
+    """
+    settings: Settings = app.state.settings
+    if not getattr(settings, "prewarm", True):
+        return 0
+    client = app.state.client
+    clock = app.state.clock
+    quota = getattr(client, "quota", None)
+    store: dict[tuple[str, ...], tuple[AuditBundle, Any, datetime]] = app.state.example_cache
+    warmed = 0
+    for raw in PREWARM_ORDER:
+        if quota is not None and getattr(quota, "minute_calls", 0) >= max(
+            INTERNAL_MINUTE_CAP_WEEKDAY - PREWARM_MINUTE_ROOM, 1
+        ):
+            break
+        try:
+            audit_input = parse_audit_input(raw)
+            bundle = load_audit(client, audit_input, now=clock())
+            verdict = evaluate(bundle)
+        except Exception:
+            break
+        store[_example_key_of(audit_input)] = (bundle, verdict, clock())
+        warmed += 1
+    return warmed
+
+
+def _lookup_example(app: FastAPI, audit_input: AuditInput) -> tuple[AuditBundle, Any] | None:
+    """예시 캐시에서 같은 입력의 저장본을 찾는다. 주가 바뀌면 버린다."""
+    store = getattr(app.state, "example_cache", None)
+    if not store:
+        return None
+    key = _example_key_of(audit_input)
+    entry = store.get(key)
+    if entry is None:
+        return None
+    bundle, verdict, warmed_at = entry
+    if _week_start_kst(warmed_at) != _week_start_kst(app.state.clock()):
+        store.pop(key, None)
+        return None
+    return bundle, verdict
+
+
+def _remember_example(app: FastAPI, audit_input: AuditInput, bundle: AuditBundle, verdict: Any) -> None:
+    """예시 입력이 실제로 열렸을 때도 저장해 둔다(프리워밍이 건너뛴 경우 대비)."""
+    if audit_input.note is not None:
+        return
+    key = _example_key_of(audit_input)
+    if key in EXAMPLE_KEYS:
+        app.state.example_cache[key] = (bundle, verdict, app.state.clock())
 
 
 def _health_payload(app: FastAPI) -> dict[str, Any]:
@@ -130,7 +329,9 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
             "exhausted": snapshot["exhausted"],
             "updatedAt": snapshot["updatedAt"],
         },
+        "internalMinuteCap": {"weekday": INTERNAL_MINUTE_CAP_WEEKDAY, "sunday": INTERNAL_MINUTE_CAP_SUNDAY},
         "cache": cache_stats,
+        "prewarmedExamples": len(getattr(app.state, "example_cache", {}) or {}),
         "lastFetchedAt": last_meta.get("fetched_at"),
     }
 
@@ -147,6 +348,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        _prewarm_examples(_app)
         yield
         close_handler = getattr(client, "close", None)
         if callable(close_handler):
@@ -157,6 +359,7 @@ def create_app(
     app.state.client = client
     app.state.clock = clock
     app.state.mode = mode
+    app.state.example_cache = {}
     app.state.last_meta = {
         "week_start": LATEST_COMPLETED_WEEK,
         "methodology_version": LATEST_METHODOLOGY,
@@ -215,6 +418,15 @@ def create_app(
                 status_code=400,
             )
 
+        # 대표 예시 3건은 저장된 결과(프리워밍·예시 캐시)로 연다 — 분당 상한과 무관하다.
+        cached_example = _lookup_example(app, audit_input)
+        if cached_example is not None:
+            bundle, verdict = cached_example
+            if audit_input.note is not None and bundle.input.note != audit_input.note:
+                bundle = replace(bundle, input=audit_input)
+            _remember(bundle)
+            return HTMLResponse(render.render_report(bundle, verdict, mode=mode))
+
         if not _category_exists(app.state.client, audit_input.category):
             return HTMLResponse(
                 render.render_error(
@@ -229,26 +441,9 @@ def create_app(
         try:
             bundle = load_audit(app.state.client, audit_input, now=app.state.clock())
         except GenRankError as exc:
-            if exc.code == "QUOTA_EXCEEDED" or exc.code.startswith("QUOTA_EXCEEDED") or exc.code in {"DAY_RESERVE", "MONTH_RESERVE", "DAY_CAP", "MINUTE_CAP", "SUNDAY_NEW_CALL_CAP"}:
-                return HTMLResponse(
-                    render.render_error(
-                        "오늘 API 한도를 다 썼습니다",
-                        "저장된 같은 조합이 있으면 그것으로 보여 드리고, 없으면 내일 00:00(KST) 이후 다시 열립니다. 대표 예시는 계속 볼 수 있습니다.",
-                        mode=mode,
-                        status=429,
-                    ),
-                    status_code=429,
-                )
-            if exc.code in {"MISSING_KEY", "UNAUTHORIZED", "FORBIDDEN"}:
-                return HTMLResponse(
-                    render.render_error(
-                        "GenRank 연결 설정을 확인해 주세요",
-                        "서버 환경변수 GENRANK_API_KEY가 없거나 이 키로 호출할 수 없습니다. 키 값은 화면에 표시하지 않습니다.",
-                        mode=mode,
-                        status=503,
-                    ),
-                    status_code=503,
-                )
+            handled = _handled_error_response(exc, mode=mode)
+            if handled is not None:
+                return handled
             logger.warning("audit failed code=%s status=%s", exc.code, exc.status)
             return HTMLResponse(
                 render.render_error(
@@ -264,6 +459,7 @@ def create_app(
         if bundle.needs_choice:
             return HTMLResponse(render.render_candidates(bundle, mode=mode))
         verdict = evaluate(bundle)
+        _remember_example(app, audit_input, bundle, verdict)
         return HTMLResponse(render.render_report(bundle, verdict, mode=mode))
 
     @app.get("/docket", response_class=HTMLResponse)
@@ -277,6 +473,11 @@ def create_app(
     @app.get("/api/health")
     def health() -> JSONResponse:
         return JSONResponse(_health_payload(app))
+
+    @app.get("/og.png", include_in_schema=False)
+    def og_image() -> FileResponse:
+        # 공유 그림(1200×630)을 루트 경로에서도 직접 서빙한다. `/static/og.png`도 그대로 200.
+        return FileResponse(OG_IMAGE_FILE, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
 
     @app.get("/c/{category}", response_class=HTMLResponse)
     def category_page(category: str) -> HTMLResponse:
@@ -317,28 +518,79 @@ def create_app(
             status_code=404,
         )
 
-    @app.get("/b/{category}/{entity}")
-    def brand_page(category: str, entity: str, region: str | None = None, need: str | None = None, n: str | None = None) -> RedirectResponse:
-        params: dict[str, str] = {"entity": entity, "category": category.lower(), "claim": "national_1st"}
+    @app.get("/b/{category}/{entity}", response_class=HTMLResponse)
+    def brand_page(category: str, entity: str, region: str | None = None, need: str | None = None, n: str | None = None) -> HTMLResponse:
+        """브랜드 전용 200 SSR 페이지(v3). 예전 302 /audit 리다이렉트를 대체한다."""
+        key = category.lower()
+        try:
+            endpoints.validate_category_key(key)
+            audit_input = parse_audit_input({"entity": entity.strip(), "category": key, "claim": "national_1st"})
+        except ValueError:
+            return HTMLResponse(
+                render.render_error("업체를 찾을 수 없습니다", "업체 주소가 올바르지 않습니다. 접수 화면에서 업체를 다시 검색해 주세요.", mode=mode, status=404),
+                status_code=404,
+            )
+        if not _category_exists(app.state.client, key):
+            return HTMLResponse(
+                render.render_error("업종을 찾을 수 없습니다", "GenRank.com 한국어 지수에 그 업종 key가 없습니다. 접수 화면에서 업종을 다시 골라 주세요.", mode=mode, status=404),
+                status_code=404,
+            )
+        try:
+            bundle = load_audit(app.state.client, audit_input, now=app.state.clock())
+        except GenRankError as exc:
+            handled = _handled_error_response(exc, mode=mode)
+            if handled is not None:
+                return handled
+            logger.warning("brand page failed code=%s status=%s", exc.code, exc.status)
+            return HTMLResponse(
+                render.render_error(
+                    "지금 GenRank.com 데이터를 불러오지 못했습니다",
+                    "잠시 후 다시 시도해 주세요. 문제가 계속되면 /api/health에서 한도와 설정을 확인할 수 있습니다.",
+                    mode=mode,
+                    status=502,
+                ),
+                status_code=502,
+            )
+        _remember(bundle)
+        if bundle.not_found or bundle.needs_choice or bundle.entity is None:
+            return HTMLResponse(
+                render.render_error("업체를 찾을 수 없습니다", "GenRank.com 한국어 지수에서 이 업체를 찾지 못했습니다. 접수 화면에서 업체 이름을 검색해 주세요.", mode=mode, status=404),
+                status_code=404,
+            )
+        verdict = evaluate(bundle)
+        extra: dict[str, str] = {}
         if region:
-            params["region"] = region
+            extra["region"] = region
         if need:
-            params["need"] = need
+            extra["need"] = need
         if n:
-            params["n"] = n
-        return RedirectResponse("/audit?" + urlencode(params), status_code=302)
+            extra["n"] = n
+        return HTMLResponse(render.render_brand_page(bundle, verdict, category=key, mode=mode, audit_extra=extra))
 
     @app.get("/sitemap.xml", response_class=HTMLResponse)
     def sitemap() -> HTMLResponse:
-        urls = [f"{PUBLIC_BASE_URL}/", f"{PUBLIC_BASE_URL}/about", f"{PUBLIC_BASE_URL}/docket"]
+        urls: list[str] = []
+
+        def add(loc: str) -> None:
+            urls.append(
+                f"  <url><loc>{render.esc(loc)}</loc><lastmod>{render.esc(LATEST_COMPLETED_WEEK)}</lastmod></url>\n"
+            )
+
+        add(f"{PUBLIC_BASE_URL}/")
+        add(f"{PUBLIC_BASE_URL}/about")
+        add(f"{PUBLIC_BASE_URL}/docket")
         for cat in REPRESENTATIVE_CATEGORIES:
-            urls.append(f"{PUBLIC_BASE_URL}/c/{cat['key']}")
-            for q in _safe_questions(app.state.client, cat["key"]):
-                urls.append(f"{PUBLIC_BASE_URL}/q/{q.slug}")
+            key = cat["key"]
+            add(f"{PUBLIC_BASE_URL}/c/{key}")
+            for q in _safe_questions(app.state.client, key):
+                add(f"{PUBLIC_BASE_URL}/q/{q.slug}")
+            for row in _safe_rankings(app.state.client, key):
+                token = row.slug or row.id
+                add(f"{PUBLIC_BASE_URL}/b/{key}/{quote(str(token), safe='')}")
         body = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
+            + "".join(urls)
             + "</urlset>\n"
         )
         return HTMLResponse(body, media_type="application/xml")
