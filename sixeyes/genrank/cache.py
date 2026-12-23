@@ -97,6 +97,21 @@ class WeekCache:
         """만료 여부와 상관없이 저장된 항목(304 재사용·stale-if-error용)."""
         return self._entries.get(key)
 
+    def iter_fresh(self, now: datetime | None = None, prefix: str | None = None) -> list[CacheEntry]:
+        """v8.3.1 핫픽스 — 만료되지 않은(신선한) 주간 캐시 항목만 API 0회로 들여다본다.
+
+        `hits`/`misses` 카운터를 움직이지 않는 읽기 전용 peek다. prefix가 있으면 키가 그 경로로
+        시작하는 항목만 돌려준다(예: `/categories/services-home-electrical/questions:`).
+        """
+        current = self._now(now)
+        out: list[CacheEntry] = []
+        for key, entry in self._entries.items():
+            if prefix and not key.startswith(prefix):
+                continue
+            if entry.expires_at > current:
+                out.append(entry)
+        return out
+
     def set(
         self,
         key: str,

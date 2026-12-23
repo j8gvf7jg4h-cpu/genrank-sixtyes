@@ -238,34 +238,47 @@ def test_비전기_업종은_대조_준비_중이고_가짜_등록숫자는_0건
 
 
 # ============================================================================
-# 3. 전화 버튼 — 공공 명부에서 확인된 곳만 tel:, 미확인은 disabled
+# 3. 전화 버튼 — 공공 명부에서 확인된 곳만 tel:, v8.4부터는 disabled 대신 다음 행동(지도·검색어 복사·문의 문구)
 # ============================================================================
-def test_전화번호_확인_시에만_tel_활성화_미확인은_disabled_전화번호_미확인(web):
-    # 부산(전화번호 CSV 없음) → 미확인 disabled 버튼, tel: 없음
+def test_전화번호_확인_시에만_tel_활성화_미확인은_다음_행동으로_잇는다(web):
+    # 부산(전화번호 CSV 없음) → tel: 없음, disabled dead-end 0개, 다음 행동 = 못 찾음(문의 문구 + 공식 조회처)
     home = web.get("/").text
     assert 'data-phone-state="none"' in home
-    assert re.search(r'<button[^>]*disabled[^>]*data-phone-state="none"[^>]*>전화번호 미확인</button>', home)
+    assert 'data-next-kind="not_found"' in home
+    assert 'data-next-actions' in home
+    next_block = home[home.index('data-next-actions'):home.index('data-next-actions') + 1800]
+    assert "disabled" not in next_block.split('</div>')[0]
+    assert "등록번호 문의 문구 복사" in next_block
+    assert "공식 조회처 열기" in next_block and "https://www.data.go.kr/data/15157295/fileData.do" in next_block
     assert "tel:" not in home
-    # 대구 등록 확인이어도 전화번호 CSV가 없어 미확인
+    # 대구 등록 확인이어도 전화번호 CSV가 없어 tel: 없음 → [네이버 지도에서 번호 찾기] · [검색어 복사] · [분기 재확인]
     ok = web.get("/slip/daegu/electrical", params={"biz": "daesung-electric"}).text
     assert 'data-registry-stamp="confirmed"' in ok
+    assert 'data-next-kind="find_number"' in ok
+    assert 'data-phone-state="none"' in ok
     assert "tel:" not in ok and "전화번호 미확인" in ok
+    assert "네이버 지도에서 번호 찾기" in ok and "https://map.naver.com/p/search/" in ok
+    assert "검색어 복사" in ok and "분기 재확인" in ok
     # 광주 공공 명부(전화번호 컬럼)에서 유효한 번호가 확인된 업체만 tel:
     gj = web.get("/", params={"region": "gwangju", "job": "electrical", "bizname": "남광건설 주식회사"}).text
     assert 'data-registry-stamp="confirmed"' in gj
+    assert 'data-next-kind="call"' in gj
     assert 'href="tel:0622323111"' in gj
     assert 'data-phone-state="link"' in gj
-    assert "전화 걸기 062-232-3111" in gj
+    assert "바로 전화 062-232-3111" in gj
+    assert "통화 기록 남기기" in gj and 'href="#call-log-form"' in gj and 'id="call-log-form"' in gj
     assert "공공 명부 · 전남광주통합특별시 전기공사업체 현황(2025-10-31)" in gj
-    # 마스킹 번호(010-****-****) 업체는 등록 확인이어도 전화 미확인
+    # 마스킹 번호(010-****-****) 업체는 등록 확인이어도 전화 미확인 → 지도에서 번호 찾기
     masked = registry_engine.lookup("대진이엔씨 주식회사", "gwangju")
     assert masked["stampCode"] == "confirmed" and masked["phoneConfirmed"] is False
     masked_html = web.get("/", params={"region": "gwangju", "job": "electrical", "bizname": "대진이엔씨 주식회사"}).text
     assert 'data-registry-stamp="confirmed"' in masked_html
+    assert 'data-next-kind="find_number"' in masked_html
     assert "tel:" not in masked_html and "전화번호 미확인" in masked_html
     # HTML 어디에도 임의 생성 번호·마스킹 번호가 없다
     for html in (home, ok, gj, masked_html):
         assert "****" not in html
+        assert 'disabled' not in html
         for tel in re.findall(r'href="tel:([0-9]+)"', html):
             assert re.fullmatch(r"0\d{8,10}", tel), tel
 
@@ -338,7 +351,7 @@ def test_mobile_audit가_390x844_첫화면_5요소_16px_13px_44px_8px_배수를_
             assert p["overflowPx"] == 0 and p["touchTargetsBelow44"] == 0
             assert p["consoleErrors"] == [] and p["badResponses"] == []
             assert p["minFontSizePx"] >= 13
-    # 390×844 홈 첫 화면 5요소: 2줄 제목 · 나란한 select 2개(≥44px) · 업체명 · 등록 도장 · 전화 버튼
+    # v8.4 390×844 홈 첫 화면: 2줄 제목 · 나란한 select 2개(≥44px) · 승격된 .ics · 확인 배지 · 반전 헤드라인 · 1줄 SVG 막대 · 공유 버튼 · 다음 행동 2버튼
     fs = vps["390x844"]["firstScreen"]
     assert fs["viewport"] == {"width": 390, "height": 844}
     assert fs["scrollY"] == 0
@@ -346,16 +359,20 @@ def test_mobile_audit가_390x844_첫화면_5요소_16px_13px_44px_8px_배수를_
     assert fs["selectsSideBySide"] is True
     assert fs["selectHeightsOk"] is True
     assert fs["regionSelect"]["height"] >= 44 and fs["jobSelect"]["height"] >= 44
-    assert fs["phoneHeightOk"] is True and fs["phoneRuleOk"] is True
-    for key in ("title", "regionSelect", "jobSelect", "bizName", "stamp", "phone"):
+    assert fs["layoutCols"] == 1 and fs["mobileOneColumn"] is True
+    for key in ("title", "regionSelect", "jobSelect", "ics", "badge", "reversalHeadline", "gapBars", "share", "nextActions"):
         box = fs[key]
         assert box["inFold"] is True, key
         assert box["bottom"] <= 844, (key, box["bottom"])
-    assert fs["summaryPresent"] is True and "summary" not in fs  # v8.3 — fixture 수치 문자열은 audit에서 제거
-    assert fs["phoneState"] == "none" and fs["phoneTag"] == "button"
+    assert fs["summaryPresent"] is True and "summary" not in fs  # fixture 수치 문자열은 audit에서 제거
     assert fs["allInFold"] and fs["titleTwoLinesOrLess"] and fs["pass"]
-    # 375×812도 첫 화면 완결
-    assert vps["375x812"]["firstScreen"]["pass"] is True
+    # 375×812도 첫 화면 완결 (핵심 요소 y+height ≤ 812)
+    fs375 = vps["375x812"]["firstScreen"]
+    assert fs375["allInFold"] is True and fs375["coreMaxBottom"] <= 812 and fs375["pass"] is True
+    # 1280×900은 좌우 2단
+    fs1280 = vps["1280x900"]["firstScreen"]
+    assert fs1280["layoutCols"] == 2 and fs1280["desktopTwoColumn"] is True and fs1280["pass"] is True
+    assert "1.15fr" not in fs1280["layoutGridTemplate"] or fs1280["layoutCols"] == 2
 
 
 def test_390x844_규격이_CSS와_스크린샷으로_근거를_남긴다():
@@ -427,7 +444,7 @@ def test_json_api가_등록명부_대조결과와_요약을_돌려준다(web):
 
 def test_api_health에_registry와_v7_1_v7_2_핫픽스가_유지된다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v8.3"
+    assert health["appVersion"] == "v8.4"
     cs = health["callslip"]
     assert cs["fallbackTtlSeconds"] == 60
     assert cs["regionsFixed"] == ["busan", "daegu", "daejeon", "gwangju"]

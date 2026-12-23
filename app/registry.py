@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote_plus
 
 from app import domain_data as dd
 
@@ -316,6 +317,59 @@ def _stamp(code: str) -> dict[str, str]:
     return dict(STAMPS[code])
 
 
+# --- v8.4 다음 행동 1-2-3 (dead-end 0개) --------------------------------------
+# 공식 조회처: 2026-12-24 HTTP 200 OK 확인된 data.go.kr 공식 파일데이터만 쓴다(링크를 지어내지 않는다).
+# keca.or.kr은 이 환경에서 TLS 응답이 확인되지 않아(000) 넣지 않았다.
+OFFICIAL_LOOKUP_URLS: dict[str, str] = {
+    "national": "https://www.data.go.kr/data/15157295/fileData.do",
+    "gwangju": "https://www.data.go.kr/data/15043913/fileData.do",
+}
+INQUIRY_PHRASE = "안녕하세요, 전기공사업 등록번호 확인 부탁드립니다."
+MAP_SEARCH_BASE = "https://map.naver.com/p/search/"
+
+
+def next_actions(query: str, region_slug: str, status: str, phone_confirmed: bool) -> dict[str, Any]:
+    """v8.4 — 상태별 다음 행동(등록 확인+전화 / 등록 확인+번호 없음 / 못 찾음 / 대조 불가).
+
+    모든 상태가 클릭 가능한 다음 행동으로 이어진다(disabled 버튼으로 막히는 구간 0개).
+    - `mapUrl`: `https://map.naver.com/p/search/<지역명>+<업체명>` 실제 네이버 지도 검색 URL
+    - `searchQuery`: 지도 검색어 복사용(`부산 KESCO 전기공사`)
+    - `inquiryText`: 등록번호 문의 문구 복사용
+    - `officialUrl`: data.go.kr 공식 조회처(200 OK 확인)
+    """
+    region_name = REGION_NAMES.get(region_slug, region_slug)
+    short = region_name.replace("광역시", "") or region_name
+    name = " ".join(str(query or "").split())
+    search_query = f"{short} {name} 전기공사".strip()
+    map_url = MAP_SEARCH_BASE + quote_plus(f"{short} {name}".strip())
+    inquiry = f"{INQUIRY_PHRASE} ({short} {name})".strip() if name else INQUIRY_PHRASE
+    official = OFFICIAL_LOOKUP_URLS["gwangju"] if region_slug == "gwangju" else OFFICIAL_LOOKUP_URLS["national"]
+    if status == "confirmed" and phone_confirmed:
+        kind = "call"
+    elif status == "confirmed":
+        kind = "find_number"
+    elif status == "not_found":
+        kind = "not_found"
+    elif status == "pending":
+        kind = "pending"
+    else:
+        kind = "unverifiable"
+    return {
+        "kind": kind,
+        "regionName": region_name,
+        "shortRegionName": short,
+        "name": name,
+        "mapUrl": map_url,
+        "searchQuery": search_query,
+        "searchQueryList": [search_query, f"{name} {short} 전화번호"] if name else [],
+        "inquiryText": inquiry,
+        "inquiryBase": INQUIRY_PHRASE,
+        "officialUrl": official,
+        "officialLabel": "공식 조회처 열기",
+        "deadEnds": 0,
+    }
+
+
 def _lookup_result(
     *,
     query: str,
@@ -334,6 +388,7 @@ def _lookup_result(
     phone_info = entry.phone_info if entry is not None else None
     return {
         "queriedName": query,
+        "nextActions": next_actions(query, region_slug, status, bool(phone_info)),
         "region": region_slug,
         "regionName": REGION_NAMES.get(region_slug, region_slug),
         "job": job_key,
@@ -586,6 +641,9 @@ __all__ = [
     "SOURCE_REFS",
     "is_supported_job",
     "PENDING_REASON",
+    "OFFICIAL_LOOKUP_URLS",
+    "INQUIRY_PHRASE",
+    "next_actions",
     "normalize_name",
     "normalize_phone",
     "is_phone_text",

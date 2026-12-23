@@ -121,3 +121,15 @@ fixture는 2026-52 실측 요약으로 고정되어 있습니다. 새 주 기준
   - `GET /sitemap.xml` → live에서는 전기공사 업종만 질문·브랜드 URL을 조회(비전기 업종 0회)
 - `GET /api/health.callslip.hotfixes`에 `v8.3-non-electrical-api-block-0feb157`이 있어야 합니다.
 - `GET /api/market-gap.json`(job=electrical)이 live 실측값(2026-52 기준: 등록 3,281곳 · AI 언급 24곳(0.7%) · 명부 확인 16곳(66.7%) · 투명인간 3,257곳(99.3%) · 대구 6/6 · 광주 4/6 · 부산 3/6 · 대전 3/6)과 일치하는지 확인합니다.
+
+
+---
+
+## v8.4 live 확인 포인트 (2026-12-24)
+
+- `GET /` 첫 HTML: `#reversal-banner`(live 실측 2026-52 — `AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)`, `data-market-basis="live"`) · `#gap-bars`(`대구 6/6 (100.0%)`·`광주 4/6 (66.7%)`·`부산 3/6 (50.0%)`·`대전 3/6 (50.0%)`) · `[data-share-card]` · `[data-promoted-ics]` · `[data-next-actions]`(`data-next-kind="not_found"` → `[등록번호 문의 문구 복사]`·`[공식 조회처 열기]`) · `DEMO FALLBACK` 배지 사라짐.
+- `GET /?region=gwangju&job=electrical&bizname=남광건설 주식회사` → `data-next-kind="call"` · `href="tel:0622323111"` · `[통화 기록 남기기]`.
+- `GET /?region=daegu&job=electrical&biz=daesung-electric` → `data-next-kind="find_number"` · `https://map.naver.com/p/search/...` · `[검색어 복사]` · `[분기 재확인]`.
+- `GET /api/market-gap.json?job=electrical` → `reversal{unconfirmedCount:8, unconfirmedPct:33.3, headline}` · `gapBars[4]`. 비전기 업종은 `supported:false`(`대조 준비 중`)·API 0회.
+- `GET /q/{live 전기공사 질문 slug}` → 신선한 주간 캐시 peek(API 0회)으로 200 정상 렌더(번들 fixture 13개 밖의 live 질문도).
+- `GET /api/health` → `appVersion:"v8.4"` · `callslip.hotfixes`에 `v8.3.1-q-slug-weekly-cache-peek-0d7443c`·`v8.4-reversal-headline-svg-share`·`v8.4-deadend-zero-next-actions`·`v8.4-responsive-2col-mobile-1col`.

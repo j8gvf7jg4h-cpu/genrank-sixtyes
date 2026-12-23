@@ -78,7 +78,6 @@ from ..config import (
     now_kst,
 )
 from ..genrank import FixtureClient, GenRankClient, GenRankError, endpoints
-from ..genrank.cache import make_key
 from app import discovery as discovery_engine
 from app import domain_data as domain_data_engine
 from app import registry as registry_engine
@@ -119,6 +118,40 @@ def _load_electrical_question_slugs() -> frozenset[str]:
 
 
 ELECTRICAL_QUESTION_SLUGS = _load_electrical_question_slugs()
+
+
+def _fresh_electrical_questions(app: FastAPI) -> list[Any]:
+    """v8.3.1(0d7443c) 핫픽스 — 신선한 주간 캐시의 전기공사 질문 목록을 API 0회로 peek.
+
+    `/q/{slug}`가 번들 fixture 13개 slug만 허용하면 live 전기공사 질문 8개 중 7개가
+    `대조 준비 중`으로 떨어지던 회귀를 고친다. GenRankClient.cache(WeekCache)의 만료 전 항목 중
+    `/categories/services-home-electrical/questions:` 경로(전국·지역 질문 목록)만 읽는다.
+    캐시 미스 카운터·쿼터·HTTP 호출을 건드리지 않는 순수 peek다.
+    """
+    client = app.state.client
+    cache = getattr(client, "cache", None)
+    if cache is None or not hasattr(cache, "iter_fresh"):
+        return []
+    now = app.state.clock()
+    prefix = f"/categories/{ELECTRICAL_CATEGORY}/questions:"
+    out: list[Any] = []
+    seen: set[str] = set()
+    for entry in cache.iter_fresh(now, prefix=prefix):
+        payload = entry.payload if isinstance(entry.payload, dict) else {}
+        try:
+            data = QuestionsResponse.model_validate(payload)
+        except Exception:
+            continue
+        for q in data.questions:
+            if q.slug and q.slug not in seen:
+                seen.add(q.slug)
+                out.append(q)
+    return out
+
+
+def _fresh_electrical_question_slugs(app: FastAPI) -> frozenset[str]:
+    """신선한 주간 캐시에서 읽은 live 전기공사 질문 slug 집합(API 0회)."""
+    return frozenset(q.slug for q in _fresh_electrical_questions(app) if getattr(q, "slug", None))
 
 
 def _job_supported(job: dict[str, str] | None) -> bool:
@@ -229,32 +262,6 @@ def _safe_questions(client, category: str, keyword: str | None = None) -> list[A
         response = client.questions(category)
         questions = QuestionsResponse.model_validate(response.data).questions
         return order_questions_by_keyword(questions, keyword)
-    except Exception:
-        return []
-
-
-def _cached_fresh_questions(client, category: str, now: datetime) -> list[Any]:
-    """v8.3.1 핫픽스 — **네트워크 호출 없이** 이미 받아 둔(신선한) 주간 캐시의 질문 목록만 읽는다.
-
-    `/q/{slug}` live 분기에서 전기공사 질문 목록(국가 목록)에 있는 slug인지 API 0회로 판별하기 위해 쓴다.
-    캐시가 없으면 빈 목록 → 호출자는 `대조 준비 중` 안내 페이지를 돌려준다(비전기 slug와 동일 · API 0회).
-    """
-    try:
-        path, params = endpoints.questions(category)
-        cache = getattr(client, "cache", None)
-        if cache is None:
-            return []
-        key = make_key(
-            route=path,
-            language=str(params.get("language", "ko")),
-            path_params=path,
-            query=params,
-            week_or_window=None,
-        )
-        entry = cache.get_fresh(key, now)
-        if entry is None:
-            return []
-        return list(QuestionsResponse.model_validate(entry.payload).questions)
     except Exception:
         return []
 
@@ -1056,7 +1063,10 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v8.2-market-gap-audit",
                 "v8.3-non-electrical-api-block-0feb157",
                 "v8.3-mobile-nowrap-keepall",
-                "v8.3.1-q-live-slug-cache-peek",
+                "v8.3.1-q-slug-weekly-cache-peek-0d7443c",
+                "v8.4-reversal-headline-svg-share",
+                "v8.4-deadend-zero-next-actions",
+                "v8.4-responsive-2col-mobile-1col",
             ],
             "discovery": [
                 "climate-kma-normals",
@@ -1618,21 +1628,29 @@ def create_app(
                 render.render_error("질문을 찾을 수 없습니다", "질문 주소가 올바르지 않습니다.", mode=mode, status=404),
                 status_code=404,
             )
-        if mode == "live" and slug not in ELECTRICAL_QUESTION_SLUGS:
-            # v8.3(0feb157): 비전기 업종 질문 slug — API 호출 0회로 `대조 준비 중` 안내만.
-            # v8.3.1 핫픽스: 번들 fixture 목록에 없는 최신 전기공사 질문 slug(사이트맵이 안내하는 주소)는
-            # 이미 받아 둔(신선한 주간 캐시) 전기공사 질문 목록에서 찾으면 질문 페이지로 렌더한다(API 0회).
-            elec_meta = next((c for c in REPRESENTATIVE_CATEGORIES if c["key"] == ELECTRICAL_CATEGORY), None)
-            elec_name = elec_meta["name_ko"] if elec_meta else ELECTRICAL_CATEGORY
-            for q in _cached_fresh_questions(app.state.client, ELECTRICAL_CATEGORY, app.state.clock()):
-                if getattr(q, "slug", None) == slug:
-                    return HTMLResponse(render.render_question_page(ELECTRICAL_CATEGORY, elec_name, q, mode=mode))
-            return HTMLResponse(
-                render_callslip.render_pending_page(
-                    name_ko="질문", kind="question", category_key=slug, mode=mode, path=f"/q/{slug}"
-                ),
-                status_code=200,
-            )
+        if mode == "live":
+            # v8.3.1(0d7443c) 핫픽스 — 번들 fixture 13개만 허용해 live 전기공사 질문 8개 중 7개가
+            # `대조 준비 중`으로 떨어지던 회귀를 고쳤다. 신선한 주간 캐시의 전기공사 질문 목록을
+            # API 0회로 peek해 유효한 live 전기공사 질문 슬러그면 추가 호출 없이 바로 렌더한다.
+            fresh_by_slug = {q.slug: q for q in _fresh_electrical_questions(app) if getattr(q, "slug", None)}
+            if slug in fresh_by_slug:
+                cat_meta = next((c for c in REPRESENTATIVE_CATEGORIES if c["key"] == ELECTRICAL_CATEGORY), None)
+                return HTMLResponse(
+                    render.render_question_page(
+                        ELECTRICAL_CATEGORY,
+                        cat_meta["name_ko"] if cat_meta else ELECTRICAL_CATEGORY,
+                        fresh_by_slug[slug],
+                        mode=mode,
+                    )
+                )
+            if slug not in ELECTRICAL_QUESTION_SLUGS:
+                # v8.3(0feb157): 비전기 업종 질문 slug — API 호출 0회로 `대조 준비 중` 안내만.
+                return HTMLResponse(
+                    render_callslip.render_pending_page(
+                        name_ko="질문", kind="question", category_key=slug, mode=mode, path=f"/q/{slug}"
+                    ),
+                    status_code=200,
+                )
         cats = [c for c in REPRESENTATIVE_CATEGORIES if (mode != "live" or c["key"] == ELECTRICAL_CATEGORY)]
         for cat in cats:
             questions = _safe_questions(app.state.client, cat["key"])

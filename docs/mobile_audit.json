@@ -1,6 +1,27 @@
 {
   "schema": "callslip.mobile_audit/v1",
-  "generatedAt": "2026-12-23T13:25:14+0900",
+  "generatedAt": "2026-12-24T05:08:52+0900",
+  "appVersion": "v8.4",
+  "liveReference": {
+    "basis": "live GenRank.com API v2 · 측정 주 2026-52",
+    "registeredCount": 3281,
+    "aiMentionedCount": 24,
+    "aiMentionedPct": 0.7,
+    "registryConfirmedCount": 16,
+    "confirmedPct": 66.7,
+    "unconfirmedCount": 8,
+    "unconfirmedPct": 33.3,
+    "invisibleCount": 3257,
+    "invisiblePct": 99.3,
+    "gapBars": [
+      "대구 6/6 (100.0%)",
+      "광주 4/6 (66.7%)",
+      "부산 3/6 (50.0%)",
+      "대전 3/6 (50.0%)"
+    ],
+    "reversalHeadline": "AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)",
+    "note": "docs/screenshots/v8_4_*.png는 오프라인 DEMO FALLBACK(fixture) 캡처라 배지가 DEMO이고 수치는 fixture 응답으로 동적 계산됩니다. 납품 문서 수치는 위 live 실측 2026-52 값입니다."
+  },
   "viewports": {
     "375x812": {
       "viewport": {
@@ -16,53 +37,37 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 114,
+      "spacingCheckedValues": 119,
       "spacingViolations": [],
       "firstScreen": {
-        "quickIcsText": "분기 재확인 (.ics)",
-        "quickHistoryText": "이전 기록 보기",
-        "quickIcsLines": 1,
-        "quickHistoryLines": 1,
-        "quickIcsNowrap": "nowrap",
-        "quickHistoryNowrap": "nowrap",
-        "quickIcsHeight": 44,
-        "quickHistoryHeight": 44,
-        "mgWordBreak": "keep-all",
-        "mgHeadlineWordBreak": "keep-all",
-        "nowrapTokenCount": 51,
-        "nowrapTokens": [
-          "N",
-          "N,NNN곳",
-          "NN곳(N.N%)",
-          "N곳(AI 언급의 N.N%)",
-          "NN.N%",
-          "N곳",
-          "NN곳(중복 제외 NN곳 · 등록의 N.N%)",
-          "N곳(AI 언급의 N.N% · 등록의 N.NN%)",
-          "N,NNN곳(NN.N%)",
-          "N/N(NN.N%)",
-          "N/N(N.N%)",
-          "N.N%",
-          "N곳(N.N%)",
-          "NNN곳",
-          "NNN곳(NN.N%)",
-          "NNN%"
-        ],
-        "nowrapBrokenTokens": [],
-        "inlineLinkHeights": [
-          44,
-          44,
-          44
-        ],
-        "inlineLinksAligned": true,
-        "scrollY": 0,
         "viewport": {
           "width": 375,
           "height": 812
         },
+        "scrollY": 0,
+        "introOpen": false,
+        "introDetails": {
+          "top": 145.5,
+          "bottom": 189.5,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 44,
+          "inFold": true
+        },
+        "introSummary": {
+          "top": 145.5,
+          "bottom": 189.5,
+          "left": 16,
+          "right": 114,
+          "width": 98,
+          "height": 44,
+          "inFold": true
+        },
+        "introSummaryText": "자세히 보기",
         "title": {
-          "top": 124.3,
-          "bottom": 173.7,
+          "top": 88.1,
+          "bottom": 137.5,
           "left": 16,
           "right": 359,
           "width": 343,
@@ -71,8 +76,8 @@
         },
         "titleLines": 2,
         "regionSelect": {
-          "top": 217.8,
-          "bottom": 261.8,
+          "top": 225.7,
+          "bottom": 269.7,
           "left": 16,
           "right": 184,
           "width": 168,
@@ -80,8 +85,8 @@
           "inFold": true
         },
         "jobSelect": {
-          "top": 217.8,
-          "bottom": 261.8,
+          "top": 225.7,
+          "bottom": 269.7,
           "left": 192,
           "right": 359,
           "width": 168,
@@ -89,88 +94,263 @@
           "inFold": true
         },
         "selectsSideBySide": true,
+        "selectHeightsOk": true,
+        "ics": {
+          "top": 301.7,
+          "bottom": 345.7,
+          "left": 229,
+          "right": 343,
+          "width": 114,
+          "height": 44,
+          "inFold": true
+        },
+        "icsText": "분기 재확인 (.ics)",
+        "icsLines": 1,
+        "icsNowrap": "nowrap",
+        "icsHref": "/api/slips/busan/electrical.ics?biz=kesco",
+        "icsPromotedInHead": true,
+        "quickIcs": {
+          "top": 301.7,
+          "bottom": 345.7,
+          "left": 229,
+          "right": 343,
+          "width": 114,
+          "height": 44,
+          "inFold": true
+        },
+        "quickIcsText": "분기 재확인 (.ics)",
+        "quickIcsLines": 1,
+        "quickIcsNowrap": "nowrap",
+        "quickIcsHeight": 44,
+        "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
+        "badge": {
+          "top": 378.7,
+          "bottom": 422.7,
+          "left": 32,
+          "right": 343,
+          "width": 311,
+          "height": 44,
+          "inFold": true
+        },
+        "badgeConfirmCode": "not_found",
+        "stamp": {
+          "top": 376.4,
+          "bottom": 425,
+          "left": 31,
+          "right": 212,
+          "width": 180,
+          "height": 49,
+          "inFold": true
+        },
         "bizName": {
-          "top": 449.9,
-          "bottom": 475.8,
-          "left": 80,
-          "right": 149,
-          "width": 69,
+          "top": 388.3,
+          "bottom": 413.1,
+          "left": 219,
+          "right": 285,
+          "width": 66,
+          "height": 25,
+          "inFold": true
+        },
+        "stampIcon": "✕",
+        "reversalBanner": {
+          "top": 430.7,
+          "bottom": 680.5,
+          "left": 32,
+          "right": 343,
+          "width": 311,
+          "height": 250,
+          "inFold": true
+        },
+        "reversalHeadline": {
+          "top": 492.7,
+          "bottom": 566.1,
+          "left": 42,
+          "right": 333,
+          "width": 291,
+          "height": 73,
+          "inFold": true
+        },
+        "reversalTextPresent": true,
+        "reversalTextShape": "AI가 추천한 NN곳 중 NN곳(NN.N%)은 명부에서 못 찾았습니다 · 등록 업체 N,NNN곳 중 AI에 뜬 건 N.N%(NN곳)",
+        "reversalAvailable": "1",
+        "reversalBig": {
+          "top": 492.7,
+          "bottom": 519.1,
+          "left": 172,
+          "right": 315,
+          "width": 143,
           "height": 26,
           "inFold": true
         },
-        "stamp": {
-          "top": 482,
-          "bottom": 530.2,
-          "left": 31,
-          "right": 194,
-          "width": 162,
-          "height": 48,
-          "inFold": true
-        },
-        "phone": {
-          "top": 484.1,
-          "bottom": 528.1,
-          "left": 201,
-          "right": 343,
-          "width": 142,
+        "reversalBigFontPx": 24,
+        "gapBars": {
+          "top": 574.1,
+          "bottom": 618.5,
+          "left": 42,
+          "right": 333,
+          "width": 291,
           "height": 44,
           "inFold": true
         },
-        "phoneState": "none",
-        "phoneTag": "button",
-        "phoneHref": null,
-        "quickIcs": {
-          "top": 536.1,
-          "bottom": 580.1,
+        "gapBarsRole": "img",
+        "gapBarsHasAria": true,
+        "gapBarCount": 4,
+        "gapBarLabelsShape": [
+          "대구 N/N (NN.N%)",
+          "부산 N/N (N.N%)",
+          "대전 N/N (N.N%)",
+          "광주 N/N (N.N%)"
+        ],
+        "share": {
+          "top": 440.7,
+          "bottom": 484.7,
+          "left": 235,
+          "right": 333,
+          "width": 98,
+          "height": 44,
+          "inFold": true
+        },
+        "shareText": "공유 카드 복사",
+        "shareLines": 1,
+        "shareNowrap": "nowrap",
+        "nextActions": {
+          "top": 688.5,
+          "bottom": 784.5,
           "left": 32,
-          "right": 184,
-          "width": 152,
-          "height": 44,
-          "inFold": true
-        },
-        "quickHistory": {
-          "top": 536.1,
-          "bottom": 580.1,
-          "left": 192,
           "right": 343,
-          "width": 152,
-          "height": 44,
+          "width": 311,
+          "height": 96,
           "inFold": true
         },
+        "nextKind": "not_found",
+        "nextActionsDisabled": 0,
+        "nextButtons": [
+          {
+            "tag": "button",
+            "text": "등록번호 문의 문구 복사",
+            "lines": 1,
+            "height": 44,
+            "nextAction": "copy-inquiry",
+            "href": null,
+            "copyTarget": "inquiry-copy-text",
+            "target": null,
+            "rel": null
+          },
+          {
+            "tag": "a",
+            "text": "공식 조회처 열기",
+            "lines": 1,
+            "height": 44,
+            "nextAction": "official-lookup",
+            "href": "https://www.data.go.kr/data/15157295/fileData.do",
+            "copyTarget": null,
+            "target": "_blank",
+            "rel": "noopener"
+          }
+        ],
+        "nextButtonCount": 2,
+        "nextButtonsSingleLine": true,
+        "nextButtonsAllActive": true,
+        "quickHistory": {
+          "top": 972,
+          "bottom": 1016,
+          "left": 32,
+          "right": 343,
+          "width": 311,
+          "height": 44,
+          "inFold": false
+        },
+        "quickHistoryText": "이전 기록 보기",
+        "quickHistoryHref": "#pad-history",
+        "quickHistoryLines": 1,
+        "quickHistoryNowrap": "nowrap",
+        "quickHistoryHeight": 44,
         "summaryBox": {
-          "top": 588.1,
-          "bottom": 628.1,
+          "top": 792.5,
+          "bottom": 832.5,
           "left": 32,
           "right": 343,
           "width": 311,
           "height": 40,
-          "inFold": true
+          "inFold": false
         },
-        "marketGapLine": {
-          "top": 663.6,
-          "bottom": 757,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 93,
-          "inFold": true
-        },
-        "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
-        "quickHistoryHref": "#pad-history",
-        "quickActionsRuleOk": true,
-        "quickSameRow": true,
-        "allInFold": true,
-        "summaryInFold": true,
-        "marketGapLineInFold": true,
-        "titleTwoLinesOrLess": true,
-        "selectHeightsOk": true,
-        "phoneHeightOk": true,
-        "phoneRuleOk": true,
-        "quickSingleLineOk": true,
-        "nowrapOk": true,
-        "pass": true,
         "summaryPresent": true,
-        "marketGapTextPresent": true
+        "marketGapLine": {
+          "top": 5263.8,
+          "bottom": 5357.2,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 93,
+          "inFold": false
+        },
+        "marketGapTextPresent": true,
+        "marketGapBasis": "fixture",
+        "guideCard": {
+          "top": 4836.2,
+          "bottom": 5172.5,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 336,
+          "inFold": false
+        },
+        "guideKind": "not_found",
+        "guideStepCount": 3,
+        "layoutGridTemplate": "343px",
+        "layoutCols": 1,
+        "receiptCol": {
+          "top": 68,
+          "bottom": 4820.2,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 4752,
+          "inFold": false
+        },
+        "guideCol": {
+          "top": 4836.2,
+          "bottom": 7581,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 2745,
+          "inFold": false
+        },
+        "desktopTwoColumn": false,
+        "mobileOneColumn": true,
+        "nowrapTokenCount": 59,
+        "nowrapTokens": [
+          "[object HTMLSpanElement]"
+        ],
+        "nowrapBrokenTokens": [],
+        "nowrapOk": true,
+        "mgWordBreak": "keep-all",
+        "mgHeadlineWordBreak": "keep-all",
+        "inlineLinkHeights": [
+          44,
+          44,
+          44
+        ],
+        "inlineLinksAligned": true,
+        "coreKeys": [
+          "title",
+          "regionSelect",
+          "jobSelect",
+          "ics",
+          "badge",
+          "reversalHeadline",
+          "gapBars",
+          "share",
+          "nextActions"
+        ],
+        "allInFold": true,
+        "coreMaxBottom": 784.5,
+        "summaryInFold": false,
+        "marketGapLineInFold": false,
+        "titleTwoLinesOrLess": true,
+        "quickSingleLineOk": true,
+        "pass": true
       },
       "firstScreenPass": true,
       "contrastPairs": [
@@ -231,28 +411,20 @@
           "lineHeightPx": 20.2
         },
         {
-          "selector": ".reg-k",
-          "color": "rgb(92, 89, 81)",
+          "selector": ".reg-badge-row .reg-stamp",
+          "color": "rgb(179, 47, 38)",
           "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "ratio": 5.95,
+          "fontSizePx": 16,
+          "lineHeightPx": 19.2
         },
         {
           "selector": ".reg-biz-name",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 22.5,
-          "lineHeightPx": 25.9
-        },
-        {
-          "selector": ".reg-stamp",
-          "color": "rgb(200, 55, 45)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 4.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 19.2
+          "fontSizePx": 21.6,
+          "lineHeightPx": 24.8
         },
         {
           "selector": ".reg-summary",
@@ -331,16 +503,16 @@
           "color": "rgb(250, 249, 246)",
           "background": "rgb(17, 17, 17)",
           "ratio": 17.94,
-          "fontSizePx": 13.4,
-          "lineHeightPx": 16.8
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
         },
         {
           "selector": ".btn-ghost",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 13.4,
-          "lineHeightPx": 16.8
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
         },
         {
           "selector": ".cs-nav a",
@@ -401,8 +573,8 @@
         {
           "selector": ".genrank-inline",
           "color": "rgb(200, 55, 45)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 4.94,
+          "background": "rgb(255, 253, 248)",
+          "ratio": 5.11,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
         },
@@ -461,6 +633,142 @@
           "ratio": 6.64,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".rev-k",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.16,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".rev-headline",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 22
+        },
+        {
+          "selector": ".rev-em",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 24,
+          "lineHeightPx": 26.4
+        },
+        {
+          "selector": ".rev-em .nowrap",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 24,
+          "lineHeightPx": 26.4
+        },
+        {
+          "selector": ".rev-mid",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.16,
+          "fontSizePx": 16.8,
+          "lineHeightPx": 24.4
+        },
+        {
+          "selector": ".rev-share",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 15.6
+        },
+        {
+          "selector": ".gap-bar",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.2
+        },
+        {
+          "selector": ".rev-genrank .genrank-inline",
+          "color": "rgb(200, 55, 45)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 5.11,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-head-ics",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 15.6
+        },
+        {
+          "selector": ".intro-details > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".btn-next-primary",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".btn-next-secondary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".guide-link",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13.4,
+          "lineHeightPx": 16.8
+        },
+        {
+          "selector": ".guide-k",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 21.6
+        },
+        {
+          "selector": ".receipt-mode-chip",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".mg-line",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.9
+        },
+        {
+          "selector": ".mg-line-k",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(200, 55, 45)",
+          "ratio": 5.2,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.9
         }
       ],
       "pages": [
@@ -471,11 +779,13 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 4.98,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "not_found",
+          "layoutCols": 1
         },
         {
           "name": "daegu",
@@ -484,11 +794,13 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 4.98,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "unverifiable",
+          "layoutCols": 1
         },
         {
           "name": "daegu_confirmed",
@@ -501,20 +813,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "daejeon",
-          "url": "/?region=daejeon&job=electrical",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 4.94,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "find_number",
+          "layoutCols": 1
         },
         {
           "name": "gwangju_phone",
@@ -523,11 +824,28 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 4.98,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "call",
+          "layoutCols": 1
+        },
+        {
+          "name": "daejeon",
+          "url": "/?region=daejeon&job=electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.98,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": [],
+          "nextKind": "not_found",
+          "layoutCols": 1
         },
         {
           "name": "hvac",
@@ -540,7 +858,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "pending",
+          "layoutCols": 1
         },
         {
           "name": "slip_daegu",
@@ -553,7 +873,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "not_found",
+          "layoutCols": 1
         },
         {
           "name": "principles",
@@ -566,7 +888,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": null,
+          "layoutCols": 0
         },
         {
           "name": "slips",
@@ -579,7 +903,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": null,
+          "layoutCols": 0
         }
       ]
     },
@@ -597,53 +923,37 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 114,
+      "spacingCheckedValues": 119,
       "spacingViolations": [],
       "firstScreen": {
-        "quickIcsText": "분기 재확인 (.ics)",
-        "quickHistoryText": "이전 기록 보기",
-        "quickIcsLines": 1,
-        "quickHistoryLines": 1,
-        "quickIcsNowrap": "nowrap",
-        "quickHistoryNowrap": "nowrap",
-        "quickIcsHeight": 44,
-        "quickHistoryHeight": 44,
-        "mgWordBreak": "keep-all",
-        "mgHeadlineWordBreak": "keep-all",
-        "nowrapTokenCount": 51,
-        "nowrapTokens": [
-          "N",
-          "N,NNN곳",
-          "NN곳(N.N%)",
-          "N곳(AI 언급의 N.N%)",
-          "NN.N%",
-          "N곳",
-          "NN곳(중복 제외 NN곳 · 등록의 N.N%)",
-          "N곳(AI 언급의 N.N% · 등록의 N.NN%)",
-          "N,NNN곳(NN.N%)",
-          "N/N(NN.N%)",
-          "N/N(N.N%)",
-          "N.N%",
-          "N곳(N.N%)",
-          "NNN곳",
-          "NNN곳(NN.N%)",
-          "NNN%"
-        ],
-        "nowrapBrokenTokens": [],
-        "inlineLinkHeights": [
-          44,
-          44,
-          44
-        ],
-        "inlineLinksAligned": true,
-        "scrollY": 0,
         "viewport": {
           "width": 390,
           "height": 844
         },
+        "scrollY": 0,
+        "introOpen": false,
+        "introDetails": {
+          "top": 147.5,
+          "bottom": 191.5,
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "height": 44,
+          "inFold": true
+        },
+        "introSummary": {
+          "top": 147.5,
+          "bottom": 191.5,
+          "left": 16,
+          "right": 114,
+          "width": 98,
+          "height": 44,
+          "inFold": true
+        },
+        "introSummaryText": "자세히 보기",
         "title": {
-          "top": 124.3,
-          "bottom": 175.7,
+          "top": 88.1,
+          "bottom": 139.5,
           "left": 16,
           "right": 374,
           "width": 358,
@@ -652,8 +962,8 @@
         },
         "titleLines": 2,
         "regionSelect": {
-          "top": 219.8,
-          "bottom": 263.8,
+          "top": 227.7,
+          "bottom": 271.7,
           "left": 16,
           "right": 191,
           "width": 175,
@@ -661,8 +971,8 @@
           "inFold": true
         },
         "jobSelect": {
-          "top": 219.8,
-          "bottom": 263.8,
+          "top": 227.7,
+          "bottom": 271.7,
           "left": 199,
           "right": 374,
           "width": 175,
@@ -670,88 +980,263 @@
           "inFold": true
         },
         "selectsSideBySide": true,
-        "bizName": {
-          "top": 451.9,
-          "bottom": 478.8,
-          "left": 80,
-          "right": 152,
-          "width": 72,
-          "height": 27,
-          "inFold": true
-        },
-        "stamp": {
-          "top": 484.9,
-          "bottom": 533.1,
-          "left": 31,
-          "right": 194,
-          "width": 162,
-          "height": 48,
-          "inFold": true
-        },
-        "phone": {
-          "top": 487,
-          "bottom": 531,
-          "left": 201,
+        "selectHeightsOk": true,
+        "ics": {
+          "top": 303.7,
+          "bottom": 347.7,
+          "left": 244,
           "right": 358,
-          "width": 157,
+          "width": 114,
           "height": 44,
           "inFold": true
         },
-        "phoneState": "none",
-        "phoneTag": "button",
-        "phoneHref": null,
+        "icsText": "분기 재확인 (.ics)",
+        "icsLines": 1,
+        "icsNowrap": "nowrap",
+        "icsHref": "/api/slips/busan/electrical.ics?biz=kesco",
+        "icsPromotedInHead": true,
         "quickIcs": {
-          "top": 539,
-          "bottom": 583,
-          "left": 32,
-          "right": 191,
-          "width": 159,
-          "height": 44,
-          "inFold": true
-        },
-        "quickHistory": {
-          "top": 539,
-          "bottom": 583,
-          "left": 199,
+          "top": 303.7,
+          "bottom": 347.7,
+          "left": 244,
           "right": 358,
-          "width": 159,
+          "width": 114,
           "height": 44,
           "inFold": true
         },
+        "quickIcsText": "분기 재확인 (.ics)",
+        "quickIcsLines": 1,
+        "quickIcsNowrap": "nowrap",
+        "quickIcsHeight": 44,
+        "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
+        "badge": {
+          "top": 380.7,
+          "bottom": 424.7,
+          "left": 32,
+          "right": 358,
+          "width": 326,
+          "height": 44,
+          "inFold": true
+        },
+        "badgeConfirmCode": "not_found",
+        "stamp": {
+          "top": 378.3,
+          "bottom": 427,
+          "left": 31,
+          "right": 212,
+          "width": 180,
+          "height": 49,
+          "inFold": true
+        },
+        "bizName": {
+          "top": 390.1,
+          "bottom": 415.2,
+          "left": 219,
+          "right": 287,
+          "width": 68,
+          "height": 25,
+          "inFold": true
+        },
+        "stampIcon": "✕",
+        "reversalBanner": {
+          "top": 432.7,
+          "bottom": 682.4,
+          "left": 32,
+          "right": 358,
+          "width": 326,
+          "height": 250,
+          "inFold": true
+        },
+        "reversalHeadline": {
+          "top": 494.7,
+          "bottom": 568.1,
+          "left": 42,
+          "right": 348,
+          "width": 306,
+          "height": 73,
+          "inFold": true
+        },
+        "reversalTextPresent": true,
+        "reversalTextShape": "AI가 추천한 NN곳 중 NN곳(NN.N%)은 명부에서 못 찾았습니다 · 등록 업체 N,NNN곳 중 AI에 뜬 건 N.N%(NN곳)",
+        "reversalAvailable": "1",
+        "reversalBig": {
+          "top": 494.7,
+          "bottom": 521,
+          "left": 172,
+          "right": 315,
+          "width": 143,
+          "height": 26,
+          "inFold": true
+        },
+        "reversalBigFontPx": 24,
+        "gapBars": {
+          "top": 576.1,
+          "bottom": 620.4,
+          "left": 42,
+          "right": 348,
+          "width": 306,
+          "height": 44,
+          "inFold": true
+        },
+        "gapBarsRole": "img",
+        "gapBarsHasAria": true,
+        "gapBarCount": 4,
+        "gapBarLabelsShape": [
+          "대구 N/N (NN.N%)",
+          "부산 N/N (N.N%)",
+          "대전 N/N (N.N%)",
+          "광주 N/N (N.N%)"
+        ],
+        "share": {
+          "top": 442.7,
+          "bottom": 486.7,
+          "left": 250,
+          "right": 348,
+          "width": 98,
+          "height": 44,
+          "inFold": true
+        },
+        "shareText": "공유 카드 복사",
+        "shareLines": 1,
+        "shareNowrap": "nowrap",
+        "nextActions": {
+          "top": 690.4,
+          "bottom": 786.4,
+          "left": 32,
+          "right": 358,
+          "width": 326,
+          "height": 96,
+          "inFold": true
+        },
+        "nextKind": "not_found",
+        "nextActionsDisabled": 0,
+        "nextButtons": [
+          {
+            "tag": "button",
+            "text": "등록번호 문의 문구 복사",
+            "lines": 1,
+            "height": 44,
+            "nextAction": "copy-inquiry",
+            "href": null,
+            "copyTarget": "inquiry-copy-text",
+            "target": null,
+            "rel": null
+          },
+          {
+            "tag": "a",
+            "text": "공식 조회처 열기",
+            "lines": 1,
+            "height": 44,
+            "nextAction": "official-lookup",
+            "href": "https://www.data.go.kr/data/15157295/fileData.do",
+            "copyTarget": null,
+            "target": "_blank",
+            "rel": "noopener"
+          }
+        ],
+        "nextButtonCount": 2,
+        "nextButtonsSingleLine": true,
+        "nextButtonsAllActive": true,
+        "quickHistory": {
+          "top": 974,
+          "bottom": 1018,
+          "left": 32,
+          "right": 358,
+          "width": 326,
+          "height": 44,
+          "inFold": false
+        },
+        "quickHistoryText": "이전 기록 보기",
+        "quickHistoryHref": "#pad-history",
+        "quickHistoryLines": 1,
+        "quickHistoryNowrap": "nowrap",
+        "quickHistoryHeight": 44,
         "summaryBox": {
-          "top": 591,
-          "bottom": 631.1,
+          "top": 794.4,
+          "bottom": 834.5,
           "left": 32,
           "right": 358,
           "width": 326,
           "height": 40,
           "inFold": true
         },
-        "marketGapLine": {
-          "top": 666.6,
-          "bottom": 760,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 93,
-          "inFold": true
-        },
-        "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
-        "quickHistoryHref": "#pad-history",
-        "quickActionsRuleOk": true,
-        "quickSameRow": true,
-        "allInFold": true,
-        "summaryInFold": true,
-        "marketGapLineInFold": true,
-        "titleTwoLinesOrLess": true,
-        "selectHeightsOk": true,
-        "phoneHeightOk": true,
-        "phoneRuleOk": true,
-        "quickSingleLineOk": true,
-        "nowrapOk": true,
-        "pass": true,
         "summaryPresent": true,
-        "marketGapTextPresent": true
+        "marketGapLine": {
+          "top": 5245.6,
+          "bottom": 5320.1,
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "height": 75,
+          "inFold": false
+        },
+        "marketGapTextPresent": true,
+        "marketGapBasis": "fixture",
+        "guideCard": {
+          "top": 4818,
+          "bottom": 5154.3,
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "height": 336,
+          "inFold": false
+        },
+        "guideKind": "not_found",
+        "guideStepCount": 3,
+        "layoutGridTemplate": "358px",
+        "layoutCols": 1,
+        "receiptCol": {
+          "top": 68,
+          "bottom": 4802,
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "height": 4734,
+          "inFold": false
+        },
+        "guideCol": {
+          "top": 4818,
+          "bottom": 7501.6,
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "height": 2684,
+          "inFold": false
+        },
+        "desktopTwoColumn": false,
+        "mobileOneColumn": true,
+        "nowrapTokenCount": 59,
+        "nowrapTokens": [
+          "[object HTMLSpanElement]"
+        ],
+        "nowrapBrokenTokens": [],
+        "nowrapOk": true,
+        "mgWordBreak": "keep-all",
+        "mgHeadlineWordBreak": "keep-all",
+        "inlineLinkHeights": [
+          44,
+          44,
+          44
+        ],
+        "inlineLinksAligned": true,
+        "coreKeys": [
+          "title",
+          "regionSelect",
+          "jobSelect",
+          "ics",
+          "badge",
+          "reversalHeadline",
+          "gapBars",
+          "share",
+          "nextActions"
+        ],
+        "allInFold": true,
+        "coreMaxBottom": 786.4,
+        "summaryInFold": true,
+        "marketGapLineInFold": false,
+        "titleTwoLinesOrLess": true,
+        "quickSingleLineOk": true,
+        "pass": true
       },
       "firstScreenPass": true,
       "contrastPairs": [
@@ -812,28 +1297,20 @@
           "lineHeightPx": 20.2
         },
         {
-          "selector": ".reg-k",
-          "color": "rgb(92, 89, 81)",
+          "selector": ".reg-badge-row .reg-stamp",
+          "color": "rgb(179, 47, 38)",
           "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "ratio": 5.95,
+          "fontSizePx": 16,
+          "lineHeightPx": 19.2
         },
         {
           "selector": ".reg-biz-name",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 23.4,
-          "lineHeightPx": 26.9
-        },
-        {
-          "selector": ".reg-stamp",
-          "color": "rgb(200, 55, 45)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 4.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 19.2
+          "fontSizePx": 21.8,
+          "lineHeightPx": 25.1
         },
         {
           "selector": ".reg-summary",
@@ -912,16 +1389,16 @@
           "color": "rgb(250, 249, 246)",
           "background": "rgb(17, 17, 17)",
           "ratio": 17.94,
-          "fontSizePx": 13.4,
-          "lineHeightPx": 16.8
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
         },
         {
           "selector": ".btn-ghost",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 13.4,
-          "lineHeightPx": 16.8
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
         },
         {
           "selector": ".cs-nav a",
@@ -982,8 +1459,8 @@
         {
           "selector": ".genrank-inline",
           "color": "rgb(200, 55, 45)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 4.94,
+          "background": "rgb(255, 253, 248)",
+          "ratio": 5.11,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
         },
@@ -1042,6 +1519,142 @@
           "ratio": 6.64,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".rev-k",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.16,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".rev-headline",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 22
+        },
+        {
+          "selector": ".rev-em",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 24,
+          "lineHeightPx": 26.4
+        },
+        {
+          "selector": ".rev-em .nowrap",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 24,
+          "lineHeightPx": 26.4
+        },
+        {
+          "selector": ".rev-mid",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.16,
+          "fontSizePx": 16.8,
+          "lineHeightPx": 24.4
+        },
+        {
+          "selector": ".rev-share",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 15.6
+        },
+        {
+          "selector": ".gap-bar",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.2
+        },
+        {
+          "selector": ".rev-genrank .genrank-inline",
+          "color": "rgb(200, 55, 45)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 5.11,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-head-ics",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 15.6
+        },
+        {
+          "selector": ".intro-details > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".btn-next-primary",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".btn-next-secondary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".guide-link",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13.4,
+          "lineHeightPx": 16.8
+        },
+        {
+          "selector": ".guide-k",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 21.6
+        },
+        {
+          "selector": ".receipt-mode-chip",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".mg-line",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.9
+        },
+        {
+          "selector": ".mg-line-k",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(200, 55, 45)",
+          "ratio": 5.2,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.9
         }
       ],
       "pages": [
@@ -1052,11 +1665,13 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 4.98,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "not_found",
+          "layoutCols": 1
         },
         {
           "name": "daegu",
@@ -1065,11 +1680,13 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 4.98,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "unverifiable",
+          "layoutCols": 1
         },
         {
           "name": "daegu_confirmed",
@@ -1082,20 +1699,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "daejeon",
-          "url": "/?region=daejeon&job=electrical",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 4.94,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "find_number",
+          "layoutCols": 1
         },
         {
           "name": "gwangju_phone",
@@ -1104,11 +1710,28 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 4.98,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "call",
+          "layoutCols": 1
+        },
+        {
+          "name": "daejeon",
+          "url": "/?region=daejeon&job=electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.98,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": [],
+          "nextKind": "not_found",
+          "layoutCols": 1
         },
         {
           "name": "hvac",
@@ -1121,7 +1744,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "pending",
+          "layoutCols": 1
         },
         {
           "name": "slip_daegu",
@@ -1134,7 +1759,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "not_found",
+          "layoutCols": 1
         },
         {
           "name": "principles",
@@ -1147,7 +1774,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": null,
+          "layoutCols": 0
         },
         {
           "name": "slips",
@@ -1160,7 +1789,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": null,
+          "layoutCols": 0
         }
       ]
     },
@@ -1178,161 +1809,320 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 114,
+      "spacingCheckedValues": 121,
       "spacingViolations": [],
       "firstScreen": {
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "scrollY": 0,
+        "introOpen": false,
+        "introDetails": {
+          "top": 200.1,
+          "bottom": 244.1,
+          "left": 96,
+          "right": 703,
+          "width": 607,
+          "height": 44,
+          "inFold": true
+        },
+        "introSummary": {
+          "top": 200.1,
+          "bottom": 244.1,
+          "left": 96,
+          "right": 194,
+          "width": 98,
+          "height": 44,
+          "inFold": true
+        },
+        "introSummaryText": "자세히 보기",
+        "title": {
+          "top": 112.1,
+          "bottom": 192.1,
+          "left": 96,
+          "right": 703,
+          "width": 607,
+          "height": 80,
+          "inFold": true
+        },
+        "titleLines": 2,
+        "regionSelect": {
+          "top": 288.3,
+          "bottom": 332.3,
+          "left": 96,
+          "right": 396,
+          "width": 300,
+          "height": 44,
+          "inFold": true
+        },
+        "jobSelect": {
+          "top": 288.3,
+          "bottom": 332.3,
+          "left": 404,
+          "right": 703,
+          "width": 300,
+          "height": 44,
+          "inFold": true
+        },
+        "selectsSideBySide": true,
+        "selectHeightsOk": true,
+        "ics": {
+          "top": 380.3,
+          "bottom": 424.3,
+          "left": 565,
+          "right": 679,
+          "width": 114,
+          "height": 44,
+          "inFold": true
+        },
+        "icsText": "분기 재확인 (.ics)",
+        "icsLines": 1,
+        "icsNowrap": "nowrap",
+        "icsHref": "/api/slips/busan/electrical.ics?biz=kesco",
+        "icsPromotedInHead": true,
+        "quickIcs": {
+          "top": 380.3,
+          "bottom": 424.3,
+          "left": 565,
+          "right": 679,
+          "width": 114,
+          "height": 44,
+          "inFold": true
+        },
         "quickIcsText": "분기 재확인 (.ics)",
-        "quickHistoryText": "이전 기록 보기",
         "quickIcsLines": 1,
-        "quickHistoryLines": 1,
         "quickIcsNowrap": "nowrap",
-        "quickHistoryNowrap": "nowrap",
         "quickIcsHeight": 44,
+        "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
+        "badge": {
+          "top": 663,
+          "bottom": 707,
+          "left": 120,
+          "right": 679,
+          "width": 559,
+          "height": 44,
+          "inFold": true
+        },
+        "badgeConfirmCode": "not_found",
+        "stamp": {
+          "top": 660.7,
+          "bottom": 709.4,
+          "left": 119,
+          "right": 300,
+          "width": 180,
+          "height": 49,
+          "inFold": true
+        },
+        "bizName": {
+          "top": 667.6,
+          "bottom": 702.5,
+          "left": 307,
+          "right": 402,
+          "width": 95,
+          "height": 35,
+          "inFold": true
+        },
+        "stampIcon": "✕",
+        "reversalBanner": {
+          "top": 715,
+          "bottom": 942.8,
+          "left": 120,
+          "right": 679,
+          "width": 559,
+          "height": 228,
+          "inFold": false
+        },
+        "reversalHeadline": {
+          "top": 777,
+          "bottom": 828.4,
+          "left": 130,
+          "right": 669,
+          "width": 539,
+          "height": 51,
+          "inFold": true
+        },
+        "reversalTextPresent": true,
+        "reversalTextShape": "AI가 추천한 NN곳 중 NN곳(NN.N%)은 명부에서 못 찾았습니다 · 등록 업체 N,NNN곳 중 AI에 뜬 건 N.N%(NN곳)",
+        "reversalAvailable": "1",
+        "reversalBig": {
+          "top": 777,
+          "bottom": 803.4,
+          "left": 260,
+          "right": 403,
+          "width": 143,
+          "height": 26,
+          "inFold": true
+        },
+        "reversalBigFontPx": 24,
+        "gapBars": {
+          "top": 836.4,
+          "bottom": 880.8,
+          "left": 130,
+          "right": 669,
+          "width": 539,
+          "height": 44,
+          "inFold": true
+        },
+        "gapBarsRole": "img",
+        "gapBarsHasAria": true,
+        "gapBarCount": 4,
+        "gapBarLabelsShape": [
+          "대구 N/N (NN.N%)",
+          "부산 N/N (N.N%)",
+          "대전 N/N (N.N%)",
+          "광주 N/N (N.N%)"
+        ],
+        "share": {
+          "top": 725,
+          "bottom": 769,
+          "left": 571,
+          "right": 669,
+          "width": 98,
+          "height": 44,
+          "inFold": true
+        },
+        "shareText": "공유 카드 복사",
+        "shareLines": 1,
+        "shareNowrap": "nowrap",
+        "nextActions": {
+          "top": 950.8,
+          "bottom": 1046.8,
+          "left": 120,
+          "right": 679,
+          "width": 559,
+          "height": 96,
+          "inFold": false
+        },
+        "nextKind": "not_found",
+        "nextActionsDisabled": 0,
+        "nextButtons": [
+          {
+            "tag": "button",
+            "text": "등록번호 문의 문구 복사",
+            "lines": 1,
+            "height": 44,
+            "nextAction": "copy-inquiry",
+            "href": null,
+            "copyTarget": "inquiry-copy-text",
+            "target": null,
+            "rel": null
+          },
+          {
+            "tag": "a",
+            "text": "공식 조회처 열기",
+            "lines": 1,
+            "height": 44,
+            "nextAction": "official-lookup",
+            "href": "https://www.data.go.kr/data/15157295/fileData.do",
+            "copyTarget": null,
+            "target": "_blank",
+            "rel": "noopener"
+          }
+        ],
+        "nextButtonCount": 2,
+        "nextButtonsSingleLine": true,
+        "nextButtonsAllActive": true,
+        "quickHistory": {
+          "top": 1182.3,
+          "bottom": 1226.3,
+          "left": 120,
+          "right": 679,
+          "width": 559,
+          "height": 44,
+          "inFold": false
+        },
+        "quickHistoryText": "이전 기록 보기",
+        "quickHistoryHref": "#pad-history",
+        "quickHistoryLines": 1,
+        "quickHistoryNowrap": "nowrap",
         "quickHistoryHeight": 44,
-        "mgWordBreak": "keep-all",
-        "mgHeadlineWordBreak": "keep-all",
-        "nowrapTokenCount": 51,
+        "summaryBox": {
+          "top": 1054.8,
+          "bottom": 1094.8,
+          "left": 120,
+          "right": 679,
+          "width": 559,
+          "height": 40,
+          "inFold": false
+        },
+        "summaryPresent": true,
+        "marketGapLine": {
+          "top": 483.4,
+          "bottom": 558,
+          "left": 735,
+          "right": 1184,
+          "width": 449,
+          "height": 75,
+          "inFold": true
+        },
+        "marketGapTextPresent": true,
+        "marketGapBasis": "fixture",
+        "guideCard": {
+          "top": 84,
+          "bottom": 392.2,
+          "left": 735,
+          "right": 1184,
+          "width": 449,
+          "height": 308,
+          "inFold": true
+        },
+        "guideKind": "not_found",
+        "guideStepCount": 3,
+        "layoutGridTemplate": "607.188px 448.812px",
+        "layoutCols": 2,
+        "receiptCol": {
+          "top": 84,
+          "bottom": 4256.7,
+          "left": 96,
+          "right": 703,
+          "width": 607,
+          "height": 4173,
+          "inFold": false
+        },
+        "guideCol": {
+          "top": 84,
+          "bottom": 2676.4,
+          "left": 735,
+          "right": 1184,
+          "width": 449,
+          "height": 2592,
+          "inFold": false
+        },
+        "desktopTwoColumn": true,
+        "mobileOneColumn": false,
+        "nowrapTokenCount": 59,
         "nowrapTokens": [
-          "N",
-          "N,NNN곳",
-          "NN곳(N.N%)",
-          "N곳(AI 언급의 N.N%)",
-          "NN.N%",
-          "N곳",
-          "NN곳(중복 제외 NN곳 · 등록의 N.N%)",
-          "N곳(AI 언급의 N.N% · 등록의 N.NN%)",
-          "N,NNN곳(NN.N%)",
-          "N/N(NN.N%)",
-          "N/N(N.N%)",
-          "N.N%",
-          "N곳(N.N%)",
-          "NNN곳",
-          "NNN곳(NN.N%)",
-          "NNN%"
+          "[object HTMLSpanElement]"
         ],
         "nowrapBrokenTokens": [],
+        "nowrapOk": true,
+        "mgWordBreak": "keep-all",
+        "mgHeadlineWordBreak": "keep-all",
         "inlineLinkHeights": [
           44,
           44,
           44
         ],
         "inlineLinksAligned": true,
-        "scrollY": 0,
-        "viewport": {
-          "width": 1280,
-          "height": 900
-        },
-        "title": {
-          "top": 112.1,
-          "bottom": 192.1,
-          "left": 180,
-          "right": 1100,
-          "width": 920,
-          "height": 80,
-          "inFold": true
-        },
-        "titleLines": 2,
-        "regionSelect": {
-          "top": 361.2,
-          "bottom": 405.2,
-          "left": 180,
-          "right": 636,
-          "width": 456,
-          "height": 44,
-          "inFold": true
-        },
-        "jobSelect": {
-          "top": 361.2,
-          "bottom": 405.2,
-          "left": 644,
-          "right": 1100,
-          "width": 456,
-          "height": 44,
-          "inFold": true
-        },
-        "selectsSideBySide": true,
-        "bizName": {
-          "top": 710,
-          "bottom": 745,
-          "left": 266,
-          "right": 361,
-          "width": 95,
-          "height": 35,
-          "inFold": true
-        },
-        "stamp": {
-          "top": 750.9,
-          "bottom": 799.1,
-          "left": 217,
-          "right": 380,
-          "width": 162,
-          "height": 48,
-          "inFold": true
-        },
-        "phone": {
-          "top": 753,
-          "bottom": 797,
-          "left": 387,
-          "right": 690,
-          "width": 303,
-          "height": 44,
-          "inFold": true
-        },
-        "phoneState": "none",
-        "phoneTag": "button",
-        "phoneHref": null,
-        "quickIcs": {
-          "top": 805,
-          "bottom": 849,
-          "left": 218,
-          "right": 450,
-          "width": 232,
-          "height": 44,
-          "inFold": true
-        },
-        "quickHistory": {
-          "top": 805,
-          "bottom": 849,
-          "left": 458,
-          "right": 690,
-          "width": 232,
-          "height": 44,
-          "inFold": true
-        },
-        "summaryBox": {
-          "top": 857,
-          "bottom": 897,
-          "left": 218,
-          "right": 690,
-          "width": 472,
-          "height": 40,
-          "inFold": true
-        },
-        "marketGapLine": {
-          "top": 932.5,
-          "bottom": 988.2,
-          "left": 218,
-          "right": 690,
-          "width": 472,
-          "height": 56,
-          "inFold": false
-        },
-        "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
-        "quickHistoryHref": "#pad-history",
-        "quickActionsRuleOk": true,
-        "quickSameRow": true,
-        "allInFold": true,
-        "summaryInFold": true,
-        "marketGapLineInFold": false,
+        "coreKeys": [
+          "title",
+          "regionSelect",
+          "jobSelect",
+          "ics",
+          "badge",
+          "reversalHeadline",
+          "gapBars",
+          "share",
+          "nextActions"
+        ],
+        "allInFold": false,
+        "coreMaxBottom": 1046.8,
+        "summaryInFold": false,
+        "marketGapLineInFold": true,
         "titleTwoLinesOrLess": true,
-        "selectHeightsOk": true,
-        "phoneHeightOk": true,
-        "phoneRuleOk": true,
         "quickSingleLineOk": true,
-        "nowrapOk": true,
-        "pass": true,
-        "summaryPresent": true,
-        "marketGapTextPresent": true
+        "pass": true
       },
       "firstScreenPass": true,
       "contrastPairs": [
@@ -1393,12 +2183,12 @@
           "lineHeightPx": 20.2
         },
         {
-          "selector": ".reg-k",
-          "color": "rgb(92, 89, 81)",
+          "selector": ".reg-badge-row .reg-stamp",
+          "color": "rgb(179, 47, 38)",
           "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "ratio": 5.95,
+          "fontSizePx": 16,
+          "lineHeightPx": 19.2
         },
         {
           "selector": ".reg-biz-name",
@@ -1407,14 +2197,6 @@
           "ratio": 17.94,
           "fontSizePx": 30.4,
           "lineHeightPx": 35
-        },
-        {
-          "selector": ".reg-stamp",
-          "color": "rgb(200, 55, 45)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 4.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 19.2
         },
         {
           "selector": ".reg-summary",
@@ -1493,16 +2275,16 @@
           "color": "rgb(250, 249, 246)",
           "background": "rgb(17, 17, 17)",
           "ratio": 17.94,
-          "fontSizePx": 13.4,
-          "lineHeightPx": 16.8
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
         },
         {
           "selector": ".btn-ghost",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 13.4,
-          "lineHeightPx": 16.8
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
         },
         {
           "selector": ".cs-nav a",
@@ -1563,8 +2345,8 @@
         {
           "selector": ".genrank-inline",
           "color": "rgb(200, 55, 45)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 4.94,
+          "background": "rgb(255, 253, 248)",
+          "ratio": 5.11,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
         },
@@ -1623,6 +2405,142 @@
           "ratio": 6.64,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".rev-k",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.16,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".rev-headline",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 22
+        },
+        {
+          "selector": ".rev-em",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 24,
+          "lineHeightPx": 26.4
+        },
+        {
+          "selector": ".rev-em .nowrap",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 24,
+          "lineHeightPx": 26.4
+        },
+        {
+          "selector": ".rev-mid",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.16,
+          "fontSizePx": 16.8,
+          "lineHeightPx": 24.4
+        },
+        {
+          "selector": ".rev-share",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 15.6
+        },
+        {
+          "selector": ".gap-bar",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.2
+        },
+        {
+          "selector": ".rev-genrank .genrank-inline",
+          "color": "rgb(200, 55, 45)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 5.11,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-head-ics",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 15.6
+        },
+        {
+          "selector": ".intro-details > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".btn-next-primary",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".btn-next-secondary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".guide-link",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13.4,
+          "lineHeightPx": 16.8
+        },
+        {
+          "selector": ".guide-k",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 21.6
+        },
+        {
+          "selector": ".receipt-mode-chip",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".mg-line",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.9
+        },
+        {
+          "selector": ".mg-line-k",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(200, 55, 45)",
+          "ratio": 5.2,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.9
         }
       ],
       "pages": [
@@ -1633,11 +2551,13 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 4.98,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "not_found",
+          "layoutCols": 2
         },
         {
           "name": "daegu",
@@ -1646,11 +2566,13 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 4.98,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "unverifiable",
+          "layoutCols": 2
         },
         {
           "name": "daegu_confirmed",
@@ -1663,20 +2585,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "daejeon",
-          "url": "/?region=daejeon&job=electrical",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 4.94,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "find_number",
+          "layoutCols": 2
         },
         {
           "name": "gwangju_phone",
@@ -1685,11 +2596,28 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 4.98,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "call",
+          "layoutCols": 2
+        },
+        {
+          "name": "daejeon",
+          "url": "/?region=daejeon&job=electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.98,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": [],
+          "nextKind": "not_found",
+          "layoutCols": 2
         },
         {
           "name": "hvac",
@@ -1702,7 +2630,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "pending",
+          "layoutCols": 2
         },
         {
           "name": "slip_daegu",
@@ -1715,7 +2645,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": "not_found",
+          "layoutCols": 2
         },
         {
           "name": "principles",
@@ -1728,7 +2660,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": null,
+          "layoutCols": 0
         },
         {
           "name": "slips",
@@ -1741,7 +2675,9 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
-          "badResponses": []
+          "badResponses": [],
+          "nextKind": null,
+          "layoutCols": 0
         }
       ]
     }

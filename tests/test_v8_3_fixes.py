@@ -287,10 +287,10 @@ def test_납품_문서가_live_실측_2026_52_수치로_통일됐다():
             assert needle in text, (rel, needle)
 
 
-def test_제출_설명은_2000자_이하이고_v8_3_수치를_담는다():
+def test_제출_설명은_2000자_이하이고_v8_4_수치를_담는다():
     desc = _read("SUBMISSION_DESCRIPTION_2000.md")
     assert len(desc) <= 2000
-    for needle in ("v8.3", "AI 착시", "3,281", "16곳(66.7%)", "3,257곳(99.3%)", "대구 6/6(100.0%)", "비전기 업종 API 호출 0회"):
+    for needle in ("v8.4", "AI 착시", "3,281", "16곳(66.7%)", "3,257곳(99.3%)", "대구 6/6(100.0%)", "비전기 업종 API 호출 0회"):
         assert needle in desc, needle
 
 
@@ -346,13 +346,20 @@ def test_플레이그라이트_실측으로_버튼_1줄_keepall_끊김0건을_�
         assert fs["nowrapTokenCount"] >= 5 and fs["nowrapBrokenTokens"] == []
         assert fs["nowrapOk"] is True and fs["quickSingleLineOk"] is True
         assert fs["inlineLinksAligned"] is True
-        assert fs["pass"] is True and fs["allInFold"] is True
-        if name != "1280x900":
+        assert fs["pass"] is True
+        if name == "1280x900":
+            assert fs["layoutCols"] == 2 and fs["desktopTwoColumn"] is True
+        else:
+            assert fs["allInFold"] is True
             limit = 812 if name == "375x812" else 844
-            assert fs["marketGapLineInFold"] is True and fs["marketGapLine"]["bottom"] <= limit, name
+            assert fs["coreMaxBottom"] <= limit, (name, fs["coreMaxBottom"])
+            for key in ("ics", "badge", "reversalHeadline", "gapBars", "share", "nextActions"):
+                assert fs[key]["inFold"] is True and fs[key]["bottom"] <= limit, (name, key)
     for name in (
         "v8_3_mobile_390.png", "v8_3_mobile_375.png", "v8_3_desktop_home.png",
         "v8_3_market_gap_390.png", "v8_3_principles.png",
+        "v8_4_mobile_390.png", "v8_4_mobile_375.png", "v8_4_desktop_1280_2col.png",
+        "v8_4_actions_390.png", "v8_4_notfound_390.png",
     ):
         f = PROJECT_ROOT / "docs/screenshots" / name
         assert f.exists() and f.stat().st_size > 10_000 and f.read_bytes().startswith(b"\x89PNG"), name
@@ -361,21 +368,25 @@ def test_플레이그라이트_실측으로_버튼_1줄_keepall_끊김0건을_�
 # ============================================================================
 # 5. requirements.txt v8.3 주석 · health v8.3 · 핫픽스 기록
 # ============================================================================
-def test_requirements_상단_주석이_v8_3이다():
+def test_requirements_상단_주석이_v8_4이다():
     req = _read("requirements.txt")
     lines = req.splitlines()
-    assert "v8.3" in lines[0]
+    assert "v8.4" in lines[0]
     assert "CallSlip" in lines[0]
     assert lines[1].startswith("#")
     for dep in ("fastapi", "uvicorn", "httpx", "pydantic", "pytest"):
         assert dep in req.lower()
 
 
-def test_health가_v8_3과_핫픽스_보존을_기록한다(web):
+def test_health가_v8_4와_핫픽스_보존을_기록한다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v8.3"
+    assert health["appVersion"] == "v8.4"
     hot = health["callslip"]["hotfixes"]
     for key in (
+        "v8.4-reversal-headline-svg-share",
+        "v8.4-deadend-zero-next-actions",
+        "v8.4-responsive-2col-mobile-1col",
+        "v8.3.1-q-slug-weekly-cache-peek-0d7443c",
         "v8.3-non-electrical-api-block-0feb157",
         "v8.3-mobile-nowrap-keepall",
         "v8.2-market-gap-audit",

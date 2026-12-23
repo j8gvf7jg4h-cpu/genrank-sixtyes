@@ -200,3 +200,14 @@ sixeyes/web/render_v6.py       render_home_v6 · render_region_panel · render_b
   - 오프라인 fixture 모드(`source="fixture"`)는 이 차단을 적용하지 않아 `pytest`가 16조합 fixture 스냅샷으로 계속 검증된다.
 - **모바일 첫 화면 줄바꿈 교정**: `sixeyes/web/static/callslip.css` — `.reg-quick-btn` `white-space: nowrap`(라벨 `분기 재확인 (.ics)` · `이전 기록 보기`) · `.mg-line`/`.mg-headline`/`.mg-gap-line`/`.mg-region-line`/`.mg-region-basis`/`.mg-note` `word-break: keep-all; overflow-wrap: break-word` · `.nowrap { white-space: nowrap; }` · `.reg-inline-links` 링크 높이 44px 정렬. `render_callslip.py` `_nowrap_numbers()`가 숫자+단위(`3,281곳`·`66.7%`·`99.3%`·`6/6(100.0%)`)를 `<span class="nowrap">`으로 묶는다.
 - **문서 수치 통일**: 모든 납품 문서의 「AI 착시 vs 실제 등록 시장」 값을 live 실측 2026-52(3,281곳 · AI 언급 24곳(0.7%) · 명부 확인 16곳(66.7%) · 투명인간 3,257곳(99.3%) · 대구 6/6 · 광주 4/6 · 부산 3/6 · 대전 3/6)로 통일. `tests/test_v8_3_fixes.py`가 문서 grep과 스파이 live 클라이언트 호출 0회를 검증한다.
+
+
+---
+
+## v8.4 추가 (2026-12-24) — 반전 헤드라인 · 1줄 SVG 막대 · 다음 행동 1-2-3 · 반응형 2단
+
+- `app/market_audit.py` `compute_market_gap()`가 `reversal`(실행 시점 계산 반전 헤드라인: AI 추천 − 명부 확인 = 못 찾음, 예 live 24−16=8 → 33.3%)과 `gapBars`(지역별 등록 확인 비율 배열, 대구 6/6 (100.0%) · 광주 4/6 (66.7%) · 부산 3/6 (50.0%) · 대전 3/6 (50.0%))를 싣습니다.
+- `sixeyes/web/render_callslip.py`: `_reversal_banner_html()`(반전 헤드라인 + `[공유 카드 복사]` + GenRank 지역지수·질문상세 직링크) · `_gap_bars_html()`(no-JS SSR 인라인 SVG 막대, `role="img"`+`aria-label`) · `_promoted_ics_html()`(영수증 헤더 우측 승격 `.ics`) · `_next_actions_html()`(dead-end 0개 상태별 다음 행동: call / find_number / not_found / unverifiable) · `_action_guide_html()`(우측 「다음 행동 1-2-3」). `render_home()`·`render_slip_detail()`은 `.cs-layout`(데스크톱 2단 `minmax(0,1.15fr) minmax(320px,0.85fr)` / 모바일 1단 `1fr`) + `.cs-col-main`(영수증) + `.cs-guide`(행동 가이드 · AI 착시 카드 · 후보/기록/재확인 패드)로 조립합니다.
+- `app/registry.py` `next_actions()`가 `mapUrl`(`https://map.naver.com/p/search/<지역명>+<업체명>`) · `searchQuery` · `inquiryText`("안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. …") · `officialUrl`(HTTP 200 확인 data.go.kr 15157295/15043913)을 만들고 `lookup()` 결과 `nextActions`에 넣습니다.
+- `sixeyes/genrank/cache.py` `WeekCache.iter_fresh()` + `sixeyes/web/app.py` `_fresh_electrical_questions()` — v8.3.1(0d7443c) `/q/{slug}` 핫픽스: 신선한 주간 캐시의 전기공사 질문 목록을 API 0회로 peek해 live 전기공사 질문 슬러그를 바로 렌더합니다.
+- `sixeyes/web/static/callslip.js` `bindCopyTargets()` — `[data-share-card]`·`[data-copy-target]` 버튼이 `navigator.clipboard.writeText` + textarea fallback으로 복사하고 `#copy-toast`(`aria-live`)에 완료 문구를 띄웁니다.

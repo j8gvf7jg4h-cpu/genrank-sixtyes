@@ -717,6 +717,31 @@ def slip_copy_text(slip: CallSlip) -> str:
     return "\n".join(lines)
 
 
+def slip_share_text(slip: CallSlip, *, base_url: str = "") -> str:
+    """v8.4 — 1탭 공유/카톡 복사용 요약 카드 문구.
+
+    인과 반전 헤드라인(실행 시점 계산값) + 이 영수증의 확인 결과 + 짧은 출처와 링크만 담는다.
+    """
+    if not slip.brand_name:
+        return ""
+    rev = (slip.market_gap or {}).get("reversal") or {}
+    reg = slip.registry or {}
+    summary = slip.registry_summary or {}
+    lines: list[str] = []
+    if rev.get("available") and rev.get("headline"):
+        lines.append(rev["headline"])
+    lines.append(
+        f"{reg.get('stampBracket', '[대조 불가]')} {reg.get('queriedName') or slip.brand_name}"
+        f" — {slip.region['name_ko']} {slip.job['label']}"
+    )
+    if summary.get("line"):
+        lines.append(summary["line"])
+    base = (base_url or "").rstrip("/")
+    link = f"{base}/?region={slip.region['slug']}&job={slip.job['key']}" if base else ""
+    lines.append(f"전화 전 10초 확인증 CallSlip · 출처 GenRank.com · data.go.kr{(' · ' + link) if link else ''}")
+    return "\n".join(lines)
+
+
 def slip_payload(slip: CallSlip, *, base_url: str = "") -> dict[str, Any]:
     base = (base_url or "").rstrip("/")
     return {
@@ -760,6 +785,7 @@ def slip_payload(slip: CallSlip, *, base_url: str = "") -> dict[str, Any]:
         "links": slip.links,
         "nextCheck": slip.next_check,
         "copyText": slip.copy_text,
+        "shareText": slip_share_text(slip, base_url=base),
         "demo": slip.demo,
         "demoReason": slip.demo_reason,
         "status": slip.status,
@@ -1096,6 +1122,7 @@ __all__ = [
     "next_quarter_check",
     "build_call_slip",
     "slip_copy_text",
+    "slip_share_text",
     "slip_payload",
     "slip_ics",
     "load_regions_metros",

@@ -230,6 +230,8 @@ def compute_market_gap(
         "noFakeNumbers": True,
         "regions": [],
         "totals": {},
+        "reversal": {},
+        "gapBars": [],
         "headline": "",
         "gapLine": "",
         "oneLiner": "",
@@ -239,6 +241,7 @@ def compute_market_gap(
     if not supported:
         gap["headline"] = "대조 준비 중 — 전기공사업 업종만 AI 착시 교차 감사를 계산합니다 (가짜·추정 숫자 0건)"
         gap["oneLiner"] = gap["headline"]
+        gap["reversal"] = {"available": False, "text": gap["headline"], "bigNumber": "", "gapBars": []}
         gap["note"] = (
             "비전기 업종은 등록 명부가 없어 등록 건수·비율을 추정하지 않습니다. "
             "전기공사/수리 업종을 고르면 4대 광역시 교차 감사가 표시됩니다."
@@ -255,6 +258,7 @@ def compute_market_gap(
     if not avail:
         gap["headline"] = "실측 없음 — 4대 광역시 AI 답변을 불러오지 못해 숫자를 집계하지 않았습니다 (가짜 숫자 0건)"
         gap["oneLiner"] = gap["headline"]
+        gap["reversal"] = {"available": False, "text": gap["headline"], "bigNumber": "", "gapBars": []}
         gap["note"] = "GenRank.com API v2 응답이 돌아오면 자동으로 다시 계산합니다."
         return gap
 
@@ -324,6 +328,51 @@ def compute_market_gap(
         + " · ".join(bits)
         + " — 같은 업종에서도 지역별 격차"
     )
+
+    # v8.4 — 인과 반전 헤드라인: "AI가 추천한 N곳 중 M곳(x%)은 명부에서 못 찾았습니다 · 등록 업체 N곳 중 AI에 뜬 건 x%(N곳)"
+    # brief 공식: 명부에서 못 찾은 수 = AI 추천(ai_t) − 명부 등록 확인(conf_t) (24-16=8 → 8/24=33.3%).
+    # 100% 실행 시점 동적 계산 — 하드코딩 숫자 0건. fixture 모드에서는 fixture 응답으로 같은 식을 계산한다.
+    unconfirmed_t = max(ai_t - conf_t, 0)
+    unconfirmed_pct_t = _r1(unconfirmed_t / ai_t * 100) if ai_t else None
+    unconfirmed_text = f"{unconfirmed_pct_t:.1f}%" if unconfirmed_pct_t is not None else "—"
+    gap["reversal"] = {
+        "available": True,
+        "aiRecommendedCount": ai_t,
+        "unconfirmedCount": unconfirmed_t,
+        "unconfirmedPct": unconfirmed_pct_t,
+        "notFoundStampCount": nf_t,
+        "unverifiableCount": unv_t,
+        "registeredCount": reg_t,
+        "aiMentionedCount": ai_t,
+        "aiMentionedPct": ai_pct_t,
+        "confirmedCount": conf_t,
+        "confirmedPct": conf_ment_t,
+        "bigNumber": f"{unconfirmed_pct_t:.1f}%" if unconfirmed_pct_t is not None else "—",
+        "headline": (
+            f"AI가 추천한 {ai_t}곳 중 {unconfirmed_t}곳({unconfirmed_text})은 명부에서 못 찾았습니다 · "
+            f"등록 업체 {reg_t:,}곳 중 AI에 뜬 건 {ai_pct_t_text}({ai_t}곳)"
+        ),
+        "formula": "명부에서 못 찾음 = AI 추천 수 − 명부 등록 확인 수 · 비율 = 못 찾음 ÷ AI 추천 × 100",
+        "basis": basis,
+        "weekStart": week_key,
+    }
+    # v8.4 — 지역별 어긋남 1줄 인라인 SVG 막대(no-JS SSR)를 위한 실측 배열.
+    gap["gapBars"] = [
+        {
+            "region": r["region"],
+            "regionName": r["regionName"],
+            "shortName": r["regionName"].replace("광역시", ""),
+            "confirmedCount": r["registryConfirmedCount"],
+            "aiMentionedCount": r["aiMentionedCount"],
+            "confirmRatePct": r.get("confirmRatePct") or 0.0,
+            "widthPct": round(max(0.0, min(100.0, float(r.get("confirmRatePct") or 0.0))), 1),
+            "label": (
+                f"{r['regionName'].replace('광역시', '')} {r['registryConfirmedCount']}/{r['aiMentionedCount']} "
+                f"({(r.get('confirmRatePct') or 0.0):.1f}%)"
+            ),
+        }
+        for r in ranked
+    ]
     basis_text = "fixture 2026-52 스냅샷" if basis != "live" else "live GenRank.com API v2 응답"
     live_note = (
         "GENRANK_API_KEY를 연결(live)하면 응답의 AI 언급 후보로 즉시 자동 재계산됩니다."

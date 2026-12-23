@@ -313,7 +313,11 @@ def test_등록명부_도장_3종과_등록상세_전화버튼_규칙이_작동�
     assert "https://www.data.go.kr/data/15157295/fileData.do" in home
     assert "data.go.kr 전국 명부" in home
     assert "AI 언급 상위 6곳 중 등록 확인 0곳" in home
-    assert 'data-phone-state="none"' in home and "전화번호 미확인" in home
+    # v8.4 — disabled '전화번호 미확인' 버튼 대신 다음 행동(문의 문구 복사 · 공식 조회처 열기)
+    assert 'data-phone-state="none"' in home
+    assert 'data-next-kind="not_found"' in home
+    assert "등록번호 문의 문구 복사" in home and "공식 조회처 열기" in home
+    assert "tel:" not in home
     # 2) 등록 확인 — 대구 대성전기 = 대성전기(주) 대구-00899 (정규화 일치)
     ok = web.get("/slip/daegu/electrical", params={"biz": "daesung-electric"}).text
     assert 'data-registry-stamp="confirmed"' in ok
@@ -583,7 +587,7 @@ def test_v7_1_지역_선택기는_live에서도_4대_광역시_고정이다():
     assert "v7.1-fallback-ttl-60s" in health["callslip"]["hotfixes"]
     assert "v7.2-entities-uuid-restore" in health["callslip"]["hotfixes"]
     assert "v7.2-unpublished-gwangju-plumbing" in health["callslip"]["hotfixes"]
-    assert health["appVersion"] == "v8.3"
+    assert health["appVersion"] == "v8.4"
 
 
 # ============================================================================

@@ -280,6 +280,64 @@
     });
   }
 
+  function showCopyToast(text, ok) {
+    var toast = $("[data-copy-toast]");
+    if (!toast) return;
+    toast.textContent = text || "";
+    toast.classList.remove("is-ok", "is-err");
+    if (text) toast.classList.add(ok ? "is-ok" : "is-err");
+  }
+
+  function flashLabel(btn, doneText) {
+    var original = btn.getAttribute("data-original-label");
+    if (original == null) {
+      original = btn.textContent;
+      btn.setAttribute("data-original-label", original);
+    }
+    btn.textContent = doneText || "복사됨 ✓";
+    btn.classList.add("is-copied");
+    if (btn._copyTimer) window.clearTimeout(btn._copyTimer);
+    btn._copyTimer = window.setTimeout(function () {
+      btn.textContent = original;
+      btn.classList.remove("is-copied");
+    }, 1800);
+  }
+
+  /* v8.4 — 1탭 공유 카드 + 문의 문구·검색어 복사 (navigator.clipboard.writeText + fallback textarea + 토스트) */
+  function bindCopyTargets() {
+    $all("[data-copy-target]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var targetId = btn.getAttribute("data-copy-target");
+        var el = targetId ? document.getElementById(targetId) : null;
+        var text = el ? (el.textContent || "") : "";
+        if (!text) return;
+        var done = btn.getAttribute("data-copy-done") || "복사했습니다.";
+        copyText(text).then(function () {
+          flashLabel(btn, "복사됨 ✓");
+          showCopyToast(done, true);
+        }).catch(function () {
+          showCopyToast("복사가 막혔습니다 — 화면의 문구를 길게 눌러 직접 복사해 주세요.", false);
+        });
+      });
+    });
+    $all("[data-share-card]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var targetId = btn.getAttribute("data-share-target") || "share-card-text";
+        var el = document.getElementById(targetId);
+        var text = el ? (el.textContent || "") : "";
+        if (!text) return;
+        var done = btn.getAttribute("data-copy-done") || "공유 카드를 복사했습니다 — 카톡에 붙여 넣으세요.";
+        copyText(text).then(function () {
+          flashLabel(btn, "복사됨 ✓");
+          showCopyToast(done, true);
+          btn.setAttribute("data-share-state", "copied");
+        }).catch(function () {
+          showCopyToast("복사가 막혔습니다 — 영수증의 문구를 길게 눌러 직접 복사해 주세요.", false);
+        });
+      });
+    });
+  }
+
   function bindPrintButtons() {
     $all("[data-print]").forEach(function (btn) {
       btn.addEventListener("click", function () { window.print(); });
@@ -493,6 +551,7 @@
   /* ---------- 시작 ---------- */
   function init() {
     bindCopyButtons();
+    bindCopyTargets();
     bindPrintButtons();
     bindRegistryForm();
     var payload = parseSlipData();
@@ -513,6 +572,8 @@
     HISTORY_KEY: HISTORY_KEY,
     DRAFT_KEY: DRAFT_KEY,
     loadHistory: loadHistory,
-    recheckEntry: recheckEntry
+    recheckEntry: recheckEntry,
+    copyText: copyText,
+    showCopyToast: showCopyToast
   };
 })();

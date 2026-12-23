@@ -451,7 +451,7 @@ def test_README_40_65줄에_실출력_200응답_title_meta_표와_오류_처리_
     # 빈 결과 · 느린 응답 · 429 · 500 · gwangju/plumbing 미발행 UI 처리 파일:라인
     for word in ("빈 결과", "느린 응답", "429", "500", "gwangju/plumbing", "미발행"):
         assert word in window, word
-    for ref in ("sixeyes/web/render_callslip.py:890", "sixeyes/web/render_callslip.py:925", "sixeyes/web/static/callslip.js:332", "sixeyes/web/static/app.js:332", "sixeyes/web/app.py:282", "sixeyes/web/app.py:101"):
+    for ref in ("sixeyes/web/render_callslip.py:1098", "sixeyes/web/render_callslip.py:1061", "sixeyes/web/static/callslip.js:390", "sixeyes/web/static/app.js:332", "sixeyes/web/app.py:289", "sixeyes/web/app.py:100"):
         assert ref in window, ref
         rel, n = ref.split(":")
         src = (PROJECT_ROOT / rel).read_text(encoding="utf-8").splitlines()
@@ -463,9 +463,11 @@ def test_README_40_65줄에_실출력_200응답_title_meta_표와_오류_처리_
 # ============================================================================
 def test_첫화면_전화버튼_아래_1줄_액션바에_ics와_기록_진입점이_있다(web):
     html = web.get("/").text
-    assert 'data-quick-actions' in html
-    # 순서: 전화 버튼(reg-verdict-row) → 1줄 액션 바 → 요약 줄
-    assert html.index("reg-verdict-row") < html.index("data-quick-actions") < html.index("data-region-summary")
+    # v8.4 — `분기 재확인 (.ics)`는 영수증 헤더 우측으로 승격(첫 화면 최상단 카드 헤더)
+    assert 'data-promoted-ics' in html
+    assert 'data-quick-actions' not in html or 'data-quick-ics' in html
+    # 순서: 영수증 헤더(.ics 승격) → 확인 배지 → 반전 헤드라인 → 다음 행동 → 요약 줄 → 이전 기록 보기
+    assert html.index("receipt-head") < html.index("data-promoted-ics") < html.index("data-confirm-badge") < html.index("data-next-actions") < html.index("data-region-summary") < html.index("data-quick-history")
     ics_tag = re.search(r"<a[^>]*data-quick-ics[^>]*>([^<]+)</a>", html).group(0)
     assert "data-quick-ics" in ics_tag
     assert ">분기 재확인 (.ics)</a>" in ics_tag
@@ -488,10 +490,10 @@ def test_첫화면_전화버튼_아래_1줄_액션바에_ics와_기록_진입점
         href = re.search(r'href="([^"]+)"[^>]*data-quick-ics', h).group(1)
         assert href.startswith(f"/api/slips/{slug}/electrical.ics?biz="), slug
         assert web.get(href).status_code == 200
-    # 확인 업체(대구 대성전기)도 같은 1줄 진입점
+    # 확인 업체(대구 대성전기)도 같은 승격 .ics
     dh = web.get("/", params={"region": "daegu", "job": "electrical", "biz": "daesung-electric"}).text
     assert '/api/slips/daegu/electrical.ics?biz=daesung-electric' in dh
-    # 비전기 업종도 같은 1줄 진입점(대조 준비 중 화면에서도 기록·.ics 접근)
+    # 비전기 업종도 같은 진입점(대조 준비 중 화면에서도 기록·.ics 접근)
     hv = web.get("/", params={"region": "busan", "job": "hvac"}).text
     assert "data-quick-ics" in hv and "data-quick-history" in hv
 
@@ -518,57 +520,60 @@ def test_390x844_실측에_ics_기록_1줄과_AI착시_1줄이_포함된다():
             assert p["minFontSizePx"] >= 13
         fs = v["firstScreen"]
         height = 844 if name == "390x844" else (812 if name == "375x812" else 900)
-        for key in ("title", "regionSelect", "jobSelect", "bizName", "stamp", "phone", "quickIcs", "quickHistory"):
-            assert fs[key]["inFold"] is True, (name, key)
-            assert fs[key]["bottom"] <= height, (name, key, fs[key]["bottom"])
-        assert fs["quickIcsHref"].startswith("/api/slips/") and fs["quickIcsHref"].endswith(".ics?biz=kesco")
-        assert fs["quickHistoryHref"] == "#pad-history"
-        assert fs["quickActionsRuleOk"] is True and fs["quickSameRow"] is True
         assert fs["quickIcsText"] == "분기 재확인 (.ics)" and fs["quickHistoryText"] == "이전 기록 보기"
         assert fs["quickIcsLines"] == 1 and fs["quickHistoryLines"] == 1
         assert fs["quickIcsNowrap"] == "nowrap" and fs["quickHistoryNowrap"] == "nowrap"
-        assert fs["summaryInFold"] is True and fs["summaryPresent"] is True
-        assert "summary" not in fs  # v8.3 — fixture 수치 문자열은 audit 문서에서 제거
-        assert fs["quickIcs"]["height"] >= 44 and fs["quickHistory"]["height"] >= 44
-        if height <= 844:
-            assert fs["marketGapLineInFold"] is True, name
-            assert fs["marketGapLine"]["bottom"] <= 844, (name, fs["marketGapLine"]["bottom"])
-            assert fs["marketGapTextPresent"] is True and "marketGapText" not in fs
-            # v8.3 줄바꿈 교정 — keep-all + 숫자+단위 nowrap 토큰이 한 줄에서 끊기지 않음
-            assert fs["mgWordBreak"] == "keep-all" and fs["mgHeadlineWordBreak"] == "keep-all"
-            assert fs["nowrapTokenCount"] >= 5 and fs["nowrapBrokenTokens"] == []
-            assert fs["nowrapOk"] is True and fs["quickSingleLineOk"] is True
-            assert fs["inlineLinksAligned"] is True
+        assert fs["quickIcsHref"].startswith("/api/slips/") and fs["quickIcsHref"].endswith(".ics?biz=kesco")
+        assert fs["icsPromotedInHead"] is True
+        assert fs["ics"]["height"] >= 44 and fs["quickHistory"]["height"] >= 44
+        assert "summary" not in fs and "marketGapText" not in fs  # fixture 수치 문자열은 audit 문서에서 제거
+        assert fs["summaryPresent"] is True and fs["marketGapTextPresent"] is True
+        # v8.4 — 반전 헤드라인 · SVG 막대 · 공유 · 다음 행동(dead-end 0개)
+        assert fs["reversalTextPresent"] is True and "AI가 추천한 NN곳 중 NN곳(NN.N%)은 명부에서 못 찾았습니다" in fs["reversalTextShape"]
+        assert fs["gapBarsRole"] == "img" and fs["gapBarsHasAria"] is True and fs["gapBarCount"] == 4
+        assert fs["nextActionsDisabled"] == 0 and fs["nextButtonsAllActive"] is True and fs["nextButtonsSingleLine"] is True
+        assert fs["nextButtonCount"] >= 2
+        assert fs["mgWordBreak"] == "keep-all" and fs["mgHeadlineWordBreak"] == "keep-all"
+        assert fs["nowrapTokenCount"] >= 5 and fs["nowrapBrokenTokens"] == []
+        assert fs["nowrapOk"] is True and fs["quickSingleLineOk"] is True
+        assert fs["inlineLinksAligned"] is True
+        if name != "1280x900":
+            assert fs["layoutCols"] == 1 and fs["mobileOneColumn"] is True
+            for key in ("title", "regionSelect", "jobSelect", "ics", "badge", "reversalHeadline", "gapBars", "share", "nextActions"):
+                assert fs[key]["inFold"] is True, (name, key, fs[key])
+                assert fs[key]["bottom"] <= height, (name, key, fs[key]["bottom"])
+            assert fs["coreMaxBottom"] <= height, (name, fs["coreMaxBottom"])
+        else:
+            assert fs["layoutCols"] == 2 and fs["desktopTwoColumn"] is True
     fs390 = vps["390x844"]["firstScreen"]
     assert fs390["viewport"] == {"width": 390, "height": 844}
     assert fs390["scrollY"] == 0
     assert fs390["titleLines"] <= 2 and fs390["title"]["height"] > 0
     assert fs390["selectsSideBySide"] is True and fs390["selectHeightsOk"] is True
-    assert fs390["phoneHeightOk"] is True and fs390["phoneRuleOk"] is True
-    assert fs390["phoneState"] == "none" and fs390["phoneTag"] == "button"
     assert fs390["allInFold"] is True and fs390["titleTwoLinesOrLess"] is True and fs390["pass"] is True
-    # v8.2 · v8.3 스크린샷
+    # v8.2 · v8.3 · v8.4 스크린샷
     for name in (
         "v8_2_mobile_390.png", "v8_2_mobile_375.png", "v8_2_desktop_home.png",
         "v8_2_market_gap_390.png", "v8_2_principles.png",
         "v8_3_mobile_390.png", "v8_3_mobile_375.png", "v8_3_desktop_home.png",
         "v8_3_market_gap_390.png", "v8_3_principles.png",
+        "v8_4_mobile_390.png", "v8_4_mobile_375.png", "v8_4_desktop_1280_2col.png",
+        "v8_4_actions_390.png", "v8_4_notfound_390.png",
     ):
         f = PROJECT_ROOT / "docs/screenshots" / name
         assert f.exists() and f.stat().st_size > 10_000 and f.read_bytes().startswith(b"\x89PNG"), name
 
 
-# ============================================================================
 # 6. 문서 갱신 — v8.2 수치·산식
 # ============================================================================
 def test_v8_2_문서가_교차감사_실측값과_보존조건을_설명한다():
     desc = _read("SUBMISSION_DESCRIPTION_2000.md")
     assert len(desc) <= 2000
-    for needle in ("v8.3", "AI 착시", "3,281", "0.7%", "99.3%", "2,383", "투명인간", "16곳(66.7%)"):
+    for needle in ("v8.4", "AI 착시", "3,281", "0.7%", "99.3%", "2,383", "투명인간", "16곳(66.7%)"):
         assert needle in desc, needle
     ver = _read("docs/VERIFICATION.md")
-    for needle in ("v8.3", "AI 착시", "3,281", "99.3%", "mobile_audit.json", "v8.1"):
+    for needle in ("v8.4", "AI 착시", "3,281", "99.3%", "mobile_audit.json", "v8.1"):
         assert needle in ver, needle
     audit = _read("FINAL_QA_AUDIT.md")
-    for needle in ("v8.3", "AI 착시", "3,281", "99.3%", "region_id_fallback"):
+    for needle in ("v8.4", "AI 착시", "3,281", "99.3%", "region_id_fallback"):
         assert needle in audit, needle

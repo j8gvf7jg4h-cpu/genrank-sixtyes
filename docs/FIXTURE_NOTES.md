@@ -95,3 +95,12 @@ fixture를 바꾸면 위 테스트와 `docs/VERIFICATION.md`의 수치를 함께
 - v8.3부터 live 모드에서 전기공사(`electrical` / `services-home-electrical`) 외 업종(hvac·plumbing·facility=roofing 등)은 GenRank.com API를 호출하지 않고 즉시 `대조 준비 중`(pending)만 캐시·반환한다(0feb157). `load_call_slip_source`·`load_contrast_question`·`_slip_spot_for`·`_market_gap_for`·`_callslip_context`가 client 호출 전에 단락하고, `/b/`·`/c/`·`/q/`·`/sitemap.xml`·`/audit`·`/api/export/rfp`도 같은 규칙을 따른다.
 - v7.2 미발행 UI(`data-empty-kind="unpublished"`)는 live 전기공사 조합의 404·빈 questions 응답에 그대로 보존된다.
 - 문서(`README.md`·`SUBMISSION_DESCRIPTION_2000.md`·`FINAL_QA_AUDIT.md`·`docs/VERIFICATION.md`·`SUBMISSION_HANDOFF.md`·`docs/mobile_audit.json`)의 「AI 착시 vs 실제 등록 시장」 수치는 live 실측 2026-52 값(3,281 / 24(0.7%) / 16(66.7%) / 3,257(99.3%) · 대구 6/6 · 광주 4/6 · 부산 3/6 · 대전 3/6)으로 통일한다. fixture 스냅샷의 계산값은 화면의 DEMO 모드(배지 표시)에서만 쓰인다.
+
+
+---
+
+## v8.4 fixture 동작 메모 (2026-12-24)
+
+- fixture 모드에서도 반전 헤드라인은 **fixture 응답으로 같은 식**을 동적으로 계산합니다(하드코딩 0건). 그래서 `docs/screenshots/v8_4_*.png`(DEMO 캡처)의 배너 숫자는 live 실측 2026-52(24곳 중 8곳(33.3%))과 다를 수 있고, 납품 문서가 인용하는 값은 live 실측 2026-52로 통일합니다(`docs/mobile_audit.json.liveReference`).
+- `gapBars`는 fixture에서도 4대 광역시 등록 수(1,063·827·664·727 = 3,281곳)와 fixture 대조 결과로 계산됩니다. mg-line·market-gap-card의 기존 fixture 수치 테스트 계약은 `tests/test_v8_2_market_audit.py`에 그대로 남아 있습니다.
+- `/q/{slug}`의 신선한 주간 캐시 peek(v8.3.1)은 `GenRankClient.cache(WeekCache)`가 있는 live 클라이언트에서만 동작하며, fixture 클라이언트는 번들 fixture 13개 slug를 그대로 씁니다.

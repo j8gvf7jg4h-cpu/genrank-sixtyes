@@ -32,7 +32,7 @@ NEXT_EDITION = "2026-53"  # edition_number("2026-12-27") == "2026-53"
 NEXT_EDITION_START = "2026-12-27"
 NEXT_EDITION_CHECK_AT = "2026-12-27 00:30 KST"
 # v6 피벗 표기(README·SUBMISSION 문서와 일치)
-APP_VERSION = "v8.3"
+APP_VERSION = "v8.4"
 CONTEST_ENTRY_NO = "0248"
 # 2026-52 live 표면명 6종(정식) — fixture·live 응답의 model_id를 화면 표시명으로 통일한다.
 SURFACE_DISPLAY_NAMES: dict[str, str] = {
