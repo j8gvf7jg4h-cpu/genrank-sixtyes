@@ -64,10 +64,11 @@ pytest -q
 | `/api/health` | 운영 상태 JSON — `callslip.registry`(데이터셋·행 수·도장·지역별 전화 CSV 검색)·`hotfixes` |
 | `/robots.txt` · `/sitemap.xml` · `/og.png` | 검색 노출 — `Allow: /`+Sitemap, 사이트맵, 1200×630 공유 그림 |
 
-## v7.1 · v7.2 live 핫픽스 100% 보존
+## v7.1 · v7.2 · v8.1 live 핫픽스 100% 보존
 
 | 핫픽스 | 내용 | 구현 | 테스트 |
 |---|---|---|---|
+| v8.1 `/regions` fx- 미캐시 | live `/regions` 일시 실패(429)로 `fx-region-…` 가짜 region_id가 돌아오면 그 목록을 주간 캐시하지 않고 다음 요청에서 재시도. 그동안은 '미발행'이 아니라 일시 DEMO FALLBACK(60초 TTL)으로 표시 | `sixeyes/web/app.py:413` `_slip_regions` · `sixeyes/web/app.py:490` `region_id_fallback` | `tests/test_v8_1_hotfix.py` |
 | v7.1 `fx-` 미캐시 | live 응답에 `fx-` 접두사 fixture ID가 있으면 캐시에 영구 저장하지 않음(60초 TTL만, `fixtureIds` 표시) | `sixeyes/web/app.py:98` `FALLBACK_TTL_SECONDS = 60` · `sixeyes/web/app.py:101` `_has_fixture_ids` · `sixeyes/web/app.py:450` `_slip_spot_for` | `tests/test_v8_discovery.py::test_v7_1_fx_접두사_ID는_live_캐시에_영구_저장하지_않는다` |
 | v7.1 fallback 60초 TTL | 오류 응답은 60초만 캐시하고 복구되면 즉시 live 전환 | `sixeyes/web/app.py:450` | `test_v7_1_live_오류_fallback은_60초_TTL만_캐시하고_복구되면_즉시_live로_전환한다` |
 | v7.1 4대 광역시 고정 | live `/regions`가 다른 광역시를 내려도 UI 선택기는 부산·대구·대전·광주 4곳 고정(`/api/health.callslip.regionsFixed`) | `sixeyes/web/app.py:413` `_slip_regions` | `test_v7_1_지역_선택기는_live에서도_4대_광역시_고정이다` |

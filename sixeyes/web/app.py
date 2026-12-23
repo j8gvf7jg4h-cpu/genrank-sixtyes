@@ -415,16 +415,30 @@ def _slip_regions(app: FastAPI) -> list[dict[str, str]]:
 
     live `/regions`가 다른 광역시를 발행해도 선택기에는 넣지 않는다(`load_regions_metros(dynamic=True)`는
     테스트·확장 준비용으로만 남겨 둔다). fixture·실패 시에도 정확히 4곳이다.
+
+    v8.1 핫픽스(v7.1 회귀 복구): live에서 `/regions` 호출이 실패(`raw`가 빈 목록)하면
+    `fx-region-…` 가짜 region_id가 돌아온다. 이 목록을 그 주 동안 캐시하면 그 주 내내
+    UNKNOWN_REGION → '미발행'에 갇히므로 캐시하지 않고 다음 요청에서 다시 조회한다.
+    이때 돌려주는 지역 dict에는 `region_id_fallback=True` 표시를 붙여, `_slip_spot_for`가
+    '미발행'이 아니라 일시 DEMO FALLBACK(60초 TTL)으로 처리하게 한다.
     """
     week = _week_start_kst(app.state.clock())
     cached = getattr(app.state, "slip_regions", None)
     if cached is not None and cached[0] == week:
         return cached[1]
+    live = app.state.mode == "live"
+    raw: list[Any] = []
     try:
-        regions, _raw = load_regions_metros(app.state.client, dynamic=False)
+        regions, raw = load_regions_metros(app.state.client, dynamic=False)
     except Exception:
-        regions = base_regions()
+        regions, raw = base_regions(), []
     regions = list(regions)[:4] if regions else base_regions()
+    if live and not raw:
+        # v8.1: /regions 실패 → fx- 가짜 region_id. 주 단위 캐시 금지(다음 요청에서 재시도).
+        return [dict(r, region_id_fallback=True) for r in regions]
+    if live and any(str(r.get("region_id") or "").startswith("fx-") for r in regions):
+        # v7.1: live 응답에 fx- 접두사 fixture ID가 남아 있으면 영구 캐시하지 않는다.
+        return regions
     app.state.slip_regions = (week, regions)
     return regions
 
@@ -473,8 +487,13 @@ def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
             return entry["spot"], entry["status"], entry["reason"], entry.get("contrast")
         store.pop(key, None)
 
-    src = load_call_slip_source(app.state.client, region, job, week_key=week, with_contrast=False)
-    spot, status = src["spot"], src["status"]
+    if region.get("region_id_fallback"):
+        # v8.1: live /regions 일시 실패로 fx- 지역 id를 쓸 수밖에 없을 때는 '미발행'이 아니라
+        # 일시 오류(→ DEMO FALLBACK 60초 TTL)로 처리해 복구 즉시 live로 돌아온다.
+        spot, status = None, "error"
+    else:
+        src = load_call_slip_source(app.state.client, region, job, week_key=week, with_contrast=False)
+        spot, status = src["spot"], src["status"]
 
     if app.state.mode == "fixture":
         # 4대 광역시 × 4항목 명시적 DEMO FALLBACK 스냅샷(키 미설정)
@@ -788,6 +807,7 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v7.1-four-metros-fixed",
                 "v7.2-entities-uuid-restore",
                 "v7.2-unpublished-gwangju-plumbing",
+                "v8.1-live-regions-fx-not-cached",
             ],
             "discovery": [
                 "climate-kma-normals",
