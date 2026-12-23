@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from contextlib import asynccontextmanager
 from dataclasses import replace
@@ -97,6 +98,36 @@ SITEMAP_BRAND_LIMIT = 5
 PREWARM_MINUTE_ROOM = 8
 # v7.1 핫픽스: fallback(오류·미발행) 응답은 짧은 60초 TTL만 캐시해 장애 복구 시 즉시 live 전환.
 FALLBACK_TTL_SECONDS = 60
+
+# v8.3 핫픽스(0feb157) — 비전기 업종 API 헛호출 차단(일일 1,000회 한도 보호).
+# live GenRank.com API 조회는 전기공사업(services-home-electrical)만 허용하고, 비전기 업종은
+# 질문·결과·목록 API를 전혀 부르지 않고 즉시 `대조 준비 중` 상태만 캐시·반환한다.
+ELECTRICAL_CATEGORY = DEFAULT_CATEGORY  # services-home-electrical
+PENDING_STATE = "pending"
+PENDING_LINE = registry_engine.PENDING_REASON
+
+
+def _load_electrical_question_slugs() -> frozenset[str]:
+    """번들 fixture의 전기공사 질문 slug 목록 — /q/ 비전기 slug 판별용(오프라인 · API 0회)."""
+    path = Path(__file__).resolve().parents[2] / "fixtures" / "questions_services-home-electrical.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return frozenset()
+    return frozenset(str(q.get("slug") or "") for q in data.get("questions", []) if q.get("slug"))
+
+
+ELECTRICAL_QUESTION_SLUGS = _load_electrical_question_slugs()
+
+
+def _job_supported(job: dict[str, str] | None) -> bool:
+    """v8.3: live API 조회가 허용되는 업종인지 — 전기공사업(electrical)만 True."""
+    return bool(job) and registry_engine.is_supported_job((job or {}).get("key"))
+
+
+def _category_supported(category: str | None) -> bool:
+    """v8.3: live API 조회가 허용되는 업종인지 — 전기공사업(services-home-electrical)만 True."""
+    return str(category or "").strip().lower() == ELECTRICAL_CATEGORY
 
 
 def _has_fixture_ids(spot: Any) -> bool:
@@ -383,7 +414,12 @@ def _warm_insights(app: FastAPI) -> int:
 
 
 def _home_insights(app: FastAPI, category: str, pin: str | None) -> CategoryInsights | None:
-    """홈·보드용 교차 통계. 캐시가 없으면 한 번 계산하고, 실패하면 None(폴백 렌더)."""
+    """홈·보드용 교차 통계. 캐시가 없으면 한 번 계산하고, 실패하면 None(폴백 렌더).
+
+    v8.3(0feb157): live 모드에서 비전기 업종은 API를 호출하지 않고 즉시 None.
+    """
+    if app.state.mode == "live" and not _category_supported(category):
+        return None
     store: dict[tuple[str, str], tuple[CategoryInsights, datetime]] = app.state.insights_cache
     key = (category.lower(), pin or "")
     cur_week = _week_start_kst(app.state.clock())
@@ -409,6 +445,17 @@ def _fixture_region(region_slug: str) -> dict[str, str]:
     if not base.get("region_id") or not str(base["region_id"]).startswith("fx-"):
         base["region_id"] = f"fx-region-{base['slug']}"
     return base
+
+
+def _pending_regions(app: FastAPI) -> list[dict[str, str]]:
+    """v8.3 — 비전기 업종 `대조 준비 중` 화면용 지역 목록: `/regions` API 호출 0회.
+
+    이미 주간 캐시된 지역 목록이 있으면 재사용하고, 없으면 4대 광역시 기본 목록을 그대로 쓴다.
+    """
+    cached = getattr(app.state, "slip_regions", None)
+    if cached is not None:
+        return cached[1]
+    return base_regions()
 
 
 def _slip_regions(app: FastAPI) -> list[dict[str, str]]:
@@ -472,6 +519,7 @@ def _slip_spot_for(
       - "ok": 실측(live 또는 fixture 스냅샷) 성공 — 그 주 동안 캐시
       - "unpublished": live 응답은 왔지만 이 조합이 발행되지 않음 → 가짜 데이터로 덮지 않고 미발행 UI
       - "fallback": live 오류 → DEMO FALLBACK 스냅샷(60초 TTL, 복구 즉시 live 전환 — v7.1)
+      - "pending": v8.3(0feb157) 비전기 업종 live 요청 → API 호출 0회, `대조 준비 중`만 주간 캐시
 
     v7.1 핫픽스:
       - `fx-` 접두사 fixture ID를 가진 스팟은 live 캐시에 영구 저장하지 않는다(60초 TTL만).
@@ -484,6 +532,16 @@ def _slip_spot_for(
     if store is None:
         store = {}
         app.state.slip_cache = store
+    if app.state.mode == "live" and not _job_supported(job):
+        # v8.3 핫픽스(0feb157): 비전기 업종은 GenRank.com API를 호출하지 않는다 — 호출 0회 · 즉시 캐시.
+        store[key] = {
+            "spot": None,
+            "status": PENDING_STATE,
+            "reason": PENDING_LINE,
+            "contrast": None,
+            "expires_at": None,
+        }
+        return None, PENDING_STATE, PENDING_LINE, None
     entry = store.get(key)
     if entry is not None:
         expires_at = entry.get("expires_at")
@@ -560,6 +618,8 @@ def _market_gap_for(app: FastAPI, job: dict[str, str], *, allow_fetch: bool = Tr
     - live 모드: 캐시된 live spot이 있으면 재사용하고, 없으면 `load_call_slip_source`로 조회한다.
       오류·미발행·DEMO FALLBACK(fixture) spot은 그 지역 '실측 없음'으로 표시하고 숫자를 지어내지 않는다.
     - 결과는 (category, week) 단위로 캐시한다. live에서 일부 지역이 비어 있으면 60초 뒤 재시도한다.
+    - v8.3(0feb157): 비전기 업종은 4대 광역시 spot을 전혀 조회하지 않고(API 호출 0회)
+      즉시 `대조 준비 중`(supported=False) 상태만 캐시·반환한다.
     """
     now = app.state.clock()
     week = _week_start_kst(now)
@@ -574,6 +634,19 @@ def _market_gap_for(app: FastAPI, job: dict[str, str], *, allow_fetch: bool = Tr
         if expires_at is None or expires_at > now:
             return cached["gap"]
         store.pop(key, None)
+
+    if not _job_supported(job):
+        # v8.3 핫픽스(0feb157): 비전기 업종은 GenRank.com API 호출 0회 — `대조 준비 중`만 캐시.
+        gap = market_audit_engine.compute_market_gap(
+            {},
+            job_key=job["key"],
+            job=job,
+            basis=("live" if app.state.mode == "live" else "fixture"),
+            week_key=week,
+            computed_at=now.isoformat(),
+        )
+        store[key] = {"gap": gap, "expiresAt": None}
+        return gap
 
     basis = "live" if app.state.mode == "live" else "fixture"
     regions = _slip_regions(app)[:4]
@@ -680,11 +753,16 @@ def _callslip_context(
     biz_key: str | None = None,
     bizname: str | None = None,
 ):
-    """요청 파라미터 → (CallSlip, 문맥). 잘못된 지역·항목은 기본값(부산·전기공사/수리)으로 떨어진다."""
-    regions = _slip_regions(app)
+    """요청 파라미터 → (CallSlip, 문맥). 잘못된 지역·항목은 기본값(부산·전기공사/수리)으로 떨어진다.
+
+    v8.3(0feb157): live 모드에서 비전기 업종(hvac·plumbing·facility)은 `/regions`조차 조회하지 않고(API 0회)
+    즉시 `대조 준비 중` CallSlip(status=pending)을 반환한다.
+    """
+    job = job_by_key(job_key) or job_by_key(DEFAULT_JOB_KEY) or SLIP_JOBS[0]
+    live_pending = app.state.mode == "live" and not _job_supported(job)
+    regions = _pending_regions(app) if live_pending else _slip_regions(app)
     wanted_region = (region_slug or "").lower()
     region = next((r for r in regions if r["slug"] == wanted_region), None) or regions[0]
-    job = job_by_key(job_key) or job_by_key(DEFAULT_JOB_KEY) or SLIP_JOBS[0]
     spot, status, fallback_reason, contrast = _slip_spot_for(app, region, job)
     if app.state.mode == "fixture":
         demo, reason = True, "GENRANK_API_KEY 미설정"
@@ -693,6 +771,7 @@ def _callslip_context(
     else:
         demo, reason = False, ""
     unpublished = app.state.mode == "live" and status == "unpublished"
+    pending = status == PENDING_STATE
     now_kst = app.state.clock().astimezone(KST)
     market_gap = _market_gap_for(
         app,
@@ -712,7 +791,7 @@ def _callslip_context(
         contrast=contrast,
         unpublished=unpublished,
         unpublished_reason=(fallback_reason or "") if unpublished else "",
-        status=("unpublished" if unpublished else ("fallback" if status == "fallback" else "ok")),
+        status=("pending" if pending else ("unpublished" if unpublished else ("fallback" if status == "fallback" else "ok"))),
         market_gap=market_gap,
     )
     return slip, {
@@ -720,7 +799,7 @@ def _callslip_context(
         "spot": spot,
         "demo": demo,
         "demo_reason": reason,
-        "status": ("unpublished" if unpublished else status),
+        "status": ("pending" if pending else ("unpublished" if unpublished else status)),
         "contrast": contrast,
     }
 
@@ -948,6 +1027,8 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v7.2-unpublished-gwangju-plumbing",
                 "v8.1-region-id-fallback-not-cached",
                 "v8.2-market-gap-audit",
+                "v8.3-non-electrical-api-block-0feb157",
+                "v8.3-mobile-nowrap-keepall",
             ],
             "discovery": [
                 "climate-kma-normals",
@@ -1055,11 +1136,17 @@ def create_app(
 
     @app.get("/slip/{region_slug}/{job_key}", response_class=HTMLResponse)
     def slip_detail(region_slug: str, job_key: str, biz: str | None = None, bizname: str | None = None) -> HTMLResponse:
-        """영수증 전용 페이지(SSR) — 인쇄 1장 최적화, 고유 canonical·title·meta."""
-        regions = _slip_regions(app)
+        """영수증 전용 페이지(SSR) — 인쇄 1장 최적화, 고유 canonical·title·meta.
+
+        v8.3(0feb157): live 모드 비전기 업종은 `/regions`·질문·결과 API를 호출하지 않고(0회)
+        즉시 `대조 준비 중` 영수증을 렌더한다.
+        """
+        job = job_by_key(job_key)
+        live_pending = app.state.mode == "live" and job is not None and not _job_supported(job)
+        regions = _pending_regions(app) if live_pending else _slip_regions(app)
         known_region = region_by_slug(region_slug)
         available = {r["slug"] for r in regions}
-        if known_region is None or known_region["slug"] not in available or job_by_key(job_key) is None:
+        if known_region is None or known_region["slug"] not in available or job is None:
             return HTMLResponse(
                 render_callslip.render_error_page(
                     "영수증을 찾을 수 없습니다",
@@ -1074,11 +1161,22 @@ def create_app(
 
     @app.get("/api/slips/{region_slug}/{job_key}.json")
     def slip_json(region_slug: str, job_key: str, biz: str | None = None, bizname: str | None = None) -> JSONResponse:
-        """영수증 데이터 JSON — /slips 재확인(Re-check)이 같은 출처로 호출한다."""
-        available = {r["slug"] for r in _slip_regions(app)}
-        if region_by_slug(region_slug) is None or region_slug.lower() not in available or job_by_key(job_key) is None:
+        """영수증 데이터 JSON — /slips 재확인(Re-check)이 같은 출처로 호출한다.
+
+        v8.3(0feb157): 비전기 업종 live 요청은 API 호출 0회 — `status:"pending"`·`apiCalls:0`·`대조 준비 중`만 반환.
+        """
+        job = job_by_key(job_key)
+        live_pending = app.state.mode == "live" and job is not None and not _job_supported(job)
+        available = {r["slug"] for r in (_pending_regions(app) if live_pending else _slip_regions(app))}
+        if region_by_slug(region_slug) is None or region_slug.lower() not in available or job is None:
             return JSONResponse({"error": "not_found", "region": region_slug, "job": job_key}, status_code=404)
         slip, _ctx = _callslip_context(app, region_slug, job_key, biz, bizname)
+        if slip.status == PENDING_STATE:
+            payload = slip_payload(slip, base_url=PUBLIC_BASE_URL)
+            payload["pending"] = True
+            payload["message"] = PENDING_LINE
+            payload["apiCalls"] = 0
+            return JSONResponse(payload, headers={"Cache-Control": "no-store"})
         if not slip.brand_name:
             return JSONResponse({"error": "slip_unavailable", "region": region_slug, "job": job_key}, status_code=503)
         return JSONResponse(slip_payload(slip, base_url=PUBLIC_BASE_URL), headers={"Cache-Control": "no-store"})
@@ -1096,10 +1194,17 @@ def create_app(
     @app.get("/api/slips/{region_slug}/{job_key}.ics")
     def slip_ics_route(region_slug: str, job_key: str, biz: str | None = None) -> Response:
         """다음 분기 점검 일정 — RFC 5545 VCALENDAR, 파일명 callslip-next-check.ics."""
-        available = {r["slug"] for r in _slip_regions(app)}
-        if region_by_slug(region_slug) is None or region_slug.lower() not in available or job_by_key(job_key) is None:
+        job = job_by_key(job_key)
+        live_pending = app.state.mode == "live" and job is not None and not _job_supported(job)
+        available = {r["slug"] for r in (_pending_regions(app) if live_pending else _slip_regions(app))}
+        if region_by_slug(region_slug) is None or region_slug.lower() not in available or job is None:
             return JSONResponse({"error": "not_found", "region": region_slug, "job": job_key}, status_code=404)
         slip, _ctx = _callslip_context(app, region_slug, job_key, biz)
+        if slip.status == PENDING_STATE:
+            return JSONResponse(
+                {"error": "pending", "pending": True, "message": PENDING_LINE, "apiCalls": 0, "region": region_slug, "job": job_key},
+                status_code=503,
+            )
         if not slip.brand_name:
             return JSONResponse({"error": "slip_unavailable"}, status_code=503)
         ics = slip_ics(slip, base_url=PUBLIC_BASE_URL, dtstamp=app.state.clock())
@@ -1169,6 +1274,19 @@ def create_app(
                 bundle = replace(bundle, input=audit_input)
             _remember(bundle)
             return HTMLResponse(render.render_report(bundle, verdict, mode=mode))
+
+        if mode == "live" and not _category_supported(audit_input.category):
+            # v8.3(0feb157): 비전기 업종 live 검증서 — GenRank.com API 호출 0회, `대조 준비 중` 안내만.
+            return HTMLResponse(
+                render_callslip.render_pending_page(
+                    name_ko=render.category_display_name(audit_input.category),
+                    kind="audit",
+                    category_key=audit_input.category,
+                    mode=mode,
+                    path="/audit",
+                ),
+                status_code=200,
+            )
 
         if not _category_exists(app.state.client, audit_input.category):
             return HTMLResponse(
@@ -1332,6 +1450,12 @@ def create_app(
             endpoints.validate_category_key(key)
         except ValueError:
             return JSONResponse({"error": "invalid_category"}, status_code=404)
+        if mode == "live" and not _category_supported(key):
+            # v8.3(0feb157): 비전기 업종 live 조회 — API 호출 0회, `대조 준비 중`만 반환.
+            return JSONResponse(
+                {"schema": "callslip.pending/v1", "status": PENDING_STATE, "pending": True, "category": key, "message": PENDING_LINE, "apiCalls": 0},
+                headers={"Cache-Control": "no-store"},
+            )
         insights = _home_insights(app, key, None)
         if insights is None:
             if not _category_exists(app.state.client, key):
@@ -1371,6 +1495,12 @@ def create_app(
             audit_input = parse_audit_input(params)
         except InputError as exc:
             return JSONResponse({"error": "invalid_input", "message": exc.message}, status_code=400)
+        if mode == "live" and not _category_supported(audit_input.category):
+            # v8.3(0feb157): 비전기 업종 live Export — API 호출 0회, `대조 준비 중`만 반환.
+            return JSONResponse(
+                {"schema": "callslip.pending/v1", "status": PENDING_STATE, "pending": True, "category": audit_input.category, "message": PENDING_LINE, "apiCalls": 0},
+                headers={"Cache-Control": "no-store"},
+            )
         cached = _lookup_example(app, audit_input)
         if cached is not None:
             bundle, verdict = cached
@@ -1433,6 +1563,14 @@ def create_app(
                 render.render_error("업종을 찾을 수 없습니다", "업종 주소가 올바르지 않습니다. 접수 화면에서 업종을 다시 골라 주세요.", mode=mode, status=404),
                 status_code=404,
             )
+        if mode == "live" and not _category_supported(key):
+            # v8.3(0feb157): 비전기 업종 live 조회 — GenRank.com API 호출 0회, `대조 준비 중`만 반환.
+            return HTMLResponse(
+                render_callslip.render_pending_page(
+                    name_ko=render.category_display_name(key), kind="category", category_key=key, mode=mode, path=f"/c/{key}"
+                ),
+                status_code=200,
+            )
         meta = next((c for c in REPRESENTATIVE_CATEGORIES if c["key"] == key), None)
         questions = _safe_questions(app.state.client, key)
         if meta is None and not questions:
@@ -1452,7 +1590,16 @@ def create_app(
                 render.render_error("질문을 찾을 수 없습니다", "질문 주소가 올바르지 않습니다.", mode=mode, status=404),
                 status_code=404,
             )
-        for cat in REPRESENTATIVE_CATEGORIES:
+        if mode == "live" and slug not in ELECTRICAL_QUESTION_SLUGS:
+            # v8.3(0feb157): 비전기 업종 질문 slug — API 호출 0회로 `대조 준비 중` 안내만.
+            return HTMLResponse(
+                render_callslip.render_pending_page(
+                    name_ko="질문", kind="question", category_key=slug, mode=mode, path=f"/q/{slug}"
+                ),
+                status_code=200,
+            )
+        cats = [c for c in REPRESENTATIVE_CATEGORIES if (mode != "live" or c["key"] == ELECTRICAL_CATEGORY)]
+        for cat in cats:
             questions = _safe_questions(app.state.client, cat["key"])
             for q in questions:
                 if getattr(q, "slug", None) == slug:
@@ -1473,6 +1620,14 @@ def create_app(
             return HTMLResponse(
                 render.render_error("업체를 찾을 수 없습니다", "업체 주소가 올바르지 않습니다. 접수 화면에서 업체를 다시 검색해 주세요.", mode=mode, status=404),
                 status_code=404,
+            )
+        if mode == "live" and not _category_supported(key):
+            # v8.3(0feb157): 비전기 업종 브랜드 페이지 — 카테고리 확인·감사 번들 API 호출 0회.
+            return HTMLResponse(
+                render_callslip.render_pending_page(
+                    name_ko=render.category_display_name(key), kind="brand", category_key=key, mode=mode, path=f"/b/{key}/{quote(entity, safe='')}"
+                ),
+                status_code=200,
             )
         if not _category_exists(app.state.client, key):
             return HTMLResponse(
@@ -1539,6 +1694,9 @@ def create_app(
         for cat in REPRESENTATIVE_CATEGORIES:
             key = cat["key"]
             add(f"{PUBLIC_BASE_URL}/c/{key}")
+            if mode == "live" and not _category_supported(key):
+                # v8.3(0feb157): 비전기 업종은 사이트맵 생성 중에도 GenRank.com API를 호출하지 않는다(0회).
+                continue
             for q in _safe_questions(app.state.client, key):
                 add(f"{PUBLIC_BASE_URL}/q/{q.slug}")
             for row in _safe_rankings(app.state.client, key):

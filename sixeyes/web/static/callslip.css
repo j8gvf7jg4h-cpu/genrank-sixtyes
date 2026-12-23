@@ -852,29 +852,35 @@ button { font: inherit; color: inherit; }
   display: inline-flex; align-items: center; justify-content: center; text-align: center;
   min-height: 44px; padding: 8px; border: 1.5px solid var(--ink); border-radius: 2px;
   background: var(--paper-2); color: var(--ink); font-weight: 800; font-size: 0.8125rem;
-  line-height: 1.3; text-decoration: none; overflow-wrap: anywhere;
+  line-height: 1.3; text-decoration: none;
+  /* v8.3 줄바꿈 교정 — 버튼 라벨은 1줄 고정(분기 재확인 (.ics) · 이전 기록 보기) */
+  white-space: nowrap; overflow-wrap: normal; word-break: keep-all;
 }
 .reg-quick-ics { background: var(--ink); color: var(--paper); border-style: dashed; border-color: var(--ink); }
 .reg-quick-ics:hover { background: var(--stamp); border-color: var(--stamp); color: #fff; }
 .reg-quick-history:hover { background: var(--ink); color: var(--paper); }
 
+/* v8.3 — 숫자+단위(3,281곳 · 66.7% · 99.3%)가 `3,281 / 곳`처럼 끊기지 않게 묶는 토큰 */
+.nowrap { white-space: nowrap; }
+
 .mg-line {
   margin: 8px 0 0; padding: 8px; border: 1.5px dashed var(--stamp); background: var(--paper-2);
-  font-size: 0.8125rem; line-height: 1.45; font-weight: 700; color: var(--ink); overflow-wrap: anywhere;
+  font-size: 0.8125rem; line-height: 1.45; font-weight: 700; color: var(--ink);
+  word-break: keep-all; overflow-wrap: break-word;
 }
 .mg-line-k {
   display: inline-block; padding: 0 8px; margin: 0 8px 0 0; background: var(--stamp); color: #fff;
-  font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.02em;
+  font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap;
 }
-.mg-line-text { font-weight: 800; }
+.mg-line-text { font-weight: 800; word-break: keep-all; overflow-wrap: break-word; }
 
 .market-gap-card {
   margin: 8px 0; padding: 8px 0; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
 }
-.mg-headline { margin: 8px 0 0; font-size: 0.95rem; font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
+.mg-headline { margin: 8px 0 0; font-size: 0.95rem; font-weight: 800; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
 .mg-gap-line {
   margin: 8px 0 0; padding: 8px; border-left: 4px solid var(--stamp); background: var(--paper-2);
-  font-size: 0.8125rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere;
+  font-size: 0.8125rem; font-weight: 700; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word;
 }
 .mg-regions { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .mg-region { border: 1.5px solid var(--ink); background: var(--paper-2); padding: 8px; }
@@ -883,13 +889,20 @@ button { font: inherit; color: inherit; }
 .mg-region-head strong { font-size: 0.95rem; }
 .mg-region-badge {
   display: inline-flex; align-items: center; padding: 0 8px; border: 1.5px solid var(--ink);
-  font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 800;
+  font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 800; white-space: nowrap;
 }
-.mg-region-line { margin: 8px 0 0; font-size: 0.9rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
-.mg-region-basis { margin: 8px 0 0; font-size: 0.8125rem; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.mg-region-line { margin: 8px 0 0; font-size: 0.9rem; font-weight: 700; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
+.mg-region-basis { margin: 8px 0 0; font-size: 0.8125rem; color: var(--muted); line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
 .mg-region-unavailable { border-style: dashed; }
-.mg-note { margin: 8px 0 0; font-size: 0.8125rem; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.mg-note { margin: 8px 0 0; font-size: 0.8125rem; color: var(--muted); line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
 .mg-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+/* v8.3 — 하단 링크(명부·GenRank·기준·원칙) 나란히 정렬: 높이 44px · 글자 1줄 고정 */
+.reg-inline-links { align-items: stretch; }
+.reg-inline-links .src-link, .reg-inline-links .genrank-inline {
+  min-height: 44px; height: 44px; padding: 0 8px; align-items: center; white-space: nowrap;
+}
+.reg-principles-link { align-self: stretch; height: 44px; white-space: nowrap; }
+.reg-summary, .reg-summary-sub { word-break: keep-all; overflow-wrap: break-word; }
 
 @media (max-width: 768px) {
   /* 첫 화면 390×844 예산: 상단 중복 스트립을 숨기고 전화 버튼 아래 1줄 액션 바(.ics·기록)로 대체 */

@@ -1,6 +1,6 @@
 {
   "schema": "callslip.mobile_audit/v1",
-  "generatedAt": "2026-12-23T11:45:17+0900",
+  "generatedAt": "2026-12-23T13:25:14+0900",
   "viewports": {
     "375x812": {
       "viewport": {
@@ -16,9 +16,45 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 120,
+      "spacingCheckedValues": 114,
       "spacingViolations": [],
       "firstScreen": {
+        "quickIcsText": "분기 재확인 (.ics)",
+        "quickHistoryText": "이전 기록 보기",
+        "quickIcsLines": 1,
+        "quickHistoryLines": 1,
+        "quickIcsNowrap": "nowrap",
+        "quickHistoryNowrap": "nowrap",
+        "quickIcsHeight": 44,
+        "quickHistoryHeight": 44,
+        "mgWordBreak": "keep-all",
+        "mgHeadlineWordBreak": "keep-all",
+        "nowrapTokenCount": 51,
+        "nowrapTokens": [
+          "N",
+          "N,NNN곳",
+          "NN곳(N.N%)",
+          "N곳(AI 언급의 N.N%)",
+          "NN.N%",
+          "N곳",
+          "NN곳(중복 제외 NN곳 · 등록의 N.N%)",
+          "N곳(AI 언급의 N.N% · 등록의 N.NN%)",
+          "N,NNN곳(NN.N%)",
+          "N/N(NN.N%)",
+          "N/N(N.N%)",
+          "N.N%",
+          "N곳(N.N%)",
+          "NNN곳",
+          "NNN곳(NN.N%)",
+          "NNN%"
+        ],
+        "nowrapBrokenTokens": [],
+        "inlineLinkHeights": [
+          44,
+          44,
+          44
+        ],
+        "inlineLinksAligned": true,
         "scrollY": 0,
         "viewport": {
           "width": 375,
@@ -85,25 +121,25 @@
         "phoneHref": null,
         "quickIcs": {
           "top": 536.1,
-          "bottom": 587.9,
+          "bottom": 580.1,
           "left": 32,
           "right": 184,
           "width": 152,
-          "height": 52,
+          "height": 44,
           "inFold": true
         },
         "quickHistory": {
           "top": 536.1,
-          "bottom": 587.9,
+          "bottom": 580.1,
           "left": 192,
           "right": 343,
           "width": 152,
-          "height": 52,
+          "height": 44,
           "inFold": true
         },
         "summaryBox": {
-          "top": 595.9,
-          "bottom": 635.9,
+          "top": 588.1,
+          "bottom": 628.1,
           "left": 32,
           "right": 343,
           "width": 311,
@@ -111,16 +147,14 @@
           "inFold": true
         },
         "marketGapLine": {
-          "top": 671.4,
-          "bottom": 764.8,
+          "top": 663.6,
+          "bottom": 757,
           "left": 32,
           "right": 343,
           "width": 311,
           "height": 93,
           "inFold": true
         },
-        "summary": "AI 언급 상위 6곳 중 등록 확인 0곳",
-        "marketGapText": "AI 착시 vs 실제 등록 시장 4대 광역시 등록 3,281곳 중 AI 언급 24곳(0.7%) · 명부에서 확인 1곳(AI 언급의 4.2%) — AI에서 보이지 않는 등록업체 99.3%",
         "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
         "quickHistoryHref": "#pad-history",
         "quickActionsRuleOk": true,
@@ -132,7 +166,11 @@
         "selectHeightsOk": true,
         "phoneHeightOk": true,
         "phoneRuleOk": true,
-        "pass": true
+        "quickSingleLineOk": true,
+        "nowrapOk": true,
+        "pass": true,
+        "summaryPresent": true,
+        "marketGapTextPresent": true
       },
       "firstScreenPass": true,
       "contrastPairs": [
@@ -559,9 +597,45 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 120,
+      "spacingCheckedValues": 114,
       "spacingViolations": [],
       "firstScreen": {
+        "quickIcsText": "분기 재확인 (.ics)",
+        "quickHistoryText": "이전 기록 보기",
+        "quickIcsLines": 1,
+        "quickHistoryLines": 1,
+        "quickIcsNowrap": "nowrap",
+        "quickHistoryNowrap": "nowrap",
+        "quickIcsHeight": 44,
+        "quickHistoryHeight": 44,
+        "mgWordBreak": "keep-all",
+        "mgHeadlineWordBreak": "keep-all",
+        "nowrapTokenCount": 51,
+        "nowrapTokens": [
+          "N",
+          "N,NNN곳",
+          "NN곳(N.N%)",
+          "N곳(AI 언급의 N.N%)",
+          "NN.N%",
+          "N곳",
+          "NN곳(중복 제외 NN곳 · 등록의 N.N%)",
+          "N곳(AI 언급의 N.N% · 등록의 N.NN%)",
+          "N,NNN곳(NN.N%)",
+          "N/N(NN.N%)",
+          "N/N(N.N%)",
+          "N.N%",
+          "N곳(N.N%)",
+          "NNN곳",
+          "NNN곳(NN.N%)",
+          "NNN%"
+        ],
+        "nowrapBrokenTokens": [],
+        "inlineLinkHeights": [
+          44,
+          44,
+          44
+        ],
+        "inlineLinksAligned": true,
         "scrollY": 0,
         "viewport": {
           "width": 390,
@@ -628,25 +702,25 @@
         "phoneHref": null,
         "quickIcs": {
           "top": 539,
-          "bottom": 590.8,
+          "bottom": 583,
           "left": 32,
           "right": 191,
           "width": 159,
-          "height": 52,
+          "height": 44,
           "inFold": true
         },
         "quickHistory": {
           "top": 539,
-          "bottom": 590.8,
+          "bottom": 583,
           "left": 199,
           "right": 358,
           "width": 159,
-          "height": 52,
+          "height": 44,
           "inFold": true
         },
         "summaryBox": {
-          "top": 598.8,
-          "bottom": 638.9,
+          "top": 591,
+          "bottom": 631.1,
           "left": 32,
           "right": 358,
           "width": 326,
@@ -654,16 +728,14 @@
           "inFold": true
         },
         "marketGapLine": {
-          "top": 674.4,
-          "bottom": 748.9,
+          "top": 666.6,
+          "bottom": 760,
           "left": 32,
           "right": 358,
           "width": 326,
-          "height": 75,
+          "height": 93,
           "inFold": true
         },
-        "summary": "AI 언급 상위 6곳 중 등록 확인 0곳",
-        "marketGapText": "AI 착시 vs 실제 등록 시장 4대 광역시 등록 3,281곳 중 AI 언급 24곳(0.7%) · 명부에서 확인 1곳(AI 언급의 4.2%) — AI에서 보이지 않는 등록업체 99.3%",
         "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
         "quickHistoryHref": "#pad-history",
         "quickActionsRuleOk": true,
@@ -675,7 +747,11 @@
         "selectHeightsOk": true,
         "phoneHeightOk": true,
         "phoneRuleOk": true,
-        "pass": true
+        "quickSingleLineOk": true,
+        "nowrapOk": true,
+        "pass": true,
+        "summaryPresent": true,
+        "marketGapTextPresent": true
       },
       "firstScreenPass": true,
       "contrastPairs": [
@@ -1102,9 +1178,45 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 120,
+      "spacingCheckedValues": 114,
       "spacingViolations": [],
       "firstScreen": {
+        "quickIcsText": "분기 재확인 (.ics)",
+        "quickHistoryText": "이전 기록 보기",
+        "quickIcsLines": 1,
+        "quickHistoryLines": 1,
+        "quickIcsNowrap": "nowrap",
+        "quickHistoryNowrap": "nowrap",
+        "quickIcsHeight": 44,
+        "quickHistoryHeight": 44,
+        "mgWordBreak": "keep-all",
+        "mgHeadlineWordBreak": "keep-all",
+        "nowrapTokenCount": 51,
+        "nowrapTokens": [
+          "N",
+          "N,NNN곳",
+          "NN곳(N.N%)",
+          "N곳(AI 언급의 N.N%)",
+          "NN.N%",
+          "N곳",
+          "NN곳(중복 제외 NN곳 · 등록의 N.N%)",
+          "N곳(AI 언급의 N.N% · 등록의 N.NN%)",
+          "N,NNN곳(NN.N%)",
+          "N/N(NN.N%)",
+          "N/N(N.N%)",
+          "N.N%",
+          "N곳(N.N%)",
+          "NNN곳",
+          "NNN곳(NN.N%)",
+          "NNN%"
+        ],
+        "nowrapBrokenTokens": [],
+        "inlineLinkHeights": [
+          44,
+          44,
+          44
+        ],
+        "inlineLinksAligned": true,
         "scrollY": 0,
         "viewport": {
           "width": 1280,
@@ -1205,8 +1317,6 @@
           "height": 56,
           "inFold": false
         },
-        "summary": "AI 언급 상위 6곳 중 등록 확인 0곳",
-        "marketGapText": "AI 착시 vs 실제 등록 시장 4대 광역시 등록 3,281곳 중 AI 언급 24곳(0.7%) · 명부에서 확인 1곳(AI 언급의 4.2%) — AI에서 보이지 않는 등록업체 99.3%",
         "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
         "quickHistoryHref": "#pad-history",
         "quickActionsRuleOk": true,
@@ -1218,7 +1328,11 @@
         "selectHeightsOk": true,
         "phoneHeightOk": true,
         "phoneRuleOk": true,
-        "pass": true
+        "quickSingleLineOk": true,
+        "nowrapOk": true,
+        "pass": true,
+        "summaryPresent": true,
+        "marketGapTextPresent": true
       },
       "firstScreenPass": true,
       "contrastPairs": [

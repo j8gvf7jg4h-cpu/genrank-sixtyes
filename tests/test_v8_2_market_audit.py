@@ -41,6 +41,13 @@ def _read(rel: str) -> str:
     return (PROJECT_ROOT / rel).read_text(encoding="utf-8")
 
 
+def _plain(fragment: str) -> str:
+    """v8.3 — 숫자+단위 nowrap <span>을 벗긴 표시 텍스트."""
+    import html as _html_mod
+
+    return _html_mod.unescape(re.sub(r"<[^>]+>", "", fragment))
+
+
 @pytest.fixture()
 def web() -> TestClient:
     return TestClient(create_app(Settings(api_key=None, mode="auto"), clock=lambda: NOW))
@@ -160,10 +167,15 @@ def test_카드와_첫화면_1줄이_교차감사_수치를_그대로_보여준�
     html = web.get("/").text
     assert 'id="market-gap-line"' in html and 'id="market-gap-card"' in html
     assert 'data-market-gap-line data-market-supported="1" data-market-basis="fixture"' in html
-    line = re.search(r'data-market-gap-oneliner>([^<]+)<', html).group(1)
+    line = re.search(r'data-market-gap-oneliner>(.*?)</p>', html, re.S).group(1)
+    line = _plain(line)
     assert "4대 광역시 등록 3,281곳 중 AI 언급 24곳(0.7%)" in line
     assert "명부에서 확인 1곳(AI 언급의 4.2%)" in line
     assert "AI에서 보이지 않는 등록업체 99.3%" in line
+    # v8.3 줄바꿈 교정 — 숫자+단위는 nowrap <span>으로 묶여 있다
+    assert '<span class="nowrap">3,281곳</span>' in html
+    assert 'class="nowrap"' in html
+    plain_card = _plain(html[html.index('id="market-gap-card"'):])
     card = html[html.index('id="market-gap-card"'):]
     assert 'data-registered-total="3281"' in card and 'data-ai-mentioned-total="24"' in card
     assert 'data-confirmed-total="1"' in card and 'data-invisible-pct="99.3"' in card
@@ -185,8 +197,8 @@ def test_카드와_첫화면_1줄이_교차감사_수치를_그대로_보여준�
             ("data-source-basis-date", date),
         ):
             assert f'{attr}="{val}"' in tag, (slug, attr, tag)
-    assert "전국 CSV 전남광주통합특별시 2,383곳 기준 병기" in card
-    assert "명부 등록 확인 비율" in card and "투명인간" in card
+    assert "전국 CSV 전남광주통합특별시 2,383곳 기준 병기" in plain_card
+    assert "명부 등록 확인 비율" in plain_card and "투명인간" in plain_card
     # 카드의 인라인 출처 링크(data.go.kr · GenRank · 원칙)
     assert 'data-reg-source="market-gap"' in card and 'data-inline-genrank="market-gap"' in card
     assert "data.go.kr 전국 명부" in card and "data.go.kr 광주 명부" in card
@@ -200,10 +212,14 @@ def test_4대_광역시_격차_한줄은_등록확인_비율_내림차순으로_
     assert line.index("대구") < line.index("부산") < line.index("대전") < line.index("광주")
     assert "지역별 격차" in line
     html = web.get("/").text
-    assert line in html
+    plain = _plain(html)
+    assert line in plain
     # 4대 광역시 등록 수·확인 비율을 나란히 비교하는 카드 문구
     for word in ("부산광역시", "대구광역시", "대전광역시", "광주광역시", "AI 언급 0.6%", "AI 언급 0.7%", "AI 언급 0.9%", "AI 언급 0.8%"):
-        assert word in html, word
+        assert word in plain, word
+    # v8.3 — `3,281 / 곳` 같은 어색한 끊김 0건: 수치마다 nowrap 토큰
+    assert '<span class="nowrap">3,281곳</span>' in html
+    assert '<span class="nowrap">99.3%</span>' in html
 
 
 # ============================================================================
@@ -425,7 +441,8 @@ def test_README_40_65줄에_실출력_200응답_title_meta_표와_오류_처리_
         import html as html_mod
         title = html_mod.unescape(re.search(r"<title>([^<]+)</title>", html).group(1))
         desc = html_mod.unescape(re.search(r'<meta name="description" content="([^"]+)"', html).group(1))
-        assert title in window, route
+        # v8.3 — 문서 표는 실행 시점 실측 요약 숫자(예: 등록 확인 N곳)를 `…`로 생략한 앞부분을 싣는다
+        assert title.split(" · AI 언급 상위")[0] in window, route
         assert desc[:40] in window, route
         titles.add(title)
     assert len(titles) == 4  # 4행 서로 다른 title
@@ -434,7 +451,7 @@ def test_README_40_65줄에_실출력_200응답_title_meta_표와_오류_처리_
     # 빈 결과 · 느린 응답 · 429 · 500 · gwangju/plumbing 미발행 UI 처리 파일:라인
     for word in ("빈 결과", "느린 응답", "429", "500", "gwangju/plumbing", "미발행"):
         assert word in window, word
-    for ref in ("sixeyes/web/render_callslip.py:829", "sixeyes/web/render_callslip.py:861", "sixeyes/web/static/callslip.js:332", "sixeyes/web/static/app.js:332", "sixeyes/web/app.py:224", "sixeyes/web/app.py:99"):
+    for ref in ("sixeyes/web/render_callslip.py:890", "sixeyes/web/render_callslip.py:925", "sixeyes/web/static/callslip.js:332", "sixeyes/web/static/app.js:332", "sixeyes/web/app.py:255", "sixeyes/web/app.py:100"):
         assert ref in window, ref
         rel, n = ref.split(":")
         src = (PROJECT_ROOT / rel).read_text(encoding="utf-8").splitlines()
@@ -451,13 +468,13 @@ def test_첫화면_전화버튼_아래_1줄_액션바에_ics와_기록_진입점
     assert html.index("reg-verdict-row") < html.index("data-quick-actions") < html.index("data-region-summary")
     ics_tag = re.search(r"<a[^>]*data-quick-ics[^>]*>([^<]+)</a>", html).group(0)
     assert "data-quick-ics" in ics_tag
-    assert ">다음 주·다음 분기 재확인 저장 (.ics)</a>" in ics_tag
+    assert ">분기 재확인 (.ics)</a>" in ics_tag
     assert 'download="callslip-next-check.ics"' in ics_tag
     ics_href = re.search(r'href="([^"]+)"', ics_tag).group(1)
     assert ics_href == "/api/slips/busan/electrical.ics?biz=kesco"
     hist_tag = re.search(r"<a[^>]*data-quick-history[^>]*>([^<]+)</a>", html).group(0)
     assert 'href="#pad-history"' in hist_tag
-    assert ">이전 통화·대조 기록 보기</a>" in hist_tag
+    assert ">이전 기록 보기</a>" in hist_tag
     assert 'id="pad-history"' in html  # 실제 localStorage 기록 섹션 앵커
     # 실제 .ics 다운로드 링크 200 + RFC 5545
     r = web.get(ics_href)
@@ -507,13 +524,21 @@ def test_390x844_실측에_ics_기록_1줄과_AI착시_1줄이_포함된다():
         assert fs["quickIcsHref"].startswith("/api/slips/") and fs["quickIcsHref"].endswith(".ics?biz=kesco")
         assert fs["quickHistoryHref"] == "#pad-history"
         assert fs["quickActionsRuleOk"] is True and fs["quickSameRow"] is True
-        assert fs["summaryInFold"] is True and fs["summary"] == "AI 언급 상위 6곳 중 등록 확인 0곳"
+        assert fs["quickIcsText"] == "분기 재확인 (.ics)" and fs["quickHistoryText"] == "이전 기록 보기"
+        assert fs["quickIcsLines"] == 1 and fs["quickHistoryLines"] == 1
+        assert fs["quickIcsNowrap"] == "nowrap" and fs["quickHistoryNowrap"] == "nowrap"
+        assert fs["summaryInFold"] is True and fs["summaryPresent"] is True
+        assert "summary" not in fs  # v8.3 — fixture 수치 문자열은 audit 문서에서 제거
         assert fs["quickIcs"]["height"] >= 44 and fs["quickHistory"]["height"] >= 44
         if height <= 844:
             assert fs["marketGapLineInFold"] is True, name
             assert fs["marketGapLine"]["bottom"] <= 844, (name, fs["marketGapLine"]["bottom"])
-            assert "AI 착시 vs 실제 등록 시장" in fs["marketGapText"]
-            assert "3,281곳" in fs["marketGapText"] and "99.3%" in fs["marketGapText"]
+            assert fs["marketGapTextPresent"] is True and "marketGapText" not in fs
+            # v8.3 줄바꿈 교정 — keep-all + 숫자+단위 nowrap 토큰이 한 줄에서 끊기지 않음
+            assert fs["mgWordBreak"] == "keep-all" and fs["mgHeadlineWordBreak"] == "keep-all"
+            assert fs["nowrapTokenCount"] >= 5 and fs["nowrapBrokenTokens"] == []
+            assert fs["nowrapOk"] is True and fs["quickSingleLineOk"] is True
+            assert fs["inlineLinksAligned"] is True
     fs390 = vps["390x844"]["firstScreen"]
     assert fs390["viewport"] == {"width": 390, "height": 844}
     assert fs390["scrollY"] == 0
@@ -522,10 +547,12 @@ def test_390x844_실측에_ics_기록_1줄과_AI착시_1줄이_포함된다():
     assert fs390["phoneHeightOk"] is True and fs390["phoneRuleOk"] is True
     assert fs390["phoneState"] == "none" and fs390["phoneTag"] == "button"
     assert fs390["allInFold"] is True and fs390["titleTwoLinesOrLess"] is True and fs390["pass"] is True
-    # v8.2 스크린샷
+    # v8.2 · v8.3 스크린샷
     for name in (
         "v8_2_mobile_390.png", "v8_2_mobile_375.png", "v8_2_desktop_home.png",
         "v8_2_market_gap_390.png", "v8_2_principles.png",
+        "v8_3_mobile_390.png", "v8_3_mobile_375.png", "v8_3_desktop_home.png",
+        "v8_3_market_gap_390.png", "v8_3_principles.png",
     ):
         f = PROJECT_ROOT / "docs/screenshots" / name
         assert f.exists() and f.stat().st_size > 10_000 and f.read_bytes().startswith(b"\x89PNG"), name
@@ -537,11 +564,11 @@ def test_390x844_실측에_ics_기록_1줄과_AI착시_1줄이_포함된다():
 def test_v8_2_문서가_교차감사_실측값과_보존조건을_설명한다():
     desc = _read("SUBMISSION_DESCRIPTION_2000.md")
     assert len(desc) <= 2000
-    for needle in ("v8.2", "AI 착시", "3,281", "0.7%", "99.3%", "2,383", "투명인간"):
+    for needle in ("v8.3", "AI 착시", "3,281", "0.7%", "99.3%", "2,383", "투명인간", "16곳(66.7%)"):
         assert needle in desc, needle
     ver = _read("docs/VERIFICATION.md")
-    for needle in ("v8.2", "AI 착시", "3,281", "99.3%", "mobile_audit.json", "v8.1"):
+    for needle in ("v8.3", "AI 착시", "3,281", "99.3%", "mobile_audit.json", "v8.1"):
         assert needle in ver, needle
     audit = _read("FINAL_QA_AUDIT.md")
-    for needle in ("v8.2", "AI 착시", "3,281", "99.3%", "region_id_fallback"):
+    for needle in ("v8.3", "AI 착시", "3,281", "99.3%", "region_id_fallback"):
         assert needle in audit, needle

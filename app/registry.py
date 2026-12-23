@@ -51,6 +51,18 @@ REGION_NAMES = {
 }
 TOP_WINDOW = 6
 
+# v8.3 핫픽스(0feb157) — 비전기 업종 API 헛호출 차단: live GenRank.com API 조회는 전기공사업(electrical)만.
+PENDING_REASON = (
+    "대조 준비 중 — 전기공사업(전기공사/수리) 업종만 GenRank.com AI 실측과 등록 명부 대조를 조회합니다. "
+    "비전기 업종은 API를 호출하지 않고 이 '대조 준비 중' 상태만 반환합니다 (가짜·추정 숫자 0건)."
+)
+
+
+def is_supported_job(job_key: Any) -> bool:
+    """v8.3: live API 조회가 허용되는 업종인지 — 전기공사업(electrical)만 True."""
+    return str(job_key or "").strip().lower() in SUPPORTED_JOBS
+
+
 STAMPS: dict[str, dict[str, str]] = {
     "confirmed": {
         "code": "confirmed",
@@ -572,6 +584,8 @@ __all__ = [
     "REGION_NAMES",
     "STAMPS",
     "SOURCE_REFS",
+    "is_supported_job",
+    "PENDING_REASON",
     "normalize_name",
     "normalize_phone",
     "is_phone_text",

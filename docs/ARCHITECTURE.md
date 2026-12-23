@@ -190,3 +190,13 @@ sixeyes/web/render_v6.py       render_home_v6 · render_region_panel · render_b
 - `sixeyes/web/app.py` `_market_gap_for()` — fixture는 스냅샷, live는 응답으로 즉시 재계산·캐시(미실측 지역은 실측 없음). `/api/slips/{region}/{job}.json`의 `marketGap`/`visibilityAudit`·`/api/health.callslip.marketGap`·`/api/market-gap.json`으로 노출.
 - `sixeyes/web/render_callslip.py` — 첫 화면 1줄 `#market-gap-line` + 최상단 카드 `#market-gap-card`, 전화 버튼 아래 1줄 액션 바 `[data-quick-ics]`/`[data-quick-history]`.
 - v8.1 핫픽스: `sixeyes/web/app.py` `_slip_regions()`가 `region_id_fallback=True`(raw 없음 폴백) 결과를 주간 캐시에 저장하지 않는다.
+
+## v8.3 문서 live 실측 통일 · 비전기 업종 API 헛호출 차단(0feb157) · 모바일 줄바꿈 교정
+
+- **비전기 업종 API 호출 0회(일일 1,000회 한도 보호)**: live 모드에서 전기공사(`electrical` / `services-home-electrical`) 외 업종(hvac · plumbing · facility=roofing 등)은 GenRank.com API를 호출하지 않고 즉시 `대조 준비 중`(pending)만 주간 캐시·반환한다.
+  - `app/registry.py` `is_supported_job(job_key)` · `sixeyes/insight/callslip.py` `client_is_live(client)` · `job_live_api_allowed(job)` — `load_call_slip_source()`는 live + 비전기 업종이면 `{"spot": None, "status": "pending"}`을 client 호출 없이 반환하고, `load_contrast_question()`도 호출 없이 `None`을 반환한다.
+  - `sixeyes/web/app.py` — `_slip_spot_for()`·`_market_gap_for()`·`_callslip_context()`·`_home_insights()`가 비전기 업종을 API 호출 전에 단락하고 `pending`을 캐시한다. 라우터 `/`, `/slip/{region}/{job}`, `/api/slips/{region}/{job}.json`(200 JSON `status:"pending"`·`apiCalls:0`·`message`), `.ics`(503 JSON `error:"pending"`), `/api/market-gap.json`·`visibilityAudit`(supported:false), `/api/insights/{category}.json`, `/b/{category}/{entity}`, `/c/{category}`, `/q/{slug}`, `/sitemap.xml`, `/audit`, `/api/export/rfp`이 같은 규칙을 따른다. `_pending_regions(app)`는 `/regions` API도 부르지 않는다.
+  - `sixeyes/web/render_callslip.py` — `_pending_receipt()`(영수증 `data-state="pending"`·`data-empty-kind="pending"`·`[대조 준비 중]`·`#market-gap-card` supported 0) · `render_pending_page()`(업종·질문·브랜드·검증서 페이지의 `대조 준비 중` 200 SSR).
+  - 오프라인 fixture 모드(`source="fixture"`)는 이 차단을 적용하지 않아 `pytest`가 16조합 fixture 스냅샷으로 계속 검증된다.
+- **모바일 첫 화면 줄바꿈 교정**: `sixeyes/web/static/callslip.css` — `.reg-quick-btn` `white-space: nowrap`(라벨 `분기 재확인 (.ics)` · `이전 기록 보기`) · `.mg-line`/`.mg-headline`/`.mg-gap-line`/`.mg-region-line`/`.mg-region-basis`/`.mg-note` `word-break: keep-all; overflow-wrap: break-word` · `.nowrap { white-space: nowrap; }` · `.reg-inline-links` 링크 높이 44px 정렬. `render_callslip.py` `_nowrap_numbers()`가 숫자+단위(`3,281곳`·`66.7%`·`99.3%`·`6/6(100.0%)`)를 `<span class="nowrap">`으로 묶는다.
+- **문서 수치 통일**: 모든 납품 문서의 「AI 착시 vs 실제 등록 시장」 값을 live 실측 2026-52(3,281곳 · AI 언급 24곳(0.7%) · 명부 확인 16곳(66.7%) · 투명인간 3,257곳(99.3%) · 대구 6/6 · 광주 4/6 · 부산 3/6 · 대전 3/6)로 통일. `tests/test_v8_3_fixes.py`가 문서 grep과 스파이 live 클라이언트 호출 0회를 검증한다.

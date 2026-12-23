@@ -133,6 +133,21 @@ def base_regions() -> list[dict[str, str]]:
     return [dict(r) for r in SLIP_REGIONS]
 
 
+# --- v8.3 핫픽스(0feb157) — 비전기 업종 live API 헛호출 차단 ---------------------
+def client_is_live(client: Any) -> bool:
+    """이 클라이언트가 실제 GenRank.com live API로 나가는지 — fixture 클라이언트는 False."""
+    return getattr(client, "source", "live") == "live"
+
+
+def job_live_api_allowed(job: dict[str, str] | None) -> bool:
+    """v8.3: live GenRank.com API 조회는 전기공사업(electrical)만 허용한다.
+
+    비전기 업종(hvac·plumbing·facility=roofing)은 live API를 절대 호출하지 않고
+    즉시 `대조 준비 중`(status="pending")만 반환한다 — 일일 1,000회 한도 보호.
+    오프라인 fixture 모드(source="fixture")는 이 차단을 적용하지 않는다.
+    """
+    return bool(job) and registry_engine.is_supported_job(job.get("key"))
+
 # --- 합의 도장 규칙 -----------------------------------------------------------
 def josa(word: str, kind: str = "을") -> str:
     """받침에 맞는 조사(을/를, 은/는, 이/가)를 돌려준다."""
@@ -430,9 +445,12 @@ class CallSlip:
     # v8 — 외부 데이터 결합 발견 엔진·재방문 이유·미발행 상태
     discoveries: dict[str, Any] = field(default_factory=dict)
     contrast: dict[str, Any] | None = None
-    status: str = "ok"  # ok | fallback | unpublished
+    status: str = "ok"  # ok | fallback | unpublished | pending
     unpublished: bool = False
     unpublished_reason: str = ""
+    # v8.3(0feb157) — 비전기 업종 live 요청: API 호출 0회 · `대조 준비 중` 상태
+    pending: bool = False
+    pending_reason: str = ""
     reuse: dict[str, str] = field(default_factory=dict)
 
     @property
@@ -504,6 +522,12 @@ def build_call_slip(
             month=month_value,
             contrast=contrast,
         )
+        # v8.3(0feb157): 비전기 업종 `대조 준비 중` — 등록 명부 대조도 pending만(등록 수 미추정 · API 0회).
+        if not job_live_api_allowed(job):
+            registry_hit = registry_engine.lookup("", region["slug"], job["key"])
+            registry_summary = registry_engine.region_summary(None, region["slug"], job["key"])
+        else:
+            registry_hit, registry_summary = {}, {}
         return CallSlip(
             region=region,
             job=job,
@@ -533,14 +557,16 @@ def build_call_slip(
             demo=demo,
             demo_reason=demo_reason,
             phone=clean_phone,
-            registry={},
-            registry_summary={},
+            registry=registry_hit,
+            registry_summary=registry_summary,
             market_gap=market_gap or {},
             discoveries=discoveries,
             contrast=contrast,
             status=("unpublished" if unpublished else status),
             unpublished=unpublished,
             unpublished_reason=unpublished_reason,
+            pending=(status == "pending"),
+            pending_reason=(registry_engine.PENDING_REASON if status == "pending" else ""),
             reuse=reuse,
         )
 
@@ -739,6 +765,8 @@ def slip_payload(slip: CallSlip, *, base_url: str = "") -> dict[str, Any]:
         "status": slip.status,
         "unpublished": slip.unpublished,
         "unpublishedReason": slip.unpublished_reason,
+        "pending": slip.pending,
+        "pendingReason": slip.pending_reason,
         "discoveries": slip.discoveries,
         "reuse": slip.reuse,
         "registry": slip.registry,
@@ -914,7 +942,10 @@ def load_contrast_question(client, job: dict[str, str], *, exclude_slug: str | N
     - 전국 질문(`/questions/{category}` → `/questions/{slug}/results`)에서 transactional·repair
       의도 질문을 하나 골라 각 AI 표면의 1순위 픽만 모은다. 지역 표기는 없다(scope=national).
     - 실패·후보 없음은 조용히 None → 발견 엔진이 이상치(Outlier) 카드로 대체한다.
+    - v8.3(0feb157): 비전기 업종 live 요청은 API를 호출하지 않고 즉시 None(호출 0회).
     """
+    if client_is_live(client) and not job_live_api_allowed(job):
+        return None
     try:
         resp = client.questions(job["category"])
         data = resp.data if isinstance(resp.data, dict) else {}
@@ -986,7 +1017,10 @@ def load_call_slip_source(
       - "unpublished": 응답은 왔지만 이 지역·항목 질문이 발행되지 않음 → 가짜 데이터로 덮지 않고
         화면은 「미발행 · 빈 결과 안내 UI」를 보여 준다(v7.2 핫픽스, 예: live `gwangju/plumbing`)
       - "error": 업스트림 오류·한도·연결 실패 → 호출자가 DEMO FALLBACK(60초 TTL)으로 처리
+      - "pending": v8.3(0feb157) 비전기 업종 live 요청 → API 호출 0회, `대조 준비 중` 상태만 반환
     """
+    if client_is_live(client) and not job_live_api_allowed(job):
+        return {"spot": None, "status": "pending", "contrast": None}
     region_id = region.get("region_id")
     if not region_id:
         return {"spot": None, "status": "unpublished", "contrast": None}

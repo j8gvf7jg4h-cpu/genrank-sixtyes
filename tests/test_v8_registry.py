@@ -351,7 +351,7 @@ def test_mobile_audit가_390x844_첫화면_5요소_16px_13px_44px_8px_배수를_
         box = fs[key]
         assert box["inFold"] is True, key
         assert box["bottom"] <= 844, (key, box["bottom"])
-    assert fs["summary"] == "AI 언급 상위 6곳 중 등록 확인 0곳"
+    assert fs["summaryPresent"] is True and "summary" not in fs  # v8.3 — fixture 수치 문자열은 audit에서 제거
     assert fs["phoneState"] == "none" and fs["phoneTag"] == "button"
     assert fs["allInFold"] and fs["titleTwoLinesOrLess"] and fs["pass"]
     # 375×812도 첫 화면 완결
@@ -427,7 +427,7 @@ def test_json_api가_등록명부_대조결과와_요약을_돌려준다(web):
 
 def test_api_health에_registry와_v7_1_v7_2_핫픽스가_유지된다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v8.2"
+    assert health["appVersion"] == "v8.3"
     cs = health["callslip"]
     assert cs["fallbackTtlSeconds"] == 60
     assert cs["regionsFixed"] == ["busan", "daegu", "daejeon", "gwangju"]

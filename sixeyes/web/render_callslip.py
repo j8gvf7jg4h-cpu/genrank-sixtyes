@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from typing import Any
 from urllib.parse import quote
 
@@ -284,20 +285,41 @@ def _registry_detail_html(slip: CallSlip) -> str:
 
 
 def _quick_actions_html(slip: CallSlip) -> str:
-    """v8.2 첫 화면 1줄 액션 바 — 전화 버튼 바로 아래: .ics 재확인 저장 + 이전 통화·대조 기록.
+    """v8.3 첫 화면 1줄 액션 바 — 전화 버튼 바로 아래: .ics 분기 재확인 + 이전 기록.
 
-    - `다음 주·다음 분기 재확인 저장 (.ics)` → 실제 `/api/slips/{region}/{job}.ics` 다운로드
-    - `이전 통화·대조 기록 보기` → 실제 localStorage 기록 섹션 `#pad-history` 앵커
+    v8.3 줄바꿈 교정: `분기 재확인 (.ics)` · `이전 기록 보기` — `white-space: nowrap`으로 1줄 고정(터치 ≥44px).
+    - `분기 재확인 (.ics)` → 실제 `/api/slips/{region}/{job}.ics` 다운로드
+    - `이전 기록 보기` → 실제 localStorage 기록 섹션 `#pad-history` 앵커
     """
     ics = (slip.links or {}).get("ics_path", "")
     return (
         '<div class="reg-quick-actions" data-quick-actions aria-label="재확인 저장과 이전 기록">'
         f'<a class="reg-quick-btn reg-quick-ics" href="{esc(ics)}" download="callslip-next-check.ics" '
-        'data-action="quick-ics" data-quick-ics>다음 주·다음 분기 재확인 저장 (.ics)</a>'
+        'data-action="quick-ics" data-quick-ics>분기 재확인 (.ics)</a>'
         '<a class="reg-quick-btn reg-quick-history" href="#pad-history" data-action="quick-history" '
-        'data-quick-history data-history-anchor="#pad-history">이전 통화·대조 기록 보기</a>'
+        'data-quick-history data-history-anchor="#pad-history">이전 기록 보기</a>'
         "</div>"
     )
+
+
+# v8.3 줄바꿈 교정 — 숫자+단위(3,281곳 · 66.7% · 99.3% · 6/6(100.0%))가 `3,281 / 곳`처럼 끊기지 않게 묶는다.
+_NOWRAP_UNIT_RE = re.compile(
+    r"\d[\d,]*(?:\.\d+)?(?:/\d+)?(?:\([^()]*\))?(?:%|곳|행|개|회|분|초|원|일|주|개월|년|건)?(?:\([^()]*\))?"
+)
+
+
+def _nowrap_numbers(text: str) -> str:
+    """esc된 텍스트에서 숫자+단위 토큰을 `<span class=\"nowrap\">`으로 감싼다(끊김 0건)."""
+    if not text:
+        return ""
+
+    def _wrap(m: re.Match[str]) -> str:
+        token = m.group(0)
+        if not re.search(r"\d", token):
+            return token
+        return f'<span class="nowrap">{token}</span>'
+
+    return _NOWRAP_UNIT_RE.sub(_wrap, text)
 
 
 def _market_gap_line_html(slip: CallSlip) -> str:
@@ -314,7 +336,7 @@ def _market_gap_line_html(slip: CallSlip) -> str:
         f'<p class="mg-line" id="market-gap-line" data-market-gap-line '
         f'data-market-supported="{1 if supported else 0}" data-market-basis="{esc(basis)}">'
         f'<span class="mono mg-line-k">AI 착시 vs 실제 등록 시장</span> '
-        f'<span class="mg-line-text" data-market-gap-oneliner>{esc(one)}</span></p>'
+        f'<span class="mg-line-text" data-market-gap-oneliner>{_nowrap_numbers(esc(one))}</span></p>'
     )
 
 
@@ -327,8 +349,8 @@ def _market_gap_card_html(slip: CallSlip) -> str:
     if not gap.get("supported"):
         return f"""<section class="market-gap-card market-gap-pending" id="market-gap-card" data-market-gap data-market-supported="0" data-market-basis="{esc(basis)}" aria-label="AI 착시 vs 실제 등록 시장 교차 감사">
   <div class="receipt-sec-label"><span class="mono">00+</span> AI 착시 vs 실제 등록 시장 <span class="receipt-sec-hint">100% 실측 · 가짜 숫자 0건</span></div>
-  <p class="mg-headline" data-market-gap-headline>{esc(gap.get("headline", ""))}</p>
-  <p class="mg-note" data-market-gap-note>{esc(gap.get("note", ""))}</p>
+  <p class="mg-headline" data-market-gap-headline>{_nowrap_numbers(esc(gap.get("headline", "")))}</p>
+  <p class="mg-note" data-market-gap-note>{_nowrap_numbers(esc(gap.get("note", "")))}</p>
 </section>"""
     current = slip.region["slug"]
     rows = []
@@ -342,8 +364,8 @@ def _market_gap_card_html(slip: CallSlip) -> str:
                 f'data-source-basis-date="{esc(r.get("sourceBasisDate") or "")}">'
                 f'<div class="mg-region-head"><strong>{esc(r.get("regionName", ""))}</strong>'
                 f'<span class="mg-region-badge">실측 없음</span></div>'
-                f'<p class="mg-region-line" data-market-region-line>{esc(r.get("line") or "실측 없음 — 숫자 미집계")}</p>'
-                f'<p class="mg-region-basis">{esc(r.get("reason") or "")}</p></li>'
+                f'<p class="mg-region-line" data-market-region-line>{_nowrap_numbers(esc(r.get("line") or "실측 없음 — 숫자 미집계"))}</p>'
+                f'<p class="mg-region-basis">{_nowrap_numbers(esc(r.get("reason") or ""))}</p></li>'
             )
             continue
         attrs = (
@@ -360,8 +382,8 @@ def _market_gap_card_html(slip: CallSlip) -> str:
         rows.append(
             f'<li class="mg-region{on}" data-market-region="{esc(slug)}" {attrs}>'
             f'<div class="mg-region-head"><strong>{esc(r["regionName"])}</strong>'
-            f'<span class="mg-region-badge">AI 언급 {esc(ai_pct_text)}</span></div>'
-            f'<p class="mg-region-line" data-market-region-line>{esc(r["line"])}</p>'
+            f'<span class="mg-region-badge">AI 언급 {_nowrap_numbers(esc(ai_pct_text))}</span></div>'
+            f'<p class="mg-region-line" data-market-region-line>{_nowrap_numbers(esc(r["line"]))}</p>'
             f'<p class="mg-region-basis">기준일 {esc(r.get("sourceBasisDate") or "")} · {esc(r.get("datasetLabel") or "")}</p>'
             f"</li>"
         )
@@ -370,10 +392,10 @@ def _market_gap_card_html(slip: CallSlip) -> str:
     gen = _genrank_inline(slip.links.get("genrank_category_region", ""), "GenRank 지역 지수 ↗", kind="market-gap")
     return f"""<section class="market-gap-card" id="market-gap-card" data-market-gap data-market-supported="1" data-market-basis="{esc(basis)}" data-registered-total="{int(totals.get("registeredCount") or 0)}" data-ai-mentioned-total="{int(totals.get("aiMentionedCount") or 0)}" data-confirmed-total="{int(totals.get("registryConfirmedCount") or 0)}" data-invisible-pct="{esc(totals.get("invisiblePct"))}" aria-label="AI 착시 vs 실제 등록 시장 교차 감사">
   <div class="receipt-sec-label"><span class="mono">00+</span> AI 착시 vs 실제 등록 시장 <span class="receipt-sec-hint">AI 답변 전체를 지역별로 한 번에 감사(Audit)</span></div>
-  <p class="mg-headline" data-market-gap-headline>{esc(gap.get("headline", ""))}</p>
-  <p class="mg-gap-line" data-market-gap-gap>{esc(gap.get("gapLine", ""))}</p>
+  <p class="mg-headline" data-market-gap-headline>{_nowrap_numbers(esc(gap.get("headline", "")))}</p>
+  <p class="mg-gap-line" data-market-gap-gap>{_nowrap_numbers(esc(gap.get("gapLine", "")))}</p>
   <ul class="mg-regions">{''.join(rows)}</ul>
-  <p class="mg-note" data-market-gap-note>{esc(gap.get("note", ""))}</p>
+  <p class="mg-note" data-market-gap-note>{_nowrap_numbers(esc(gap.get("note", "")))}</p>
   <p class="mg-sources">{src}{gen}<a class="genrank-inline" href="/principles" data-inline-principles="market-gap">산식·원칙</a></p>
 </section>"""
 
@@ -826,13 +848,55 @@ def render_receipt(slip: CallSlip, *, context: str = "home") -> str:
 </article>"""
 
 
+def _pending_receipt(slip: CallSlip, *, context: str = "home") -> str:
+    """v8.3(0feb157) — 비전기 업종 live `대조 준비 중` 영수증 (GenRank.com API 호출 0회).
+
+    `data-state="pending"` · `data-empty-kind="pending"` · `[대조 준비 중]` 도장.
+    숫자·업체명을 지어내지 않고 전기공사/수리 확인증으로 가는 대안 링크만 둔다.
+    """
+    region = slip.region
+    job = slip.job
+    alt_href = f"/?region={region['slug']}&job=electrical"
+    reg = slip.registry or {}
+    summary = slip.registry_summary or {}
+    gap_html = _market_gap_card_html(slip)
+    return f"""<article class="receipt receipt-empty receipt-pending" id="callslip-receipt" tabindex="-1" data-slip-no="{esc(slip.slip_no)}"
+  data-demo="{'1' if slip.demo else '0'}" data-region="{esc(region['slug'])}" data-job="{esc(job['key'])}"
+  data-empty-kind="pending" data-state="pending" data-registry-stamp="pending">
+  <div class="receipt-tear receipt-tear-top" aria-hidden="true"></div>
+  <header class="receipt-head">
+    <div class="receipt-brandline"><span class="receipt-logo mono">CALLSLIP</span><span class="receipt-tag">전화 전 10초 확인증</span></div>
+    <div class="receipt-no-row"><span class="mono">NO.</span><strong class="receipt-no mono">{esc(slip.slip_no)}</strong></div>
+  </header>
+  <div class="receipt-rule" role="presentation"></div>
+  <section class="receipt-empty-body" data-state="pending" aria-label="대조 준비 중 안내">
+    <p class="stamp stamp-none" data-stamp="none"><span class="stamp-inner">[대조 준비 중]</span></p>
+    <h2>{esc(region['name_ko'])} · {esc(job['label'])}{josa(job['label'], '은')} 대조 준비 중입니다</h2>
+    <p class="empty-lead">이 업종({esc(job['label'])})은 아직 <strong>대조 준비 중</strong>입니다. CallSlip은 <strong>전기공사업(전기공사/수리)</strong> 업종만 GenRank.com AI 실측과 data.go.kr 전기공사업 등록 명부를 대조합니다. 비전기 업종은 GenRank.com API를 호출하지 않고 이 <strong>대조 준비 중</strong> 상태만 반환합니다(일일 1,000회 한도 보호 · 가짜·추정 숫자 0건).</p>
+    <p class="empty-reason mono" data-pending-reason>{esc(slip.pending_reason or reg.get('reason') or '')}</p>
+    <p class="empty-reason mono" data-pending-summary>{esc(summary.get('line') or '대조 준비 중 — 전기공사업 업종만 공공 명부 대조 완료')}</p>
+    <div class="empty-alt" data-empty-alternatives>
+      <p class="empty-alt-label"><strong>지금 바로 쓸 수 있는 확인증</strong> — 같은 도시 전기공사/수리</p>
+      <div class="empty-alt-grid"><a class="btn-ink" href="{alt_href}" data-alt="same-city-electrical">{esc(region['name_ko'])} · 전기공사/수리 →</a></div>
+      <p><a class="btn-ink" href="/" data-alt="home">전체 확인증으로 돌아가기</a></p>
+    </div>
+    <p class="empty-note">상태별 안내 미리보기: <a href="/resilience#states">/resilience</a> · 기준·원칙: <a href="/principles">/principles</a></p>
+  </section>
+  {gap_html}
+  <footer class="receipt-foot"><p class="mono">{esc(slip.slip_no)} · CallSlip {esc(APP_VERSION)} · 출처: GenRank.com · data.go.kr</p></footer>
+</article>"""
+
+
 def _empty_receipt(slip: CallSlip, *, context: str = "home") -> str:
     """미발행 · 빈 결과 안내 UI (v7.2 핫픽스: live 미발행 조합을 가짜 데이터로 덮지 않는다).
 
     - 예: live `gwangju/plumbing`처럼 아직 발행되지 않은 조합 → 숫자·업체명을 만들지 않고
       대안 액션(같은 도시 다른 항목 3개 · 다른 도시 같은 항목 3개 · 전체 확인증)을 보여 준다.
     - `data-state="unpublished"` · `data-empty-kind="unpublished"`로 상태를 명시한다.
+    - v8.3: 비전기 업종 live 요청(status="pending")은 `_pending_receipt`로 바로 분기.
     """
+    if slip.pending or slip.status == "pending":
+        return _pending_receipt(slip, context=context)
     region = slip.region
     job = slip.job
     job_keys = [j for j in SLIP_JOBS if j["key"] != job["key"]]
@@ -859,7 +923,7 @@ def _empty_receipt(slip: CallSlip, *, context: str = "home") -> str:
   <div class="receipt-rule" role="presentation"></div>
   <section class="receipt-empty-body" data-state="unpublished" aria-label="미발행 · 빈 결과 안내">
     <p class="stamp stamp-none" data-stamp="none"><span class="stamp-inner">[미발행 · 실측 없음]</span></p>
-    <h2>{esc(region['name_ko'])} · {esc(job['label'])}은 아직 발행되지 않았습니다</h2>
+    <h2>{esc(region['name_ko'])} · {esc(job['label'])}{josa(job['label'], '은')} 아직 발행되지 않았습니다</h2>
     <p class="empty-lead">이 조합은 GenRank.com 지역 질문 결과가 아직 <strong>발행되지 않아</strong> 영수증 숫자를 만들지 않습니다. 숫자가 없는 칸을 그럴듯한 값으로 채우지 않고 <strong>미발행</strong>으로 정직하게 안내합니다.</p>
     <p class="empty-reason mono">{esc(reason)}</p>
     <div class="empty-alt" data-empty-alternatives>
@@ -1094,12 +1158,19 @@ def render_home(
     title_bit, desc_bit = _registry_title_bits(slip)
     if slip.brand_name:
         title = f"CallSlip · {slip.region['name_ko']} {slip.job['label']} — {REGISTRY_HERO} · {title_bit}"
+    elif slip.pending:
+        title = f"CallSlip · {slip.region['name_ko']} {slip.job['label']} — 대조 준비 중 · 전기공사업 업종만 명부 대조"
     else:
         title = f"CallSlip · {slip.region['name_ko']} {slip.job['label']} — 미발행 · 실측 없음 안내"
     path = "/" if (slip.region["slug"] == "busan" and slip.job["key"] == "electrical") else f"/?region={slip.region['slug']}&job={slip.job['key']}"
     if slip.brand_name:
         description = (
             f"{slip.region['name_ko']} {slip.job['label']} — {desc_bit} 출처: GenRank.com · data.go.kr"
+        )
+    elif slip.pending:
+        description = (
+            f"{slip.region['name_ko']} {slip.job['label']} — 대조 준비 중. CallSlip은 전기공사업(전기공사/수리) 업종만 "
+            f"GenRank.com AI 실측과 data.go.kr 전기공사업 등록 명부를 대조합니다. 비전기 업종 API 호출 0회."
         )
     else:
         description = (
@@ -1161,6 +1232,12 @@ def render_slip_detail(
         description = (
             f"{slip.region['name_ko']} {slip.job['label']} · {slip.brand_name} — {desc_bit} "
             f"출처: GenRank.com · data.go.kr."
+        )
+    elif slip.pending:
+        title = f"{slip.region['name_ko']} {slip.job['label']} — 대조 준비 중 · CallSlip"
+        description = (
+            f"{slip.region['name_ko']} {slip.job['label']} — 대조 준비 중. CallSlip은 전기공사업(전기공사/수리) 업종만 "
+            f"GenRank.com AI 실측과 data.go.kr 전기공사업 등록 명부를 대조합니다. 비전기 업종 API 호출 0회."
         )
     else:
         title = f"{slip.region['name_ko']} {slip.job['label']} — 미발행 · 실측 없음 안내 · CallSlip"
@@ -1364,6 +1441,53 @@ def render_board_page_v7(insights: Any, *, mode: str, category_name: str = "") -
     )
 
 
+PENDING_PAGE_REASON = (
+    "대조 준비 중 — 전기공사업(전기공사/수리) 업종만 GenRank.com AI 실측과 등록 명부 대조를 조회합니다. "
+    "비전기 업종은 API를 호출하지 않고 이 '대조 준비 중' 상태만 반환합니다 (가짜·추정 숫자 0건)."
+)
+
+
+def render_pending_page(
+    *,
+    name_ko: str,
+    kind: str = "category",
+    category_key: str = "",
+    mode: str = "live",
+    path: str = "/",
+) -> str:
+    """v8.3(0feb157) — 비전기 업종 `대조 준비 중` 안내 페이지 (GenRank.com API 호출 0회).
+
+    live 모드에서 전기공사업(services-home-electrical) 외 업종을 조회하면 질문·결과·목록 API를
+    호출하지 않고 이 상태만 200으로 돌려준다(일일 1,000회 한도 보호 · 가짜·추정 숫자 0건).
+    """
+    badge = "DEMO FALLBACK · GENRANK_API_KEY 미설정" if mode == "fixture" else "LIVE · GenRank.com API v2"
+    label = name_ko or category_key or kind
+    body = f"""
+<section class="cs-hero cs-hero-compact">
+  <p class="cs-kicker mono">대조 준비 중 · API 호출 0회</p>
+  <h1>대조 준비 중 — {esc(label)}</h1>
+  <p class="cs-hero-sub">이 업종은 지금 <strong>대조 준비 중</strong>입니다. CallSlip v8.3은 <strong>전기공사업(전기공사/수리 · services-home-electrical)</strong> 업종만 GenRank.com 한국어 지수 실측과 data.go.kr 전기공사업 등록 명부 대조를 조회합니다. 비전기 업종은 GenRank.com API를 호출하지 않고 이 <strong>대조 준비 중</strong> 상태만 반환합니다(일일 1,000회 한도 보호 · 가짜·추정 숫자 0건).</p>
+</section>
+<section class="card" data-pending-state="pending" data-pending-kind="{esc(kind)}" data-pending-category="{esc(category_key)}">
+  <p class="stamp stamp-none" data-stamp="none"><span class="stamp-inner">[대조 준비 중]</span></p>
+  <p class="empty-reason mono">{esc(PENDING_PAGE_REASON)}</p>
+  <p><a class="btn-ink" href="/" data-pending-link="home">전기공사/수리 확인증 보기</a> <a class="btn-ghost" href="/principles">기준·원칙</a></p>
+</section>
+"""
+    return layout(
+        f"대조 준비 중 — {label} · CallSlip",
+        body,
+        description=(
+            f"{label} — 대조 준비 중. CallSlip은 전기공사업(services-home-electrical) 업종만 GenRank.com AI 실측과 "
+            "data.go.kr 전기공사업 등록 명부를 조회합니다. 비전기 업종 API 호출 0회."
+        ),
+        path=path or "/",
+        mode_badge=badge,
+        active="home",
+        body_class="cs-pending",
+    )
+
+
 def render_error_page(title: str, message: str, *, mode: str, status: int = 404) -> str:
     badge = "DEMO FALLBACK · GENRANK_API_KEY 미설정" if mode == "fixture" else "LIVE · GenRank.com API v2"
     body = f"""
@@ -1505,8 +1629,8 @@ def render_principles_page(*, mode: str = "fixture") -> str:
     rules = [
         (
             "390×844 첫 화면 완결(스크롤 0px)",
-            "첫 화면(above the fold)에 제목 · 지역·업종 드롭다운 · 업체명 · 등록 도장 · 전화 버튼과 함께, 전화 버튼 바로 아래 1줄 액션 바(다음 주·다음 분기 재확인 저장 (.ics) · 이전 통화·대조 기록 보기)와 「AI 착시 vs 실제 등록 시장」 1줄 요약을 모두 놓습니다.",
-            "전화 걸기 10초 전 현장에서 스크롤 없이 “이 업체가 등록업체인가 · 번호가 맞는가”를 먼저 보고, 통화 뒤 재확인 저장(.ics)·이전 기록으로 바로 이어지게 하기 때문입니다. Playwright가 5요소 + 1줄 진입점의 y+height ≤ 844를 자동 검증합니다.",
+            "첫 화면(above the fold)에 제목 · 지역·업종 드롭다운 · 업체명 · 등록 도장 · 전화 버튼과 함께, 전화 버튼 바로 아래 1줄 액션 바(분기 재확인 (.ics) · 이전 기록 보기)와 「AI 착시 vs 실제 등록 시장」 1줄 요약을 모두 놓습니다.",
+            "전화 걸기 10초 전 현장에서 스크롤 없이 “이 업체가 등록업체인가 · 번호가 맞는가”를 먼저 보고, 통화 뒤 분기 재확인(.ics)·이전 기록으로 바로 이어지게 하기 때문입니다. Playwright가 5요소 + 1줄 진입점의 y+height ≤ 844를 자동 검증합니다.",
         ),
         (
             "본문 16px · 보조 글자 13px 이상 (12px 이하 금지)",
@@ -1539,14 +1663,19 @@ def render_principles_page(*, mode: str = "fixture") -> str:
             "주인공은 “AI 추천이 등록 명부와 어긋나는가”이므로, 언급 수가 헤드라인을 차지하지 않게 했습니다.",
         ),
         (
-            "전화 버튼 바로 아래 1줄 액션 바 — .ics 재확인 저장 · 이전 기록",
-            "`다음 주·다음 분기 재확인 저장 (.ics)`는 `/api/slips/{region}/{job}.ics`를 실제로 내려받고, `이전 통화·대조 기록 보기`는 이 브라우저 localStorage 기록 섹션(`#pad-history`)으로 바로 이동합니다.",
-            "통화를 마친 직후 “다음에 다시 확인할 날”과 “지난 통화 기록”을 찾느라 스크롤하지 않게, 분기 점검 .ics와 기록 진입점을 전화 버튼 바로 옆 1줄에 두었습니다.",
+            "전화 버튼 바로 아래 1줄 액션 바 — 분기 재확인 (.ics) · 이전 기록 보기",
+            "`분기 재확인 (.ics)`는 `/api/slips/{region}/{job}.ics`를 실제로 내려받고, `이전 기록 보기`는 이 브라우저 localStorage 기록 섹션(`#pad-history`)으로 바로 이동합니다. 두 버튼은 `white-space: nowrap`으로 1줄 고정(터치 ≥44px)이며, 「AI 착시」 수치는 `word-break: keep-all`과 숫자+단위 `<span class=\"nowrap\">`로 `3,281 / 곳` 같은 어색한 끊김을 막습니다.",
+            "통화를 마친 직후 “다음에 다시 확인할 날”과 “지난 통화 기록”을 찾느라 스크롤하지 않게, 분기 점검 .ics와 기록 진입점을 전화 버튼 바로 옆 1줄에 두었습니다. 버튼·수치가 두 줄로 깨지면 첫 화면 예산이 틀어지므로 1줄 고정을 자동 측정합니다.",
         ),
         (
             "AI 착시 vs 실제 등록 시장 — 100% 실측 교차 감사, 가짜 숫자 0건",
             "4대 광역시 등록 전기공사업체 수(부산 1,063 · 대구 827 · 대전 664 · 광주 727, 전국 CSV 전남광주통합특별시 2,383 기준 병기)와 AI 언급 후보 전체를 교차 집계해 AI 노출률 · 명부 등록 확인 비율 · 투명인간 비율을 계산합니다. 비전기 업종은 대조 준비 중이며 숫자를 만들지 않습니다.",
             "“명부 1곳씩 검색”이 아니라 “AI 답변 전체를 지역별로 한 번에 감사(Audit)”하는 것이 차이입니다. 등록 수는 data.go.kr 번들 CSV 행 수, AI 언급은 GenRank.com 한국어 지수 응답에서 실행 시점에 계산하며, 연결(live)되면 즉시 자동 재계산합니다.",
+        ),
+        (
+            "비전기 업종 API 호출 0회 — 대조 준비 중만 반환",
+            "live 모드에서 전기공사(services-home-electrical) 외 업종(hvac · plumbing · roofing 등)을 조회하면 GenRank.com API를 호출하지 않고(0회) 즉시 `대조 준비 중` 상태만 캐시·반환합니다. 해당 요청은 /slip · /api/slips/{region}/{job}.json · /api/market-gap.json · /b/ · /c/ · /q/ · /sitemap.xml 전부에 적용됩니다.",
+            "일일 1,000회 API 한도를 검색 로봇·미발행 조합 조회가 소진하지 않게 하기 위한 차단입니다(0feb157). 비전기 업종은 등록 명부가 없어 숫자를 만들지 않으며, 전기공사/수리 확인증으로 가는 대안 링크만 남깁니다.",
         ),
     ]
     items = "".join(
@@ -1558,7 +1687,7 @@ def render_principles_page(*, mode: str = "fixture") -> str:
 <section class="cs-hero cs-hero-compact" aria-labelledby="pr-title">
   <p class="cs-kicker mono">PRINCIPLES · 390×844 FIRST SCREEN · 16px / ≥13px / 44px / 8px GRID · PHONE SAFETY</p>
   <h1 id="pr-title">디자인 원칙 — 390×844 첫 화면 완결과 전화 버튼 안전 규칙</h1>
-  <p class="cs-hero-sub">모바일 390×844 첫 화면에서 제목 · 지역·업종 드롭다운 · 업체명 · 등록 도장 · 전화 버튼과 1줄 진입점(.ics · 이전 기록)이 스크롤 없이 보여야 한다는 기준과, AI 착시 vs 실제 등록 시장 교차 감사의 산식·각 규칙을 둔 이유를 짧게 적어 둡니다. 실측은 <a href="/docs/mobile_audit.json">docs/mobile_audit.json</a> · 자동 검증은 <code>tests/test_v8_registry.py</code> · <code>tests/test_v8_2_market_audit.py</code> · 스크린샷은 <code>docs/screenshots/v8_2_mobile_390.png</code> · <code>docs/screenshots/v8_2_market_gap_390.png</code>.</p>
+  <p class="cs-hero-sub">모바일 390×844 첫 화면에서 제목 · 지역·업종 드롭다운 · 업체명 · 등록 도장 · 전화 버튼과 1줄 진입점(.ics · 이전 기록)이 스크롤 없이 보여야 한다는 기준과, AI 착시 vs 실제 등록 시장 교차 감사의 산식·각 규칙을 둔 이유를 짧게 적어 둡니다. 실측은 <a href="/docs/mobile_audit.json">docs/mobile_audit.json</a> · 자동 검증은 <code>tests/test_v8_registry.py</code> · <code>tests/test_v8_2_market_audit.py</code> · <code>tests/test_v8_3_fixes.py</code> · 스크린샷은 <code>docs/screenshots/v8_3_mobile_390.png</code> · <code>docs/screenshots/v8_3_market_gap_390.png</code>.</p>
 </section>
 <section class="principles-list" aria-label="디자인 원칙 목록">
   <ol class="pr-list">{items}</ol>

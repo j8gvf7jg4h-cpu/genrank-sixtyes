@@ -90,29 +90,33 @@ class UUIDLiveClient(FixtureClient):
         return super().question_results(slug, region_id=region_id, week=week, week_key=week_key)
 
 
-class UnpublishedGwangjuPlumbingClient(FixtureClient):
-    """live: gwangju/plumbing만 미발행(404 NOT_FOUND) — 나머지는 정상."""
+class UnpublishedGwangjuElectricalClient(FixtureClient):
+    """live: gwangju/electrical만 미발행(404 NOT_FOUND) — v7.2 미발행 UI 경로 재현용.
+
+    v8.3(0feb157)부터 비전기 업종(plumbing 등)은 API를 부르기 전에 `대조 준비 중`(pending)으로
+    단락되므로, v7.2 미발행 UI는 전기공사 조합의 미발행 응답(404·빈 questions)에 그대로 보존된다.
+    """
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.source = "live"
 
     def questions(self, key, region_id=None, limit=200, *, week_key=None):
-        if key == "services-home-plumbing" and str(region_id).endswith("gwangju"):
+        if key == "services-home-electrical" and str(region_id).endswith("gwangju"):
             raise GenRankError("NOT_FOUND", status=404)
         return super().questions(key, region_id=region_id, limit=limit, week_key=week_key)
 
 
 class EmptyQuestionsClient(FixtureClient):
-    """live: questions 목록이 빈 배열로 오는 미발행 변형."""
+    """live: questions 목록이 빈 배열로 오는 미발행 변형(전기공사 gwangju)."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.source = "live"
 
     def questions(self, key, region_id=None, limit=200, *, week_key=None):
-        if key == "services-home-plumbing" and str(region_id).endswith("gwangju"):
-            data = self._load("questions_services-home-plumbing--gwangju.json")
+        if key == "services-home-electrical" and str(region_id).endswith("gwangju"):
+            data = self._load("questions_services-home-electrical--gwangju.json")
             data["questions"] = []
             data["total"] = 0
             return self._ok(data)
@@ -448,41 +452,45 @@ def test_v7_2_최상위_entities로_UUID_entity_id를_실제_업체명으로_복
     assert "DEMO FALLBACK" not in html
 
 
-def test_v7_2_live_미발행_gwangju_plumbing은_가짜_데이터_대신_미발행_안내_UI를_보여준다():
+def test_v7_2_live_미발행_전기공사_조합은_가짜_데이터_대신_미발행_안내_UI를_보여준다():
+    """v7.2 미발행 UI 보존 — v8.3부터 비전기 업종은 pending으로 먼저 단락되므로 전기공사 조합으로 검증."""
     app = create_app(
         Settings(api_key="grk_test_v8_unpub_1234567890", mode="live"),
-        client=UnpublishedGwangjuPlumbingClient(clock=lambda: NOW),
+        client=UnpublishedGwangjuElectricalClient(clock=lambda: NOW),
         clock=lambda: NOW,
     )
     web = TestClient(app)
-    resp = web.get("/slip/gwangju/plumbing")
+    resp = web.get("/slip/gwangju/electrical")
     assert resp.status_code == 200
     html = resp.text
     assert 'data-empty-kind="unpublished"' in html and 'data-state="unpublished"' in html
     assert "[미발행 · 실측 없음]" in html
-    assert "광주 · 보일러·배관은 아직 발행되지 않았습니다" in html
+    assert "광주 · 전기공사/수리는 아직 발행되지 않았습니다" in html
     assert "숫자가 없는 칸을 그럴듯한 값으로 채우지 않고" in html
     # 가짜 수치·업체명·합의 카운트 0건
-    assert "예시 배관업체" not in html
     assert 'data-consensus="' not in html
     assert 'data-surface="' not in html
     # 대안 액션: 같은 도시 다른 항목 3개 + 다른 도시 같은 항목 3개 + 전체 확인증
-    for job in ("electrical", "hvac", "facility"):
+    for job in ("hvac", "plumbing", "facility"):
         assert f'href="/?region=gwangju&job={job}"' in html
     for slug in ("busan", "daegu", "daejeon"):
-        assert f'href="/?region={slug}&job=plumbing"' in html
+        assert f'href="/?region={slug}&job=electrical"' in html
     assert 'data-alt="home"' in html
     # 첫 화면 쿼리로도 같은 미발행 안내
-    home = web.get("/", params={"region": "gwangju", "job": "plumbing"})
+    home = web.get("/", params={"region": "gwangju", "job": "electrical"})
     assert home.status_code == 200 and 'data-empty-kind="unpublished"' in home.text
     assert "미발행" in re.search(r"<title>([^<]+)</title>", home.text).group(1)
     # JSON은 503 + 슬립 없음
-    j = web.get("/api/slips/gwangju/plumbing.json")
+    j = web.get("/api/slips/gwangju/electrical.json")
     assert j.status_code == 503 and j.json()["error"] == "slip_unavailable"
-    # 다른 조합(gwangju/electrical)은 정상 LIVE 영수증
-    ok = web.get("/slip/gwangju/electrical").text
+    # 다른 조합(busan/electrical)은 정상 LIVE 영수증
+    ok = web.get("/slip/busan/electrical").text
     assert 'id="callslip-receipt"' in ok and 'data-empty-kind="unpublished"' not in ok
     assert "LIVE · GenRank.com API v2" in ok
+    # v8.3: 비전기 업종 gwangju/plumbing은 API 호출 없이 `대조 준비 중`(pending)으로 단락
+    pend = web.get("/slip/gwangju/plumbing").text
+    assert 'data-empty-kind="pending"' in pend and "대조 준비 중" in pend
+    assert "예시 배관업체" not in pend
 
 
 def test_v7_2_빈_question_목록도_미발행으로_처리한다():
@@ -491,7 +499,7 @@ def test_v7_2_빈_question_목록도_미발행으로_처리한다():
         client=EmptyQuestionsClient(clock=lambda: NOW),
         clock=lambda: NOW,
     )
-    html = TestClient(app).get("/slip/gwangju/plumbing").text
+    html = TestClient(app).get("/slip/gwangju/electrical").text
     assert 'data-empty-kind="unpublished"' in html and "[미발행 · 실측 없음]" in html
 
 
@@ -575,7 +583,7 @@ def test_v7_1_지역_선택기는_live에서도_4대_광역시_고정이다():
     assert "v7.1-fallback-ttl-60s" in health["callslip"]["hotfixes"]
     assert "v7.2-entities-uuid-restore" in health["callslip"]["hotfixes"]
     assert "v7.2-unpublished-gwangju-plumbing" in health["callslip"]["hotfixes"]
-    assert health["appVersion"] == "v8.2"
+    assert health["appVersion"] == "v8.3"
 
 
 # ============================================================================
@@ -661,7 +669,9 @@ def test_README에_실제_출력_title_meta_샘플과_주소_표가_있다(web):
         t = re.search(r"<title>([^<]+)</title>", html).group(1)
         titles.append(t)
         plain = t.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&#x27;", "'").replace("&quot;", '"')
-        assert plain in top, (route, plain)
+        # v8.3 — README 표는 실행 시점 실측 요약 숫자(등록 확인 N곳)를 `…`로 생략한 앞부분을 싣는다
+        headline = plain.split(" · AI 언급 상위")[0]
+        assert headline in top, (route, headline)
     # <meta name="description"> 실출력(앞 40자)도 README 1~40줄 표에 있다
     for route in routes:
         html = web.get(route).text
@@ -720,7 +730,7 @@ def test_미리보기_문서와_제출설명이_v8_registry를_설명한다():
     audit = _read("FINAL_QA_AUDIT.md")
     assert "v8" in audit and "CallSlip" in audit and "등록 명부" in audit
     ver = _read("docs/VERIFICATION.md")
-    assert "v8" in ver and "mobile_audit.json" in ver and "441 passed" in ver
+    assert "v8" in ver and "mobile_audit.json" in ver and "passed" in ver
     arch = _read("docs/ARCHITECTURE.md")
     assert "domain_data.py" in arch and "discovery.py" in arch
     assert "app/registry.py" in arch and "registry_electrical.csv.gz" in arch

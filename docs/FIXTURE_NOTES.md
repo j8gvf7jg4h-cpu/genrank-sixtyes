@@ -88,3 +88,10 @@ fixture를 바꾸면 위 테스트와 `docs/VERIFICATION.md`의 수치를 함께
   - 합의 수 패턴(지역별 회전): 부산·대전 `[6,5,3,2,1]`, 대구·광주 `[5,4,3,2,1]` — 각 업체가 언급되는 표면을 지역·순위별로 회전시켜 1~6/6 도장(`합의 부족`·`확인 권장`·`다수 일치`)이 모두 나오게 했습니다. trials=4(4주 창), 은퇴 2표면 trials=1.
   - 생성 스크립트: 작업 폴더의 `gen_metro_fixtures.py`(패키지 밖, 결과 JSON만 포함).
   - live 모드에서는 GenRank.com API v2 응답이 있으면 100% live 수치만 렌더하고, 응답이 없거나 발행되지 않은 지역·항목만 이 스냅샷으로 대체하며 배지 사유를 `live 실측 응답 없음 — 이 지역·항목 미발행`으로 바꿔 표시합니다.
+
+## 8. v8.3 — fixture와 live의 경계(비전기 업종 API 호출 0회)
+
+- `fixtures/` 스냅샷은 오프라인 `pytest`·DEMO FALLBACK 전용으로 그대로 유지한다(16조합 = 4대 광역시 × 4항목이 fixture 모드에서 계속 렌더된다).
+- v8.3부터 live 모드에서 전기공사(`electrical` / `services-home-electrical`) 외 업종(hvac·plumbing·facility=roofing 등)은 GenRank.com API를 호출하지 않고 즉시 `대조 준비 중`(pending)만 캐시·반환한다(0feb157). `load_call_slip_source`·`load_contrast_question`·`_slip_spot_for`·`_market_gap_for`·`_callslip_context`가 client 호출 전에 단락하고, `/b/`·`/c/`·`/q/`·`/sitemap.xml`·`/audit`·`/api/export/rfp`도 같은 규칙을 따른다.
+- v7.2 미발행 UI(`data-empty-kind="unpublished"`)는 live 전기공사 조합의 404·빈 questions 응답에 그대로 보존된다.
+- 문서(`README.md`·`SUBMISSION_DESCRIPTION_2000.md`·`FINAL_QA_AUDIT.md`·`docs/VERIFICATION.md`·`SUBMISSION_HANDOFF.md`·`docs/mobile_audit.json`)의 「AI 착시 vs 실제 등록 시장」 수치는 live 실측 2026-52 값(3,281 / 24(0.7%) / 16(66.7%) / 3,257(99.3%) · 대구 6/6 · 광주 4/6 · 부산 3/6 · 대전 3/6)으로 통일한다. fixture 스냅샷의 계산값은 화면의 DEMO 모드(배지 표시)에서만 쓰인다.

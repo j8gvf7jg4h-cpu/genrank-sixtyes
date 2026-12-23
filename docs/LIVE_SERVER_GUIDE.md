@@ -111,3 +111,13 @@ fixture는 2026-52 실측 요약으로 고정되어 있습니다. 새 주 기준
 - `GET /api/health` → `appVersion: "v6"`, `mapCache: [{"category": "services-home-electrical", "week": "2026-12-20", "regions": 17, "measured": N}]`.
 - `GET /api/map/services-home-electrical.json` → `/regions`의 `leaves[].published` 지역만 `measured: true`이고 나머지는 회색('측정 전')입니다. live는 한 번에 최대 10개 지역(질문 목록+결과 2회 = 20회)만 조회합니다.
 - `GET /` 첫 HTML → 인라인 SVG 지도(`class="chart korea-map"`), `#region-panel`, `#blind-battle`(6카드), `#action-board`(4버튼), `#weekly-challenge`.
+
+## v8.3 live 확인 포인트 — 비전기 업종 API 호출 0회(0feb157) · AI 착시 live 실측
+
+- live 모드에서 전기공사(`electrical` / `services-home-electrical`) 외 업종(`hvac`·`plumbing`·`facility`)을 조회하면 GenRank.com API 호출은 **0회**여야 합니다. 응답은 즉시 `대조 준비 중`입니다.
+  - `GET /api/slips/busan/hvac.json` → 200 JSON `status:"pending"`, `apiCalls:0`, `message:"대조 준비 중 — …"`
+  - `GET /api/market-gap.json?job=hvac` → `supported:false`, `regions:[]`, `headline`에 `대조 준비 중`
+  - `GET /b/services-home-hvac/…` · `/c/services-home-hvac` · `/q/…`(비전기 질문 slug) → 200 `대조 준비 중` 안내(`render_pending_page`), API 호출 0회
+  - `GET /sitemap.xml` → live에서는 전기공사 업종만 질문·브랜드 URL을 조회(비전기 업종 0회)
+- `GET /api/health.callslip.hotfixes`에 `v8.3-non-electrical-api-block-0feb157`이 있어야 합니다.
+- `GET /api/market-gap.json`(job=electrical)이 live 실측값(2026-52 기준: 등록 3,281곳 · AI 언급 24곳(0.7%) · 명부 확인 16곳(66.7%) · 투명인간 3,257곳(99.3%) · 대구 6/6 · 광주 4/6 · 부산 3/6 · 대전 3/6)과 일치하는지 확인합니다.
