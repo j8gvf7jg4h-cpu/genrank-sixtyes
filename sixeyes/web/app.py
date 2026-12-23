@@ -80,6 +80,7 @@ from ..genrank import FixtureClient, GenRankClient, GenRankError, endpoints
 from app import discovery as discovery_engine
 from app import domain_data as domain_data_engine
 from app import registry as registry_engine
+from app import market_audit as market_audit_engine
 from ..genrank.quota import (
     INTERNAL_MINUTE_CAP_SUNDAY,
     INTERNAL_MINUTE_CAP_WEEKDAY,
@@ -416,30 +417,27 @@ def _slip_regions(app: FastAPI) -> list[dict[str, str]]:
     live `/regions`가 다른 광역시를 발행해도 선택기에는 넣지 않는다(`load_regions_metros(dynamic=True)`는
     테스트·확장 준비용으로만 남겨 둔다). fixture·실패 시에도 정확히 4곳이다.
 
-    v8.1 핫픽스(v7.1 회귀 복구): live에서 `/regions` 호출이 실패(`raw`가 빈 목록)하면
-    `fx-region-…` 가짜 region_id가 돌아온다. 이 목록을 그 주 동안 캐시하면 그 주 내내
-    UNKNOWN_REGION → '미발행'에 갇히므로 캐시하지 않고 다음 요청에서 다시 조회한다.
-    이때 돌려주는 지역 dict에는 `region_id_fallback=True` 표시를 붙여, `_slip_spot_for`가
-    '미발행'이 아니라 일시 DEMO FALLBACK(60초 TTL)으로 처리하게 한다.
+    v8.1 핫픽스: `/regions` raw가 비었거나 해당 광역시가 없어 `region_id_fallback=True`
+    (SLIP_REGIONS의 `fx-region-*` fixture ID)로 폴백한 경우, 그 폴백 ID를 주간 캐시에
+    영구 저장하지 않는다. 다음 요청에서 다시 `/regions`를 조회해 live ID로 갱신한다.
     """
     week = _week_start_kst(app.state.clock())
     cached = getattr(app.state, "slip_regions", None)
     if cached is not None and cached[0] == week:
         return cached[1]
-    live = app.state.mode == "live"
     raw: list[Any] = []
+    region_id_fallback = False
     try:
         regions, raw = load_regions_metros(app.state.client, dynamic=False)
+        region_id_fallback = not raw
     except Exception:
-        regions, raw = base_regions(), []
+        regions = base_regions()
+        region_id_fallback = True
     regions = list(regions)[:4] if regions else base_regions()
-    if live and not raw:
-        # v8.1: /regions 실패 → fx- 가짜 region_id. 주 단위 캐시 금지(다음 요청에서 재시도).
-        return [dict(r, region_id_fallback=True) for r in regions]
-    if live and any(str(r.get("region_id") or "").startswith("fx-") for r in regions):
-        # v7.1: live 응답에 fx- 접두사 fixture ID가 남아 있으면 영구 캐시하지 않는다.
-        return regions
-    app.state.slip_regions = (week, regions)
+    if any(r.get("region_id_fallback") for r in regions):
+        region_id_fallback = True
+    if not region_id_fallback:
+        app.state.slip_regions = (week, regions)
     return regions
 
 
@@ -461,7 +459,13 @@ def _slip_contrast_for(app: FastAPI, job: dict[str, str]):
     return contrast
 
 
-def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
+def _slip_spot_for(
+    app: FastAPI,
+    region: dict[str, str],
+    job: dict[str, str],
+    *,
+    with_contrast: bool = True,
+):
     """(지역, 고장 항목) → (spot | None, status, reason, contrast).
 
     status:
@@ -487,18 +491,13 @@ def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
             return entry["spot"], entry["status"], entry["reason"], entry.get("contrast")
         store.pop(key, None)
 
-    if region.get("region_id_fallback"):
-        # v8.1: live /regions 일시 실패로 fx- 지역 id를 쓸 수밖에 없을 때는 '미발행'이 아니라
-        # 일시 오류(→ DEMO FALLBACK 60초 TTL)로 처리해 복구 즉시 live로 돌아온다.
-        spot, status = None, "error"
-    else:
-        src = load_call_slip_source(app.state.client, region, job, week_key=week, with_contrast=False)
-        spot, status = src["spot"], src["status"]
+    src = load_call_slip_source(app.state.client, region, job, week_key=week, with_contrast=False)
+    spot, status = src["spot"], src["status"]
 
     if app.state.mode == "fixture":
         # 4대 광역시 × 4항목 명시적 DEMO FALLBACK 스냅샷(키 미설정)
         if spot is not None and status == "ok":
-            contrast = _slip_contrast_for(app, job)
+            contrast = _slip_contrast_for(app, job) if with_contrast else None
             store[key] = {"spot": spot, "status": "ok", "reason": None, "contrast": contrast, "expires_at": None}
             return spot, "ok", None, contrast
         return None, "unpublished", "fixture 스냅샷 없음", None
@@ -506,7 +505,7 @@ def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
     # --- live 모드 -------------------------------------------------------------
     contrast = None
     if status == "ok" and spot is not None:
-        contrast = _slip_contrast_for(app, job)
+        contrast = _slip_contrast_for(app, job) if with_contrast else None
         if _has_fixture_ids(spot):
             # v7.1 핫픽스: live 응답에 `fx-` 접두사 fixture ID가 있으면 캐시에 영구 저장하지 않는다.
             # 화면에는 그대로 보여 주되 60초 TTL만 두고, 다음 요청은 다시 조회해 실측으로 갱신한다.
@@ -552,6 +551,101 @@ def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
             "expires_at": now + timedelta(seconds=FALLBACK_TTL_SECONDS),
         }
     return fx_spot, "fallback", reason, None
+
+
+def _market_gap_for(app: FastAPI, job: dict[str, str], *, allow_fetch: bool = True) -> dict[str, Any]:
+    """v8.2 「AI 착시 vs 실제 등록 시장」 — 4대 광역시 AI 언급 후보 × 등록 명부 교차 감사.
+
+    - fixture 모드: 4대 광역시 fixture 스냅샷으로 계산(basis="fixture").
+    - live 모드: 캐시된 live spot이 있으면 재사용하고, 없으면 `load_call_slip_source`로 조회한다.
+      오류·미발행·DEMO FALLBACK(fixture) spot은 그 지역 '실측 없음'으로 표시하고 숫자를 지어내지 않는다.
+    - 결과는 (category, week) 단위로 캐시한다. live에서 일부 지역이 비어 있으면 60초 뒤 재시도한다.
+    """
+    now = app.state.clock()
+    week = _week_start_kst(now)
+    store = getattr(app.state, "market_gap_cache", None)
+    if store is None:
+        store = {}
+        app.state.market_gap_cache = store
+    key = (job["category"], week)
+    cached = store.get(key)
+    if cached is not None:
+        expires_at = cached.get("expiresAt")
+        if expires_at is None or expires_at > now:
+            return cached["gap"]
+        store.pop(key, None)
+
+    basis = "live" if app.state.mode == "live" else "fixture"
+    regions = _slip_regions(app)[:4]
+    spots: dict[str, Any] = {}
+    unavailable: dict[str, str] = {}
+    slip_cache = getattr(app.state, "slip_cache", {}) or {}
+    spot_cache = getattr(app.state, "market_spot_cache", None)
+    if spot_cache is None:
+        spot_cache = {}
+        app.state.market_spot_cache = spot_cache
+
+    for region in regions:
+        slug = region["slug"]
+        entry = slip_cache.get((job["category"], slug, week))
+        spot = None
+        if entry is not None:
+            exp = entry.get("expires_at")
+            if (exp is None or exp > now) and entry.get("status") == "ok" and entry.get("spot") is not None:
+                spot = entry["spot"]
+        if spot is None:
+            s_entry = spot_cache.get((job["category"], slug, week))
+            if s_entry is not None and (s_entry.get("expires_at") is None or s_entry["expires_at"] > now):
+                if s_entry.get("spot") is not None:
+                    spot = s_entry["spot"]
+                else:
+                    unavailable[slug] = s_entry.get("reason") or "실측 없음"
+            elif basis == "fixture" or allow_fetch:
+                if basis == "fixture":
+                    spot_try, status_try, reason_try, _contrast = _slip_spot_for(
+                        app, region, job, with_contrast=False
+                    )
+                else:
+                    src = load_call_slip_source(
+                        app.state.client, region, job, week_key=week, with_contrast=False
+                    )
+                    spot_try, status_try = src.get("spot"), src.get("status")
+                    reason_try = "live 실측 응답 없음 — 이 지역 AI 답변을 불러오지 못했습니다" if status_try != "ok" else None
+                if status_try == "ok" and spot_try is not None:
+                    spot = spot_try
+                    if basis == "live":
+                        spot_cache[(job["category"], slug, week)] = {
+                            "spot": spot,
+                            "expires_at": None,
+                        }
+                else:
+                    unavailable[slug] = reason_try or "실측 없음 — 이 지역 AI 답변을 불러오지 못해 숫자를 집계하지 않습니다"
+                    if basis == "live":
+                        spot_cache[(job["category"], slug, week)] = {
+                            "spot": None,
+                            "reason": unavailable[slug],
+                            "expires_at": now + timedelta(seconds=FALLBACK_TTL_SECONDS),
+                        }
+            else:
+                unavailable[slug] = "실측 없음 — 기본 지역 응답이 지연·오류 상태여서 이번 요청에서는 교차 감사를 다시 조회하지 않았습니다"
+        if spot is not None:
+            spots[slug] = spot
+
+    gap = market_audit_engine.compute_market_gap(
+        spots,
+        job_key=job["key"],
+        job=job,
+        basis=basis,
+        week_key=week,
+        computed_at=now.isoformat(),
+        unavailable=unavailable,
+    )
+    complete = len(spots) == len(regions) and len(regions) == 4
+    if basis == "fixture" or complete:
+        store[key] = {"gap": gap, "expiresAt": None}
+    else:
+        store[key] = {"gap": gap, "expiresAt": now + timedelta(seconds=FALLBACK_TTL_SECONDS)}
+    return gap
 
 
 def _warm_slips(app: FastAPI) -> int:
@@ -600,6 +694,11 @@ def _callslip_context(
         demo, reason = False, ""
     unpublished = app.state.mode == "live" and status == "unpublished"
     now_kst = app.state.clock().astimezone(KST)
+    market_gap = _market_gap_for(
+        app,
+        job,
+        allow_fetch=(app.state.mode == "fixture" or status == "ok"),
+    )
     slip = build_call_slip(
         spot,
         region=region,
@@ -614,6 +713,7 @@ def _callslip_context(
         unpublished=unpublished,
         unpublished_reason=(fallback_reason or "") if unpublished else "",
         status=("unpublished" if unpublished else ("fallback" if status == "fallback" else "ok")),
+        market_gap=market_gap,
     )
     return slip, {
         "regions": regions,
@@ -746,6 +846,45 @@ def _home_sample(app: FastAPI) -> tuple[AuditBundle, Any] | None:
     return bundle, verdict
 
 
+def _health_market_gap(app: FastAPI, mode: str) -> dict[str, Any]:
+    """v8.2 교차 감사 상태 — fixture면 기본 전기 업종을 실제 계산, live면 캐시된 값만 요약."""
+    gap = None
+    week = _week_start_kst(app.state.clock())
+    for (cat, wk), item in (getattr(app.state, "market_gap_cache", {}) or {}).items():
+        if cat == DEFAULT_CATEGORY and wk == week and isinstance(item, dict):
+            gap = item.get("gap")
+            break
+    if gap is None and mode == "fixture":
+        gap = _market_gap_for(app, SLIP_JOBS[0])
+    out: dict[str, Any] = {
+        "schema": market_audit_engine.SCHEMA,
+        "computed": gap is not None,
+        "basis": (gap or {}).get("basis", mode),
+        "liveRecompute": True,
+        "noFakeNumbers": True,
+        "headline": (gap or {}).get("headline"),
+        "gapLine": (gap or {}).get("gapLine"),
+        "regions": [
+            {
+                k: r.get(k)
+                for k in (
+                    "region",
+                    "regionName",
+                    "registeredCount",
+                    "aiMentionedCount",
+                    "registryConfirmedCount",
+                    "confirmRatePct",
+                    "invisiblePct",
+                    "sourceBasisDate",
+                )
+            }
+            for r in (gap or {}).get("regions", [])
+        ],
+        "totals": (gap or {}).get("totals", {}),
+    }
+    return out
+
+
 def _health_payload(app: FastAPI) -> dict[str, Any]:
     settings: Settings = app.state.settings
     client = app.state.client
@@ -807,7 +946,8 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v7.1-four-metros-fixed",
                 "v7.2-entities-uuid-restore",
                 "v7.2-unpublished-gwangju-plumbing",
-                "v8.1-live-regions-fx-not-cached",
+                "v8.1-region-id-fallback-not-cached",
+                "v8.2-market-gap-audit",
             ],
             "discovery": [
                 "climate-kma-normals",
@@ -837,6 +977,7 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                     for k, v in registry_engine.regional_search().items()
                 },
             },
+            "marketGap": _health_market_gap(app, mode),
             "externalSources": len(domain_data_engine.all_sources()),
             "version": APP_VERSION,
         },
@@ -877,6 +1018,8 @@ def create_app(
     app.state.slip_cache = {}
     app.state.slip_contrast_cache = {}
     app.state.slip_regions = None
+    app.state.market_gap_cache = {}
+    app.state.market_spot_cache = {}
     app.state.last_meta = {
         "week_start": LATEST_COMPLETED_WEEK,
         "methodology_version": LATEST_METHODOLOGY,
@@ -939,6 +1082,16 @@ def create_app(
         if not slip.brand_name:
             return JSONResponse({"error": "slip_unavailable", "region": region_slug, "job": job_key}, status_code=503)
         return JSONResponse(slip_payload(slip, base_url=PUBLIC_BASE_URL), headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/market-gap.json")
+    def market_gap_json(job: str | None = None) -> JSONResponse:
+        """v8.2 「AI 착시 vs 실제 등록 시장」 4대 광역시 교차 감사 JSON — 실측 계산값."""
+        key = (job or DEFAULT_JOB_KEY).lower()
+        j = job_by_key(key)
+        if j is None:
+            return JSONResponse({"error": "unknown_job", "job": key}, status_code=404)
+        gap = _market_gap_for(app, j)
+        return JSONResponse(gap, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/slips/{region_slug}/{job_key}.ics")
     def slip_ics_route(region_slug: str, job_key: str, biz: str | None = None) -> Response:

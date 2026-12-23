@@ -427,7 +427,7 @@ def test_json_api가_등록명부_대조결과와_요약을_돌려준다(web):
 
 def test_api_health에_registry와_v7_1_v7_2_핫픽스가_유지된다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v8"
+    assert health["appVersion"] == "v8.2"
     cs = health["callslip"]
     assert cs["fallbackTtlSeconds"] == 60
     assert cs["regionsFixed"] == ["busan", "daegu", "daejeon", "gwangju"]

@@ -1,6 +1,6 @@
 {
   "schema": "callslip.mobile_audit/v1",
-  "generatedAt": "2026-12-23T09:36:38+0900",
+  "generatedAt": "2026-12-23T11:45:17+0900",
   "viewports": {
     "375x812": {
       "viewport": {
@@ -16,7 +16,7 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 100,
+      "spacingCheckedValues": 120,
       "spacingViolations": [],
       "firstScreen": {
         "scrollY": 0,
@@ -25,8 +25,8 @@
           "height": 812
         },
         "title": {
-          "top": 144.4,
-          "bottom": 193.8,
+          "top": 124.3,
+          "bottom": 173.7,
           "left": 16,
           "right": 359,
           "width": 343,
@@ -35,8 +35,8 @@
         },
         "titleLines": 2,
         "regionSelect": {
-          "top": 238,
-          "bottom": 282,
+          "top": 217.8,
+          "bottom": 261.8,
           "left": 16,
           "right": 184,
           "width": 168,
@@ -44,8 +44,8 @@
           "inFold": true
         },
         "jobSelect": {
-          "top": 238,
-          "bottom": 282,
+          "top": 217.8,
+          "bottom": 261.8,
           "left": 192,
           "right": 359,
           "width": 168,
@@ -54,8 +54,8 @@
         },
         "selectsSideBySide": true,
         "bizName": {
-          "top": 628.1,
-          "bottom": 654,
+          "top": 449.9,
+          "bottom": 475.8,
           "left": 80,
           "right": 149,
           "width": 69,
@@ -63,8 +63,8 @@
           "inFold": true
         },
         "stamp": {
-          "top": 660.1,
-          "bottom": 708.3,
+          "top": 482,
+          "bottom": 530.2,
           "left": 31,
           "right": 194,
           "width": 162,
@@ -72,8 +72,8 @@
           "inFold": true
         },
         "phone": {
-          "top": 662.2,
-          "bottom": 706.2,
+          "top": 484.1,
+          "bottom": 528.1,
           "left": 201,
           "right": 343,
           "width": 142,
@@ -83,8 +83,51 @@
         "phoneState": "none",
         "phoneTag": "button",
         "phoneHref": null,
+        "quickIcs": {
+          "top": 536.1,
+          "bottom": 587.9,
+          "left": 32,
+          "right": 184,
+          "width": 152,
+          "height": 52,
+          "inFold": true
+        },
+        "quickHistory": {
+          "top": 536.1,
+          "bottom": 587.9,
+          "left": 192,
+          "right": 343,
+          "width": 152,
+          "height": 52,
+          "inFold": true
+        },
+        "summaryBox": {
+          "top": 595.9,
+          "bottom": 635.9,
+          "left": 32,
+          "right": 343,
+          "width": 311,
+          "height": 40,
+          "inFold": true
+        },
+        "marketGapLine": {
+          "top": 671.4,
+          "bottom": 764.8,
+          "left": 32,
+          "right": 343,
+          "width": 311,
+          "height": 93,
+          "inFold": true
+        },
         "summary": "AI 언급 상위 6곳 중 등록 확인 0곳",
+        "marketGapText": "AI 착시 vs 실제 등록 시장 4대 광역시 등록 3,281곳 중 AI 언급 24곳(0.7%) · 명부에서 확인 1곳(AI 언급의 4.2%) — AI에서 보이지 않는 등록업체 99.3%",
+        "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
+        "quickHistoryHref": "#pad-history",
+        "quickActionsRuleOk": true,
+        "quickSameRow": true,
         "allInFold": true,
+        "summaryInFold": true,
+        "marketGapLineInFold": true,
         "titleTwoLinesOrLess": true,
         "selectHeightsOk": true,
         "phoneHeightOk": true,
@@ -410,6 +453,32 @@
           "badResponses": []
         },
         {
+          "name": "daegu_confirmed",
+          "url": "/?region=daegu&job=electrical&biz=daesung-electric",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "daejeon",
+          "url": "/?region=daejeon&job=electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
           "name": "gwangju_phone",
           "url": "/?region=gwangju&job=electrical&bizname=%EB%82%A8%EA%B4%91%EA%B1%B4%EC%84%A4%20%EC%A3%BC%EC%8B%9D%ED%9A%8C%EC%82%AC",
           "overflowPx": 0,
@@ -490,7 +559,7 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 100,
+      "spacingCheckedValues": 120,
       "spacingViolations": [],
       "firstScreen": {
         "scrollY": 0,
@@ -499,8 +568,8 @@
           "height": 844
         },
         "title": {
-          "top": 144.4,
-          "bottom": 195.8,
+          "top": 124.3,
+          "bottom": 175.7,
           "left": 16,
           "right": 374,
           "width": 358,
@@ -509,8 +578,8 @@
         },
         "titleLines": 2,
         "regionSelect": {
-          "top": 239.9,
-          "bottom": 283.9,
+          "top": 219.8,
+          "bottom": 263.8,
           "left": 16,
           "right": 191,
           "width": 175,
@@ -518,8 +587,8 @@
           "inFold": true
         },
         "jobSelect": {
-          "top": 239.9,
-          "bottom": 283.9,
+          "top": 219.8,
+          "bottom": 263.8,
           "left": 199,
           "right": 374,
           "width": 175,
@@ -528,8 +597,8 @@
         },
         "selectsSideBySide": true,
         "bizName": {
-          "top": 630,
-          "bottom": 657,
+          "top": 451.9,
+          "bottom": 478.8,
           "left": 80,
           "right": 152,
           "width": 72,
@@ -537,8 +606,8 @@
           "inFold": true
         },
         "stamp": {
-          "top": 663.1,
-          "bottom": 711.3,
+          "top": 484.9,
+          "bottom": 533.1,
           "left": 31,
           "right": 194,
           "width": 162,
@@ -546,8 +615,8 @@
           "inFold": true
         },
         "phone": {
-          "top": 665.2,
-          "bottom": 709.2,
+          "top": 487,
+          "bottom": 531,
           "left": 201,
           "right": 358,
           "width": 157,
@@ -557,8 +626,51 @@
         "phoneState": "none",
         "phoneTag": "button",
         "phoneHref": null,
+        "quickIcs": {
+          "top": 539,
+          "bottom": 590.8,
+          "left": 32,
+          "right": 191,
+          "width": 159,
+          "height": 52,
+          "inFold": true
+        },
+        "quickHistory": {
+          "top": 539,
+          "bottom": 590.8,
+          "left": 199,
+          "right": 358,
+          "width": 159,
+          "height": 52,
+          "inFold": true
+        },
+        "summaryBox": {
+          "top": 598.8,
+          "bottom": 638.9,
+          "left": 32,
+          "right": 358,
+          "width": 326,
+          "height": 40,
+          "inFold": true
+        },
+        "marketGapLine": {
+          "top": 674.4,
+          "bottom": 748.9,
+          "left": 32,
+          "right": 358,
+          "width": 326,
+          "height": 75,
+          "inFold": true
+        },
         "summary": "AI 언급 상위 6곳 중 등록 확인 0곳",
+        "marketGapText": "AI 착시 vs 실제 등록 시장 4대 광역시 등록 3,281곳 중 AI 언급 24곳(0.7%) · 명부에서 확인 1곳(AI 언급의 4.2%) — AI에서 보이지 않는 등록업체 99.3%",
+        "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
+        "quickHistoryHref": "#pad-history",
+        "quickActionsRuleOk": true,
+        "quickSameRow": true,
         "allInFold": true,
+        "summaryInFold": true,
+        "marketGapLineInFold": true,
         "titleTwoLinesOrLess": true,
         "selectHeightsOk": true,
         "phoneHeightOk": true,
@@ -884,6 +996,32 @@
           "badResponses": []
         },
         {
+          "name": "daegu_confirmed",
+          "url": "/?region=daegu&job=electrical&biz=daesung-electric",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "daejeon",
+          "url": "/?region=daejeon&job=electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
           "name": "gwangju_phone",
           "url": "/?region=gwangju&job=electrical&bizname=%EB%82%A8%EA%B4%91%EA%B1%B4%EC%84%A4%20%EC%A3%BC%EC%8B%9D%ED%9A%8C%EC%82%AC",
           "overflowPx": 0,
@@ -964,7 +1102,7 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 100,
+      "spacingCheckedValues": 120,
       "spacingViolations": [],
       "firstScreen": {
         "scrollY": 0,
@@ -1031,8 +1169,51 @@
         "phoneState": "none",
         "phoneTag": "button",
         "phoneHref": null,
+        "quickIcs": {
+          "top": 805,
+          "bottom": 849,
+          "left": 218,
+          "right": 450,
+          "width": 232,
+          "height": 44,
+          "inFold": true
+        },
+        "quickHistory": {
+          "top": 805,
+          "bottom": 849,
+          "left": 458,
+          "right": 690,
+          "width": 232,
+          "height": 44,
+          "inFold": true
+        },
+        "summaryBox": {
+          "top": 857,
+          "bottom": 897,
+          "left": 218,
+          "right": 690,
+          "width": 472,
+          "height": 40,
+          "inFold": true
+        },
+        "marketGapLine": {
+          "top": 932.5,
+          "bottom": 988.2,
+          "left": 218,
+          "right": 690,
+          "width": 472,
+          "height": 56,
+          "inFold": false
+        },
         "summary": "AI 언급 상위 6곳 중 등록 확인 0곳",
+        "marketGapText": "AI 착시 vs 실제 등록 시장 4대 광역시 등록 3,281곳 중 AI 언급 24곳(0.7%) · 명부에서 확인 1곳(AI 언급의 4.2%) — AI에서 보이지 않는 등록업체 99.3%",
+        "quickIcsHref": "/api/slips/busan/electrical.ics?biz=kesco",
+        "quickHistoryHref": "#pad-history",
+        "quickActionsRuleOk": true,
+        "quickSameRow": true,
         "allInFold": true,
+        "summaryInFold": true,
+        "marketGapLineInFold": false,
         "titleTwoLinesOrLess": true,
         "selectHeightsOk": true,
         "phoneHeightOk": true,
@@ -1347,6 +1528,32 @@
         {
           "name": "daegu",
           "url": "/?region=daegu&job=electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "daegu_confirmed",
+          "url": "/?region=daegu&job=electrical&biz=daesung-electric",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "daejeon",
+          "url": "/?region=daejeon&job=electrical",
           "overflowPx": 0,
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,

@@ -841,3 +841,62 @@ button { font: inherit; color: inherit; }
 .cs-hero-sub a, .principles-sources a, .principles-list a, .pr-rule a {
   display: inline-flex; align-items: center; min-height: 44px;
 }
+
+/* ============================================================================
+   v8.2 — 「AI 착시 vs 실제 등록 시장」 교차 감사 카드 · 첫 화면 1줄 액션 바
+   · 첫 화면: 전화 버튼 바로 아래 1줄 액션 바(.ics 저장 · 이전 기록) + AI 착시 1줄 요약
+   · 터치 ≥44px · 본문 16px · 보조 ≥13px(0.8125rem) · 8px 배수
+   ============================================================================ */
+.reg-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.reg-quick-btn {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 44px; padding: 8px; border: 1.5px solid var(--ink); border-radius: 2px;
+  background: var(--paper-2); color: var(--ink); font-weight: 800; font-size: 0.8125rem;
+  line-height: 1.3; text-decoration: none; overflow-wrap: anywhere;
+}
+.reg-quick-ics { background: var(--ink); color: var(--paper); border-style: dashed; border-color: var(--ink); }
+.reg-quick-ics:hover { background: var(--stamp); border-color: var(--stamp); color: #fff; }
+.reg-quick-history:hover { background: var(--ink); color: var(--paper); }
+
+.mg-line {
+  margin: 8px 0 0; padding: 8px; border: 1.5px dashed var(--stamp); background: var(--paper-2);
+  font-size: 0.8125rem; line-height: 1.45; font-weight: 700; color: var(--ink); overflow-wrap: anywhere;
+}
+.mg-line-k {
+  display: inline-block; padding: 0 8px; margin: 0 8px 0 0; background: var(--stamp); color: #fff;
+  font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.02em;
+}
+.mg-line-text { font-weight: 800; }
+
+.market-gap-card {
+  margin: 8px 0; padding: 8px 0; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
+}
+.mg-headline { margin: 8px 0 0; font-size: 0.95rem; font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
+.mg-gap-line {
+  margin: 8px 0 0; padding: 8px; border-left: 4px solid var(--stamp); background: var(--paper-2);
+  font-size: 0.8125rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere;
+}
+.mg-regions { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.mg-region { border: 1.5px solid var(--ink); background: var(--paper-2); padding: 8px; }
+.mg-region.is-current { box-shadow: 4px 4px 0 var(--ink); }
+.mg-region-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mg-region-head strong { font-size: 0.95rem; }
+.mg-region-badge {
+  display: inline-flex; align-items: center; padding: 0 8px; border: 1.5px solid var(--ink);
+  font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 800;
+}
+.mg-region-line { margin: 8px 0 0; font-size: 0.9rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.mg-region-basis { margin: 8px 0 0; font-size: 0.8125rem; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.mg-region-unavailable { border-style: dashed; }
+.mg-note { margin: 8px 0 0; font-size: 0.8125rem; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.mg-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+
+@media (max-width: 768px) {
+  /* 첫 화면 390×844 예산: 상단 중복 스트립을 숨기고 전화 버튼 아래 1줄 액션 바(.ics·기록)로 대체 */
+  .receipt-reuse-top { display: none; }
+}
+
+@media print {
+  #callslip-receipt .reg-quick-actions, #callslip-receipt .mg-line,
+  #callslip-receipt .market-gap-card { display: none !important; }
+}

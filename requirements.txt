@@ -1,4 +1,4 @@
-# CallSlip v8 registry — AI 추천 × 전기공사업 등록 명부 어긋남 영수증 — 서버·테스트 의존성
+# CallSlip v8.2 — 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」 + 「AI 착시 vs 실제 등록 시장」 — 서버·테스트 의존성
 fastapi>=0.115
 uvicorn>=0.30
 httpx>=0.27

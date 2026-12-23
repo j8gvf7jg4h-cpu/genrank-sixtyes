@@ -425,6 +425,8 @@ class CallSlip:
     # v8 registry — AI 추천 × 전기공사업 등록 명부 대조 결과(도장 3종 + 준비 중)
     registry: dict[str, Any] = field(default_factory=dict)
     registry_summary: dict[str, Any] = field(default_factory=dict)
+    # v8.2 — 「AI 착시 vs 실제 등록 시장」 4대 광역시 교차 감사(실측 계산)
+    market_gap: dict[str, Any] = field(default_factory=dict)
     # v8 — 외부 데이터 결합 발견 엔진·재방문 이유·미발행 상태
     discoveries: dict[str, Any] = field(default_factory=dict)
     contrast: dict[str, Any] | None = None
@@ -478,6 +480,7 @@ def build_call_slip(
     unpublished_reason: str = "",
     status: str = "ok",
     bizname: str | None = None,
+    market_gap: dict[str, Any] | None = None,
 ) -> CallSlip:
     """지역 스팟(6표면 `cells_4w` 계산값) → 영수증 1장(+ v8 발견 엔진 3가지 사실)."""
     edition = (spot.edition if spot is not None and spot.edition else LATEST_EDITION)
@@ -532,6 +535,7 @@ def build_call_slip(
             phone=clean_phone,
             registry={},
             registry_summary={},
+            market_gap=market_gap or {},
             discoveries=discoveries,
             contrast=contrast,
             status=("unpublished" if unpublished else status),
@@ -637,6 +641,7 @@ def build_call_slip(
         trials=int(brand.trials),
         registry=registry_hit,
         registry_summary=registry_summary,
+        market_gap=market_gap or {},
         discoveries=discoveries,
         contrast=contrast,
         status=status,
@@ -739,6 +744,8 @@ def slip_payload(slip: CallSlip, *, base_url: str = "") -> dict[str, Any]:
         "registry": slip.registry,
         "registrySummary": slip.registry_summary,
         "registryQuery": (slip.registry or {}).get("queriedName") or slip.brand_name,
+        "marketGap": slip.market_gap,
+        "visibilityAudit": slip.market_gap,
         "externalSources": [s.get("id") for s in slip.discoveries.get("sources", []) if s.get("id")],
         "slipUrl": f"{base}/slip/{slip.region['slug']}/{slip.job['key']}?biz={slip.brand_slug}" if base else slip.links["slip_path"],
         "icsUrl": slip.links["ics_path"],
@@ -862,13 +869,19 @@ def load_regions_metros(client, *, dynamic: bool = False) -> tuple[list[dict[str
         raw_regions = []
     by_slug = {str(r.get("slug") or "").lower(): r for r in raw_regions}
 
-    out: list[dict[str, str]] = []
+    # v8.1 핫픽스: `/regions` raw가 비었거나 해당 광역시가 없으면 SLIP_REGIONS의 fixture ID
+    # (`fx-region-*`)로 폴백한다. 이때 `region_id_fallback=True`를 표시해 호출자(_slip_regions)가
+    # 폴백 ID를 주간 캐시에 영구 저장하지 않게 한다.
+    out: list[dict[str, Any]] = []
     for base in SLIP_REGIONS:
         entry = dict(base)
         api = by_slug.get(base["slug"])
         if api is not None:
             entry["region_id"] = api["id"]
             entry["full_name"] = api.get("name_ko") or base["full_name"]
+            entry["region_id_fallback"] = False
+        else:
+            entry["region_id_fallback"] = True
         out.append(entry)
 
     if dynamic:
@@ -883,6 +896,7 @@ def load_regions_metros(client, *, dynamic: bool = False) -> tuple[list[dict[str
             entry = dict(extra)
             entry["region_id"] = api["id"]
             entry["full_name"] = api.get("name_ko") or extra["full_name"]
+            entry["region_id_fallback"] = False
             out.append(entry)
     return out, raw_regions
 

@@ -441,10 +441,10 @@ def test_live_응답이_없으면_DEMO_FALLBACK으로_떨어진다():
 
 
 # --- 8. README 1~40줄 필수 항목 -----------------------------------------------
-def test_README_1_40줄에_필수_항목이_모두_있다():
-    """v8 registry README 1~40줄 고정 계약 — 공공데이터·모바일 실측·실출력 표·오류 안내·인라인 링크."""
+def test_README_1_65줄에_필수_항목이_모두_있다():
+    """v8.2 README 1~65줄 계약 — API 경로 표(1~30) · 공공데이터 · 모바일 실측 · 실출력 표(40~65) · 오류 안내(40~65)."""
     lines = _read("README.md").splitlines()
-    top = "\n".join(lines[:40])
+    top = "\n".join(lines[:66])
     # 0) 서비스 1줄 정의(페르소나) + Quick Start 3줄
     assert HERO in top
     assert "pip install -r requirements.txt" in top
@@ -490,7 +490,7 @@ def test_README_1_40줄에_필수_항목이_모두_있다():
 
 
 def test_README의_파일_라인_참조가_실제_코드와_맞는다():
-    top = "\n".join(_read("README.md").splitlines()[:40])
+    top = "\n".join(_read("README.md").splitlines()[:66])
     refs = re.findall(r"`?((?:sixeyes/[\w/]+|app/[\w/]+)\.(?:py|js|css)):(\d+)`?", top)
     assert len(refs) >= 4, refs
     for rel, lineno in refs:
@@ -589,7 +589,7 @@ def test_기존_핵심_라우트가_모두_살아있다(web):
     for path, code in checks:
         r = web.get(path, params=ex if path == "/audit" else None)
         assert r.status_code == code, (path, r.status_code)
-    assert web.get("/api/health").json()["appVersion"] == "v8"
+    assert web.get("/api/health").json()["appVersion"] == "v8.2"
     pas = web.get("/audit", params=ex).text
     m = re.search(r"/passport/(YS-[0-9\-a-z]+)", pas)
     assert m, "패스포트 링크 없음"

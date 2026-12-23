@@ -208,6 +208,32 @@ def regional_search() -> dict[str, Any]:
     return dict(load_sources().get("regional_search") or {})
 
 
+def national_city_counts() -> dict[str, int]:
+    """전국 CSV(15157295, 22,181행)의 시·도별 실측 행 수 — 2026-12-23 원본 파일 집계."""
+    raw = load_sources().get("national_csv_city_counts") or {}
+    out: dict[str, int] = {}
+    for key, value in raw.items():
+        try:
+            out[str(key)] = int(value)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def region_registered_count(region_slug: str) -> int:
+    """광역시별 등록 전기공사업체 수 — v8.2 교차 감사 기준(실측 CSV 행 수).
+
+    - 부산/대구/대전: 전국 CSV(15157295) 해당 광역시 행 (1,063 / 827 / 664)
+    - 광주: 전화번호 포함 광주 CSV(15043913) 727행 (전국 CSV 전남광주통합특별시 2,383행은 별도 병기)
+    """
+    entries = load_index().entries
+    if region_slug == "gwangju":
+        return sum(1 for e in entries if e.region == "gwangju" and e.source == "gwangju")
+    if region_slug in REGION_SLUGS:
+        return sum(1 for e in entries if e.region == region_slug)
+    return 0
+
+
 def source_refs(ids: list[str]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -553,6 +579,8 @@ __all__ = [
     "bundle_meta",
     "datasets",
     "regional_search",
+    "national_city_counts",
+    "region_registered_count",
     "source_refs",
     "default_source_ids",
     "load_index",

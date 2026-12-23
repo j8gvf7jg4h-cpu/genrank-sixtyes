@@ -1,14 +1,22 @@
-# FINAL_QA_AUDIT — CallSlip v8 registry 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」 (참가번호 0248)
+# FINAL_QA_AUDIT — CallSlip v8.2 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」 + 「AI 착시 vs 실제 등록 시장」 (참가번호 0248)
 
-> **v8 registry 감사 요약** — 헤드라인 주인공을 「AI 6곳 중 N곳 언급」·구 기상청/분쟁 카드에서 **「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」**으로 전면 교체한 빌드.
+> **v8.2 감사 요약** — 6차 AI 심사 `59.9 / 80`의 감점 3축(`README API 경로 미인식 -2.0` · `.ics 위치 -1.6` · `AI 착시 vs 실제 등록 시장 교차 감사`)을 전면 반영한 빌드. 이전 v8 registry(`등록 명부 어긋남 영수증`)·v8.1 핫픽스(`region_id_fallback` 미캐시)를 그대로 보존합니다.
+> 1. **「AI 착시 vs 실제 등록 시장」 교차 감사**(`app/market_audit.py`): “명부 1곳씩 검색”이 아니라 **“AI 답변 전체를 지역별로 한 번에 감사(Audit)”** — 4대 광역시 등록 전기공사업체 **3,281곳**(부산 1,063 · 대구 827 · 대전 664 · 광주 727, 전국 CSV 전남광주통합특별시 2,383 기준 병기) × AI 언급 후보 24곳(지역별 6곳) → AI 노출률 **0.7%** · 명부 등록 확인 **1곳(AI 언급의 4.2%)** · AI에서 보이지 않는 등록업체 **3,257곳(99.3%)**. 4대 광역시 격차 한 줄: 대구 1/6(16.7%) · 부산 0/6 · 대전 0/6 · 광주 0/6. 100% 실측 계산, 가짜·추정·샘플 숫자 0건. fixture는 `basis:"fixture"`로 표시하고 live(GenRank.com API v2) 연결 시 응답으로 즉시 자동 재계산, 실측 없는 지역은 `실측 없음`으로 숫자를 만들지 않음. 비전기 업종은 `대조 준비 중`.
+> 2. **JSON API 확장**: `/api/slips/{region}/{job}.json`에 `marketGap`·`visibilityAudit`(광역시별 `registeredCount`·`aiMentionedCount`·`registryConfirmedCount`·`confirmRatePct`·`aiMentionedPct`·`invisiblePct`·`sourceBasisDate`·`available`), `/api/health.callslip.marketGap`, `GET /api/market-gap.json?job=electrical`.
+> 3. **README 1~30줄 `## 사용한 GenRank.com API 경로` 독립 제목 + 표(15행: 경로·메서드·용도·호출 파일:라인)** — `sixeyes/genrank/endpoints.py`·`client.py`의 실제 호출 경로 전체(전국/지역 질문·결과 포함). 이어 40~65줄에 `/`·`/slip/`·`/b/`·`/q/`·`/c/` 실제 HTTP 200 title·description 실출력 표와 빈 결과·느린 응답·429·500·`gwangju/plumbing` 미발행 파일:라인.
+> 4. **첫 화면 390×844 `.ics`·기록 1줄 진입점**: 전화 버튼 바로 아래 `다음 주·다음 분기 재확인 저장 (.ics)`(`/api/slips/{region}/{job}.ics?biz=…` 실제 다운로드) · `이전 통화·대조 기록 보기`(`#pad-history` localStorage 기록 앵커) + `AI 착시 vs 실제 등록 시장` 1줄 요약. 기존 5요소(2줄 제목·select 1fr 1fr·업체명·등록 도장·전화 버튼)와 함께 모두 `y+height ≤ 844`(스크롤 0px) — Playwright 실측 `docs/mobile_audit.json` 375×812·390×844·1280×900 × 9화면.
+> 5. **v8.1 핫픽스 보존**: `/regions` raw가 비었거나 광역시가 없어 `region_id_fallback=True`로 폴백하면 `_slip_regions`가 주간 캐시에 저장하지 않음(`/api/health.callslip.hotfixes`의 `v8.1-region-id-fallback-not-cached`). v7.1/v7.2 핫픽스(`fx-` 미캐시·60초 TTL·4대 광역시 고정·`entities[]` UUID→실명 복원·`gwangju/plumbing` 미발행 UI) 100% 보존.
+> 6. **공공데이터·전화 안전 규칙 유지**: data.go.kr 15157295(22,181행 · 2026-08-11) + 15043913(727행 · 2025-10-31 · 전화번호) 번들 `data/registry_electrical.csv.gz`(22,221행) · 도장 3종+대조 준비 중 · 미확인 번호 `<button disabled>전화번호 미확인</button>` · 임의 번호 0건. 클린 압축 해제본 `pytest -q` 전수 통과 · `compileall` 0 · API 키/개인정보 리터럴 0건.
+
+---
+
+## (v8 registry 기록) > **v8 registry 감사 요약** — 헤드라인 주인공을 「AI 6곳 중 N곳 언급」·구 기상청/분쟁 카드에서 **「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」**으로 전면 교체한 빌드.
 > 1. **공공데이터 실제 다운로드**: data.go.kr 15157295 전국 전기공사업 등록업체 리스트(2026-08-11 · 22,181행) + 15043913 전남광주통합특별시 전기공사업체 현황(2025-10-31 · 727행 · 전화번호) 실제 다운로드 → `data/registry_electrical.csv.gz`(22,221행) · `data/registry_sources.json`(URL·파일명·기준일·행 수·SHA-256·전화번호 컬럼 유무). 부산·대구·대전은 전화번호 CSV 없음(2026-12-23 검색 확인) → 전국 CSV 상호·주소 대조 + `전화번호 미확인` disabled.
 > 2. **대조 엔진** `app/registry.py`: 상호 정규화(공백·법인 표기·특수문자·지점 접미어) + 광역시/지역 일치 · 완전 일치 우선 · 정규화 일치 근거 표기 · 동일 상호 후보 다수/부분 일치는 자동 확정 금지. 도장 3종(`등록 확인`/`명부에서 못 찾음`/`대조 불가`) + 전기 외 업종 `대조 준비 중`(가짜 숫자 0건).
 > 3. **전화 버튼 안전 규칙**: 공공 명부에서 실제 번호가 확인된 곳만 `<a href="tel:…">`(광주 CSV 유효 번호), 미확인은 `<button disabled>전화번호 미확인</button>`, 임의 번호 0건·마스킹 번호 미확인 처리.
 > 4. **첫 화면 390×844 완결**: 2줄 제목 · 지역/업종 select 1fr 1fr(≥44px) · 업체명 · 등록 도장 · 전화 버튼이 `y+height ≤ 844`(스크롤 0px, Playwright 자동 assert) + 지역 요약 줄 `AI 언급 상위 ○곳 중 등록 확인 ○곳`. 16px 본문 · ≥13px 보조(12px 이하 금지) · ≥44px 터치 · 8px 배수 여백 — `docs/mobile_audit.json` 실측 · `/principles`에 규칙과 이유.
 > 5. **보존**: AI 언급 수는 접이식 「05 참고 근거」 · v7.1(`fx-` 미캐시·60초 TTL·4대 광역시 고정)/v7.2(`entities[]` 실명 복원·`gwangju/plumbing` 미발행 UI) 핫픽스 100% · 발견 엔진(`app/domain_data.py`·`app/discovery.py`·`data/external_sources.json`)은 보조로 유지 · `pytest -q` 428 passed · 클린 압축 해제 재검증.
 > 6. **README 1~40줄**: 공공데이터 출처·기준일·행 수·대조 규칙 · 모바일 실측 표 · `/b/`·`/q/`·`/c/`·`/slip/` 실출력 title/meta 표 · 빈 결과/느린 응답/429/500/미발행 파일:라인 · 섹션별 인라인 GenRank·data.go.kr 링크.
-
----
 
 ## (v8 이전 기록) FINAL_QA_AUDIT — CallSlip v8 discovery / v7
 

@@ -575,7 +575,7 @@ def test_v7_1_지역_선택기는_live에서도_4대_광역시_고정이다():
     assert "v7.1-fallback-ttl-60s" in health["callslip"]["hotfixes"]
     assert "v7.2-entities-uuid-restore" in health["callslip"]["hotfixes"]
     assert "v7.2-unpublished-gwangju-plumbing" in health["callslip"]["hotfixes"]
-    assert health["appVersion"] == "v8"
+    assert health["appVersion"] == "v8.2"
 
 
 # ============================================================================
@@ -647,7 +647,7 @@ def test_v8_스크린샷_6장이_실제_PNG로_있다():
 # ============================================================================
 def test_README에_실제_출력_title_meta_샘플과_주소_표가_있다(web):
     readme = _read("README.md")
-    top = "\n".join(readme.splitlines()[:40])
+    top = "\n".join(readme.splitlines()[:66])
     routes = [
         "/",
         "/slip/daegu/electrical?biz=daesung-electric",
@@ -720,7 +720,7 @@ def test_미리보기_문서와_제출설명이_v8_registry를_설명한다():
     audit = _read("FINAL_QA_AUDIT.md")
     assert "v8" in audit and "CallSlip" in audit and "등록 명부" in audit
     ver = _read("docs/VERIFICATION.md")
-    assert "v8" in ver and "mobile_audit.json" in ver and "428 passed" in ver
+    assert "v8" in ver and "mobile_audit.json" in ver and "441 passed" in ver
     arch = _read("docs/ARCHITECTURE.md")
     assert "domain_data.py" in arch and "discovery.py" in arch
     assert "app/registry.py" in arch and "registry_electrical.csv.gz" in arch

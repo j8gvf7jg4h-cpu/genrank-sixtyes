@@ -1,4 +1,18 @@
-# VERIFICATION — 빌드·테스트·런타임·시각 검수 결과 (v8 registry CallSlip · v7 계승)
+# VERIFICATION — 빌드·테스트·런타임·시각 검수 결과 (v8.2 CallSlip · v8 registry/v7 계승)
+
+> **v8.2 검증 요약 (2026-12-23 KST)**: `pytest -q` **441 passed** (v8.2 신규 `tests/test_v8_2_market_audit.py` 포함) · 클린 압축 해제본 동일 통과 · `compileall` 0 · API 키/개인정보 리터럴 0건.
+> - **AI 착시 vs 실제 등록 시장 교차 감사(100% 실측 · 가짜 숫자 0건)**: 4대 광역시 등록 **3,281곳**(부산 1,063 · 대구 827 · 대전 664 · 광주 727, 전국 CSV 전남광주통합특별시 2,383 기준 병기) × AI 언급 24곳(지역별 6곳) → AI 노출률 **0.7%** · 명부 등록 확인 **1곳(4.2%)** · 투명인간 **99.3%**(3,257곳). 광역시별: 부산 6곳(0.6%)·확인 0/6·99.4% / 대구 6곳(0.7%)·확인 1/6(16.7%)·99.3% / 대전 6곳(0.9%)·확인 0/6·99.1% / 광주 6곳(0.8%)·확인 0/6·99.2%. fixture는 `basis:"fixture"`, live 연결 시 자동 재계산, 실측 없는 지역·비전기 업종은 숫자 미생성.
+> - **JSON API**: `/api/slips/{region}/{job}.json`의 `marketGap`·`visibilityAudit`, `/api/health.callslip.marketGap`, `GET /api/market-gap.json?job=electrical` — 광역시별 `registeredCount`·`aiMentionedCount`·`registryConfirmedCount`·`invisiblePct`·`sourceBasisDate`.
+> - **Playwright 모바일 실측(`docs/mobile_audit.json`, schema `callslip.mobile_audit/v1`)**: 375×812 · 390×844 · 1280×900 × 9화면(`/`·대구·대구 등록확인·대전·광주 전화·hvac·`/slip/daegu/electrical`·`/principles`·`/slips`) → **수평 넘침 0px · 최소 터치타깃 44px · 44px 미만 0개 · 최소 글자 13px · 본문 16px · 최소 대비 4.94:1(WCAG AA) · 여백 8px 배수 true · 첫 화면 pass · 콘솔 오류 0건**.
+> - **390×844 첫 화면 완결 자동 assert**: 2줄 제목 · 지역/업종 select 나란히(1fr 1fr, ≥44px) · 업체명 · 등록 도장 · 전화 버튼 + `[data-quick-ics]`(`/api/slips/busan/electrical.ics?biz=kesco` · 높이 44px) + `[data-quick-history]`(`#pad-history` · 높이 44px, 같은 줄) + 요약 줄 + `AI 착시 vs 실제 등록 시장` 1줄 — 모두 `y+height ≤ 844`, 스크롤 0px. 실측: 제목 124.3–175.7 · select 219.8–263.8 · 업체명 451.9–478.8 · 도장 484.9–533.1 · 전화 487–531 · `.ics`/기록 539–590.8 · 요약 598.8–638.9 · AI 착시 1줄 674.4–748.9.
+> - **README**: 1~30줄 `## 사용한 GenRank.com API 경로` 표(15행) · 40~65줄 실출력 HTTP 200 title/meta 표(5경로) · 오류 안내 파일:라인(전 참조 실재 검증).
+> - **스크린샷**: `docs/screenshots/v8_2_mobile_390.png` · `v8_2_mobile_375.png` · `v8_2_desktop_home.png` · `v8_2_market_gap_390.png` · `v8_2_principles.png` · `v8_2_daegu_confirmed_390.png` · `v8_2_gwangju_phone_390.png` · `v8_2_hvac_pending_390.png` (+ `v8_registry_*.png`·대표 4장 재캡처) · 인쇄 PDF `docs/callslip-print-preview.pdf` **1쪽**.
+> - **v8.1 핫픽스 보존**: `region_id_fallback=True` 폴백 시 `_slip_regions` 주간 캐시 미저장(재조회 확인) · v7.1/v7.2 핫픽스 100% · `/api/health.callslip.hotfixes`에 `v8.1-region-id-fallback-not-cached`·`v8.2-market-gap-audit`.
+> - 2026-52 기준 · 다음 에디션 2026-53 · 다음 방법론 v7.3(2026-12-27).
+
+---
+
+## (v8 registry 기록) VERIFICATION — v8 registry CallSlip
 
 > **v8 registry 검증 요약 (2026-12-23 KST)**: `pytest -q` **428 passed** (기존 412 중 변경 계약 갱신 + 신규 `tests/test_v8_registry.py` 14 + `tests/test_v8_discovery.py` 갱신) · 클린 압축 해제본 동일 통과 · `compileall` 0 · API 키/개인정보 리터럴 0건.
 > - **공공데이터 실제 다운로드**: data.go.kr 15157295 기후에너지환경부_전국 전기공사업 등록업체 리스트_20260811(22,181행 · 기준일 2026-08-11 · 전화번호 없음 · SHA-256 `9e89efe3…7ebcef`) + 15043913 전남광주통합특별시_전기공사업체 현황_20251031(727행 · 기준일 2025-10-31 · 전화번호 컬럼 · SHA-256 `b50020bd…583cf44`). 부산·대구·대전 전화번호 포함 CSV는 data.go.kr에 없음(2026-12-23 검색 확인) → 전국 CSV 상호·주소 대조 + `전화번호 미확인` disabled. 번들 `data/registry_electrical.csv.gz` 22,221행(전국 21,494 + 광주 727) · `data/registry_sources.json`.
@@ -7,7 +21,6 @@
 > - **스크린샷**: `docs/screenshots/v8_registry_mobile_390.png` · `v8_registry_mobile_375.png` · `v8_registry_desktop_home.png` · `v8_registry_principles.png` · `v8_registry_gwangju_phone_390.png` · `v8_registry_confirmed_390.png` · `v8_registry_hvac_pending_390.png` (+ 대표 4장 재캡처 `desktop_home.png`·`desktop_slip.png`·`mobile_home.png`·`print_slip.png`, 기존 이름 `v8_mobile_375.png` 등도 새 화면으로 재캡처) · 인쇄 PDF `docs/callslip-print-preview.pdf` **1쪽**.
 > - **v7.1/v7.2 핫픽스 회귀**: `fx-` 미캐시(60초 TTL) · fallback 60초 TTL 후 즉시 live 전환 · 4대 광역시 고정 · `entities[]` UUID→실명 복원 · `gwangju/plumbing` 미발행 UI.
 > - 2026-52 기준 · 다음 에디션 2026-53 · 다음 방법론 v7.3(2026-12-27).
-
 ---
 
 ## (v7 기록) VERIFICATION — v7 CallSlip

@@ -283,6 +283,101 @@ def _registry_detail_html(slip: CallSlip) -> str:
 </div>"""
 
 
+def _quick_actions_html(slip: CallSlip) -> str:
+    """v8.2 첫 화면 1줄 액션 바 — 전화 버튼 바로 아래: .ics 재확인 저장 + 이전 통화·대조 기록.
+
+    - `다음 주·다음 분기 재확인 저장 (.ics)` → 실제 `/api/slips/{region}/{job}.ics` 다운로드
+    - `이전 통화·대조 기록 보기` → 실제 localStorage 기록 섹션 `#pad-history` 앵커
+    """
+    ics = (slip.links or {}).get("ics_path", "")
+    return (
+        '<div class="reg-quick-actions" data-quick-actions aria-label="재확인 저장과 이전 기록">'
+        f'<a class="reg-quick-btn reg-quick-ics" href="{esc(ics)}" download="callslip-next-check.ics" '
+        'data-action="quick-ics" data-quick-ics>다음 주·다음 분기 재확인 저장 (.ics)</a>'
+        '<a class="reg-quick-btn reg-quick-history" href="#pad-history" data-action="quick-history" '
+        'data-quick-history data-history-anchor="#pad-history">이전 통화·대조 기록 보기</a>'
+        "</div>"
+    )
+
+
+def _market_gap_line_html(slip: CallSlip) -> str:
+    """첫 화면 1줄 요약 — 「AI 착시 vs 실제 등록 시장」 실측 교차 집계."""
+    gap = slip.market_gap or {}
+    if not gap:
+        return ""
+    supported = bool(gap.get("supported"))
+    one = gap.get("oneLiner") or gap.get("headline") or ""
+    if not one:
+        return ""
+    basis = gap.get("basis") or ""
+    return (
+        f'<p class="mg-line" id="market-gap-line" data-market-gap-line '
+        f'data-market-supported="{1 if supported else 0}" data-market-basis="{esc(basis)}">'
+        f'<span class="mono mg-line-k">AI 착시 vs 실제 등록 시장</span> '
+        f'<span class="mg-line-text" data-market-gap-oneliner>{esc(one)}</span></p>'
+    )
+
+
+def _market_gap_card_html(slip: CallSlip) -> str:
+    """「AI 착시 vs 실제 등록 시장」 교차 발견 카드 — 4대 광역시 실측 비교(가짜 숫자 0건)."""
+    gap = slip.market_gap or {}
+    if not gap:
+        return ""
+    basis = gap.get("basis") or ""
+    if not gap.get("supported"):
+        return f"""<section class="market-gap-card market-gap-pending" id="market-gap-card" data-market-gap data-market-supported="0" data-market-basis="{esc(basis)}" aria-label="AI 착시 vs 실제 등록 시장 교차 감사">
+  <div class="receipt-sec-label"><span class="mono">00+</span> AI 착시 vs 실제 등록 시장 <span class="receipt-sec-hint">100% 실측 · 가짜 숫자 0건</span></div>
+  <p class="mg-headline" data-market-gap-headline>{esc(gap.get("headline", ""))}</p>
+  <p class="mg-note" data-market-gap-note>{esc(gap.get("note", ""))}</p>
+</section>"""
+    current = slip.region["slug"]
+    rows = []
+    for r in gap.get("regions", []):
+        slug = r.get("region") or ""
+        on = " is-current" if slug == current else ""
+        if not r.get("available"):
+            rows.append(
+                f'<li class="mg-region mg-region-unavailable{on}" data-market-region="{esc(slug)}" '
+                f'data-available="0" data-registered-count="{int(r.get("registeredCount") or 0)}" '
+                f'data-source-basis-date="{esc(r.get("sourceBasisDate") or "")}">'
+                f'<div class="mg-region-head"><strong>{esc(r.get("regionName", ""))}</strong>'
+                f'<span class="mg-region-badge">실측 없음</span></div>'
+                f'<p class="mg-region-line" data-market-region-line>{esc(r.get("line") or "실측 없음 — 숫자 미집계")}</p>'
+                f'<p class="mg-region-basis">{esc(r.get("reason") or "")}</p></li>'
+            )
+            continue
+        attrs = (
+            f'data-available="1" data-registered-count="{int(r["registeredCount"])}" '
+            f'data-ai-mentioned-count="{int(r["aiMentionedCount"])}" '
+            f'data-registry-confirmed-count="{int(r["registryConfirmedCount"])}" '
+            f'data-confirm-rate-pct="{r["confirmRatePct"]}" '
+            f'data-ai-mentioned-pct="{r["aiMentionedPct"]}" '
+            f'data-invisible-pct="{r["invisiblePct"]}" '
+            f'data-source-basis-date="{esc(r.get("sourceBasisDate") or "")}"'
+        )
+        ai_pct = r.get("aiMentionedPct")
+        ai_pct_text = f"{ai_pct:.1f}%" if ai_pct is not None else "—"
+        rows.append(
+            f'<li class="mg-region{on}" data-market-region="{esc(slug)}" {attrs}>'
+            f'<div class="mg-region-head"><strong>{esc(r["regionName"])}</strong>'
+            f'<span class="mg-region-badge">AI 언급 {esc(ai_pct_text)}</span></div>'
+            f'<p class="mg-region-line" data-market-region-line>{esc(r["line"])}</p>'
+            f'<p class="mg-region-basis">기준일 {esc(r.get("sourceBasisDate") or "")} · {esc(r.get("datasetLabel") or "")}</p>'
+            f"</li>"
+        )
+    totals = gap.get("totals") or {}
+    src = _reg_sources_html({"sources": gap.get("sources") or []}, kind="market-gap")
+    gen = _genrank_inline(slip.links.get("genrank_category_region", ""), "GenRank 지역 지수 ↗", kind="market-gap")
+    return f"""<section class="market-gap-card" id="market-gap-card" data-market-gap data-market-supported="1" data-market-basis="{esc(basis)}" data-registered-total="{int(totals.get("registeredCount") or 0)}" data-ai-mentioned-total="{int(totals.get("aiMentionedCount") or 0)}" data-confirmed-total="{int(totals.get("registryConfirmedCount") or 0)}" data-invisible-pct="{esc(totals.get("invisiblePct"))}" aria-label="AI 착시 vs 실제 등록 시장 교차 감사">
+  <div class="receipt-sec-label"><span class="mono">00+</span> AI 착시 vs 실제 등록 시장 <span class="receipt-sec-hint">AI 답변 전체를 지역별로 한 번에 감사(Audit)</span></div>
+  <p class="mg-headline" data-market-gap-headline>{esc(gap.get("headline", ""))}</p>
+  <p class="mg-gap-line" data-market-gap-gap>{esc(gap.get("gapLine", ""))}</p>
+  <ul class="mg-regions">{''.join(rows)}</ul>
+  <p class="mg-note" data-market-gap-note>{esc(gap.get("note", ""))}</p>
+  <p class="mg-sources">{src}{gen}<a class="genrank-inline" href="/principles" data-inline-principles="market-gap">산식·원칙</a></p>
+</section>"""
+
+
 def _registry_section_html(slip: CallSlip) -> str:
     """영수증 최상단 — 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」.
 
@@ -310,10 +405,13 @@ def _registry_section_html(slip: CallSlip) -> str:
     {_registry_stamp_html(slip)}
     {_registry_phone_button_html(slip)}
   </div>
+  {_quick_actions_html(slip)}
   <p class="reg-summary" data-region-summary>{esc(summary_line)}</p>
   <p class="reg-summary-sub" data-region-summary-detail>{esc(detail_line)}</p>
+  {_market_gap_line_html(slip)}
   <p class="reg-inline-links">{sources}{_genrank_inline(gen_region, 'GenRank 지역 지수 ↗', kind='registry-hero')}<a class="genrank-inline reg-principles-link" href="/principles" data-inline-principles="hero">기준·원칙</a></p>
 </section>
+{_market_gap_card_html(slip)}
 <section class="registry-detail" id="registry-detail" aria-label="등록 명부 대조 상세">
   {_registry_detail_html(slip)}
 </section>"""
@@ -1012,7 +1110,7 @@ def render_home(
     bizname_hidden = reg_query if (reg_query and reg_query != slip.brand_name) else ""
     body = f"""
 <section class="cs-hero cs-hero-registry" aria-labelledby="cs-hero-title">
-  <p class="cs-kicker mono">FIELDSLIP · GENRANK 2027 · 참가번호 {esc(CONTEST_ENTRY_NO)} · 측정 주 {esc(slip.edition)} · 방법론 v{esc(slip.methodology)} · 출처: GenRank.com · data.go.kr</p>
+  <p class="cs-kicker mono">GENRANK 2027 · 참가번호 {esc(CONTEST_ENTRY_NO)} · 측정 주 {esc(slip.edition)} · 출처: GenRank.com · data.go.kr</p>
   <h1 id="cs-hero-title" class="cs-hero-title"><span class="h1-line">{esc(REGISTRY_HERO_LINES[0])}</span> <span class="h1-line">{esc(REGISTRY_HERO_LINES[1])}</span></h1>
   <p class="cs-hero-sub">{esc(HERO_SENTENCE)}. {esc(HERO_REGISTRY_SUB)} <a href="/principles">배치 기준·디자인 원칙 보기</a></p>
 </section>
@@ -1407,8 +1505,8 @@ def render_principles_page(*, mode: str = "fixture") -> str:
     rules = [
         (
             "390×844 첫 화면 완결(스크롤 0px)",
-            "첫 화면(above the fold)에 제목 · 지역·업종 드롭다운 · 업체명 · 등록 도장 · 전화 버튼 5가지를 모두 놓습니다.",
-            "전화 걸기 10초 전 현장에서 스크롤 없이 “이 업체가 등록업체인가 · 번호가 맞는가”를 먼저 보게 해야 하기 때문입니다. Playwright가 5요소의 y+height ≤ 844를 자동 검증합니다.",
+            "첫 화면(above the fold)에 제목 · 지역·업종 드롭다운 · 업체명 · 등록 도장 · 전화 버튼과 함께, 전화 버튼 바로 아래 1줄 액션 바(다음 주·다음 분기 재확인 저장 (.ics) · 이전 통화·대조 기록 보기)와 「AI 착시 vs 실제 등록 시장」 1줄 요약을 모두 놓습니다.",
+            "전화 걸기 10초 전 현장에서 스크롤 없이 “이 업체가 등록업체인가 · 번호가 맞는가”를 먼저 보고, 통화 뒤 재확인 저장(.ics)·이전 기록으로 바로 이어지게 하기 때문입니다. Playwright가 5요소 + 1줄 진입점의 y+height ≤ 844를 자동 검증합니다.",
         ),
         (
             "본문 16px · 보조 글자 13px 이상 (12px 이하 금지)",
@@ -1440,6 +1538,16 @@ def render_principles_page(*, mode: str = "fixture") -> str:
             "AI 6표면 언급 수는 영수증 하단 접이식 “05 참고 근거”에만 둡니다.",
             "주인공은 “AI 추천이 등록 명부와 어긋나는가”이므로, 언급 수가 헤드라인을 차지하지 않게 했습니다.",
         ),
+        (
+            "전화 버튼 바로 아래 1줄 액션 바 — .ics 재확인 저장 · 이전 기록",
+            "`다음 주·다음 분기 재확인 저장 (.ics)`는 `/api/slips/{region}/{job}.ics`를 실제로 내려받고, `이전 통화·대조 기록 보기`는 이 브라우저 localStorage 기록 섹션(`#pad-history`)으로 바로 이동합니다.",
+            "통화를 마친 직후 “다음에 다시 확인할 날”과 “지난 통화 기록”을 찾느라 스크롤하지 않게, 분기 점검 .ics와 기록 진입점을 전화 버튼 바로 옆 1줄에 두었습니다.",
+        ),
+        (
+            "AI 착시 vs 실제 등록 시장 — 100% 실측 교차 감사, 가짜 숫자 0건",
+            "4대 광역시 등록 전기공사업체 수(부산 1,063 · 대구 827 · 대전 664 · 광주 727, 전국 CSV 전남광주통합특별시 2,383 기준 병기)와 AI 언급 후보 전체를 교차 집계해 AI 노출률 · 명부 등록 확인 비율 · 투명인간 비율을 계산합니다. 비전기 업종은 대조 준비 중이며 숫자를 만들지 않습니다.",
+            "“명부 1곳씩 검색”이 아니라 “AI 답변 전체를 지역별로 한 번에 감사(Audit)”하는 것이 차이입니다. 등록 수는 data.go.kr 번들 CSV 행 수, AI 언급은 GenRank.com 한국어 지수 응답에서 실행 시점에 계산하며, 연결(live)되면 즉시 자동 재계산합니다.",
+        ),
     ]
     items = "".join(
         f'<li class="pr-rule" data-pr-rule="{i+1}"><h2>{esc(t)}</h2><p class="pr-how">{esc(h)}</p>'
@@ -1450,7 +1558,7 @@ def render_principles_page(*, mode: str = "fixture") -> str:
 <section class="cs-hero cs-hero-compact" aria-labelledby="pr-title">
   <p class="cs-kicker mono">PRINCIPLES · 390×844 FIRST SCREEN · 16px / ≥13px / 44px / 8px GRID · PHONE SAFETY</p>
   <h1 id="pr-title">디자인 원칙 — 390×844 첫 화면 완결과 전화 버튼 안전 규칙</h1>
-  <p class="cs-hero-sub">모바일 390×844 첫 화면에서 제목 · 지역·업종 드롭다운 · 업체명 · 등록 도장 · 전화 버튼이 스크롤 없이 보여야 한다는 기준과, 각 규칙을 둔 이유를 짧게 적어 둡니다. 실측은 <a href="/docs/mobile_audit.json">docs/mobile_audit.json</a> · 자동 검증은 <code>tests/test_v8_registry.py</code> · 스크린샷은 <code>docs/screenshots/v8_registry_mobile_390.png</code>.</p>
+  <p class="cs-hero-sub">모바일 390×844 첫 화면에서 제목 · 지역·업종 드롭다운 · 업체명 · 등록 도장 · 전화 버튼과 1줄 진입점(.ics · 이전 기록)이 스크롤 없이 보여야 한다는 기준과, AI 착시 vs 실제 등록 시장 교차 감사의 산식·각 규칙을 둔 이유를 짧게 적어 둡니다. 실측은 <a href="/docs/mobile_audit.json">docs/mobile_audit.json</a> · 자동 검증은 <code>tests/test_v8_registry.py</code> · <code>tests/test_v8_2_market_audit.py</code> · 스크린샷은 <code>docs/screenshots/v8_2_mobile_390.png</code> · <code>docs/screenshots/v8_2_market_gap_390.png</code>.</p>
 </section>
 <section class="principles-list" aria-label="디자인 원칙 목록">
   <ol class="pr-list">{items}</ol>

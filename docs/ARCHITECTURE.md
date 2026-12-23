@@ -182,3 +182,11 @@ sixeyes/web/render_v6.py       render_home_v6 · render_region_panel · render_b
 - **렌더**: `sixeyes/web/render_callslip.py` — `_registry_section_html`(hero: 업체명·도장·전화 버튼·요약) · `_registry_detail_html`(등록번호/소재지/기준일/출처 또는 사유·후보) · `_registry_candidates_html`(01 상위 6곳 도장) · `_registry_search_html`(다른 업체명 조회 `bizname`) · `_registry_phone_button_html`(tel/disabled) · `render_principles_page`(`/principles`). AI 언급 수는 `_consensus_details_html`(접이식 05)만.
 - **라우트**: `/` · `/slip/{region}/{job}` · `/api/slips/{region}/{job}.json` 모두 `bizname` 쿼리 지원 · `/principles` 신규 · `/api/health.callslip.registry`.
 - **보조 데이터**: 기존 `app/domain_data.py`(기상청·공정위·소비자원·법령)와 `app/discovery.py`(플랫폼 편중·Hidden Direct Contractor·Intent Gap·Outlier), `data/external_sources.json`은 `/api/slips/*.json`의 `discoveries`와 중개 플랫폼 분류(`대조 불가` 판정)에 사용하며 영수증 헤드라인은 registry hero로 교체.
+
+
+## v8.2 AI 착시 vs 실제 등록 시장 (교차 감사)
+
+- `app/market_audit.py` — 4대 광역시 등록 전기공사업체 수(`app/registry.py`의 `region_registered_count`, 번들 `data/registry_electrical.csv.gz`) × GenRank AI 언급 후보(`sixeyes/insight/callslip.py`의 spot.brands)를 교차 집계. `compute_market_gap()`이 `registeredCount`·`aiMentionedCount`·`registryConfirmedCount`·`aiMentionedPct`·`invisiblePct`·`sourceBasisDate`를 실측 계산한다(가짜 숫자 0건, 비전기 업종 대조 준비 중).
+- `sixeyes/web/app.py` `_market_gap_for()` — fixture는 스냅샷, live는 응답으로 즉시 재계산·캐시(미실측 지역은 실측 없음). `/api/slips/{region}/{job}.json`의 `marketGap`/`visibilityAudit`·`/api/health.callslip.marketGap`·`/api/market-gap.json`으로 노출.
+- `sixeyes/web/render_callslip.py` — 첫 화면 1줄 `#market-gap-line` + 최상단 카드 `#market-gap-card`, 전화 버튼 아래 1줄 액션 바 `[data-quick-ics]`/`[data-quick-history]`.
+- v8.1 핫픽스: `sixeyes/web/app.py` `_slip_regions()`가 `region_id_fallback=True`(raw 없음 폴백) 결과를 주간 캐시에 저장하지 않는다.
