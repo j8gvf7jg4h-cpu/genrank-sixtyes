@@ -451,7 +451,7 @@ def test_README_40_65줄에_실출력_200응답_title_meta_표와_오류_처리_
     # 빈 결과 · 느린 응답 · 429 · 500 · gwangju/plumbing 미발행 UI 처리 파일:라인
     for word in ("빈 결과", "느린 응답", "429", "500", "gwangju/plumbing", "미발행"):
         assert word in window, word
-    for ref in ("sixeyes/web/render_callslip.py:890", "sixeyes/web/render_callslip.py:925", "sixeyes/web/static/callslip.js:332", "sixeyes/web/static/app.js:332", "sixeyes/web/app.py:255", "sixeyes/web/app.py:100"):
+    for ref in ("sixeyes/web/render_callslip.py:890", "sixeyes/web/render_callslip.py:925", "sixeyes/web/static/callslip.js:332", "sixeyes/web/static/app.js:332", "sixeyes/web/app.py:282", "sixeyes/web/app.py:101"):
         assert ref in window, ref
         rel, n = ref.split(":")
         src = (PROJECT_ROOT / rel).read_text(encoding="utf-8").splitlines()

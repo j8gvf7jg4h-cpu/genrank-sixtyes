@@ -78,6 +78,7 @@ from ..config import (
     now_kst,
 )
 from ..genrank import FixtureClient, GenRankClient, GenRankError, endpoints
+from ..genrank.cache import make_key
 from app import discovery as discovery_engine
 from app import domain_data as domain_data_engine
 from app import registry as registry_engine
@@ -228,6 +229,32 @@ def _safe_questions(client, category: str, keyword: str | None = None) -> list[A
         response = client.questions(category)
         questions = QuestionsResponse.model_validate(response.data).questions
         return order_questions_by_keyword(questions, keyword)
+    except Exception:
+        return []
+
+
+def _cached_fresh_questions(client, category: str, now: datetime) -> list[Any]:
+    """v8.3.1 핫픽스 — **네트워크 호출 없이** 이미 받아 둔(신선한) 주간 캐시의 질문 목록만 읽는다.
+
+    `/q/{slug}` live 분기에서 전기공사 질문 목록(국가 목록)에 있는 slug인지 API 0회로 판별하기 위해 쓴다.
+    캐시가 없으면 빈 목록 → 호출자는 `대조 준비 중` 안내 페이지를 돌려준다(비전기 slug와 동일 · API 0회).
+    """
+    try:
+        path, params = endpoints.questions(category)
+        cache = getattr(client, "cache", None)
+        if cache is None:
+            return []
+        key = make_key(
+            route=path,
+            language=str(params.get("language", "ko")),
+            path_params=path,
+            query=params,
+            week_or_window=None,
+        )
+        entry = cache.get_fresh(key, now)
+        if entry is None:
+            return []
+        return list(QuestionsResponse.model_validate(entry.payload).questions)
     except Exception:
         return []
 
@@ -1029,6 +1056,7 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v8.2-market-gap-audit",
                 "v8.3-non-electrical-api-block-0feb157",
                 "v8.3-mobile-nowrap-keepall",
+                "v8.3.1-q-live-slug-cache-peek",
             ],
             "discovery": [
                 "climate-kma-normals",
@@ -1592,6 +1620,13 @@ def create_app(
             )
         if mode == "live" and slug not in ELECTRICAL_QUESTION_SLUGS:
             # v8.3(0feb157): 비전기 업종 질문 slug — API 호출 0회로 `대조 준비 중` 안내만.
+            # v8.3.1 핫픽스: 번들 fixture 목록에 없는 최신 전기공사 질문 slug(사이트맵이 안내하는 주소)는
+            # 이미 받아 둔(신선한 주간 캐시) 전기공사 질문 목록에서 찾으면 질문 페이지로 렌더한다(API 0회).
+            elec_meta = next((c for c in REPRESENTATIVE_CATEGORIES if c["key"] == ELECTRICAL_CATEGORY), None)
+            elec_name = elec_meta["name_ko"] if elec_meta else ELECTRICAL_CATEGORY
+            for q in _cached_fresh_questions(app.state.client, ELECTRICAL_CATEGORY, app.state.clock()):
+                if getattr(q, "slug", None) == slug:
+                    return HTMLResponse(render.render_question_page(ELECTRICAL_CATEGORY, elec_name, q, mode=mode))
             return HTMLResponse(
                 render_callslip.render_pending_page(
                     name_ko="질문", kind="question", category_key=slug, mode=mode, path=f"/q/{slug}"
