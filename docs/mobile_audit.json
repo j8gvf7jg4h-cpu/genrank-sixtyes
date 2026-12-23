@@ -1,0 +1,1428 @@
+{
+  "schema": "callslip.mobile_audit/v1",
+  "generatedAt": "2026-12-23T09:36:38+0900",
+  "viewports": {
+    "375x812": {
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "overflowPx": 0,
+      "minTouchHeightPx": 44,
+      "touchTargetsBelow44": 0,
+      "bodyFontSizePx": 16,
+      "bodyFontPx": 16,
+      "bodyLineHeightPx": 24.8,
+      "minFontPx": 13,
+      "minContrastRatio": 4.94,
+      "spacingMultipleOf8": true,
+      "spacingCheckedValues": 100,
+      "spacingViolations": [],
+      "firstScreen": {
+        "scrollY": 0,
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "title": {
+          "top": 144.4,
+          "bottom": 193.8,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 49,
+          "inFold": true
+        },
+        "titleLines": 2,
+        "regionSelect": {
+          "top": 238,
+          "bottom": 282,
+          "left": 16,
+          "right": 184,
+          "width": 168,
+          "height": 44,
+          "inFold": true
+        },
+        "jobSelect": {
+          "top": 238,
+          "bottom": 282,
+          "left": 192,
+          "right": 359,
+          "width": 168,
+          "height": 44,
+          "inFold": true
+        },
+        "selectsSideBySide": true,
+        "bizName": {
+          "top": 628.1,
+          "bottom": 654,
+          "left": 80,
+          "right": 149,
+          "width": 69,
+          "height": 26,
+          "inFold": true
+        },
+        "stamp": {
+          "top": 660.1,
+          "bottom": 708.3,
+          "left": 31,
+          "right": 194,
+          "width": 162,
+          "height": 48,
+          "inFold": true
+        },
+        "phone": {
+          "top": 662.2,
+          "bottom": 706.2,
+          "left": 201,
+          "right": 343,
+          "width": 142,
+          "height": 44,
+          "inFold": true
+        },
+        "phoneState": "none",
+        "phoneTag": "button",
+        "phoneHref": null,
+        "summary": "AI 언급 상위 6곳 중 등록 확인 0곳",
+        "allInFold": true,
+        "titleTwoLinesOrLess": true,
+        "selectHeightsOk": true,
+        "phoneHeightOk": true,
+        "phoneRuleOk": true,
+        "pass": true
+      },
+      "firstScreenPass": true,
+      "contrastPairs": [
+        {
+          "selector": ".cs-hero h1",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 14.99,
+          "fontSizePx": 20.3,
+          "lineHeightPx": 24.7
+        },
+        {
+          "selector": ".cs-hero-sub",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 13.09,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 24.3
+        },
+        {
+          "selector": ".cs-kicker",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 4.98,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".cs-select-label",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".cs-select-field select",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 16,
+          "lineHeightPx": NaN
+        },
+        {
+          "selector": ".receipt-tag",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".receipt-meta",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-k",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-biz-name",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 22.5,
+          "lineHeightPx": 25.9
+        },
+        {
+          "selector": ".reg-stamp",
+          "color": "rgb(200, 55, 45)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 4.94,
+          "fontSizePx": 16,
+          "lineHeightPx": 19.2
+        },
+        {
+          "selector": ".reg-summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 22
+        },
+        {
+          "selector": ".reg-summary-sub",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".reg-inline-links a",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".reg-reason",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 22.3
+        },
+        {
+          "selector": ".reg-action",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 21.6
+        },
+        {
+          "selector": ".reg-cand-name",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 23.6
+        },
+        {
+          "selector": ".reg-cand-stamp",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-search-field",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-search-note",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".btn-ink",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13.4,
+          "lineHeightPx": 16.8
+        },
+        {
+          "selector": ".btn-ghost",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13.4,
+          "lineHeightPx": 16.8
+        },
+        {
+          "selector": ".cs-nav a",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".cs-mode-badge",
+          "color": "rgb(255, 217, 212)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 14.5,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".q-text",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 20.9
+        },
+        {
+          "selector": ".q-why",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.9
+        },
+        {
+          "selector": ".q-basis",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".q-action",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".receipt-reuse",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".genrank-inline",
+          "color": "rgb(200, 55, 45)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 4.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".src-link",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".cs-status-links",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13,
+          "lineHeightPx": 26
+        },
+        {
+          "selector": ".receipt-foot p",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".cand-name",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 22.3
+        },
+        {
+          "selector": ".cand-meter",
+          "color": "rgb(207, 202, 189)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 11.54,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".pad-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 22.3
+        },
+        {
+          "selector": ".pad-empty",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        }
+      ],
+      "pages": [
+        {
+          "name": "home",
+          "url": "/",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "daegu",
+          "url": "/?region=daegu&job=electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "gwangju_phone",
+          "url": "/?region=gwangju&job=electrical&bizname=%EB%82%A8%EA%B4%91%EA%B1%B4%EC%84%A4%20%EC%A3%BC%EC%8B%9D%ED%9A%8C%EC%82%AC",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "hvac",
+          "url": "/?region=busan&job=hvac",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "slip_daegu",
+          "url": "/slip/daegu/electrical?biz=bareun-electric",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "principles",
+          "url": "/principles",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.98,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "slips",
+          "url": "/slips",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.98,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        }
+      ]
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "overflowPx": 0,
+      "minTouchHeightPx": 44,
+      "touchTargetsBelow44": 0,
+      "bodyFontSizePx": 16,
+      "bodyFontPx": 16,
+      "bodyLineHeightPx": 24.8,
+      "minFontPx": 13,
+      "minContrastRatio": 4.94,
+      "spacingMultipleOf8": true,
+      "spacingCheckedValues": 100,
+      "spacingViolations": [],
+      "firstScreen": {
+        "scrollY": 0,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "title": {
+          "top": 144.4,
+          "bottom": 195.8,
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "height": 51,
+          "inFold": true
+        },
+        "titleLines": 2,
+        "regionSelect": {
+          "top": 239.9,
+          "bottom": 283.9,
+          "left": 16,
+          "right": 191,
+          "width": 175,
+          "height": 44,
+          "inFold": true
+        },
+        "jobSelect": {
+          "top": 239.9,
+          "bottom": 283.9,
+          "left": 199,
+          "right": 374,
+          "width": 175,
+          "height": 44,
+          "inFold": true
+        },
+        "selectsSideBySide": true,
+        "bizName": {
+          "top": 630,
+          "bottom": 657,
+          "left": 80,
+          "right": 152,
+          "width": 72,
+          "height": 27,
+          "inFold": true
+        },
+        "stamp": {
+          "top": 663.1,
+          "bottom": 711.3,
+          "left": 31,
+          "right": 194,
+          "width": 162,
+          "height": 48,
+          "inFold": true
+        },
+        "phone": {
+          "top": 665.2,
+          "bottom": 709.2,
+          "left": 201,
+          "right": 358,
+          "width": 157,
+          "height": 44,
+          "inFold": true
+        },
+        "phoneState": "none",
+        "phoneTag": "button",
+        "phoneHref": null,
+        "summary": "AI 언급 상위 6곳 중 등록 확인 0곳",
+        "allInFold": true,
+        "titleTwoLinesOrLess": true,
+        "selectHeightsOk": true,
+        "phoneHeightOk": true,
+        "phoneRuleOk": true,
+        "pass": true
+      },
+      "firstScreenPass": true,
+      "contrastPairs": [
+        {
+          "selector": ".cs-hero h1",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 14.99,
+          "fontSizePx": 21.1,
+          "lineHeightPx": 25.7
+        },
+        {
+          "selector": ".cs-hero-sub",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 13.09,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 24.3
+        },
+        {
+          "selector": ".cs-kicker",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 4.98,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".cs-select-label",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".cs-select-field select",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 16,
+          "lineHeightPx": NaN
+        },
+        {
+          "selector": ".receipt-tag",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".receipt-meta",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-k",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-biz-name",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 23.4,
+          "lineHeightPx": 26.9
+        },
+        {
+          "selector": ".reg-stamp",
+          "color": "rgb(200, 55, 45)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 4.94,
+          "fontSizePx": 16,
+          "lineHeightPx": 19.2
+        },
+        {
+          "selector": ".reg-summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 22
+        },
+        {
+          "selector": ".reg-summary-sub",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".reg-inline-links a",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".reg-reason",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 22.3
+        },
+        {
+          "selector": ".reg-action",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 21.6
+        },
+        {
+          "selector": ".reg-cand-name",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 23.6
+        },
+        {
+          "selector": ".reg-cand-stamp",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-search-field",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-search-note",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".btn-ink",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13.4,
+          "lineHeightPx": 16.8
+        },
+        {
+          "selector": ".btn-ghost",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13.4,
+          "lineHeightPx": 16.8
+        },
+        {
+          "selector": ".cs-nav a",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".cs-mode-badge",
+          "color": "rgb(255, 217, 212)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 14.5,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".q-text",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 20.9
+        },
+        {
+          "selector": ".q-why",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.9
+        },
+        {
+          "selector": ".q-basis",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".q-action",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".receipt-reuse",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".genrank-inline",
+          "color": "rgb(200, 55, 45)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 4.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".src-link",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".cs-status-links",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13,
+          "lineHeightPx": 26
+        },
+        {
+          "selector": ".receipt-foot p",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".cand-name",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 22.3
+        },
+        {
+          "selector": ".cand-meter",
+          "color": "rgb(207, 202, 189)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 11.54,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".pad-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 22.3
+        },
+        {
+          "selector": ".pad-empty",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        }
+      ],
+      "pages": [
+        {
+          "name": "home",
+          "url": "/",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "daegu",
+          "url": "/?region=daegu&job=electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "gwangju_phone",
+          "url": "/?region=gwangju&job=electrical&bizname=%EB%82%A8%EA%B4%91%EA%B1%B4%EC%84%A4%20%EC%A3%BC%EC%8B%9D%ED%9A%8C%EC%82%AC",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "hvac",
+          "url": "/?region=busan&job=hvac",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "slip_daegu",
+          "url": "/slip/daegu/electrical?biz=bareun-electric",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "principles",
+          "url": "/principles",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.98,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "slips",
+          "url": "/slips",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.98,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        }
+      ]
+    },
+    "1280x900": {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "overflowPx": 0,
+      "minTouchHeightPx": 44,
+      "touchTargetsBelow44": 0,
+      "bodyFontSizePx": 16,
+      "bodyFontPx": 16,
+      "bodyLineHeightPx": 24.8,
+      "minFontPx": 13,
+      "minContrastRatio": 4.94,
+      "spacingMultipleOf8": true,
+      "spacingCheckedValues": 100,
+      "spacingViolations": [],
+      "firstScreen": {
+        "scrollY": 0,
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "title": {
+          "top": 112.1,
+          "bottom": 192.1,
+          "left": 180,
+          "right": 1100,
+          "width": 920,
+          "height": 80,
+          "inFold": true
+        },
+        "titleLines": 2,
+        "regionSelect": {
+          "top": 361.2,
+          "bottom": 405.2,
+          "left": 180,
+          "right": 636,
+          "width": 456,
+          "height": 44,
+          "inFold": true
+        },
+        "jobSelect": {
+          "top": 361.2,
+          "bottom": 405.2,
+          "left": 644,
+          "right": 1100,
+          "width": 456,
+          "height": 44,
+          "inFold": true
+        },
+        "selectsSideBySide": true,
+        "bizName": {
+          "top": 710,
+          "bottom": 745,
+          "left": 266,
+          "right": 361,
+          "width": 95,
+          "height": 35,
+          "inFold": true
+        },
+        "stamp": {
+          "top": 750.9,
+          "bottom": 799.1,
+          "left": 217,
+          "right": 380,
+          "width": 162,
+          "height": 48,
+          "inFold": true
+        },
+        "phone": {
+          "top": 753,
+          "bottom": 797,
+          "left": 387,
+          "right": 690,
+          "width": 303,
+          "height": 44,
+          "inFold": true
+        },
+        "phoneState": "none",
+        "phoneTag": "button",
+        "phoneHref": null,
+        "summary": "AI 언급 상위 6곳 중 등록 확인 0곳",
+        "allInFold": true,
+        "titleTwoLinesOrLess": true,
+        "selectHeightsOk": true,
+        "phoneHeightOk": true,
+        "phoneRuleOk": true,
+        "pass": true
+      },
+      "firstScreenPass": true,
+      "contrastPairs": [
+        {
+          "selector": ".cs-hero h1",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 14.99,
+          "fontSizePx": 32.8,
+          "lineHeightPx": 40
+        },
+        {
+          "selector": ".cs-hero-sub",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 13.09,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 24.3
+        },
+        {
+          "selector": ".cs-kicker",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 4.98,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".cs-select-label",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".cs-select-field select",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 16,
+          "lineHeightPx": NaN
+        },
+        {
+          "selector": ".receipt-tag",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".receipt-meta",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-k",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-biz-name",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 30.4,
+          "lineHeightPx": 35
+        },
+        {
+          "selector": ".reg-stamp",
+          "color": "rgb(200, 55, 45)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 4.94,
+          "fontSizePx": 16,
+          "lineHeightPx": 19.2
+        },
+        {
+          "selector": ".reg-summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 22
+        },
+        {
+          "selector": ".reg-summary-sub",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".reg-inline-links a",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".reg-reason",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 22.3
+        },
+        {
+          "selector": ".reg-action",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 21.6
+        },
+        {
+          "selector": ".reg-cand-name",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 23.6
+        },
+        {
+          "selector": ".reg-cand-stamp",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-search-field",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".reg-search-note",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".btn-ink",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13.4,
+          "lineHeightPx": 16.8
+        },
+        {
+          "selector": ".btn-ghost",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13.4,
+          "lineHeightPx": 16.8
+        },
+        {
+          "selector": ".cs-nav a",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13.1,
+          "lineHeightPx": 20.3
+        },
+        {
+          "selector": ".cs-mode-badge",
+          "color": "rgb(255, 217, 212)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 14.5,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".q-text",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 20.9
+        },
+        {
+          "selector": ".q-why",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 18.9
+        },
+        {
+          "selector": ".q-basis",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".q-action",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".receipt-reuse",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13.1,
+          "lineHeightPx": 19.7
+        },
+        {
+          "selector": ".genrank-inline",
+          "color": "rgb(200, 55, 45)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 4.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".src-link",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".cs-status-links",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13,
+          "lineHeightPx": 26
+        },
+        {
+          "selector": ".receipt-foot p",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".cand-name",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 22.3
+        },
+        {
+          "selector": ".cand-meter",
+          "color": "rgb(207, 202, 189)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 11.54,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".pad-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14.4,
+          "lineHeightPx": 22.3
+        },
+        {
+          "selector": ".pad-empty",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        }
+      ],
+      "pages": [
+        {
+          "name": "home",
+          "url": "/",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "daegu",
+          "url": "/?region=daegu&job=electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "gwangju_phone",
+          "url": "/?region=gwangju&job=electrical&bizname=%EB%82%A8%EA%B4%91%EA%B1%B4%EC%84%A4%20%EC%A3%BC%EC%8B%9D%ED%9A%8C%EC%82%AC",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "hvac",
+          "url": "/?region=busan&job=hvac",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "slip_daegu",
+          "url": "/slip/daegu/electrical?biz=bareun-electric",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "principles",
+          "url": "/principles",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.98,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "slips",
+          "url": "/slips",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 4.98,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "badResponses": []
+        }
+      ]
+    }
+  }
+}

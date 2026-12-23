@@ -189,7 +189,7 @@ def test_브랜드_페이지와_업종_질문_페이지에도_genrank_직링크�
 def test_첫_화면은_히어로가_짧고_선택기와_영수증이_최상단에_있다(web):
     html = web.get("/").text
     order = [
-        '<section class="cs-hero"',
+        '<section class="cs-hero cs-hero-registry"',
         'class="cs-chooser"',
         'id="callslip-receipt"',
         'id="pad-candidates"',

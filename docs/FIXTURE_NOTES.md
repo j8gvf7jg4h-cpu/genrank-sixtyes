@@ -1,3 +1,13 @@
+# FIXTURE NOT related — CallSlip v8 fixture·외부 데이터 메모
+
+- v8은 외부 공개 데이터를 **fixture가 아니라 `app/domain_data.py` + `data/external_sources.json`의 실제 공개값**으로 계산한다(기상청 평년값 1991~2020, 공정위 고시, 소비자원 피해주의보, 법령 조문). 그래서 DEMO FALLBACK에서도 발견 카드의 출처·수치는 실재 공개 값이다.
+- 지역 질문 결과 fixture(`fixtures/question_results_services-home-*.json`)는 2026-52 6표면 스냅샷이며, 전기 4대 광역시에는 실제 업체명(미소·숨고·당근 등 재현 업체 포함)이 들어 있다. 냉난방·배관·지붕 fixture의 `예시 ...업체 N`은 DEMO 전용 자리표시자이며 live에서는 쓰이지 않는다.
+- 의도 비교 질문 fixture: `fixtures/questions_services-home-electrical.json`의 `electrical-callout-repair-cheap`(transactional·repair) + `fixtures/question_results_electrical-callout-repair-cheap.json`이 Intent Gap 계산에 쓰인다. 다른 업종은 비교 의도 질문이 없어 Outlier 카드로 대체된다.
+- live `gwangju/plumbing`(실서버 미발행)은 fixture 스냅샷을 쓰지 않고 `data-empty-kind="unpublished"` 미발행 UI를 보여 준다(테스트 `tests/test_v8_discovery.py`).
+- v8 스크린샷: `docs/screenshots/v8_*.png` 6장 + 기존 대표 4장 재캡처. 실측 `docs/mobile_audit.json`.
+
+---
+
 # FIXTURE_NOTES — 2026-52 fixture 출처와 실측값·예시값 구분
 
 `fixtures/`의 JSON 35개는 API 키 없이 전 흐름(접수 → 감사 번들 → 판정 → 검증서 → health)을 돌리기 위한 **최소 표본**입니다. 전체 인덱스 덤프가 아니며, 실측 요약 수치를 기준값으로 고정하고 필드 모양은 API v2.11.2 · v2.12.0 실제 응답(8가지 구조 차이 포함)을 따랐습니다. fixture 모드에서는 모든 화면에 "예시 데이터(fixture) — 실제 API 응답이 아닙니다" 배지가 붙습니다.

@@ -1,0 +1,147 @@
+{
+  "schema": "callslip.external_sources/v1",
+  "verified_at": "2026-12-23",
+  "note": "CallSlip v8 데이터 결합에 실제로 인용한 공개 출처만 수록. 수치는 각 기관 공개 자료의 원문 값만 옮겼고, 임의 추정치를 만들지 않는다. '확인일'은 2026-12-23(KST)에 공개 원문을 대조한 날짜다.",
+  "sources": [
+    {
+      "id": "kma_normals_2020",
+      "org": "기상청 기상자료개방포털",
+      "title": "우리나라 기후평년값(1991~2020) — 12월 평균·최고·최저기온",
+      "short": "기상청 기후평년값(1991~2020)",
+      "url": "https://data.kma.go.kr/climate/average30Years/selectAverage30YearsList.do?pgmNo=188&schGubun=2&startMonth=12&startYear=2021",
+      "as_of": "1991~2020 평년값 · 2021-03-25 발표",
+      "checked_at": "2026-12-23",
+      "note": "부산 5.8/10.4/2.0℃ · 대구 3.0/7.9/-1.2℃ · 대전 1.0/6.2/-3.4℃ · 광주 3.2/8.0/-0.8℃ (평균/최고/최저)."
+    },
+    {
+      "id": "kma_normals_press",
+      "org": "기상청",
+      "title": "신(新)기후평년값이 보여준 기후변화 보도자료(2021-03-25) 붙임 1 주요도시 월별 평년값",
+      "short": "기상청 보도자료(2021-03-25) 붙임 1",
+      "url": "https://www.kma.go.kr/kma/flexer/html/press/2021/03/25/ATC202103250932093_863521e7-fd31-4f26-bfce-04a9e14ffb33.hwp.files/Sections1.html",
+      "as_of": "1991~2020 평년값 · 2021-03-25",
+      "checked_at": "2026-12-23",
+      "note": "연 평균·연 강수량(부산 15.0℃/1576.7mm, 대구 14.5℃/1080.8mm, 대전 13.1℃/1351.2mm, 광주 14.1℃/1380.6mm), 1월·7월·8월 평균기온."
+    },
+    {
+      "id": "kma_climate_region",
+      "org": "기상청 날씨누리",
+      "title": "한국 지역별 기후특성 — 평년값 1991~2020",
+      "short": "기상청 날씨누리 지역별 기후특성",
+      "url": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7",
+      "as_of": "1991~2020 평년값",
+      "checked_at": "2026-12-23",
+      "note": "지역별 평균·최고·최저기온·습도·강수량·평균풍속 평년값 확인용."
+    },
+    {
+      "id": "ftc_dispute_standards",
+      "org": "공정거래위원회 · 국가법령정보센터",
+      "title": "소비자분쟁해결기준 [시행 2025. 12. 18.] [공정거래위원회고시 제2025-14호]",
+      "short": "공정위 소비자분쟁해결기준(고시 제2025-14호)",
+      "url": "https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000270136",
+      "as_of": "시행 2025-12-18 · 공정거래위원회고시 제2025-14호",
+      "checked_at": "2026-12-23",
+      "note": "소비자와 사업자 분쟁의 합의·권고 기준(제1조 목적, 제2조 피해구제청구, 제3조 별표 Ⅰ~Ⅳ)."
+    },
+    {
+      "id": "kca_repair_guide",
+      "org": "한국소비자원",
+      "title": "소비자분쟁해결 기준안내",
+      "short": "한국소비자원 소비자분쟁해결 기준안내",
+      "url": "https://www.kca.go.kr/odr/cm/in/rsltnCrtral.do",
+      "as_of": "2026-12-23 확인",
+      "checked_at": "2026-12-23",
+      "note": "분쟁해결기준 적용 순서·다른 법령 우선 적용 안내."
+    },
+    {
+      "id": "kca_warning",
+      "org": "한국소비자원 · 소비자24",
+      "title": "소비자 피해주의보 — 청소·하수도위생서비스, 현장 추가 비용 요구 주의하세요!",
+      "short": "한국소비자원 피해주의보(2026-07-21)",
+      "url": "https://www.consumer.go.kr/user/ftc/consumer/cnsmrBBS/740/selectInfoCDMGCSLCDetail.do?infoId=A1081386",
+      "as_of": "게시 2026-07-21 · 보도자료 2026-07-15",
+      "checked_at": "2026-12-23",
+      "note": "최근 3년(2023~2026년 1분기) 피해구제 1,204건 분석 — 추가 비용 요구 24.3%, 하수도위생 34.5%, 청소 20.5%. 방문 견적 후 계약·추가 비용 사유/금액 사전 확인 권고."
+    },
+    {
+      "id": "terms_act_art3",
+      "org": "국가법령정보센터",
+      "title": "약관의 규제에 관한 법률 제3조(약관의 작성 및 설명의무 등) [시행 2024. 8. 7.]",
+      "short": "약관의 규제에 관한 법률 제3조",
+      "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1025032535",
+      "as_of": "시행 2024-08-07 · 법률 제20239호",
+      "checked_at": "2026-12-23",
+      "note": "제2항 명시·사본 교부, 제3항 중요한 내용 설명, 제4항 위반 시 해당 약관을 계약 내용으로 주장할 수 없음."
+    },
+    {
+      "id": "construction_act9",
+      "org": "국가법령정보센터",
+      "title": "건설산업기본법 제9조(건설업 등록 등) [시행 2025. 11. 27.]",
+      "short": "건설산업기본법 제9조(건설업 등록)",
+      "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033075561",
+      "as_of": "시행 2025-11-27 · 법률 제21034호",
+      "checked_at": "2026-12-23",
+      "note": "건설업을 하려는 자는 대통령령으로 정하는 업종별로 국토교통부장관에게 등록(제1항)."
+    },
+    {
+      "id": "construction_act28",
+      "org": "국가법령정보센터",
+      "title": "건설산업기본법 제28조(건설공사 수급인 등의 하자담보책임) [시행 2025. 11. 27.]",
+      "short": "건설산업기본법 제28조(하자담보책임)",
+      "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030548897",
+      "as_of": "시행 2025-11-27 · 법률 제21034호",
+      "checked_at": "2026-12-23",
+      "note": "완공일·관리사용 개시일 중 먼저 도래한 날부터 공사 종류별 하자담보책임(제1항)."
+    },
+    {
+      "id": "construction_decree_haja",
+      "org": "국가법령정보센터",
+      "title": "건설산업기본법 시행령 제30조·별표 4(건설공사의 종류별 하자담보책임기간) [시행 2026. 6. 23.]",
+      "short": "건설산업기본법 시행령 별표 4",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?chrClsCd=010202&efYd=20260623&lsiSeq=287349",
+      "as_of": "시행 2026-06-23 · 대통령령 제36437호",
+      "checked_at": "2026-12-23",
+      "note": "전문공사 ④방수 3년 ⑧지붕 3년 ⑫급배수·냉난방·환기·공기조화 설비 2년 ⑭보일러 설치 1년."
+    },
+    {
+      "id": "electrical_act_art4",
+      "org": "국가법령정보센터 · 대한민국영문법령",
+      "title": "전기공사업법 제4조(공사업의 등록) [시행 2026. 9. 18.]",
+      "short": "전기공사업법 제4조(공사업 등록)",
+      "url": "https://elaw.klri.re.kr/kor_service/lawViewMultiContent.do?hseq=52155",
+      "as_of": "시행 2026-09-18 · 법률 제21467호",
+      "checked_at": "2026-12-23",
+      "note": "공사업을 하려는 자는 산업통상자원부령 기준으로 주된 영업소 소재지 관할 시·도지사에게 등록(제1항), 등록증·등록수첩 교부(제4항)."
+    },
+    {
+      "id": "electrical_act_art15_2",
+      "org": "국가법령정보센터 · 대한민국영문법령",
+      "title": "전기공사업법 제15조의2(전기공사 수급인의 하자담보책임)",
+      "short": "전기공사업법 제15조의2(하자담보책임)",
+      "url": "https://elaw.klri.re.kr/kor_service/lawViewMultiContent.do?hseq=52155",
+      "as_of": "시행 2026-09-18 · 법률 제21467호",
+      "checked_at": "2026-12-23",
+      "note": "완공일부터 10년의 범위에서 전기공사 종류별로 대통령령이 정하는 기간의 하자담보책임(제1항)."
+    },
+    {
+      "id": "electrical_decree_haja",
+      "org": "국가법령정보센터",
+      "title": "전기공사업법 시행령 제9조·제11조의2·별표 3의2(전기공사의 종류별 하자담보책임기간) [시행 2026. 9. 18.]",
+      "short": "전기공사업법 시행령 별표 3의2",
+      "url": "https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=168128795&gubun=",
+      "as_of": "시행 2026-09-18 · 대통령령 제36586호",
+      "checked_at": "2026-12-23",
+      "note": "7. 산업시설물·건축물·구조물의 전기설비공사 1년, 8. 그 밖의 전기설비공사 1년, 6. 배전설비공사 2년, 5. 변전설비공사 3년, 3. 지중 송전설비공사 5년. 제9조 도급계약서에 하자보수책임기간·하자담보방법 기재."
+    },
+    {
+      "id": "vat_act_art32",
+      "org": "국가법령정보센터",
+      "title": "부가가치세법 제32조(세금계산서 등) [시행 2026. 1. 2.]",
+      "short": "부가가치세법 제32조(세금계산서)",
+      "url": "https://www.law.go.kr/LSW/lsLinkProc.do?chrClsCd=010202&joNo=0032000000&lsNm=%EB%B6%80%EA%B0%80%EA%B0%80%EC%B9%98%EC%84%B8%EB%B2%95&mode=11",
+      "as_of": "시행 2026-01-02 · 법률 제21065호",
+      "checked_at": "2026-12-23",
+      "note": "사업자가 재화 또는 용역을 공급(면제 제외)하면 세금계산서를 공급받는 자에게 발급해야 함(제1항)."
+    }
+  ]
+}

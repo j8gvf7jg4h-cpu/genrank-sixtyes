@@ -180,10 +180,11 @@ def test_합의_체크_줄과_도장_규칙():
 
 
 def test_첫_화면_영수증에_합의_부족_규칙이_적용된다(web):
-    # 기본 선택(부산 전기공사/수리) — 상위 후보 중 합의가 엇갈리는 후보가 기본 영수증
+    # v8 registry: 기본 선택(부산 전기공사/수리)은 AI 언급 1위(KESCO) — 합의 수는 접이식 참고 근거에 보조로 남는다
     home = web.get("/").text
     assert "data-stamp=" in home
-    assert re.search(r"\[■+ □+ \] \d/6 언급 — ", home) or re.search(r"\[\s*(?:■\s*)+□", home)
+    assert "data-meter" in home
+    assert re.search(r"\[\s*(?:■\s*)+(?:□\s*)*\]", home)
     m = re.search(r'data-consensus="(\d)"', home)
     assert m, "data-consensus 없음"
     c = int(m.group(1))
@@ -343,15 +344,23 @@ def test_실행_액션과_외부_직링크는_새_탭과_인코딩을_지킨다(
         assert 'target="_blank"' in a and 'rel="noopener"' in a, a
 
 
-def test_가짜_전화번호_0건이고_전화는_업체_검색_후_전화로_안내한다(web):
+def test_v8registry_전화번호_미확인_0건_규칙과_공공명부_확인_시에만_tel_활성화(web):
+    # 미확인(부산·대구·대전은 전화번호 CSV 없음, 광주 AI 후보는 명부 미일치) → tel: 없음 + disabled 버튼
     for path in ["/", "/slip/busan/electrical", "/slip/daegu/electrical", "/slips", "/board"]:
         html = web.get(path).text
         assert PHONE_PATTERN.search(html) is None, path
         assert "tel:" not in html, path
     html = web.get("/").text
-    assert "전화번호는 GenRank.com 응답에 포함되지 않습니다" in html
-    assert "업체 검색 후 전화" in html
+    assert "전화번호 미확인" in html
+    assert 'data-phone-state="none"' in html
+    assert "공공 명부에서 확인된 전화번호가 없습니다" in html
     assert "지어내지 않습니다" in html
+    # 광주 공공 명부(전화번호 컬럼)에서 실제 번호가 확인된 업체만 tel: 활성화
+    gj = web.get("/", params={"region": "gwangju", "job": "electrical", "bizname": "남광건설 주식회사"}).text
+    assert 'href="tel:0622323111"' in gj
+    assert "전화 걸기 062-232-3111" in gj
+    assert 'data-phone-state="link"' in gj
+    assert "등록 확인" in gj
     # API가 전화번호를 주면 그때만 tel: 링크 — 없으면 링크를 만들지 않는다
     from sixeyes.insight.callslip import _clean_phone
 
@@ -433,50 +442,51 @@ def test_live_응답이_없으면_DEMO_FALLBACK으로_떨어진다():
 
 # --- 8. README 1~40줄 필수 항목 -----------------------------------------------
 def test_README_1_40줄에_필수_항목이_모두_있다():
+    """v8 registry README 1~40줄 고정 계약 — 공공데이터·모바일 실측·실출력 표·오류 안내·인라인 링크."""
     lines = _read("README.md").splitlines()
     top = "\n".join(lines[:40])
-    # 1) 서비스 1줄 정의 (페르소나+여는 순간+목적)
+    # 0) 서비스 1줄 정의(페르소나) + Quick Start 3줄
     assert HERO in top
-    # 2) 3줄 Quick Start
     assert "pip install -r requirements.txt" in top
     assert "GENRANK_API_KEY=" in top and "uvicorn app.main:app --port 8000" in top
     assert "pytest -q" in top
-    # 3) 실제 스크린샷 링크 4장
-    for shot in (
-        "docs/screenshots/desktop_home.png",
-        "docs/screenshots/desktop_slip.png",
-        "docs/screenshots/mobile_home.png",
-        "docs/screenshots/print_slip.png",
+    # 1) 공공데이터 출처 URL · 기준일 · 행 수 · 대조 규칙 (부산·대구·대전 확인 결과 포함)
+    for needle in (
+        "https://www.data.go.kr/data/15157295/fileData.do",
+        "https://www.data.go.kr/data/15043913/fileData.do",
+        "22,181행", "2026-08-11", "727행", "2025-10-31",
+        "부산·대구·대전", "전화번호", "정규화 일치", "등록 확인", "명부에서 못 찾음", "대조 불가", "대조 준비 중",
     ):
-        assert shot in top, shot
+        assert needle in top, needle
+    # 2) 390×844 모바일 규격(16px/≥13px/44px/8px 배수) + 실측 표(docs/mobile_audit.json) + 스크린샷 링크
+    for needle in (
+        "390×844", "375×812", "1280×900", "16px", "≥13px", "44px", "8px 배수",
+        "docs/mobile_audit.json",
+        "docs/screenshots/v8_registry_mobile_390.png",
+        "docs/screenshots/v8_registry_mobile_375.png",
+        "docs/screenshots/v8_registry_desktop_home.png",
+        "docs/screenshots/v8_registry_principles.png",
+    ):
+        assert needle in top, needle
+    for shot in (
+        "docs/screenshots/v8_registry_mobile_390.png",
+        "docs/screenshots/v8_registry_mobile_375.png",
+        "docs/screenshots/v8_registry_desktop_home.png",
+        "docs/screenshots/v8_registry_principles.png",
+    ):
         f = PROJECT_ROOT / shot
         assert f.exists() and f.stat().st_size > 10_000 and f.read_bytes().startswith(b"\x89PNG"), shot
-    # 4) /api/v2 사용 경로 요약 표 (실제 호출)
-    for path in (
-        "/api/v2/regions",
-        "/api/v2/categories/{key}/questions?region_id=",
-        "/api/v2/questions/{slug}/results",
-        "/api/v2/categories/{key}/rankings",
-        "/api/v2/categories/{key}/matrix",
-        "/api/v2/categories/{key}/history",
-        "/api/v2/entities/search",
-        "/api/v2/entities/{entity_id}/overview",
-        "/api/v2/categories/{key}/citations",
-        "/api/v2/categories",
-        "/api/v2/models",
-        "/api/v2/methodology",
-        "/api/v2/runs",
-    ):
-        assert path in top, path
-    # 5) /b/ 브랜드·질문 SSR 주소 표 (라우트·예시 URL·title/meta 파일:라인)
-    assert "/b/{category}/{entity}" in top and "/q/{slug}" in top and "/c/{category}" in top
-    assert "/b/services-home-electrical/hanra-electric" in top or "/b/services-home-electrical/wool-enc" in top
-    assert "<title>" in top and 'name="description"' in top
-    assert re.search(r"render\.py:\d+", top) and re.search(r"render_callslip\.py:\d+", top)
-    # 6) 빈 결과 · 느린 응답 · 오류(429/500/키 미설정) 폴백 표
-    for word in ("빈 결과", "느린 응답", "429", "500", "키 미설정", "DEMO FALLBACK"):
+    # 3) /b/ · /q/ · /c/ · /slip/ 실출력 title/meta 샘플 표
+    for needle in ("/b/{category}/{entity}", "/q/{slug}", "/c/{category}", "/slip/{region}/{job}", "<title>", 'name="description"', "실출력"):
+        assert needle in top, needle
+    # 4) 빈 결과 · 느린 응답 · 오류(429/500/gwangju/plumbing 미발행) 안내 UI 위치(파일:라인)
+    for word in ("빈 결과", "느린 응답", "429", "500", "gwangju/plumbing", "미발행", "/resilience"):
         assert word in top, word
-    assert re.search(r"\.(?:py|js):\d+", top)
+    assert re.search(r"sixeyes/web/render_callslip\.py:\d+", top)
+    assert re.search(r"sixeyes/web/app\.py:\d+", top)
+    assert re.search(r"sixeyes/web/static/callslip\.js:\d+", top)
+    # 5) 데이터 섹션 인라인 GenRank 직링크 + 공공데이터 출처 링크
+    assert "GenRank" in top and "data.go.kr" in top and "인라인" in top
 
 
 def test_README의_파일_라인_참조가_실제_코드와_맞는다():
@@ -579,7 +589,7 @@ def test_기존_핵심_라우트가_모두_살아있다(web):
     for path, code in checks:
         r = web.get(path, params=ex if path == "/audit" else None)
         assert r.status_code == code, (path, r.status_code)
-    assert web.get("/api/health").json()["appVersion"] == "v7"
+    assert web.get("/api/health").json()["appVersion"] == "v8"
     pas = web.get("/audit", params=ex).text
     m = re.search(r"/passport/(YS-[0-9\-a-z]+)", pas)
     assert m, "패스포트 링크 없음"

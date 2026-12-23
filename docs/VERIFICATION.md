@@ -1,4 +1,16 @@
-# VERIFICATION — 빌드·테스트·런타임·시각 검수 결과 (v7 CallSlip)
+# VERIFICATION — 빌드·테스트·런타임·시각 검수 결과 (v8 registry CallSlip · v7 계승)
+
+> **v8 registry 검증 요약 (2026-12-23 KST)**: `pytest -q` **428 passed** (기존 412 중 변경 계약 갱신 + 신규 `tests/test_v8_registry.py` 14 + `tests/test_v8_discovery.py` 갱신) · 클린 압축 해제본 동일 통과 · `compileall` 0 · API 키/개인정보 리터럴 0건.
+> - **공공데이터 실제 다운로드**: data.go.kr 15157295 기후에너지환경부_전국 전기공사업 등록업체 리스트_20260811(22,181행 · 기준일 2026-08-11 · 전화번호 없음 · SHA-256 `9e89efe3…7ebcef`) + 15043913 전남광주통합특별시_전기공사업체 현황_20251031(727행 · 기준일 2025-10-31 · 전화번호 컬럼 · SHA-256 `b50020bd…583cf44`). 부산·대구·대전 전화번호 포함 CSV는 data.go.kr에 없음(2026-12-23 검색 확인) → 전국 CSV 상호·주소 대조 + `전화번호 미확인` disabled. 번들 `data/registry_electrical.csv.gz` 22,221행(전국 21,494 + 광주 727) · `data/registry_sources.json`.
+> - **Playwright 모바일 실측(`docs/mobile_audit.json`, schema `callslip.mobile_audit/v1`)**: 375×812 · 390×844 · 1280×900 × 7화면(`/`·대구·광주 전화·hvac·`/slip/daegu/electrical`·`/principles`·`/slips`) → **수평 넘침 0px · 최소 터치타깃 44px · 44px 미만 0개 · 최소 글자 13px · 본문 16px/줄간격 24.8px · 최소 대비 4.94:1(WCAG AA) · 여백 8px 배수 true · 첫 화면 5요소 pass · 콘솔 오류 0건**.
+> - **390×844 첫 화면 완결 자동 assert**: 2줄 제목(`titleLines=2`) · 지역/업종 select 나란히(1fr 1fr, ≥44px) · 업체명 · 등록 도장 · 전화 버튼 모두 `y+height ≤ 844`, 스크롤 0px. 요약 줄 `AI 언급 상위 6곳 중 등록 확인 0곳`(부산) / `1곳`(대구).
+> - **스크린샷**: `docs/screenshots/v8_registry_mobile_390.png` · `v8_registry_mobile_375.png` · `v8_registry_desktop_home.png` · `v8_registry_principles.png` · `v8_registry_gwangju_phone_390.png` · `v8_registry_confirmed_390.png` · `v8_registry_hvac_pending_390.png` (+ 대표 4장 재캡처 `desktop_home.png`·`desktop_slip.png`·`mobile_home.png`·`print_slip.png`, 기존 이름 `v8_mobile_375.png` 등도 새 화면으로 재캡처) · 인쇄 PDF `docs/callslip-print-preview.pdf` **1쪽**.
+> - **v7.1/v7.2 핫픽스 회귀**: `fx-` 미캐시(60초 TTL) · fallback 60초 TTL 후 즉시 live 전환 · 4대 광역시 고정 · `entities[]` UUID→실명 복원 · `gwangju/plumbing` 미발행 UI.
+> - 2026-52 기준 · 다음 에디션 2026-53 · 다음 방법론 v7.3(2026-12-27).
+
+---
+
+## (v7 기록) VERIFICATION — v7 CallSlip
 
 검증 환경: Linux · Python 3.12.16 · pytest 9.2.0 · FastAPI 0.168.1 · Pydantic 2.14.4 · Playwright 1.66.0 (Chromium headless) · 2026-12-23 KST
 대상 패키지: `Batch26_01_GenRank_CallSlip_v7` (참가번호 0248 · 측정 주 2026-52 · 방법론 v7.2 · fixture / DEMO FALLBACK 모드)

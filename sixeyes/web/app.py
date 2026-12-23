@@ -49,6 +49,8 @@ from ..insight.callslip import (
     job_by_category,
     job_by_key,
     load_call_slip_spot,
+    load_call_slip_source,
+    load_contrast_question,
     load_regions_metros,
     region_by_slug,
     slip_ics,
@@ -75,6 +77,9 @@ from ..config import (
     now_kst,
 )
 from ..genrank import FixtureClient, GenRankClient, GenRankError, endpoints
+from app import discovery as discovery_engine
+from app import domain_data as domain_data_engine
+from app import registry as registry_engine
 from ..genrank.quota import (
     INTERNAL_MINUTE_CAP_SUNDAY,
     INTERNAL_MINUTE_CAP_WEEKDAY,
@@ -89,6 +94,17 @@ DEFAULT_CATEGORY = "services-home-electrical"
 SITEMAP_BRAND_LIMIT = 5
 # 프리워밍은 분당 상한에서 이만큼을 남겨 두고 멈춘다(사용자 새 감사 1건이 들어올 여유).
 PREWARM_MINUTE_ROOM = 8
+# v7.1 핫픽스: fallback(오류·미발행) 응답은 짧은 60초 TTL만 캐시해 장애 복구 시 즉시 live 전환.
+FALLBACK_TTL_SECONDS = 60
+
+
+def _has_fixture_ids(spot: Any) -> bool:
+    """fixture fallback ID(`fx-`)가 섞였는지 — live 캐시에 영구 저장 금지(v7.1)."""
+    if spot is None:
+        return False
+    if str(getattr(spot, "region_id", "") or "").startswith("fx-"):
+        return True
+    return any(str(getattr(b, "id", "") or "").startswith("fx-") for b in (getattr(spot, "brands", []) or []))
 
 # 대표 예시 3건(검증 리포트 `/audit` 접수 예시) — 4대 광역시·전국 지수에서 고른 조합.
 # 이 입력들은 기동 시 미리 계산해 example_cache에 둔다.
@@ -395,38 +411,56 @@ def _fixture_region(region_slug: str) -> dict[str, str]:
 
 
 def _slip_regions(app: FastAPI) -> list[dict[str, str]]:
-    """CallSlip 선택기 지역 목록 — 정확히 4대 광역시(부산·대구·대전·광주).
+    """CallSlip 선택기 지역 목록 — v7.1 핫픽스: UI 지역 선택기는 4대 광역시(부산·대구·대전·광주) 고정.
 
-    v7.1: live `/regions`가 다른 광역시(인천·울산·세종)를 published로 내려와도 선택기에는
-    4대 광역시만 둔다(문서·설명의 '4대 광역시 100% 전용'과 일치). live `/regions` 호출이
-    일시 실패하면 `fx-…` 가짜 region_id 목록을 돌려주되, 그 id를 주 단위로 캐시하면 그
-    주 내내 400(UNKNOWN_REGION) → DEMO FALLBACK에 갇히므로 캐시하지 않고 다음 요청에서 재시도한다.
+    live `/regions`가 다른 광역시를 발행해도 선택기에는 넣지 않는다(`load_regions_metros(dynamic=True)`는
+    테스트·확장 준비용으로만 남겨 둔다). fixture·실패 시에도 정확히 4곳이다.
     """
     week = _week_start_kst(app.state.clock())
     cached = getattr(app.state, "slip_regions", None)
     if cached is not None and cached[0] == week:
         return cached[1]
-    live = app.state.mode == "live"
     try:
         regions, _raw = load_regions_metros(app.state.client, dynamic=False)
     except Exception:
         regions = base_regions()
-    if not regions:
-        regions = base_regions()
-    if live and any(str(r.get("region_id") or "").startswith("fx-") for r in regions):
-        return regions
+    regions = list(regions)[:4] if regions else base_regions()
     app.state.slip_regions = (week, regions)
     return regions
 
 
-def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
-    """(지역, 고장 항목) → (RegionSpot | None, demo_fallback_reason | None).
-
-    - live 응답이 있으면 그 값을 그대로 쓴다(100% 동적 live 수치).
-    - key 미설정(fixture 모드)이거나 live 응답이 없으면 명시적 DEMO FALLBACK 스냅샷으로
-      대체하고 사유를 돌려준다(화면에 `DEMO FALLBACK · …` 배지).
-    """
+def _slip_contrast_for(app: FastAPI, job: dict[str, str]):
+    """질문 의도 사각지대(Intent Gap)용 전국 대조 질문 — (업종, 주) 단위 캐시. 실패는 None."""
     week = _week_start_kst(app.state.clock())
+    key = (job["category"], week)
+    store = getattr(app.state, "slip_contrast_cache", None)
+    if store is None:
+        store = {}
+        app.state.slip_contrast_cache = store
+    if key in store:
+        return store[key]
+    try:
+        contrast = load_contrast_question(app.state.client, job)
+    except Exception:
+        contrast = None
+    store[key] = contrast
+    return contrast
+
+
+def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
+    """(지역, 고장 항목) → (spot | None, status, reason, contrast).
+
+    status:
+      - "ok": 실측(live 또는 fixture 스냅샷) 성공 — 그 주 동안 캐시
+      - "unpublished": live 응답은 왔지만 이 조합이 발행되지 않음 → 가짜 데이터로 덮지 않고 미발행 UI
+      - "fallback": live 오류 → DEMO FALLBACK 스냅샷(60초 TTL, 복구 즉시 live 전환 — v7.1)
+
+    v7.1 핫픽스:
+      - `fx-` 접두사 fixture ID를 가진 스팟은 live 캐시에 영구 저장하지 않는다(60초 TTL만).
+      - fallback/오류·미발행 응답은 `FALLBACK_TTL_SECONDS`(60초)만 캐시한다.
+    """
+    now = app.state.clock()
+    week = _week_start_kst(now)
     key = (job["category"], region["slug"], week)
     store = getattr(app.state, "slip_cache", None)
     if store is None:
@@ -434,37 +468,78 @@ def _slip_spot_for(app: FastAPI, region: dict[str, str], job: dict[str, str]):
         app.state.slip_cache = store
     entry = store.get(key)
     if entry is not None:
-        if entry[1] is None or app.state.mode != "live":
-            return entry[0], entry[1]
-        # v7.1: live DEMO FALLBACK은 60초만 재사용한다 — 기동 직후의 일시 429·네트워크 오류가
-        # 프로세스 수명 내내 '미발행'으로 굳지 않게 한다.
-        cached_at = entry[2] if len(entry) > 2 else None
-        if cached_at is not None and (app.state.clock() - cached_at).total_seconds() < 60:
-            return entry[0], entry[1]
+        expires_at = entry.get("expires_at")
+        if expires_at is None or expires_at > now:
+            return entry["spot"], entry["status"], entry["reason"], entry.get("contrast")
         store.pop(key, None)
-    spot = load_call_slip_spot(app.state.client, region, job, week_key=week)
-    if spot is not None:
-        store[key] = (spot, None)
-        return spot, None
-    # DEMO FALLBACK 스냅샷(4대 광역시 × 4항목 fixture)
+
+    src = load_call_slip_source(app.state.client, region, job, week_key=week, with_contrast=False)
+    spot, status = src["spot"], src["status"]
+
+    if app.state.mode == "fixture":
+        # 4대 광역시 × 4항목 명시적 DEMO FALLBACK 스냅샷(키 미설정)
+        if spot is not None and status == "ok":
+            contrast = _slip_contrast_for(app, job)
+            store[key] = {"spot": spot, "status": "ok", "reason": None, "contrast": contrast, "expires_at": None}
+            return spot, "ok", None, contrast
+        return None, "unpublished", "fixture 스냅샷 없음", None
+
+    # --- live 모드 -------------------------------------------------------------
+    contrast = None
+    if status == "ok" and spot is not None:
+        contrast = _slip_contrast_for(app, job)
+        if _has_fixture_ids(spot):
+            # v7.1 핫픽스: live 응답에 `fx-` 접두사 fixture ID가 있으면 캐시에 영구 저장하지 않는다.
+            # 화면에는 그대로 보여 주되 60초 TTL만 두고, 다음 요청은 다시 조회해 실측으로 갱신한다.
+            store[key] = {
+                "spot": spot,
+                "status": "ok",
+                "reason": None,
+                "contrast": contrast,
+                "expires_at": now + timedelta(seconds=FALLBACK_TTL_SECONDS),
+                "fixtureIds": True,
+            }
+            return spot, "ok", None, contrast
+        store[key] = {"spot": spot, "status": "ok", "reason": None, "contrast": contrast, "expires_at": None}
+        return spot, "ok", None, contrast
+
+    if status == "unpublished":
+        reason = "live 실측 응답 없음 — 이 지역·항목 질문이 아직 발행되지 않았습니다(미발행)"
+        store[key] = {
+            "spot": None,
+            "status": "unpublished",
+            "reason": reason,
+            "contrast": None,
+            "expires_at": now + timedelta(seconds=FALLBACK_TTL_SECONDS),
+        }
+        return None, "unpublished", reason, None
+
+    # error(또는 fx- 섞인 live 응답) → 명시적 DEMO FALLBACK 스냅샷 + 60초 TTL
     fx_spot = None
     try:
         fx_client = FixtureClient(clock=app.state.clock)
         fx_job = job_by_category(job["category"]) or job
-        fx_spot = load_call_slip_spot(fx_client, _fixture_region(region["slug"]), fx_job)
+        fx_res = load_call_slip_source(fx_client, _fixture_region(region["slug"]), fx_job, with_contrast=False)
+        fx_spot = fx_res.get("spot")
     except Exception:
         fx_spot = None
-    reason = "live 실측 응답 없음 — 이 지역·항목 미발행" if app.state.mode == "live" else "GENRANK_API_KEY 미설정"
+    reason = "live 실측 응답 없음 — 임시 DEMO FALLBACK(60초 뒤 자동 재시도)"
     if fx_spot is not None:
-        store[key] = (fx_spot, reason, app.state.clock()) if app.state.mode == "live" else (fx_spot, reason)
-    return fx_spot, reason
+        store[key] = {
+            "spot": fx_spot,
+            "status": "fallback",
+            "reason": reason,
+            "contrast": None,
+            "expires_at": now + timedelta(seconds=FALLBACK_TTL_SECONDS),
+        }
+    return fx_spot, "fallback", reason, None
 
 
 def _warm_slips(app: FastAPI) -> int:
     """기동 시 기본 영수증(부산·전기공사/수리)을 한 번 계산해 캐시에 둔다.
 
     fixture 모드는 16조합(4대 광역시 × 4항목) 전부를 미리 계산해 둔다(외부 호출 없음).
-    live는 기본 1조합만(2회 호출) 데워 첫 요청 지연을 줄인다.
+    live는 기본 1조합만 데워 첫 요청 지연을 줄인다.
     """
     settings: Settings = app.state.settings
     if not getattr(settings, "prewarm", True):
@@ -479,35 +554,56 @@ def _warm_slips(app: FastAPI) -> int:
     combos = [(r, j) for r in regions for j in SLIP_JOBS] if app.state.mode == "fixture" else [(regions[0], SLIP_JOBS[0])]
     warmed = 0
     for region, job in combos:
-        spot, _reason = _slip_spot_for(app, region, job)
+        spot, _status, _reason, _contrast = _slip_spot_for(app, region, job)
         if spot is not None:
             warmed += 1
     return warmed
 
 
-def _callslip_context(app: FastAPI, region_slug: str | None = None, job_key: str | None = None, biz_key: str | None = None):
+def _callslip_context(
+    app: FastAPI,
+    region_slug: str | None = None,
+    job_key: str | None = None,
+    biz_key: str | None = None,
+    bizname: str | None = None,
+):
     """요청 파라미터 → (CallSlip, 문맥). 잘못된 지역·항목은 기본값(부산·전기공사/수리)으로 떨어진다."""
     regions = _slip_regions(app)
     wanted_region = (region_slug or "").lower()
     region = next((r for r in regions if r["slug"] == wanted_region), None) or regions[0]
     job = job_by_key(job_key) or job_by_key(DEFAULT_JOB_KEY) or SLIP_JOBS[0]
-    spot, fallback_reason = _slip_spot_for(app, region, job)
+    spot, status, fallback_reason, contrast = _slip_spot_for(app, region, job)
     if app.state.mode == "fixture":
         demo, reason = True, "GENRANK_API_KEY 미설정"
-    elif fallback_reason is not None:
-        demo, reason = True, fallback_reason
+    elif status == "fallback":
+        demo, reason = True, fallback_reason or "live 실측 응답 없음"
     else:
         demo, reason = False, ""
+    unpublished = app.state.mode == "live" and status == "unpublished"
+    now_kst = app.state.clock().astimezone(KST)
     slip = build_call_slip(
         spot,
         region=region,
         job=job,
         biz_key=biz_key,
+        bizname=(bizname or "").strip() or None,
         demo=demo,
         demo_reason=reason,
-        today=app.state.clock().astimezone(KST).date(),
+        today=now_kst.date(),
+        month=now_kst.month,
+        contrast=contrast,
+        unpublished=unpublished,
+        unpublished_reason=(fallback_reason or "") if unpublished else "",
+        status=("unpublished" if unpublished else ("fallback" if status == "fallback" else "ok")),
     )
-    return slip, {"regions": regions, "spot": spot, "demo": demo, "demo_reason": reason}
+    return slip, {
+        "regions": regions,
+        "spot": spot,
+        "demo": demo,
+        "demo_reason": reason,
+        "status": ("unpublished" if unpublished else status),
+        "contrast": contrast,
+    }
 
 
 def _category_insights(app: FastAPI, category: str) -> CategoryInsights | None:
@@ -669,13 +765,60 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
         "prewarmedExamples": len(getattr(app.state, "example_cache", {}) or {}),
         "insightsCache": len(getattr(app.state, "insights_cache", {}) or {}),
         "slipCache": [
-            {"category": cat, "region": reg, "week": wk, "demoFallback": bool(entry[1])}
+            {
+                "category": cat,
+                "region": reg,
+                "week": wk,
+                "demoFallback": bool(entry.get("reason")),
+                "status": entry.get("status"),
+                "ttlSeconds": FALLBACK_TTL_SECONDS if entry.get("expires_at") is not None else None,
+            }
             for (cat, reg, wk), entry in (getattr(app.state, "slip_cache", {}) or {}).items()
+            if isinstance(entry, dict)
         ],
         "callslip": {
             "regions": [r["slug"] for r in base_regions()],
             "jobs": [j["key"] for j in SLIP_JOBS],
             "routes": ["/", "/slips", "/slip/{region}/{job}", "/api/slips/{region}/{job}.json", "/api/slips/{region}/{job}.ics"],
+            "regionsFixed": [r["slug"] for r in base_regions()],
+            "fallbackTtlSeconds": FALLBACK_TTL_SECONDS,
+            "hotfixes": [
+                "v7.1-fx-not-cached",
+                "v7.1-fallback-ttl-60s",
+                "v7.1-four-metros-fixed",
+                "v7.2-entities-uuid-restore",
+                "v7.2-unpublished-gwangju-plumbing",
+            ],
+            "discovery": [
+                "climate-kma-normals",
+                "dispute-ftc-kca-laws",
+                "platform-skew",
+                "hidden-direct-contractor",
+                "intent-gap",
+                "outlier",
+            ],
+            "registry": {
+                "datasets": [
+                    {
+                        "id": d.get("id"),
+                        "title": d.get("title"),
+                        "url": d.get("url"),
+                        "asOf": d.get("as_of"),
+                        "rows": d.get("rows"),
+                        "hasPhone": d.get("has_phone"),
+                    }
+                    for d in registry_engine.datasets()
+                ],
+                "rows": registry_engine.registry_rows_total(),
+                "stamps": [v["label"] for v in registry_engine.STAMPS.values()],
+                "jobsSupported": sorted(registry_engine.SUPPORTED_JOBS),
+                "regionalSearch": {
+                    k: {"phoneDatasetFound": v.get("phone_dataset_found")}
+                    for k, v in registry_engine.regional_search().items()
+                },
+            },
+            "externalSources": len(domain_data_engine.all_sources()),
+            "version": APP_VERSION,
         },
         "appVersion": APP_VERSION,
         "passport": {"schema": PASSPORT_SCHEMA, "algorithm": ALGORITHM},
@@ -712,6 +855,7 @@ def create_app(
     app.state.example_cache = {}
     app.state.insights_cache = {}
     app.state.slip_cache = {}
+    app.state.slip_contrast_cache = {}
     app.state.slip_regions = None
     app.state.last_meta = {
         "week_start": LATEST_COMPLETED_WEEK,
@@ -734,9 +878,9 @@ def create_app(
         }
 
     @app.get("/", response_class=HTMLResponse)
-    def home(request: Request, region: str | None = None, job: str | None = None, biz: str | None = None) -> HTMLResponse:
-        """CallSlip 첫 화면 — 첫 GET HTML에 영수증 1장이 통째로 들어 있다(SSR)."""
-        slip, ctx = _callslip_context(app, region, job, biz)
+    def home(request: Request, region: str | None = None, job: str | None = None, biz: str | None = None, bizname: str | None = None) -> HTMLResponse:
+        """CallSlip 첫 화면 — 첫 GET HTML에 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」이 통째로 들어 있다(SSR)."""
+        slip, ctx = _callslip_context(app, region, job, biz, bizname)
         html = render_callslip.render_home(slip, regions=ctx["regions"], jobs=SLIP_JOBS, mode=mode)
         return HTMLResponse(html)
 
@@ -747,7 +891,7 @@ def create_app(
         return HTMLResponse(render_callslip.render_slips_page(mode=mode, regions=regions, jobs=SLIP_JOBS))
 
     @app.get("/slip/{region_slug}/{job_key}", response_class=HTMLResponse)
-    def slip_detail(region_slug: str, job_key: str, biz: str | None = None) -> HTMLResponse:
+    def slip_detail(region_slug: str, job_key: str, biz: str | None = None, bizname: str | None = None) -> HTMLResponse:
         """영수증 전용 페이지(SSR) — 인쇄 1장 최적화, 고유 canonical·title·meta."""
         regions = _slip_regions(app)
         known_region = region_by_slug(region_slug)
@@ -762,16 +906,16 @@ def create_app(
                 ),
                 status_code=404,
             )
-        slip, ctx = _callslip_context(app, region_slug, job_key, biz)
+        slip, ctx = _callslip_context(app, region_slug, job_key, biz, bizname)
         return HTMLResponse(render_callslip.render_slip_detail(slip, regions=ctx["regions"], jobs=SLIP_JOBS, mode=mode))
 
     @app.get("/api/slips/{region_slug}/{job_key}.json")
-    def slip_json(region_slug: str, job_key: str, biz: str | None = None) -> JSONResponse:
+    def slip_json(region_slug: str, job_key: str, biz: str | None = None, bizname: str | None = None) -> JSONResponse:
         """영수증 데이터 JSON — /slips 재확인(Re-check)이 같은 출처로 호출한다."""
         available = {r["slug"] for r in _slip_regions(app)}
         if region_by_slug(region_slug) is None or region_slug.lower() not in available or job_by_key(job_key) is None:
             return JSONResponse({"error": "not_found", "region": region_slug, "job": job_key}, status_code=404)
-        slip, _ctx = _callslip_context(app, region_slug, job_key, biz)
+        slip, _ctx = _callslip_context(app, region_slug, job_key, biz, bizname)
         if not slip.brand_name:
             return JSONResponse({"error": "slip_unavailable", "region": region_slug, "job": job_key}, status_code=503)
         return JSONResponse(slip_payload(slip, base_url=PUBLIC_BASE_URL), headers={"Cache-Control": "no-store"})
@@ -898,6 +1042,11 @@ def create_app(
     def about() -> HTMLResponse:
         return HTMLResponse(render.render_about(mode=mode))
 
+    @app.get("/principles", response_class=HTMLResponse)
+    def principles() -> HTMLResponse:
+        """디자인 원칙 — 390×844 첫 화면 완결·16px/≥13px/44px/8px 배수·전화 버튼 안전 규칙과 이유."""
+        return HTMLResponse(render_callslip.render_principles_page(mode=mode))
+
     # --- v5 라우트 -----------------------------------------------------------
     @app.get("/board", response_class=HTMLResponse)
     def board(category: str | None = None) -> HTMLResponse:
@@ -915,8 +1064,18 @@ def create_app(
 
     @app.get("/resilience", response_class=HTMLResponse)
     def resilience() -> HTMLResponse:
-        """상태별 폴백 UI 데모 — 빈 결과 · 콜드 스타트 · 429 분기 · 5xx 재시도 카드."""
-        return HTMLResponse(render.render_resilience_page(mode=mode))
+        """상태별 폴백 UI 데모 — 빈 결과 · 느린 응답 · 429 분기 · 5xx · 미발행(gwangju/plumbing) v8 미리보기."""
+        legacy = render.render_resilience_page(mode=mode)
+        section = render_callslip.render_resilience_v8_section(mode=mode)
+        html = legacy.replace(
+            "</head>",
+            '<link rel="stylesheet" href="/static/callslip.css">\n'
+            "<style>header.site-header a, main .wrap a, footer.site-footer a, .fallback-card a { display: inline-flex; align-items: center; min-height: 44px; } main .wrap small, main .wrap .tiny, main .wrap .badge, main .wrap code, main .wrap .muted { font-size: 13px; }</style>\n"
+            "</head>",
+            1,
+        )
+        html = html.replace('<footer class="site-footer">', section + '\n<footer class="site-footer">', 1)
+        return HTMLResponse(html)
 
     @app.get("/passport/{doc_id}", response_class=HTMLResponse)
     def passport_page(

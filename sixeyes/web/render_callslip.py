@@ -1,4 +1,9 @@
-"""CallSlip (전화 전 10초 확인증) HTML 렌더러 — v7.
+"""CallSlip (전화 전 10초 확인증) HTML 렌더러 — v8.
+
+v8: 영수증 최상단에 「여기서만 알 수 있는 사실 3가지」(계절·도시 기후 리스크 × 공공 분쟁
+기준 × 중개 플랫폼 편중·직영 후보·질문 의도 사각지대)를 배치하고, AI 6표면 언급 카운트는
+접이식 「참고 근거」로 내렸다. 모든 발견 카드 옆에 GenRank 원문 직링크와 외부 공개 출처
+링크를 인라인으로 둔다.
 
 디자인 정체성: 감열지 영수증 / 통화 메모지(Field Call-Slip).
 - 종이 #faf9f6 · 흑백 잉크 #111111/#1f1f1f · 포인트 1색 버밀리온 #c8372d(도장)
@@ -28,15 +33,22 @@ from ..config import (
 from ..insight.callslip import SLIP_JOBS, CallSlip, SLIP_REGIONS, josa
 
 SITE_NAME = "CallSlip — 전화 전 10초 확인증"
-HOME_TITLE = "CallSlip · 전화 전 10초 확인증 — 부산·대구·대전·광주 통화 체크 영수증"
+REGISTRY_HERO = "AI 추천 × 전기공사업 등록 명부 어긋남 영수증"
+REGISTRY_HERO_LINES = ("AI 추천 × 전기공사업 등록 명부", "어긋남 영수증")
+HOME_TITLE = "CallSlip · AI 추천 × 전기공사업 등록 명부 어긋남 영수증 — 부산·대구·대전·광주"
 HOME_DESCRIPTION = (
-    "부산·대구·대전·광주에서 에어컨·전기·보일러 고장으로 업체에 전화 걸기 10초 전인 건물·시설 관리자와 "
-    "1인 자영업자를 위한 통화 체크 영수증. AI 6표면이 그 업체를 몇 곳에서 언급했는지, 전화로 꼭 물어볼 "
-    "3가지와 다음 분기 점검(.ics)까지 영수증 한 장으로. 출처: GenRank.com."
+    "부산·대구·대전·광주에서 전기공사·수리 업체에 전화 걸기 10초 전, AI가 추천한 상위 업체를 "
+    "data.go.kr 전기공사업 등록 명부(전국 22,181행 · 광주 727행 전화번호)와 대조해 등록 확인·"
+    "명부에서 못 찾음·대조 불가를 찍는 영수증. 출처: GenRank.com · data.go.kr."
 )
 HERO_SENTENCE = (
     "부산·대구·대전·광주에서 에어컨·전기·보일러 고장으로 업체에 전화 걸기 10초 전인 "
     "건물·시설 관리자와 1인 자영업자를 위한 통화 체크 영수증"
+)
+HERO_REGISTRY_SUB = (
+    "지역과 업종을 고르면 AI 언급 상위 업체를 data.go.kr 전기공사업 등록 명부와 대조해 "
+    "등록 확인·명부에서 못 찾음·대조 불가를 찍어 드립니다. AI 언급 수(n/6)는 보조 근거로 내렸습니다. "
+    "전화 버튼은 공공 명부에서 번호가 확인된 곳만 활성화합니다."
 )
 GENRANK_URL = "https://www.genrank.com/ko-kr"
 
@@ -63,7 +75,7 @@ def _nav(active: str) -> str:
         ("slips", "/slips", "통화 이력 패드"),
         ("compare", "/compare", "1초 비교"),
         ("board", "/board", "보드"),
-        ("about", "/about", "원칙"),
+        ("principles", "/principles", "디자인 원칙"),
     ]
     parts = []
     for key, href, label in items:
@@ -128,9 +140,9 @@ def layout(
 </main>
 <footer class="cs-foot">
   <div class="cs-foot-inner">
-    <p><strong><a href="{GENRANK_URL}" target="_blank" rel="noopener">출처: GenRank.com</a></strong> · CallSlip {esc(APP_VERSION)} · 참가번호 {esc(CONTEST_ENTRY_NO)} · 한국어 지수 API v2 · 로그인·쿠키·분석 도구 없음</p>
+    <p><strong><a href="{GENRANK_URL}" target="_blank" rel="noopener">출처: GenRank.com</a></strong> · <a href="https://www.data.go.kr/data/15157295/fileData.do" target="_blank" rel="noopener">공공데이터: data.go.kr 전기공사업 등록 명부</a> · CallSlip {esc(APP_VERSION)} · 참가번호 {esc(CONTEST_ENTRY_NO)} · 한국어 지수 API v2 · 로그인·쿠키·분석 도구 없음</p>
     <p>측정 주 {esc(LATEST_COMPLETED_WEEK)} (에디션 {esc(_edition_guess())} · 방법론 v{esc(LATEST_METHODOLOGY)}) · 다음 에디션 {esc(NEXT_EDITION)} · 공모전 제출 마감 2027-01-11 23:59 KST · 개발 트랙 한도 상향 기한 2027-01-19 KST</p>
-    <p>합의 수·도장·질문은 GenRank.com API v2 응답에서 실행 시점에 계산한 CallSlip 자체 값이며 GenRank.com의 공식 견해가 아닙니다. 통화 기록은 이 기기 브라우저(localStorage)에만 저장됩니다.</p>
+    <p>명부 대조: 기후에너지환경부 전국 전기공사업 등록업체 리스트(2026-08-11 · 22,181행) · 전남광주통합특별시 전기공사업체 현황(2025-10-31 · 727행 · 전화번호) · 부산·대구·대전 전화번호 CSV는 data.go.kr에 없음(미확인 버튼) · 합의 수·도장·질문은 CallSlip 자체 값이며 GenRank.com·정부의 공식 견해가 아닙니다. 통화 기록은 이 기기 브라우저(localStorage)에만 저장됩니다.</p>
   </div>
 </footer>
 </body>
@@ -151,6 +163,203 @@ def _stamp_html(slip: CallSlip) -> str:
         f'data-stamp-label="{esc(st["label"])}" role="img" aria-label="{esc(st["bracket"])}">'
         f'<span class="stamp-inner">{esc(st["bracket"])}</span></div>'
     )
+
+
+# --- v8 registry: AI 추천 × 전기공사업 등록 명부 어긋남 영수증 ------------------------
+def _reg_sources_html(reg: dict[str, Any], *, kind: str = "registry") -> str:
+    """영수증 데이터 섹션 옆 공공데이터 출처 인라인 링크(data.go.kr) — 새 탭."""
+    parts = []
+    for ref in reg.get("sources") or []:
+        url = ref.get("url") or ""
+        if not url:
+            continue
+        label = ref.get("short") or ref.get("label") or ref.get("id") or "공공데이터"
+        title_attr = f"{ref.get('label', '')}" + (f" · {ref.get('as_of', '')}" if ref.get("as_of") else "")
+        parts.append(
+            f'<a class="src-link reg-src" href="{esc(url)}" target="_blank" rel="noopener" '
+            f'data-source="{esc(ref.get("id", ""))}" data-reg-source="{esc(kind)}" title="{esc(title_attr)}">{esc(label)}</a>'
+        )
+    return "".join(parts)
+
+
+def _registry_phone_button_html(slip: CallSlip) -> str:
+    """첫 화면 전화 버튼 — 공공 명부에서 실제 번호가 확인된 곳만 tel: 활성화. 미확인은 disabled."""
+    reg = slip.registry or {}
+    phone = reg.get("phone")
+    if reg.get("phoneConfirmed") and phone:
+        tel = reg.get("phoneTel") or "".join(ch for ch in str(phone) if ch.isdigit())
+        if tel:
+            return (
+                f'<a class="btn-ink btn-tel" href="tel:{esc(tel)}" data-action="tel" data-phone-state="link" '
+                f'data-registry-phone="{esc(phone)}">전화 걸기 {esc(phone)}</a>'
+            )
+    return (
+        '<button type="button" class="btn-ghost btn-tel-disabled" disabled aria-disabled="true" '
+        'data-phone-state="none" data-registry-phone="">전화번호 미확인</button>'
+    )
+
+
+def _registry_stamp_html(slip: CallSlip, *, attr: str = "data-registry-stamp") -> str:
+    reg = slip.registry or {}
+    code = reg.get("stampCode") or "unverifiable"
+    bracket = reg.get("stampBracket") or "[대조 불가]"
+    label = reg.get("stampLabel") or "대조 불가"
+    return (
+        f'<span class="reg-stamp reg-stamp-{esc(code)}" {attr}="{esc(code)}" data-stamp-label="{esc(label)}" '
+        f'role="img" aria-label="{esc(bracket)}"><span class="reg-stamp-inner">{esc(bracket)}</span></span>'
+    )
+
+
+def _registry_detail_html(slip: CallSlip) -> str:
+    """등록 도장 아래 상세 — 등록번호·소재지·기준일·출처 또는 못 찾음/대조 불가 사유·후보."""
+    reg = slip.registry or {}
+    code = reg.get("stampCode") or "unverifiable"
+    entry = reg.get("entry") or {}
+    cands = reg.get("candidates") or []
+    cand_html = ""
+    if cands:
+        items = []
+        for c in cands:
+            region_bit = c.get("regionName") or c.get("region") or ""
+            items.append(
+                f'<li class="reg-cand-hit"><span class="mono">{esc(c.get("regNo", ""))}</span> '
+                f'<strong>{esc(c.get("name", ""))}</strong> '
+                f'<span class="reg-cand-hit-meta">{esc(region_bit)} · {esc(c.get("address", ""))}</span></li>'
+            )
+        cand_html = (
+            f'<div class="reg-hits" data-reg-candidates-note><p class="reg-hits-label">{esc(reg.get("candidateNote", "후보"))}</p>'
+            f'<ul class="reg-hit-list">{"".join(items)}</ul></div>'
+        )
+
+    if code == "confirmed":
+        match_basis = reg.get("matchBasis") or "완전 일치"
+        phone_row = ""
+        if reg.get("phoneConfirmed") and reg.get("phone"):
+            phone_row = (
+                f'<div><dt>전화번호</dt><dd class="mono" data-reg-field="phone">{esc(reg["phone"])} '
+                f'<span class="reg-phone-src">{esc(reg.get("phoneSource") or "공공 명부")}</span></dd></div>'
+            )
+        return f"""<div class="reg-detail-body" data-reg-detail="confirmed">
+  <dl class="reg-kv">
+    <div><dt>등록번호</dt><dd class="mono" data-reg-field="regNo">{esc(entry.get('regNo', ''))}</dd></div>
+    <div><dt>명부 상호</dt><dd data-reg-field="name">{esc(entry.get('name', ''))}</dd></div>
+    <div><dt>소재지</dt><dd data-reg-field="address">{esc(entry.get('addressFull', entry.get('address', '')))}</dd></div>
+    <div><dt>기준일</dt><dd class="mono" data-reg-field="asOf">{esc(entry.get('asOf', ''))}</dd></div>
+    <div><dt>일치 근거</dt><dd data-reg-field="matchKind">{esc(match_basis)}</dd></div>
+    {phone_row}
+    <div><dt>출처</dt><dd data-reg-field="source">{_reg_sources_html(reg)}</dd></div>
+  </dl>
+  <p class="reg-reason" data-reg-reason>{esc(reg.get('reason', ''))}</p>
+  <p class="reg-sources-line">{_genrank_inline(slip.links.get('genrank_category_region', ''), 'GenRank 지역 지수 ↗', kind='registry-confirmed')}<a class="genrank-inline" href="/principles" data-inline-principles="confirmed">대조 규칙</a></p>
+</div>"""
+
+    if code == "not_found":
+        action = "전기공사업법 등록번호 직접 확인 권장 — 업체에 등록번호를 물어 data.go.kr 전기공사업 등록 명부에서 같은 상호·지역인지 대조하세요."
+        return f"""<div class="reg-detail-body" data-reg-detail="not_found">
+  <p class="reg-reason" data-reg-reason>{esc(reg.get('reason', ''))}</p>
+  <p class="reg-action" data-reg-action>{esc(action)}</p>
+  {cand_html}
+  <p class="reg-sources-line">{_reg_sources_html(reg)}{_genrank_inline(slip.links.get('genrank_category_region', ''), 'GenRank 지역 지수 ↗', kind='registry-notfound')}</p>
+</div>"""
+
+    if code == "pending":
+        return f"""<div class="reg-detail-body" data-reg-detail="pending">
+  <p class="reg-reason" data-reg-reason>{esc(reg.get('reason', ''))}</p>
+  <p class="reg-action" data-reg-action>대조 준비 중 — 이 업종은 등록 건수를 추정하거나 샘플 숫자를 만들지 않습니다.</p>
+  <p class="reg-sources-line">{_genrank_inline(slip.links.get('genrank_category_region', ''), 'GenRank 지역 지수 ↗', kind='registry-pending')}<a class="genrank-inline" href="/principles" data-inline-principles="pending">대조 원칙 보기</a></p>
+</div>"""
+
+    # unverifiable
+    extra = ""
+    if reg.get("platform"):
+        plat = reg["platform"]
+        extra = f'<p class="reg-platform" data-reg-platform="{esc(plat.get("name", ""))}">분류: {esc(plat.get("name", ""))} · {esc(plat.get("kind", ""))} ({esc(plat.get("note", ""))}) — CallSlip 자체 분류</p>'
+    return f"""<div class="reg-detail-body" data-reg-detail="unverifiable">
+  <p class="reg-reason" data-reg-reason>{esc(reg.get('reason', ''))}</p>
+  {extra}
+  <p class="reg-action" data-reg-action>실제 시공업체 등록번호 별도 확인 필요 — 중개앱 화면의 업체명이 아니라 실제 시공업체의 전기공사업 등록번호를 확인하세요.</p>
+  {cand_html}
+  <p class="reg-sources-line">{_reg_sources_html(reg)}{_genrank_inline(slip.links.get('genrank_category_region', ''), 'GenRank 지역 지수 ↗', kind='registry-unverifiable')}</p>
+</div>"""
+
+
+def _registry_section_html(slip: CallSlip) -> str:
+    """영수증 최상단 — 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」.
+
+    첫 화면 5요소(제목·지역/업종 드롭다운·업체명·등록 도장·전화 버튼) 중
+    업체명·도장·전화 버튼과 지역별 요약 줄을 이 구역에 둔다.
+    """
+    reg = slip.registry or {}
+    summary = slip.registry_summary or {}
+    code = reg.get("stampCode") or "unverifiable"
+    name = reg.get("queriedName") or slip.brand_name
+    summary_line = summary.get("line") or ""
+    detail_line = summary.get("detailLine") or ""
+    gen_region = slip.links.get("genrank_category_region", "")
+    sources = _reg_sources_html(reg)
+    rank_bit = ""
+    if reg.get("queriedName") and slip.brand_name and reg.get("queriedName") == slip.brand_name and slip.brand_rank:
+        rank_bit = f'<span class="reg-name-rank mono">AI 언급 {slip.brand_rank}위 / {slip.brands_count}곳</span>'
+    return f"""<section class="registry-hero" id="registry-hero" data-registry-hero data-registry-stamp="{esc(code)}" aria-label="AI 추천 × 전기공사업 등록 명부 대조">
+  <div class="reg-biz-row">
+    <p class="reg-k mono">업체명</p>
+    <h2 class="reg-biz-name" data-registry-name>{esc(name)}</h2>
+    {rank_bit}
+  </div>
+  <div class="reg-verdict-row">
+    {_registry_stamp_html(slip)}
+    {_registry_phone_button_html(slip)}
+  </div>
+  <p class="reg-summary" data-region-summary>{esc(summary_line)}</p>
+  <p class="reg-summary-sub" data-region-summary-detail>{esc(detail_line)}</p>
+  <p class="reg-inline-links">{sources}{_genrank_inline(gen_region, 'GenRank 지역 지수 ↗', kind='registry-hero')}<a class="genrank-inline reg-principles-link" href="/principles" data-inline-principles="hero">기준·원칙</a></p>
+</section>
+<section class="registry-detail" id="registry-detail" aria-label="등록 명부 대조 상세">
+  {_registry_detail_html(slip)}
+</section>"""
+
+
+def _registry_candidates_html(slip: CallSlip) -> str:
+    """영수증 01 — AI 언급 상위 후보(기본 6곳) 각각의 명부 대조 도장."""
+    if not slip.alternatives:
+        return ""
+    rows = []
+    for c in slip.alternatives:
+        on = " is-on" if c.get("selected") else ""
+        reg_no = c.get("reg_no") or ""
+        meta = f'<span class="reg-cand-reg mono">{esc(reg_no)}</span>' if reg_no else ""
+        phone_bit = '<span class="reg-cand-phone" data-cand-phone="yes">☎ 확인</span>' if c.get("phone_confirmed") else ""
+        rows.append(
+            f'<li><a class="reg-cand{on}" href="{esc(c["href"])}" data-reg-cand="{esc(c["slug"])}">'
+            f'<span class="reg-cand-rank mono">{int(c["rank"]):02d}</span>'
+            f'<span class="reg-cand-name">{esc(c["name"])}</span>'
+            f'<span class="reg-cand-stamp reg-stamp-{esc(c["registry_code"])}" data-reg-cand-stamp="{esc(c["registry_code"])}">{esc(c["registry_label"])}</span>'
+            f'{meta}{phone_bit}'
+            f'</a></li>'
+        )
+    return f"""<section class="registry-candidates" id="registry-candidates" aria-label="AI 언급 상위 후보 명부 대조">
+  <div class="receipt-sec-label"><span class="mono">01</span> AI 언급 상위 {len(slip.alternatives)}곳 — 등록 명부 대조 <span class="receipt-sec-hint">눌러서 업체 교체</span></div>
+  <ol class="reg-cand-list">{''.join(rows)}</ol>
+  <p class="reg-sources-line">{_reg_sources_html(slip.registry or {}, kind='candidates')}{_genrank_inline(slip.links.get('genrank_question', ''), 'GenRank 원문 ↗', kind='registry-candidates')}</p>
+</section>"""
+
+
+def _registry_search_html(slip: CallSlip) -> str:
+    """다른 업체명으로 명부 대조 — 이름을 입력해 같은 지역 명부에서 상호·주소를 찾는다."""
+    reg = slip.registry or {}
+    query = reg.get("queriedName") or slip.brand_name
+    return f"""<section class="registry-search" id="registry-search" aria-label="다른 업체명으로 명부 조회">
+  <form method="get" action="/" class="registry-search-form" data-registry-search>
+    <input type="hidden" name="region" value="{esc(slip.region['slug'])}">
+    <input type="hidden" name="job" value="{esc(slip.job['key'])}">
+    <label class="reg-search-field" for="registry-bizname">다른 업체명으로 명부 조회</label>
+    <div class="reg-search-row">
+      <input type="text" id="registry-bizname" name="bizname" value="{esc(query)}" placeholder="예: 남광건설 주식회사" minlength="2" autocomplete="off">
+      <button type="submit" class="btn-ink">명부 대조</button>
+    </div>
+  </form>
+  <p class="reg-search-note">입력한 업체명을 {esc(slip.region['full_name'])} 전기공사업 등록 명부에서 상호·주소로 대조합니다. 전화번호는 광주 명부에만 있어 그 외 지역은 미확인으로 표시합니다.</p>
+</section>"""
 
 
 def _surface_rows_html(slip: CallSlip) -> str:
@@ -194,14 +403,21 @@ def _questions_html(slip: CallSlip) -> str:
     items = []
     for q in slip.questions:
         n = int(q["no"])
+        basis_short = q.get("basis_short") or q.get("basis") or ""
+        action = q.get("action") or ""
+        src = _src_links(q.get("sources"))
         items.append(
             f"""<li class="q-item" data-question="{n}">
   <label class="q-label">
     <input type="checkbox" class="q-check" name="q{n}" data-q-check="{n}" value="1">
     <span class="q-no mono">{n}.</span>
     <span class="q-text">{esc(q["text"])}</span>
+    <span class="q-stamp" data-q-stamp="{n}" aria-live="polite">{esc(q.get("stamp", "확인됨"))}</span>
   </label>
   <p class="q-why">왜: {esc(q["why"])}</p>
+  <p class="q-basis" data-q-basis="{n}"><span class="q-basis-k">출처 근거</span> {esc(basis_short)}</p>
+  <p class="q-action" data-q-action="{n}"><strong>발주 전 필수 확인</strong> {esc(action)}</p>
+  <p class="q-sources">{src}</p>
   <input type="text" class="q-memo" name="q{n}_memo" data-q-memo="{n}" placeholder="답 메모 (금액·조건·시간)" aria-label="질문 {n} 답 메모">
 </li>"""
         )
@@ -242,20 +458,24 @@ def _call_form_html(slip: CallSlip) -> str:
 
 def _actions_html(slip: CallSlip) -> str:
     links = slip.links
-    if slip.phone:
+    reg = slip.registry or {}
+    phone = reg.get("phone") if reg.get("phoneConfirmed") else slip.phone
+    if phone:
+        tel_digits = reg.get("phoneTel") if reg.get("phoneConfirmed") else str(phone).replace(" ", "")
         tel = (
-            f'<a class="btn-ink btn-tel" href="tel:{esc(slip.phone.replace(" ", ""))}" data-action="tel">'
-            f'전화 걸기 {esc(slip.phone)}</a>'
+            f'<a class="btn-ink btn-tel" href="tel:{esc(tel_digits)}" data-action="tel">'
+            f'전화 걸기 {esc(phone)}</a>'
         )
+        src = "공공 명부" if reg.get("phoneConfirmed") else "GenRank.com 응답"
         tel_note = (
-            f'<p class="tel-safe" data-tel-state="link">☎ 전화번호는 GenRank.com 응답에 있는 값입니다 — '
+            f'<p class="tel-safe" data-tel-state="link">☎ 전화번호는 {esc(src)}에서 확인된 값입니다 — '
             f'전화 전 위 3가지를 그대로 읽어 주세요.</p>'
         )
     else:
         tel = ""
         tel_note = (
-            '<p class="tel-safe" data-tel-state="none">☎ 전화번호는 GenRank.com 응답에 포함되지 않습니다 — '
-            "<strong>업체 검색 후 전화</strong>: 위 ‘네이버 지도’에서 업체명을 검색해 전화번호를 확인한 뒤 거세요. "
+            '<p class="tel-safe" data-tel-state="none">☎ 공공 명부에서 확인된 전화번호가 없습니다 — '
+            "<strong>전화번호 미확인</strong>: 위 ‘네이버 지도’에서 업체명을 검색해 전화번호를 확인한 뒤 거세요. "
             "(번호를 지어내지 않습니다)</p>"
         )
     entity_link = ""
@@ -279,57 +499,210 @@ def _actions_html(slip: CallSlip) -> str:
 <pre class="copy-src" id="slip-copy-text" hidden>{esc(slip.copy_text)}</pre>"""
 
 
+def _src_links(refs: list[dict[str, str]] | None) -> str:
+    """외부 공개 출처 인라인 직링크 — `기관 · 제목 ↗` (새 탭)."""
+    parts = []
+    for r in refs or []:
+        url = r.get("url") or ""
+        if not url:
+            continue
+        label = r.get("short") or r.get("title") or r.get("org") or r.get("id") or "출처"
+        title_attr = f'{r.get("title", "")}' + (f' · {r.get("as_of", "")}' if r.get("as_of") else "")
+        parts.append(
+            f'<a class="src-link" href="{esc(url)}" target="_blank" rel="noopener" '
+            f'data-source="{esc(r.get("id", ""))}" title="{esc(title_attr)}">{esc(label)} ↗</a>'
+        )
+    return "".join(parts)
+
+
+def _genrank_inline(url: str, label: str = "GenRank 원문 ↗", *, kind: str = "genrank") -> str:
+    if not url:
+        return ""
+    return (
+        f'<a class="genrank-inline" href="{esc(url)}" target="_blank" rel="noopener" '
+        f'data-inline-genrank="{esc(kind)}">{esc(label)}</a>'
+    )
+
+
+def _reuse_strip_html(slip: CallSlip, position: str) -> str:
+    reuse = slip.reuse or {}
+    nc = slip.next_check or {}
+    line = reuse.get("line") or (
+        f"전화 후 1초 견적 기록 → 다음 고장·다음 분기({nc.get('date', '다음 분기')}) 점검 때 "
+        "가격·AI 추천 변화 자동 비교 + .ics 캘린더 저장"
+    )
+    return (
+        f'<p class="receipt-reuse receipt-reuse-{esc(position)}" data-reuse="{esc(position)}">'
+        f'<span class="reuse-k mono">다시 찾아올 이유</span> '
+        f"<strong>{esc(line)}</strong> "
+        f'<a class="reuse-ics" href="{esc(slip.links.get("ics_path", ""))}" download="callslip-next-check.ics" '
+        f'data-action="reuse-ics">.ics 저장</a></p>'
+    )
+
+
+def _discovery_section_html(slip: CallSlip) -> str:
+    """영수증 최상단 「여기서만 알 수 있는 사실 3가지」 — 발견 카드 3장."""
+    d = slip.discoveries or {}
+    facts = d.get("facts") or []
+    if not facts:
+        return ""
+    cl = d.get("climate") or {}
+    di = d.get("dispute") or {}
+    sk = d.get("skew") or {}
+    gap = d.get("intentGap")
+    out = d.get("outlier")
+    hidden = sk.get("hidden")
+    links = d.get("genrank") or {}
+
+    # ① 계절·도시 기후 리스크
+    numbers = "".join(f'<li class="mono">{esc(n)}</li>' for n in cl.get("numbers", []))
+    climate_card = f"""<li class="disc-card disc-climate" data-discovery="climate" data-level="{esc(cl.get('level', ''))}">
+  <div class="disc-head"><span class="disc-no mono" aria-hidden="true">①</span><span class="disc-label">발견 ① · 기상청 평년값(1991~2020) × 도시 × 업종 × 이번 달</span></div>
+  <h3 class="disc-title"><span class="disc-level-badge" data-level="{esc(cl.get('level', ''))}">{esc(cl.get('levelBadge', ''))}</span> {esc(cl.get('title', ''))}</h3>
+  <p class="disc-statement">{esc(cl.get('judgment', ''))}</p>
+  <ul class="disc-numbers" aria-label="기상청 평년값">{numbers}</ul>
+  <p class="disc-action"><strong>전화 전 행동</strong> {esc((cl.get('actions') or [''])[0])}</p>
+  <p class="disc-sources">{_src_links(cl.get('sources'))}{_genrank_inline(links.get('region', ''), 'GenRank 지역 지수 ↗', kind='climate')}<span class="disc-source-line">{esc(cl.get('sourceLine', ''))}</span></p>
+</li>"""
+
+    # ② 공공 분쟁 체크 3종
+    dp_items = []
+    for p in di.get("points", []):
+        dp_items.append(
+            f'<li class="dp-item" data-dispute="{esc(p.get("key", ""))}">'
+            f'<p class="dp-title"><span class="mono">{p.get("no")}</span> {esc(p.get("title", ""))}</p>'
+            f'<p class="dp-basis"><span class="dp-k">출처 근거</span> {esc(p.get("basisShort") or p.get("basis", ""))}</p>'
+            f'<p class="dp-fact">{esc(p.get("fact", ""))}</p>'
+            f'<p class="dp-action"><strong>발주 전 필수 확인</strong> {esc(p.get("action", ""))}</p>'
+            f'<p class="dp-sources">{_src_links(p.get("sources"))}</p>'
+            f"</li>"
+        )
+    dispute_card = f"""<li class="disc-card disc-dispute" data-discovery="dispute">
+  <div class="disc-head"><span class="disc-no mono" aria-hidden="true">②</span><span class="disc-label">발견 ② · 공정위·소비자원·법령 공공 기준 × 업종</span></div>
+  <h3 class="disc-title"><span class="disc-badge-ink">[분쟁 체크 3]</span> 공공 분쟁 체크 3종 — 출장비 사전 고지 · 구두 추가금 · 하자보증·세금계산서</h3>
+  <p class="disc-statement">{esc(di.get('statLine', ''))}</p>
+  <ol class="dp-list">{''.join(dp_items)}</ol>
+  <p class="disc-sources">{_genrank_inline(links.get('category', ''), 'GenRank 업종 지수 ↗', kind='dispute')}<span class="disc-source-line">{esc(di.get('sourceLine', ''))}</span></p>
+</li>"""
+
+    # ③ 플랫폼 편중 · 숨은 직영 · 의도 사각지대/이상치
+    hidden_html = ""
+    if hidden:
+        hidden_html = f"""<div class="disc-sub disc-hidden" data-discovery="hidden-direct">
+    <p class="disc-sub-label">{esc(hidden.get('label', ''))}</p>
+    <p class="disc-sub-statement">{esc(hidden.get('statement', ''))}</p>
+    <p class="disc-action"><strong>전화 전 행동</strong> {esc(hidden.get('action', ''))}</p>
+    <p class="disc-sources">{_genrank_inline(hidden.get('genrank_url', ''), 'GenRank 업체 원문 ↗', kind='hidden-direct')}</p>
+  </div>"""
+    gap_html = ""
+    if gap:
+        gap_html = f"""<div class="disc-sub disc-intent" data-discovery="intent-gap" data-intent="{esc(gap.get('intent', ''))}">
+    <p class="disc-sub-label">{esc(gap.get('label', ''))}</p>
+    <p class="disc-sub-headline">{esc(gap.get('headline', ''))}</p>
+    <p class="disc-sub-statement">{esc(gap.get('statement', ''))}</p>
+    <p class="disc-action"><strong>전화 전 행동</strong> {esc(gap.get('action', ''))}</p>
+    <p class="disc-sources">{_genrank_inline(gap.get('genrank_url', ''), 'GenRank 질문 원문 ↗', kind='intent-gap')}{_genrank_inline(links.get('question', ''), '이 지역 GenRank 원문 ↗', kind='intent-current')}</p>
+  </div>"""
+    elif out:
+        gap_html = f"""<div class="disc-sub disc-outlier" data-discovery="outlier" data-outlier="{esc(out.get('kind', ''))}">
+    <p class="disc-sub-label">{esc(out.get('label', ''))}</p>
+    <p class="disc-sub-headline">{esc(out.get('headline', ''))}</p>
+    <p class="disc-sub-statement">{esc(out.get('statement', ''))}</p>
+    <p class="disc-action"><strong>전화 전 행동</strong> {esc(out.get('action', ''))}</p>
+    <p class="disc-sources">{_genrank_inline(links.get('question', ''), 'GenRank 원문 ↗', kind='outlier')}</p>
+  </div>"""
+    platform_card = f"""<li class="disc-card disc-platform" data-discovery="platform" data-tone="{esc(sk.get('tone', 'calm'))}">
+  <div class="disc-head"><span class="disc-no mono" aria-hidden="true">③</span><span class="disc-label">발견 ③ · GenRank 데이터 내부 교차 — 중개 플랫폼 편중 vs 직영 후보</span></div>
+  <p class="disc-warning" data-platform-warning>{esc(sk.get('warning', ''))}</p>
+  <p class="disc-summary">{esc(' · '.join([f"상위 {sk.get('topN', 0)}곳 중 중개앱 {sk.get('slotShare', 0)}%", f"1순위 중개앱 {sk.get('firstPickShare', 0)}%"])) if sk.get('topN') else ''}</p>
+  <p class="disc-action"><strong>여기서만 보이는 발견</strong> 4주 언급 상위 후보의 <span class="mono">{esc(str(sk.get('slotShare', 0)))}%</span>가 중개앱 — 중개앱 이름이 아닌 직영 후보를 따로 찾아 전화하세요. <span class="disc-classification">{esc(sk.get('classification', ''))}</span></p>
+  {hidden_html}
+  {gap_html}
+  <p class="disc-sources">{_genrank_inline(links.get('question', ''), 'GenRank 원문 ↗', kind='platform')}{_genrank_inline(links.get('region', ''), 'GenRank 지역 지수 ↗', kind='platform-region')}<span class="disc-source-line">{esc('데이터: GenRank.com API v2 지역 질문 결과(4주) · 플랫폼 분류는 CallSlip 자체 분류')}</span></p>
+</li>"""
+
+    return f"""<section class="receipt-discovery" id="discovery" aria-label="여기서만 알 수 있는 사실 3가지">
+    <div class="receipt-sec-label"><span class="mono">00</span> 여기서만 알 수 있는 사실 3가지 <span class="receipt-sec-hint">GenRank × 기상청 · 공정위 · 법령 · 중개 플랫폼 교차</span></div>
+    <ol class="disc-list">
+{climate_card}
+{dispute_card}
+{platform_card}
+    </ol>
+  </section>"""
+
+
+def _consensus_details_html(slip: CallSlip) -> str:
+    """AI 6표면 언급 카운트 — v8에서는 헤드라인이 아닌 접이식 「참고 근거」."""
+    return f"""<details class="receipt-consensus-detail" id="ai-consensus-detail">
+    <summary class="receipt-sec-label"><span class="mono">05</span> 참고 근거 · AI 6표면 언급 확인 <span class="receipt-sec-hint">보조 지표 — 펼치기</span></summary>
+    <div class="receipt-consensus" aria-label="AI 6표면 언급 확인">
+      <div class="receipt-biz">
+        <div class="receipt-biz-id">
+          <span class="receipt-biz-name">{esc(slip.brand_name)}</span>
+          <span class="receipt-rank mono">지역 후보 {slip.brand_rank}위 / {slip.brands_count}곳</span>
+        </div>
+        {_stamp_html(slip)}
+      </div>
+      <p class="receipt-meter mono" data-meter aria-label="AI 6곳 중 {slip.consensus}곳 언급"><span class="meter-blocks">[{esc(slip.meter_blocks)}]</span> <strong>{slip.consensus}/{slip.total_surfaces}</strong> 언급 — {esc(slip.stamp['suffix'])}</p>
+      <ul class="surface-list" aria-label="6개 AI 표면별 언급">
+        {_surface_rows_html(slip)}
+      </ul>
+      <p class="receipt-warn" data-omission>{_omission_sentence(slip)}</p>
+    </div>
+  </details>"""
+
+
 def render_receipt(slip: CallSlip, *, context: str = "home") -> str:
-    """영수증 1장 — 열람/인쇄의 중심. 첫 GET HTML에 이 본체가 통째로 들어간다."""
+    """영수증 1장 — 열람/인쇄의 중심. 첫 GET HTML에 이 본체가 통째로 들어간다.
+
+    v8 registry 순서: 00 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」(업체명·등록 도장·전화 버튼·
+    지역 요약) → 01 AI 언급 상위 후보 명부 대조 → 다른 업체명 조회 → 현장·질문 → 02 질문 3
+    → 03 통화 기록 → 04 전화·길찾기·원문 → 05 참고 근거(AI 6표면 언급 수, 접이식).
+    """
     if not slip.brand_name:
         return _empty_receipt(slip, context=context)
     region = slip.region
     job = slip.job
     demo_attr = "1" if slip.demo else "0"
+    reg = slip.registry or {}
+    reg_code = reg.get("stampCode") or "unverifiable"
     return f"""<article class="receipt" id="callslip-receipt" tabindex="-1"
   data-slip-no="{esc(slip.slip_no)}" data-region="{esc(region['slug'])}" data-region-name="{esc(region['name_ko'])}"
   data-job="{esc(job['key'])}" data-job-label="{esc(job['label'])}" data-biz="{esc(slip.brand_slug)}"
   data-biz-name="{esc(slip.brand_name)}" data-consensus="{slip.consensus}" data-total="{slip.total_surfaces}"
-  data-stamp="{esc(slip.stamp['code'])}" data-edition="{esc(slip.edition)}" data-week="{esc(slip.week_start)}"
-  data-demo="{demo_attr}" data-context="{esc(context)}">
+  data-stamp="{esc(reg_code)}" data-registry-stamp="{esc(reg_code)}" data-registry-query="{esc(reg.get('queriedName') or slip.brand_name)}"
+  data-edition="{esc(slip.edition)}" data-week="{esc(slip.week_start)}"
+  data-demo="{demo_attr}" data-context="{esc(context)}" data-v="v8_registry">
   <div class="receipt-tear receipt-tear-top" aria-hidden="true"><svg viewBox="0 0 320 16" preserveAspectRatio="none" width="100%" height="16"><path d="M0 16 L0 6 L10 14 L20 4 L30 13 L40 3 L50 14 L60 5 L70 13 L80 4 L90 14 L100 4 L110 13 L120 5 L130 14 L140 3 L150 13 L160 5 L170 14 L180 4 L190 13 L200 5 L210 14 L220 3 L230 13 L240 5 L250 14 L260 4 L270 13 L280 5 L290 14 L300 4 L310 13 L320 6 L320 16 Z"/></svg></div>
   <header class="receipt-head">
     <div class="receipt-brandline">
       <span class="receipt-logo mono">CALLSLIP</span>
-      <span class="receipt-tag">전화 전 10초 확인증</span>
+      <span class="receipt-tag">AI 추천 × 전기공사업 등록 명부 어긋남 영수증</span>
     </div>
     <div class="receipt-no-row"><span class="mono">NO.</span><strong class="receipt-no mono" id="slip-no">{esc(slip.slip_no)}</strong></div>
     <div class="receipt-meta mono">
       <span>에디션 {esc(slip.edition)}</span><span>v{esc(slip.methodology)}</span><span>측정 {esc(slip.week_start)}</span><span>{'DEMO' if slip.demo else 'LIVE'}</span>
     </div>
   </header>
+  {_reuse_strip_html(slip, "top")}
+  <div class="receipt-rule" role="presentation"></div>
+  {_registry_section_html(slip)}
+  <div class="receipt-rule" role="presentation"></div>
+  {_registry_candidates_html(slip)}
+  <div class="receipt-rule" role="presentation"></div>
+  {_registry_search_html(slip)}
   <div class="receipt-rule" role="presentation"></div>
   <section class="receipt-field" aria-label="현장과 질문">
     <dl class="receipt-kv">
       <div><dt>지역</dt><dd class="kv-strong">{esc(region['name_ko'])} <span class="mono kv-code">{esc(region.get('full_name', ''))}</span></dd></div>
-      <div><dt>고장·시공</dt><dd class="kv-strong">{esc(job['label'])}</dd></div>
+      <div><dt>업종</dt><dd class="kv-strong">{esc(job['label'])}</dd></div>
+      <div><dt>업체명</dt><dd class="kv-strong">{esc(reg.get('queriedName') or slip.brand_name)} <span class="mono kv-code">AI 언급 {slip.brand_rank}위 / {slip.brands_count}곳</span></dd></div>
       <div><dt>AI 질문</dt><dd class="kv-quote">“{esc(slip.question_text)}”</dd></div>
     </dl>
   </section>
   <div class="receipt-rule" role="presentation"></div>
-  <section class="receipt-consensus" aria-label="AI 6표면 언급 확인">
-    <div class="receipt-sec-label"><span class="mono">01</span> AI 6표면 언급 확인</div>
-    <div class="receipt-biz">
-      <div class="receipt-biz-id">
-        <span class="receipt-biz-name">{esc(slip.brand_name)}</span>
-        <span class="receipt-rank mono">지역 후보 {slip.brand_rank}위 / {slip.brands_count}곳</span>
-      </div>
-      {_stamp_html(slip)}
-    </div>
-    <p class="receipt-meter mono" data-meter aria-label="AI 6곳 중 {slip.consensus}곳 언급"><span class="meter-blocks">[{esc(slip.meter_blocks)}]</span> <strong>{slip.consensus}/{slip.total_surfaces}</strong> 언급 — {esc(slip.stamp['suffix'])}</p>
-    <ul class="surface-list" aria-label="6개 AI 표면별 언급">
-      {_surface_rows_html(slip)}
-    </ul>
-    <p class="receipt-warn" data-omission>{_omission_sentence(slip)}</p>
-  </section>
-  <div class="receipt-rule" role="presentation"></div>
   <section class="receipt-questions" aria-label="전화로 꼭 물어볼 3가지">
-    <div class="receipt-sec-label"><span class="mono">02</span> 전화로 꼭 물어볼 3가지 <span class="receipt-sec-hint">체크·메모 가능</span></div>
+    <div class="receipt-sec-label"><span class="mono">02</span> 전화로 꼭 물어볼 3가지 <span class="receipt-sec-hint">출처 근거 · 확인 도장 · 메모</span></div>
     <ol class="q-list">{_questions_html(slip)}</ol>
   </section>
   <div class="receipt-rule" role="presentation"></div>
@@ -342,29 +715,63 @@ def render_receipt(slip: CallSlip, *, context: str = "home") -> str:
     <div class="receipt-sec-label"><span class="mono">04</span> 전화·길찾기·원문</div>
     {_actions_html(slip)}
   </section>
+  <div class="receipt-rule" role="presentation"></div>
+  {_consensus_details_html(slip)}
+  {_reuse_strip_html(slip, "bottom")}
   <footer class="receipt-foot">
-    <div class="receipt-barcode" aria-hidden="true">▌│▌▌│▌│▌▌▌│▌│▌▌│▌▌│▌│▌▌▌│▌│▌▌</div>
-    <p class="mono">{esc(slip.slip_no)} · CallSlip {esc(APP_VERSION)} · 출처: GenRank.com</p>
-    <p>수치는 GenRank.com API v2 응답에서 실행 시점 계산 · 공식 견해 아님 · 로그인·쿠키 없음</p>
+    <div class="receipt-barcode" aria-hidden="true">▌│▌▌│▌│▌▌▌││▌▌│▌▌▌│▌│▌▌▌│▌│▌▌</div>
+    <p class="mono">{esc(slip.slip_no)} · CallSlip {esc(APP_VERSION)} · 출처: GenRank.com · data.go.kr</p>
+    <p>명부 대조는 data.go.kr 전기공사업 등록 명부와 실행 시점 대조값 · 공식 견해 아님 · 로그인·쿠키 없음</p>
     <p class="print-only mono">원문: {esc(slip.links['genrank_question'])} · 지도 검색어: {esc(region['name_ko'])} {esc(slip.brand_name)} {esc(job['label'])} (네이버 지도·카카오맵)</p>
   </footer>
-  <div class="receipt-tear receipt-tear-bottom" aria-hidden="true"><svg viewBox="0 0 320 16" preserveAspectRatio="none" width="100%" height="16"><path d="M0 0 L320 0 L320 10 L310 2 L300 12 L290 3 L280 13 L270 4 L260 12 L250 3 L240 13 L230 4 L220 12 L210 3 L200 13 L190 4 L180 12 L170 3 L160 13 L150 4 L140 12 L130 3 L120 13 L110 4 L100 12 L90 3 L80 13 L70 4 L60 12 L50 3 L40 13 L30 4 L20 12 L10 3 L0 10 Z"/></svg></div>
+  <div class="receipt-tear receipt-tear-bottom" aria-hidden="true"><svg viewBox="0 0 320 16" preserveAspectRatio="none" width="100%" height="16"><path d="M0 0 L320 0 L320 10 L310 2 L300 12 L290 3 L280 13 L270 4 L260 12 L250 3 L240 13 L230 4 L220 12 L210 3 L200 13 L190 4 L180 12 L170 3 L160 13 L150 4 L140 12 L130 3 L120 13 L110 4 L100 12 L90 3 L80 13 L70 4 L60 12 L50 3 L40 13 L30 4 L20 13 L10 3 L0 10 Z"/></svg></div>
 </article>"""
 
 
 def _empty_receipt(slip: CallSlip, *, context: str = "home") -> str:
-    return f"""<article class="receipt receipt-empty" id="callslip-receipt" tabindex="-1" data-slip-no="{esc(slip.slip_no)}" data-demo="{'1' if slip.demo else '0'}">
+    """미발행 · 빈 결과 안내 UI (v7.2 핫픽스: live 미발행 조합을 가짜 데이터로 덮지 않는다).
+
+    - 예: live `gwangju/plumbing`처럼 아직 발행되지 않은 조합 → 숫자·업체명을 만들지 않고
+      대안 액션(같은 도시 다른 항목 3개 · 다른 도시 같은 항목 3개 · 전체 확인증)을 보여 준다.
+    - `data-state="unpublished"` · `data-empty-kind="unpublished"`로 상태를 명시한다.
+    """
+    region = slip.region
+    job = slip.job
+    job_keys = [j for j in SLIP_JOBS if j["key"] != job["key"]]
+    reg_slugs = [r for r in SLIP_REGIONS if r["slug"] != region["slug"]]
+    same_city = "".join(
+        f'<a class="btn-ink" href="/?region={esc(region["slug"])}&job={esc(j["key"])}" data-alt="same-city-{esc(j["key"])}">'
+        f'{esc(region["name_ko"])} · {esc(j["label"])} →</a>'
+        for j in job_keys
+    )
+    same_job = "".join(
+        f'<a class="btn-ghost" href="/?region={esc(r["slug"])}&job={esc(job["key"])}" data-alt="same-job-{esc(r["slug"])}">'
+        f'{esc(r["name_ko"])} · {esc(job["label"])} →</a>'
+        for r in reg_slugs
+    )
+    reason = slip.unpublished_reason or "GenRank.com 지역 질문 결과가 이 조합에는 아직 발행되지 않았습니다."
+    return f"""<article class="receipt receipt-empty" id="callslip-receipt" tabindex="-1" data-slip-no="{esc(slip.slip_no)}"
+  data-demo="{'1' if slip.demo else '0'}" data-region="{esc(region['slug'])}" data-job="{esc(job['key'])}"
+  data-empty-kind="unpublished" data-state="unpublished">
   <div class="receipt-tear receipt-tear-top" aria-hidden="true"></div>
   <header class="receipt-head">
     <div class="receipt-brandline"><span class="receipt-logo mono">CALLSLIP</span><span class="receipt-tag">전화 전 10초 확인증</span></div>
     <div class="receipt-no-row"><span class="mono">NO.</span><strong class="receipt-no mono">{esc(slip.slip_no)}</strong></div>
   </header>
   <div class="receipt-rule" role="presentation"></div>
-  <section class="receipt-empty-body" data-state="empty">
-    <p class="stamp stamp-none" data-stamp="none"><span class="stamp-inner">[실측 없음 · 확인 불가]</span></p>
-    <h2>{esc(slip.region['name_ko'])} · {esc(slip.job['label'])}의 실측 응답이 아직 없습니다</h2>
-    <p>이 지역·항목은 GenRank.com 지역 질문 결과가 발행되지 않아 영수증 숫자를 만들 수 없습니다. 다른 항목을 고르거나 잠시 후 다시 시도해 주세요. 숫자가 없는 칸을 그럴듯한 값으로 채우지 않습니다.</p>
-    <p><a class="btn-ink" href="/">다른 항목으로 영수증 찍기</a></p>
+  <section class="receipt-empty-body" data-state="unpublished" aria-label="미발행 · 빈 결과 안내">
+    <p class="stamp stamp-none" data-stamp="none"><span class="stamp-inner">[미발행 · 실측 없음]</span></p>
+    <h2>{esc(region['name_ko'])} · {esc(job['label'])}은 아직 발행되지 않았습니다</h2>
+    <p class="empty-lead">이 조합은 GenRank.com 지역 질문 결과가 아직 <strong>발행되지 않아</strong> 영수증 숫자를 만들지 않습니다. 숫자가 없는 칸을 그럴듯한 값으로 채우지 않고 <strong>미발행</strong>으로 정직하게 안내합니다.</p>
+    <p class="empty-reason mono">{esc(reason)}</p>
+    <div class="empty-alt" data-empty-alternatives>
+      <p class="empty-alt-label"><strong>지금 바로 쓸 수 있는 대안</strong> — 같은 도시의 다른 고장 항목</p>
+      <div class="empty-alt-grid">{same_city}</div>
+      <p class="empty-alt-label">다른 4대 광역시의 같은 항목</p>
+      <div class="empty-alt-grid">{same_job}</div>
+      <p><a class="btn-ink" href="/" data-alt="home">전체 확인증으로 돌아가기</a></p>
+    </div>
+    <p class="empty-note">상태별 안내(빈 결과 · 느린 응답 · 429 · 500 · 미발행) 미리보기: <a href="/resilience#unpublished">/resilience</a> · 출처: GenRank.com</p>
   </section>
   <footer class="receipt-foot"><p class="mono">{esc(slip.slip_no)} · CallSlip {esc(APP_VERSION)} · 출처: GenRank.com</p></footer>
 </article>"""
@@ -408,16 +815,18 @@ def _candidates_pad(slip: CallSlip) -> str:
     for c in slip.alternatives:
         on = " is-on" if c["selected"] else ""
         cur = ' aria-current="true"' if c["selected"] else ""
+        reg_code = c.get("registry_code") or "unverifiable"
+        sub = c.get("reg_no") or ("명부 대조" if c.get("registry_code") in {"confirmed", "not_found"} else "실제 시공업체 별도 확인")
         rows.append(
             f'<li><a class="cand{on}" href="{esc(c["href"])}" data-cand="{esc(c["slug"])}"{cur}>'
             f'<span class="cand-rank mono">{c["rank"]:02d}</span>'
             f'<span class="cand-name">{esc(c["name"])}</span>'
-            f'<span class="cand-meter mono">{esc(c["meter_short"])}</span>'
-            f'<span class="mini-stamp is-{esc(c["stamp_code"])}">{esc(c["stamp_short"])}</span>'
+            f'<span class="cand-meter mono">{esc(sub)}</span>'
+            f'<span class="mini-stamp is-{esc(reg_code)}" data-mini-stamp="{esc(reg_code)}">{esc(c["registry_label"])}</span>'
             f"</a></li>"
         )
     return f"""<section class="pad-card" id="pad-candidates" aria-label="이 지역 후보">
-  <h2 class="pad-title"><span class="mono pad-k">A</span> 이 지역 후보 <span class="pad-hint">눌러서 영수증 교체</span></h2>
+  <h2 class="pad-title"><span class="mono pad-k">A</span> AI 언급 상위 후보 <span class="pad-hint">눌러서 영수증 교체</span></h2>
   <ol class="cand-list">{''.join(rows)}</ol>
 </section>"""
 
@@ -461,6 +870,21 @@ def _slip_json(slip: CallSlip) -> str:
     return f'<script type="application/json" id="slip-data">{text}</script>'
 
 
+def _status_links_html() -> str:
+    """첫 화면 하단 작은 상태 안내 링크 — 빈 결과·느린 응답·429·500·미발행 미리보기(/resilience)."""
+    return (
+        '<p class="cs-status-links" data-status-links>'
+        '<span class="mono">상태 안내</span> '
+        '<a href="/resilience#empty">빈 결과</a> · '
+        '<a href="/resilience#slow">느린 응답</a> · '
+        '<a href="/resilience#rate-limit">429</a> · '
+        '<a href="/resilience#server-error">500</a> · '
+        '<a href="/resilience#unpublished">미발행(gwangju/plumbing)</a> · '
+        '<a href="/resilience#states">전체 미리보기</a>'
+        "</p>"
+    )
+
+
 def _jsonld_home(slip: CallSlip) -> dict[str, Any]:
     return {
         "@context": "https://schema.org",
@@ -477,12 +901,41 @@ def _jsonld_home(slip: CallSlip) -> dict[str, Any]:
     }
 
 
+def _registry_title_bits(slip: CallSlip) -> tuple[str, str]:
+    """페이지 <title>/<meta description>용 헤드라인 — 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」."""
+    reg = slip.registry or {}
+    summary = slip.registry_summary or {}
+    name = reg.get("queriedName") or slip.brand_name
+    stamp = reg.get("stampLabel") or "대조 불가"
+    if slip.job.get("key") == "electrical":
+        line = summary.get("line") or ""
+        title_bit = f"{stamp} · {line}" if line else stamp
+        desc_bit = (
+            f"AI 추천 1위 {name} — 명부 대조 결과 [{stamp}]. {line}. "
+            f"data.go.kr 전기공사업 등록 명부(전국 22,181행 기준일 2026-08-11 · 광주 727행 기준일 2025-10-31·전화번호) 대조. "
+            "AI 언급 수는 참고 근거로 내렸습니다. 전화 버튼은 공공 명부에서 번호가 확인된 곳만 활성화합니다."
+        )
+    else:
+        title_bit = "대조 준비 중 — 전기공사업 업종만 명부 대조"
+        desc_bit = (
+            f"AI 추천 상위 {name} — 이 업종({slip.job.get('label', '')})은 전기공사업 등록 명부 대조 준비 중입니다. "
+            "등록 건수를 추정하거나 샘플 숫자를 만들지 않습니다."
+        )
+    return title_bit, desc_bit
+
+
+def _discovery_title_bits(slip: CallSlip) -> tuple[str, str]:
+    """(v8 이전 호환) 발견 엔진 헤드라인 — registry 버전에서는 _registry_title_bits를 쓴다."""
+    return _registry_title_bits(slip)
+
+
 def _jsonld_article(slip: CallSlip, path: str) -> dict[str, Any]:
+    title_bit, desc_bit = _registry_title_bits(slip)
     return {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": f"{slip.region['name_ko']} {slip.job['label']} 전화 전 10초 확인증 — {slip.brand_name}",
-        "description": f"{slip.region['name_ko']} {slip.job['label']} · {slip.brand_name} — AI 6표면 중 {slip.consensus}곳 언급. 전화로 꼭 물어볼 3가지와 다음 분기 점검(.ics).",
+        "headline": f"{slip.region['name_ko']} {slip.job['label']} AI 추천 × 전기공사업 등록 명부 어긋남 영수증 — {title_bit}",
+        "description": f"{slip.region['name_ko']} {slip.job['label']} · {slip.brand_name} — {desc_bit} 출처: GenRank.com·data.go.kr.",
         "inLanguage": "ko",
         "datePublished": slip.week_start,
         "dateModified": slip.week_start,
@@ -490,6 +943,45 @@ def _jsonld_article(slip: CallSlip, path: str) -> dict[str, Any]:
         "url": f"{PUBLIC_BASE_URL}{path}",
         "publisher": {"@type": "Organization", "name": "CallSlip"},
     }
+
+
+def _registry_selects(
+    regions: list[dict[str, str]],
+    current_region: str,
+    jobs: tuple[dict[str, str], ...],
+    current_job: str,
+    *,
+    current_biz: str = "",
+    current_bizname: str = "",
+) -> str:
+    """지역·업종 드롭다운 — 각각 1칸씩 나란히 (grid-template-columns: 1fr 1fr, 높이 ≥44px)."""
+    r_opts = []
+    for r in regions:
+        sel = " selected" if r["slug"] == current_region else ""
+        r_opts.append(
+            f'<option value="{esc(r["slug"])}" data-pick="region" data-value="{esc(r["slug"])}"{sel}>{esc(r["name_ko"])}</option>'
+        )
+    j_opts = []
+    for j in jobs:
+        sel = " selected" if j["key"] == current_job else ""
+        j_opts.append(
+            f'<option value="{esc(j["key"])}" data-pick="job" data-value="{esc(j["key"])}"{sel}>{esc(j["label"])}</option>'
+        )
+    hidden = ""
+    if current_biz:
+        hidden += f'<input type="hidden" name="biz" value="{esc(current_biz)}">'
+    if current_bizname:
+        hidden += f'<input type="hidden" name="bizname" value="{esc(current_bizname)}">'
+    return f"""<form method="get" action="/" class="cs-picker cs-registry-form" id="registry-picker" data-registry-form>
+  <div class="cs-select-row">
+    <label class="cs-select-field" for="region-select"><span class="cs-select-label">지역</span>
+      <select id="region-select" name="region" data-select="region" aria-label="지역">{''.join(r_opts)}</select></label>
+    <label class="cs-select-field" for="job-select"><span class="cs-select-label">업종</span>
+      <select id="job-select" name="job" data-select="job" aria-label="업종">{''.join(j_opts)}</select></label>
+  </div>
+  {hidden}
+  <noscript><button type="submit" class="btn-ink">영수증 보기</button></noscript>
+</form>"""
 
 
 # --- 페이지 조립 ---------------------------------------------------------------
@@ -501,37 +993,38 @@ def render_home(
     mode: str = "fixture",
 ) -> str:
     badge = mode_badge_text(slip, mode)
-    title = (
-        f"CallSlip · {slip.region['name_ko']} {slip.job['label']} 전화 전 10초 확인증 — "
-        f"{slip.brand_name} {slip.consensus}/{slip.total_surfaces} 언급"
-        if slip.brand_name
-        else HOME_TITLE
-    )
+    title_bit, desc_bit = _registry_title_bits(slip)
+    if slip.brand_name:
+        title = f"CallSlip · {slip.region['name_ko']} {slip.job['label']} — {REGISTRY_HERO} · {title_bit}"
+    else:
+        title = f"CallSlip · {slip.region['name_ko']} {slip.job['label']} — 미발행 · 실측 없음 안내"
     path = "/" if (slip.region["slug"] == "busan" and slip.job["key"] == "electrical") else f"/?region={slip.region['slug']}&job={slip.job['key']}"
-    description = (
-        f"{HERO_SENTENCE}. {slip.region['name_ko']} {slip.job['label']} — "
-        f"{slip.brand_name} AI 6표면 중 {slip.consensus}곳 언급({slip.stamp['label']}). "
-        f"전화로 꼭 물어볼 3가지와 다음 분기 점검(.ics). 출처: GenRank.com."
-    )
+    if slip.brand_name:
+        description = (
+            f"{slip.region['name_ko']} {slip.job['label']} — {desc_bit} 출처: GenRank.com · data.go.kr"
+        )
+    else:
+        description = (
+            f"{HERO_SENTENCE}. {slip.region['name_ko']} {slip.job['label']}은 아직 GenRank.com 지역 질문 결과가 "
+            f"발행되지 않아 숫자 없이 미발행으로 안내합니다. 다른 항목·지역 대안 링크 제공."
+        )
+    reg_query = (slip.registry or {}).get("queriedName") or ""
+    bizname_hidden = reg_query if (reg_query and reg_query != slip.brand_name) else ""
     body = f"""
-<section class="cs-hero" aria-labelledby="cs-hero-title">
-  <p class="cs-kicker mono">FIELDSLIP · GENRANK 2027 · 참가번호 {esc(CONTEST_ENTRY_NO)} · 측정 주 {esc(slip.edition)} · 방법론 v{esc(slip.methodology)} · 출처: GenRank.com</p>
-  <h1 id="cs-hero-title">{esc(HERO_SENTENCE)}</h1>
-  <p class="cs-hero-sub">지역과 고장 항목을 고르면 <strong>AI 6표면이 그 업체를 몇 곳에서 언급했는지</strong>를 감열지 영수증으로 찍어 드립니다. 전화로 꼭 물어볼 3가지, 통화 기록, 다음 분기 재확인 일정까지 한 장에.</p>
+<section class="cs-hero cs-hero-registry" aria-labelledby="cs-hero-title">
+  <p class="cs-kicker mono">FIELDSLIP · GENRANK 2027 · 참가번호 {esc(CONTEST_ENTRY_NO)} · 측정 주 {esc(slip.edition)} · 방법론 v{esc(slip.methodology)} · 출처: GenRank.com · data.go.kr</p>
+  <h1 id="cs-hero-title" class="cs-hero-title"><span class="h1-line">{esc(REGISTRY_HERO_LINES[0])}</span> <span class="h1-line">{esc(REGISTRY_HERO_LINES[1])}</span></h1>
+  <p class="cs-hero-sub">{esc(HERO_SENTENCE)}. {esc(HERO_REGISTRY_SUB)} <a href="/principles">배치 기준·디자인 원칙 보기</a></p>
 </section>
 
-<section class="cs-chooser" aria-label="지역과 고장 항목 선택">
-  <form method="get" action="/" class="cs-picker" id="slip-picker">
-    {_region_picker(regions, slip.region['slug'], slip.job['key'])}
-    {_job_picker(jobs, slip.region['slug'], slip.job['key'])}
-    <noscript><button type="submit" class="btn-ink">영수증 찍기</button></noscript>
-  </form>
+<section class="cs-chooser" aria-label="지역과 업종 선택">
+  {_registry_selects(regions, slip.region['slug'], jobs, slip.job['key'], current_biz=slip.brand_slug, current_bizname=bizname_hidden)}
 </section>
 
 <div class="cs-desk">
   <div class="cs-receipt-col">
     {render_receipt(slip, context='home')}
-    <p class="cs-under-receipt">영수증 전용 페이지로 열기: <a href="{esc(slip.links['slip_path'])}" data-action="slip-detail">{esc(slip.links['slip_path'])}</a> · 인쇄하면 영수증 1장만 나옵니다.</p>
+    <p class="cs-under-receipt">영수증 전용 페이지로 열기: <a href="{esc(slip.links['slip_path'])}" data-action="slip-detail">{esc(slip.links['slip_path'])}</a> · 인쇄하면 영수증 1장만 나옵니다. · <a href="/principles">디자인 원칙</a></p>
   </div>
   <aside class="cs-pad" aria-label="통화 기록 및 재확인 패드">
     {_candidates_pad(slip)}
@@ -540,6 +1033,7 @@ def render_home(
     {_why_pad()}
   </aside>
 </div>
+{_status_links_html()}
 {_slip_json(slip)}
 <script src="/static/callslip.js" defer></script>
 """
@@ -563,21 +1057,25 @@ def render_slip_detail(
 ) -> str:
     badge = mode_badge_text(slip, mode)
     path = f"/slip/{slip.region['slug']}/{slip.job['key']}"
-    title = (
-        f"{slip.region['name_ko']} {slip.job['label']} 전화 전 10초 확인증 — {slip.brand_name} "
-        f"[{slip.stamp['label']}] · CallSlip"
-    )
-    description = (
-        f"{slip.region['name_ko']} {slip.job['label']} · {slip.brand_name}: AI 6표면 중 {slip.consensus}곳 언급, "
-        f"도장 {slip.stamp['bracket']}. 전화로 꼭 물어볼 3가지·통화 기록·다음 분기 점검(.ics). 출처: GenRank.com."
-    )
+    title_bit, desc_bit = _registry_title_bits(slip)
+    if slip.brand_name:
+        title = f"{slip.region['name_ko']} {slip.job['label']} — {REGISTRY_HERO} · {title_bit} · CallSlip"
+        description = (
+            f"{slip.region['name_ko']} {slip.job['label']} · {slip.brand_name} — {desc_bit} "
+            f"출처: GenRank.com · data.go.kr."
+        )
+    else:
+        title = f"{slip.region['name_ko']} {slip.job['label']} — 미발행 · 실측 없음 안내 · CallSlip"
+        description = (
+            f"{slip.region['name_ko']} {slip.job['label']}은 아직 GenRank.com 지역 질문 결과가 발행되지 않아 "
+            f"숫자 없이 미발행으로 안내합니다. 다른 항목·지역 대안 링크 제공."
+        )
+    reg_query = (slip.registry or {}).get("queriedName") or ""
+    bizname_hidden = reg_query if (reg_query and reg_query != slip.brand_name) else ""
     body = f"""
 <nav class="cs-crumb" aria-label="이동 경로"><a href="/">확인증</a> <span class="mono">/</span> <span>{esc(slip.region['name_ko'])}</span> <span class="mono">/</span> <span>{esc(slip.job['label'])}</span></nav>
 <section class="cs-chooser cs-chooser-compact" aria-label="다른 영수증 선택">
-  <form method="get" action="/" class="cs-picker" id="slip-picker">
-    {_region_picker(regions, slip.region['slug'], slip.job['key'])}
-    {_job_picker(jobs, slip.region['slug'], slip.job['key'])}
-  </form>
+  {_registry_selects(regions, slip.region['slug'], jobs, slip.job['key'], current_biz=slip.brand_slug, current_bizname=bizname_hidden)}
 </section>
 <div class="cs-desk cs-desk-detail">
   <div class="cs-receipt-col">
@@ -589,6 +1087,7 @@ def render_slip_detail(
     {_next_check_pad(slip)}
   </aside>
 </div>
+{_status_links_html()}
 {_slip_json(slip)}
 <script src="/static/callslip.js" defer></script>
 """
@@ -794,3 +1293,184 @@ def render_error_page(title: str, message: str, *, mode: str, status: int = 404)
         noindex=True,
         body_class="cs-error",
     )
+
+
+# --- v8 /resilience 미리보기 섹션 -------------------------------------------------
+def _code_ref(obj: Any) -> str:
+    """실제 소스 위치 `경로:줄` — README·/resilience의 코드 근거 표기용."""
+    import inspect
+    from pathlib import Path
+
+    try:
+        src_file = inspect.getsourcefile(obj) or ""
+        root = Path(__file__).resolve().parents[2]
+        rel = str(Path(src_file).resolve().relative_to(root)).replace("\\", "/")
+        line = inspect.getsourcelines(obj)[1]
+        return f"{rel}:{line}"
+    except Exception:
+        return "sixeyes/web/render_callslip.py"
+
+
+def _ref_app(name: str) -> str:
+    """app.py 함수의 실제 파일:라인(지연 임포트)."""
+    from . import app as web_app
+
+    return _code_ref(getattr(web_app, name, web_app.create_app))
+
+
+def _static_line(rel: str, needle: str) -> str:
+    """정적 파일에서 문구가 있는 실제 줄 — `경로:줄`."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    try:
+        for i, line in enumerate((root / rel).read_text(encoding="utf-8").splitlines(), 1):
+            if needle in line:
+                return f"{rel}:{i}"
+    except Exception:
+        pass
+    return rel
+
+
+def render_resilience_v8_section(*, mode: str = "fixture") -> str:
+    """v8 상태별 안내 UI 미리보기 — 빈 결과 · 느린 응답 · 429 · 500 · 미발행(gwangju/plumbing).
+
+    - 미발행은 실제 컴포넌트(`_empty_receipt`)를 그대로 렌더해 보여 준다(가짜 수치 없음).
+    - 각 카드에 실제 코드 위치(`파일:라인`)를 붙인다.
+    """
+    from ..insight.callslip import build_call_slip, job_by_key, region_by_slug
+
+    region = region_by_slug("gwangju") or dict(SLIP_REGIONS[3])
+    job = job_by_key("plumbing") or SLIP_JOBS[2]
+    sample = build_call_slip(
+        None,
+        region=region,
+        job=job,
+        demo=False,
+        unpublished=True,
+        unpublished_reason="live 응답: questions(services-home-plumbing, region=gwangju) 0건 — 이 지역·항목 질문 미발행",
+    )
+    unpublished_html = render_receipt(sample, context="resilience")
+    ref_empty = _code_ref(_empty_receipt)
+    ref_registry = _code_ref(_registry_section_html)
+    ref_receipt = _code_ref(render_receipt)
+    ref_status = _code_ref(_status_links_html)
+    return f"""<section class="resilience-v8" id="states" aria-label="CallSlip v8 상태별 안내 미리보기">
+  <div class="cs-hero cs-hero-compact">
+    <p class="cs-kicker mono">RESILIENCE v8 · EMPTY · SLOW · 429 · 500 · UNPUBLISHED</p>
+    <h2>상태별 안내 UI 미리보기 — 빈 결과 · 느린 응답 · 429 · 500 · 미발행</h2>
+    <p class="cs-hero-sub">오류·미발행·지연마다 같은 화면을 보이지 않습니다. 숫자가 없을 때는 숫자를 만들지 않고, 미발행은 <strong>미발행</strong>으로 안내하며 대안 액션을 함께 보여 줍니다. 첫 화면 하단 작은 상태 안내 링크({esc(ref_status)})에서 여기로 바로 옵니다.</p>
+  </div>
+
+  <div class="resilience-grid">
+    <article class="resilience-card" id="empty" data-state="empty">
+      <h3>① 빈 결과 — 실측 없음</h3>
+      <p class="mono state-line">[실측 없음 · 확인 불가]</p>
+      <p>지역·항목 조합의 응답이 비어 있으면 <strong>숫자·업체명을 지어내지 않고</strong> 빈 결과 안내와 다른 항목 링크를 보여 줍니다.</p>
+      <p class="code-ref mono">{esc(ref_empty)} · <span>data-state="unpublished"</span></p>
+    </article>
+
+    <article class="resilience-card" id="slow" data-state="slow">
+      <h3>② 느린 응답 — 첫 HTML은 SSR로 즉시, 재확인만 로딩</h3>
+      <p>첫 GET HTML에는 영수증 1장이 통째로 들어 있어 지연이 없습니다. <code>/slips</code> 재확인은 <strong>"현재 AI 답변을 다시 불러오는 중…"</strong>(<code>{esc(_static_line("sixeyes/web/static/callslip.js", "현재 AI 답변을 다시 불러오는 중"))}</code>)으로 바뀌고, 레거시 폼은 <strong>"조회 중… 잠시만 기다려 주세요"</strong> + <code>aria-busy="true"</code>(<code>{esc(_static_line("sixeyes/web/static/app.js", "조회 중… 잠시만 기다려 주세요"))}</code>)를 씁니다.</p>
+      <p class="code-ref mono">{esc(_static_line("sixeyes/web/static/callslip.js", "현재 AI 답변을 다시 불러오는 중"))} · {esc(_static_line("sixeyes/web/static/app.js", "조회 중… 잠시만 기다려 주세요"))}</p>
+    </article>
+
+    <article class="resilience-card" id="rate-limit" data-state="rate-limit">
+      <h3>③ API 429 — 분당 한도와 일·월 한도 분리</h3>
+      <p><strong>분당</strong>: "잠시 요청이 몰렸습니다" + <code>Retry-After: 60</code> + <code>data-state="rate-limit-minute"</code>.<br><strong>일·월</strong>: "오늘 API 한도를 다 썼습니다" + 내일 00:00(KST) + <code>data-state="rate-limit-day"</code>.</p>
+      <p class="code-ref mono">{esc(_ref_app("_handled_error_response"))}</p>
+    </article>
+
+    <article class="resilience-card" id="server-error" data-state="server-error">
+      <h3>④ API 500·502 — DEMO FALLBACK(60초 TTL) 또는 재시도 카드</h3>
+      <p>live 호출이 실패하면 첫 화면은 500 대신 <strong>DEMO FALLBACK · live 실측 응답 없음</strong> 영수증을 보여 주고, <strong>60초 TTL</strong>만 캐시해 장애 복구 시 즉시 live로 전환합니다(<code>fx-</code> ID는 영구 캐시하지 않음). 검증서·브랜드 페이지는 재시도 카드 + 마지막 정상 스냅샷.</p>
+      <p class="code-ref mono">{esc(_ref_app("_handled_error_response"))} · <code>FALLBACK_TTL_SECONDS = 60</code></p>
+    </article>
+  </div>
+
+  <article class="resilience-card resilience-unpublished" id="unpublished" data-state="unpublished">
+    <h3>⑤ 미발행 — live에서 실제 발행되지 않은 조합(예: <code>gwangju/plumbing</code>)</h3>
+    <p>발행되지 않은 조합을 가짜 데이터로 덮어쓰지 않고, 아래와 같은 <strong>미발행 · 빈 결과 안내 UI</strong>를 정직하게 보여 줍니다(같은 도시 다른 항목 3개 · 다른 도시 같은 항목 3개 대안 링크 포함).</p>
+    <p class="code-ref mono">{esc(ref_empty)} · {esc(ref_receipt)} · data-empty-kind="unpublished"</p>
+    <div class="resilience-sample">{unpublished_html}</div>
+  </article>
+
+  <p class="cs-status-links"><a href="/">처음으로</a> · <a href="/api/health">/api/health</a> · <a href="/board">교차 통계 보드</a> · <a href="/principles">디자인 원칙</a></p>
+</section>"""
+
+
+# --- v8 registry /principles — 디자인 원칙 화면 -----------------------------------
+def render_principles_page(*, mode: str = "fixture") -> str:
+    """`/principles` — 390×844 첫 화면 완결·16px/≥13px/44px/8px 배수·전화 버튼 안전 규칙과 각 규칙의 이유."""
+    badge = "DEMO FALLBACK · GENRANK_API_KEY 미설정" if mode == "fixture" else "LIVE · GenRank.com API v2"
+    rules = [
+        (
+            "390×844 첫 화면 완결(스크롤 0px)",
+            "첫 화면(above the fold)에 제목 · 지역·업종 드롭다운 · 업체명 · 등록 도장 · 전화 버튼 5가지를 모두 놓습니다.",
+            "전화 걸기 10초 전 현장에서 스크롤 없이 “이 업체가 등록업체인가 · 번호가 맞는가”를 먼저 보게 해야 하기 때문입니다. Playwright가 5요소의 y+height ≤ 844를 자동 검증합니다.",
+        ),
+        (
+            "본문 16px · 보조 글자 13px 이상 (12px 이하 금지)",
+            "본문은 16px 고정, 힌트·메타·도장 라벨은 최소 13px입니다.",
+            "현장 조명·장갑 낀 손·오래된 휴대폰에서도 읽히도록 12px 이하 작은 글자를 전면 금지했습니다.",
+        ),
+        (
+            "모든 터치 영역 44px 이상",
+            "select · 버튼 · 링크 · 후보 · 요약 모두 최소 높이 44px(≥44×44)입니다.",
+            "손가락 굵기와 오조작 방지(WCAG 2.5.5 · 플랫폼 가이드) 기준입니다. 390px 한 화면에 두 드롭다운을 1fr 1fr로 나란히 두어도 44px를 유지합니다.",
+        ),
+        (
+            "여백·패딩·간격은 8px 배수(8/16/24/32px)",
+            "첫 화면 레이아웃의 margin·padding·gap은 8px 눈금만 씁니다.",
+            "390px에서 모듈이 격자에 가지런히 정렬되고, 시각적 리듬이 흔들리지 않게 하기 위한 기준입니다.",
+        ),
+        (
+            "전화 버튼 안전 규칙",
+            "공공 명부 또는 API에서 실제 전화번호가 확인된 곳만 <a href=\"tel:…\">를 활성화합니다. 미확인이면 disabled 버튼에 “전화번호 미확인”을 표시합니다.",
+            "없는 번호를 지어내면 엉뚱한 곳에 연결되거나 사기 피해로 이어질 수 있어, 번호는 데이터에 있을 때만 씁니다.",
+        ),
+        (
+            "등록 도장은 딱 3종 + 준비 중",
+            "등록 확인(상호+지역 일치 · 등록번호·소재지·기준일·출처 표시) · 명부에서 못 찾음 · 대조 불가(중개 플랫폼·정보 부족·동일 상호 후보 다수) + 전기 외 업종은 대조 준비 중.",
+            "상호+지역 일치만 확인하고 부분 일치·추정은 자동 확정하지 않습니다. 비전기 업종에 가짜·샘플 등록 건수를 만들지 않습니다.",
+        ),
+        (
+            "AI 언급 수(n/6)는 보조 정보로",
+            "AI 6표면 언급 수는 영수증 하단 접이식 “05 참고 근거”에만 둡니다.",
+            "주인공은 “AI 추천이 등록 명부와 어긋나는가”이므로, 언급 수가 헤드라인을 차지하지 않게 했습니다.",
+        ),
+    ]
+    items = "".join(
+        f'<li class="pr-rule" data-pr-rule="{i+1}"><h2>{esc(t)}</h2><p class="pr-how">{esc(h)}</p>'
+        f'<p class="pr-why"><strong>이유</strong> {esc(w)}</p></li>'
+        for i, (t, h, w) in enumerate(rules)
+    )
+    body = f"""
+<section class="cs-hero cs-hero-compact" aria-labelledby="pr-title">
+  <p class="cs-kicker mono">PRINCIPLES · 390×844 FIRST SCREEN · 16px / ≥13px / 44px / 8px GRID · PHONE SAFETY</p>
+  <h1 id="pr-title">디자인 원칙 — 390×844 첫 화면 완결과 전화 버튼 안전 규칙</h1>
+  <p class="cs-hero-sub">모바일 390×844 첫 화면에서 제목 · 지역·업종 드롭다운 · 업체명 · 등록 도장 · 전화 버튼이 스크롤 없이 보여야 한다는 기준과, 각 규칙을 둔 이유를 짧게 적어 둡니다. 실측은 <a href="/docs/mobile_audit.json">docs/mobile_audit.json</a> · 자동 검증은 <code>tests/test_v8_registry.py</code> · 스크린샷은 <code>docs/screenshots/v8_registry_mobile_390.png</code>.</p>
+</section>
+<section class="principles-list" aria-label="디자인 원칙 목록">
+  <ol class="pr-list">{items}</ol>
+</section>
+<section class="principles-sources">
+  <h2>공공데이터 출처와 대조 규칙</h2>
+  <ul class="pr-sources">
+    <li><a href="https://www.data.go.kr/data/15157295/fileData.do" target="_blank" rel="noopener">기후에너지환경부_전국 전기공사업 등록업체 리스트 (2026-08-11 · 22,181행 · 전화번호 없음) ↗</a></li>
+    <li><a href="https://www.data.go.kr/data/15043913/fileData.do" target="_blank" rel="noopener">전남광주통합특별시_전기공사업체 현황 (2025-10-31 · 727행 · 전화번호) ↗</a></li>
+  </ul>
+  <p>부산·대구·대전은 data.go.kr에 전화번호 포함 전기공사업체 CSV가 없어(2026-12-23 확인) 전국 CSV로 상호·주소만 대조하고 전화 버튼은 비활성화합니다. 상호 정규화는 공백 · (주)/주식회사 · (유)/유한회사 · 특수문자 · 지점 접미어를 제거해 대조하고, 완전 일치 우선 · 정규화 일치 근거 표기 · 동일 상호 후보 2건 이상은 자동 확정하지 않습니다.</p>
+  <p class="cs-under-receipt"><a class="btn-ink" href="/">확인증으로 돌아가기</a> <a class="btn-ghost" href="/about">서비스 원칙(/about)</a></p>
+</section>
+"""
+    return layout(
+        "디자인 원칙 — 390×844 첫 화면 완결 · 16px/≥13px/44px/8px 배수 · 전화 버튼 안전 규칙 · CallSlip",
+        body,
+        description="CallSlip v8 registry 디자인 원칙: 390×844 첫 화면 완결(제목·지역/업종 드롭다운·업체명·등록 도장·전화 버튼), 16px 본문·13px 이상 보조 글자, 44px 터치타깃, 8px 배수 여백, 공공 명부에서 확인된 번호만 tel: 활성화.",
+        path="/principles",
+        mode_badge=badge,
+        active="principles",
+    )
+

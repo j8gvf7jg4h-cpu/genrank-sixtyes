@@ -1,0 +1,108 @@
+{
+  "schema": "callslip.registry_sources/v1",
+  "verified_at": "2026-12-23",
+  "downloaded_at": "2026-12-23T09:03:22+09:00",
+  "datasets": [
+    {
+      "id": "national_electrical",
+      "title": "기후에너지환경부_전국 전기공사업 등록업체 리스트_20260811",
+      "url": "https://www.data.go.kr/data/15157295/fileData.do",
+      "download_url": "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000003703559&fileDetailSn=1",
+      "filename": "기후에너지환경부_전국 전기공사업 등록업체 리스트_20260811.csv",
+      "as_of": "2026-08-11",
+      "encoding": "CP949",
+      "columns": [
+        "등록번호",
+        "상호",
+        "대표자",
+        "우편번호",
+        "소재지",
+        "상세주소"
+      ],
+      "has_phone": false,
+      "phone_column": null,
+      "source_file": "_downloads/national.bin",
+      "rows": 22181,
+      "bytes": 2049610,
+      "sha256": "9e89efe3b329983782cf5792545ec883e710ffaa14912254aa6a99b3fe7ebcef"
+    },
+    {
+      "id": "gwangju_electrical",
+      "title": "전남광주통합특별시_전기공사업체 현황_20251031",
+      "url": "https://www.data.go.kr/data/15043913/fileData.do",
+      "download_url": "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000003548734&fileDetailSn=1",
+      "filename": "광주광역시_전기공사업체 현황_20251031.csv",
+      "as_of": "2025-10-31",
+      "encoding": "CP949",
+      "columns": [
+        "연번",
+        "등록번호",
+        "상호명",
+        "대표자",
+        "전화번호",
+        "소재지",
+        "데이터기준일자"
+      ],
+      "has_phone": true,
+      "phone_column": "전화번호",
+      "source_file": "_downloads/gwangju.bin",
+      "rows": 727,
+      "bytes": 83200,
+      "sha256": "b50020bdeb6f9a2c09ebee4ca43599c605943ba19caec4e0fa16bfc12583cf44"
+    }
+  ],
+  "regional_search": {
+    "busan": {
+      "phone_dataset_found": false,
+      "note": "data.go.kr 파일데이터 검색(전기공사업체/전기공사업 현황/등록/면허/지역명 조합)에서 부산 전기공사업체 전화번호 CSV 없음 — 15102366 부산광역시 동구_주택관리업 현황·부산도시공사 공사현황은 무관. 전국 CSV(15157295)로 상호·주소 대조, 전화번호 미확인 → 전화 버튼 비활성화."
+    },
+    "daegu": {
+      "phone_dataset_found": false,
+      "note": "대구 전기공사업체 전화번호 CSV 없음 — 15054519 대구광역시_수성구_전문건설업현황뿐(전문건설업·수성구 한정, 전기공사업 명부 아님). 전국 CSV(15157295)로 상호·주소 대조, 전화번호 미확인 → 전화 버튼 비활성화."
+    },
+    "daejeon": {
+      "phone_dataset_found": false,
+      "note": "대전 전기공사업체 전화번호 CSV 없음 — 15081504 대전광역시_한국전기공사협회 현황_20210101(협회 회원사 500행, 연번/업종/상호명/대표자명/소재지, 전화번호 컬럼 없음·기준일 2021-01-01)뿐. 전국 CSV(15157295)로 상호·주소 대조, 전화번호 미확인 → 전화 버튼 비활성화."
+    },
+    "gwangju": {
+      "phone_dataset_found": true,
+      "note": "전남광주통합특별시_전기공사업체 현황_20251031(15043913, 727행, 전화번호 컬럼) 사용. 마스킹 번호(010-****-**** 9건)와 형식 불명(1811-7198 1건)은 전화번호 미확인으로 처리."
+    }
+  },
+  "bundle": {
+    "file": "data/registry_electrical.csv.gz",
+    "rows": 22221,
+    "region_counts": {
+      "gwangju": 768,
+      "other": 18899,
+      "busan": 1063,
+      "daejeon": 664,
+      "daegu": 827
+    },
+    "source_counts": {
+      "gwangju": 727,
+      "national": 21494
+    },
+    "masked_phone_rows": 9,
+    "invalid_phone_rows": 10,
+    "sha256": "780fb13eb31752d2f2078d9f4b563006da987fd3af879fa6ec6bbe875fdd97f6",
+    "bytes": 715626,
+    "columns": [
+      "reg_no",
+      "name",
+      "address",
+      "detail",
+      "phone",
+      "region",
+      "source",
+      "as_of"
+    ]
+  },
+  "normalization_rules": [
+    "NFKC 정규화 후 공백 제거",
+    "(주)·주식회사·㈜·(유)·유한회사·(합)·합자회사·(재)·재단법인·사단법인 표기 제거",
+    "특수문자 제거, 영문 소문자화, 지점 접미어(지점·분점·본점) 정리",
+    "지역 일치: 부산광역시/대구광역시/대전광역시 접두, 광주는 광주광역시 소재 또는 전남광주통합특별시 자치구(동구·서구·남구·북구·광산구)",
+    "완전 일치 우선, 정규화 일치 시 '정규화 일치' 근거 표기, 동일 상호 후보 2건 이상은 자동 확정하지 않고 후보 안내(대조 불가)"
+  ]
+}

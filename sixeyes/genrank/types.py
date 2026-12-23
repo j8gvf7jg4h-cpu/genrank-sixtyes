@@ -325,8 +325,6 @@ class QuestionResultsResponse(_Loose):
     models: list[ModelInfo] = Field(default_factory=list)
     responses: list[QuestionResponseItem] = Field(default_factory=list)
     cells_4w: Cells4w | None = None
-    # v7.2: 응답 최상위 entities[](id·slug·name). responses[].entities에 없는 업체의 표시 이름을 보완한다.
-    entities: list[ResponseEntity] = Field(default_factory=list)
     meta: dict[str, Any] = Field(default_factory=dict)
 
 

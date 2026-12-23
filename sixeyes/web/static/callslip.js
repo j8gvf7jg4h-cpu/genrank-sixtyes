@@ -120,6 +120,16 @@
     $all('input[name="mood"]', form).forEach(function (r) { r.checked = (r.value === draft.mood); });
   }
 
+  function syncQuestionStamps() {
+    // v8: 질문 체크박스를 체크하면 카드에 「확인됨」 도장이 찍힌다(CSS .q-item.is-checked .q-stamp).
+    $all(".q-item").forEach(function (item) {
+      var cb = $(".q-check", item);
+      if (!cb) return;
+      if (cb.checked) item.classList.add("is-checked");
+      else item.classList.remove("is-checked");
+    });
+  }
+
   function latestEntryFor(slipNo) {
     var list = loadHistory();
     for (var i = 0; i < list.length; i += 1) {
@@ -152,6 +162,10 @@
       el.addEventListener("change", persistDraft);
       el.addEventListener("input", persistDraft);
     });
+    $all("[data-q-check]").forEach(function (cb) {
+      cb.addEventListener("change", syncQuestionStamps);
+    });
+    syncQuestionStamps();
 
     var saveBtn = $("[data-save-log]");
     if (saveBtn) {
@@ -177,6 +191,12 @@
           stampCode: (biz.stamp && biz.stamp.code) || "",
           stampLabel: (biz.stamp && biz.stamp.label) || "",
           stampBracket: (biz.stamp && biz.stamp.bracket) || "",
+          registryCode: (payload.registry && payload.registry.stampCode) || "",
+          registryLabel: (payload.registry && payload.registry.stampLabel) || "",
+          registryBracket: (payload.registry && payload.registry.stampBracket) || "",
+          registryRegNo: (payload.registry && payload.registry.entry && payload.registry.entry.regNo) || "",
+          registryQuery: payload.registryQuery || "",
+          registryPhone: (payload.registry && payload.registry.phone) || "",
           savedAt: nowIso,
           called: draft.called,
           quote: draft.quote,
@@ -204,6 +224,7 @@
         if (!window.confirm("이 영수증의 체크·메모·통화 기록 입력을 비울까요? (저장된 이력은 /slips에 남습니다)")) return;
         $all("[data-q-check]").forEach(function (cb) { cb.checked = false; });
         $all("[data-q-memo]").forEach(function (inp) { inp.value = ""; });
+        syncQuestionStamps();
         if (form) {
           $all("input, select", form).forEach(function (el) {
             if (el.type === "checkbox" || el.type === "radio") el.checked = false;
@@ -294,10 +315,10 @@
       name.textContent = entry.bizName || "(업체)";
       var meter = document.createElement("span");
       meter.className = "cand-meter mono";
-      meter.textContent = (entry.regionName || "") + " · " + (entry.jobLabel || "") + " · " + (entry.consensus + "/" + entry.totalSurfaces) + " · " + fmtKst(entry.savedAt);
+      meter.textContent = (entry.regionName || "") + " · " + (entry.jobLabel || "") + " · " + (entry.registryRegNo || "명부 대조") + " · " + fmtKst(entry.savedAt);
       var badge = document.createElement("span");
-      badge.className = "mini-stamp is-" + (entry.stampCode || "split");
-      badge.textContent = (entry.recheck && entry.recheck.state === "changed") ? "달라짐!" : (entry.stampLabel ? entry.stampLabel.split(" · ")[0] : "저장됨");
+      badge.className = "mini-stamp is-" + (entry.registryCode || "unverifiable");
+      badge.textContent = (entry.recheck && entry.recheck.state === "changed") ? "달라짐!" : (entry.registryLabel || "저장됨");
       a.appendChild(rank); a.appendChild(name); a.appendChild(meter); a.appendChild(badge);
       li.appendChild(a);
       ul.appendChild(li);
@@ -310,7 +331,8 @@
     var line = rowEl ? $('[data-f="recheck"]', rowEl) : null;
     if (line) { line.textContent = "현재 AI 답변을 다시 불러오는 중…"; line.setAttribute("data-recheck-state", "idle"); }
     var url = "/api/slips/" + encodeURIComponent(entry.region) + "/" + encodeURIComponent(entry.job) +
-      ".json?biz=" + encodeURIComponent(entry.bizSlug || "");
+      ".json?biz=" + encodeURIComponent(entry.bizSlug || "") +
+      (entry.registryQuery && entry.registryQuery !== entry.bizName ? "&bizname=" + encodeURIComponent(entry.registryQuery) : "");
     return window.fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" })
       .then(function (res) { if (!res.ok) throw new Error("http " + res.status); return res.json(); })
       .then(function (data) {
@@ -358,11 +380,11 @@
     set("regionName", entry.regionName + " ·");
     set("jobLabel", entry.jobLabel);
     set("edition", "[" + entry.edition + "]");
-    set("meter", "[" + (entry.meterBlocks || "") + "] " + entry.consensus + "/" + entry.totalSurfaces + " 언급");
+    set("meter", "명부: " + (entry.registryLabel || "대조 불가") + (entry.registryRegNo ? " · " + entry.registryRegNo : "") + (entry.registryPhone ? " · ☎ " + entry.registryPhone : "") + " · AI 언급 " + entry.consensus + "/" + entry.totalSurfaces + " (보조)");
     var stampEl = $('[data-f="stamp"]', row);
     if (stampEl) {
-      stampEl.textContent = entry.stampBracket || ("[" + (entry.stampLabel || "") + "]");
-      stampEl.setAttribute("data-code", entry.stampCode || "split");
+      stampEl.textContent = entry.registryBracket || ("[" + (entry.registryLabel || "") + "]") || entry.stampBracket || ("[" + (entry.stampLabel || "") + "]");
+      stampEl.setAttribute("data-code", entry.registryCode || entry.stampCode || "split");
     }
     set("callSummary", callSummary(entry));
     set("memo", entry.memo ? "메모: " + entry.memo : "");
@@ -459,10 +481,20 @@
     }
   }
 
+  /* ---------- v8 registry: 지역·업종 드롭다운 즉시 전환 ---------- */
+  function bindRegistryForm() {
+    var form = $("[data-registry-form]");
+    if (!form) return;
+    $all("select[data-select]", form).forEach(function (sel) {
+      sel.addEventListener("change", function () { form.submit(); });
+    });
+  }
+
   /* ---------- 시작 ---------- */
   function init() {
     bindCopyButtons();
     bindPrintButtons();
+    bindRegistryForm();
     var payload = parseSlipData();
     if (payload) initSlipPage(payload);
     initSlipsPage();

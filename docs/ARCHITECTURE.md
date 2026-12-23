@@ -1,4 +1,43 @@
-# ARCHITECTURE — 블라인드 스팟 맵 (BlindSpotMap) 구현 구조
+# ARCHITECTURE — CallSlip v8 (v7 피벗 계승)
+
+## v8 추가 모듈 (외부 데이터 결합 · 발견 엔진)
+
+| 파일 | 책임 |
+|---|---|
+| `app/domain_data.py` | 공개 도메인 데이터: 기상청 기후평년값 1991~2020 4도시(`KMA_NORMALS`), 업종별 하자보증·분쟁 포인트(`dispute_points`·`JOB_WARRANTY`), 한국소비자원 피해주의보 실측 수치(`KCA_WARNING_STATS`), 중개·매칭 플랫폼 이름 정확 일치 분류(`platform_of`, CallSlip 자체 분류), 공개 출처 레지스트리 로더(`load_sources` → `data/external_sources.json`), 계절·도시·업종 긴급도 판정(`climate_risk`) |
+| `app/discovery.py` | 발견 엔진: `platform_skew`(상위 6곳·1순위 픽 중 중개앱 비중 + Hidden Direct Contractor), `intent_gap`(전국 의도 질문 대비 1순위 중개앱 격차), `outlier_fact`(단독 1순위 주장·중앙값 이상치), `build_discoveries`(「여기서만 알 수 있는 사실 3가지」 조립), `reuse_reason`(바로 쓰고 다시 찾아올 이유) |
+| `data/external_sources.json` | 인용한 공개 출처 14건(기관·제목·URL·기준일·확인일·인용 수치 메모). 확인되지 않은 통계를 만들지 않는다 |
+| `sixeyes/insight/callslip.py` | `build_call_slip`이 `discovery.build_discoveries`를 호출해 `CallSlip.discoveries`·`reuse`·`status`·`unpublished`를 채운다. `load_call_slip_source`가 `ok`/`unpublished`/`error`를 구분하고 v7.2 `entities[]` 복원 결과를 사용한다. `load_contrast_question`이 의도 비교 질문을 가져온다 |
+| `sixeyes/web/render_callslip.py` | `_discovery_section_html`(발견 3카드) · `_consensus_details_html`(접이식 참고 근거) · `_reuse_strip_html`(상단·하단) · `_empty_receipt`(미발행 UI) · `_status_links_html` · `render_resilience_v8_section` |
+| `sixeyes/web/app.py` | `FALLBACK_TTL_SECONDS = 60`, `_slip_spot_for`(TTL 캐시·fx- 미캐시·미발행/오류 분기), `_slip_regions`(4대 광역시 고정), `_slip_contrast_for`(의도 질문 캐시), `/resilience` v8 주입 |
+| `sixeyes/insight/blindspot.py` | `build_region_spot`이 최상위 `entities[]`로 UUID `entity_id`를 실명 복원(v7.2) |
+
+## v8 데이터 흐름
+
+```
+요청 / or /slip/{region}/{job}
+  ▼
+app.py _slip_spot_for
+  ├─ (fixture 모드) FixtureClient → load_call_slip_source → spot + contrast(의도 질문)
+  ├─ (live) GET /regions? ×  → load_regions_metros(dynamic=False)  ← 4대 광역시 고정(v7.1)
+  │        GET /categories/{key}/questions?region_id=…  → active 없음/404 → status="unpublished"
+  │        GET /questions/{slug}/results?region_id=…    → build_region_spot (+entities[] 실명 복원 v7.2)
+  │        GET /categories/{key}/questions              → 의도 비교 질문 선정(transactional/repair)
+  │        GET /questions/{contrast_slug}/results       → contrast.first_picks
+  │        오류 → DEMO FALLBACK(fixture 스냅샷) + 60초 TTL(v7.1), fx- ID는 영구 캐시 금지
+  ▼
+sixeyes/insight/callslip.build_call_slip → app/discovery.build_discoveries
+  ├─ ① climate_risk(도시·업종·이번 달 KST) ← app/domain_data.KMA_NORMALS + data/external_sources.json
+  ├─ ② dispute_points(업종 3종)            ← 소비자분쟁해결기준·KCA·약관법·건설산업기본법·전기공사업법·부가가치세법
+  └─ ③ platform_skew · intent_gap/outlier · hidden → GenRank question/region URLs
+  ▼
+render_callslip.render_receipt: 00 발견 3가지 → 현장·선택 업체 → 02 질문 3(출처 근거·행동·확인됨)
+  → 03 통화 기록 → 04 전화·길찾기·원문 → 05 참고 근거(AI 6표면, 접이식) → 상·하단 reuse 스트립
+```
+
+---
+
+# (기존) ARCHITECTURE — 레거시 구조
 
 ## 1. 계층과 흐름
 
@@ -134,3 +173,12 @@ sixeyes/web/render_v6.py       render_home_v6 · render_region_panel · render_b
 - `app/main.py`: `uvicorn app.main:app --port 8000` 진입점(`sixeyes.web.app.create_app()`).
 - 데이터 흐름: `/regions` → 4대 광역시 선택기(동적 확장 옵션) → 선택 (지역, 항목) → `/categories/{key}/questions?region_id=` → `/questions/{slug}/results?region_id=` → `build_region_spot()`(6표면 `cells_4w`) → `build_call_slip()`(합의 수·도장·3질문) → 영수증 SSR. 실패·키 미설정은 `FixtureClient` DEMO FALLBACK 스냅샷 + `DEMO FALLBACK · …` 배지.
 - v6의 `render_v6.py`(홈·배틀)·`charts.korea_map_svg`는 v7 홈에서 쓰지 않는다. `/compare`는 기존 `render_v6.render_compare_page`를 스킨과 함께 보존한다.
+
+## v8 registry — 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」 (2026-12-23)
+
+- **데이터**: `data/registry_electrical.csv.gz`(22,221행 = 전국 21,494 + 광주 727, 컬럼 `reg_no,name,address,detail,phone,region,source,as_of`) · `data/registry_sources.json`(출처 URL·파일명·기준일·행 수·SHA-256·전화번호 컬럼 유무·부산/대구/대전 검색 결과). 원본 다운로드 스크립트: `build_registry_data.py`(작업 폴더 밖 — 번들에는 정규화 결과만).
+- **엔진**: `app/registry.py` — `normalize_name`(법인 표기·공백·특수문자·지점 접미어 제거) · `normalize_phone`(마스킹·형식 불명 None) · `load_index`(lru_cache 인덱스) · `lookup(name, region, job)` → `confirmed`/`not_found`/`unverifiable`/`pending` + `entry`(등록번호·소재지·기준일·출처) · `candidate_rows` · `region_summary`(`AI 언급 상위 ○곳 중 등록 확인 ○곳`). 도장은 `STAMPS` 3종 + `pending`.
+- **데이터 모델**: `CallSlip.registry` · `registry_summary` (`sixeyes/insight/callslip.py` `build_call_slip(..., bizname=None)`) · 기본 선택 업체는 AI 언급 1위(rank 1). `slip_payload`에 `registry`·`registrySummary`·`registryQuery` 추가.
+- **렌더**: `sixeyes/web/render_callslip.py` — `_registry_section_html`(hero: 업체명·도장·전화 버튼·요약) · `_registry_detail_html`(등록번호/소재지/기준일/출처 또는 사유·후보) · `_registry_candidates_html`(01 상위 6곳 도장) · `_registry_search_html`(다른 업체명 조회 `bizname`) · `_registry_phone_button_html`(tel/disabled) · `render_principles_page`(`/principles`). AI 언급 수는 `_consensus_details_html`(접이식 05)만.
+- **라우트**: `/` · `/slip/{region}/{job}` · `/api/slips/{region}/{job}.json` 모두 `bizname` 쿼리 지원 · `/principles` 신규 · `/api/health.callslip.registry`.
+- **보조 데이터**: 기존 `app/domain_data.py`(기상청·공정위·소비자원·법령)와 `app/discovery.py`(플랫폼 편중·Hidden Direct Contractor·Intent Gap·Outlier), `data/external_sources.json`은 `/api/slips/*.json`의 `discoveries`와 중개 플랫폼 분류(`대조 불가` 판정)에 사용하며 영수증 헤드라인은 registry hero로 교체.

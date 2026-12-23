@@ -180,6 +180,20 @@ def _norm_name(text: str) -> str:
     return re.sub(r"\s+", "", text or "")
 
 
+# UUID v4 형태의 entity_id (live cells_4w.cells의 entity_id가 UUID로 내려온다) — v7.2
+_UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+
+def _display_entity_name(raw_name: str, raw_id: str, slug: str | None) -> str:
+    """업체명이 UUID로 남으면 화면에 UUID를 노출하지 않는다(v7.2)."""
+    name = (raw_name or "").strip()
+    if name and not _UUID_RE.match(name):
+        return name
+    if slug:
+        return slug
+    return "업체명 미확인"
+
+
 # --- 자료 구조 ---------------------------------------------------------------
 @dataclass
 class RegionBrand:
@@ -348,12 +362,22 @@ def build_region_spot(
             if e.id:
                 ent_names[e.id] = e.name or e.id
                 ent_slugs[e.id] = e.slug
-    # v7.2: 최상위 entities[](id·slug·name)로 표시 이름을 보완 — responses[].entities에 없는 업체
-    # (예: 부산 지붕공사 숨고)가 UUID를 이름으로 쓰던 문제를 막는다.
-    for e in getattr(results, "entities", None) or []:
-        if e.id and e.name:
-            ent_names[e.id] = e.name
-            ent_slugs[e.id] = ent_slugs.get(e.id) or e.slug
+
+    # v7.2 핫픽스: live 응답 최상위 `entities[]`(id·slug·name)로 UUID 형태의 entity_id를
+    # 실제 업체명(예: 부산제일기와, 숨고)으로 복원한다. cells_4w.cells에는 이름이 없고
+    # 응답 문장에 등장하지 않은 업체는 responses[]에도 없어 UUID가 그대로 노출되기 때문이다.
+    for e in (getattr(results, "entities", None) or []):
+        if isinstance(e, dict):
+            eid, ename, eslug = e.get("id"), e.get("name"), e.get("slug")
+        else:
+            eid, ename, eslug = getattr(e, "id", None), getattr(e, "name", None), getattr(e, "slug", None)
+        if not eid:
+            continue
+        current = ent_names.get(eid)
+        if ename and (not current or current == eid or _UUID_RE.match(str(current))):
+            ent_names[eid] = ename
+        if eslug and not ent_slugs.get(eid):
+            ent_slugs[eid] = eslug
 
     cells_4w = results.cells_4w
     raw_cells: list[Any] = []
@@ -382,6 +406,7 @@ def build_region_spot(
     # 업체 목록·정렬
     rows: list[RegionBrand] = []
     for eid, cells in per_entity.items():
+        display_name = _display_entity_name(ent_names.get(eid, eid), eid, ent_slugs.get(eid))
         per_surface: list[tuple[str, int, int]] = []
         mentions_list: list[int] = []
         omitted_ids: list[str] = []
@@ -400,7 +425,7 @@ def build_region_spot(
             RegionBrand(
                 id=eid,
                 slug=ent_slugs.get(eid),
-                name=ent_names.get(eid, eid),
+                name=display_name,
                 rank=0,
                 mentions=total_m,
                 trials=total_t,
