@@ -36,10 +36,11 @@
 | **v9.0 배포 후 3회 연속 warm 실측** | `/api/health` ×3 | **0.193초 · 0.087초 · 0.079초 (3/3 < 2초)** |
 | v9.0 배포 후 실제 화면·API | `/` · `/api/market-gap.json?job=electrical` · `/sitemap.xml` · `/?simulate=slow` | **0.114초** · **0.054초** · **0.105초** · **0.090초** |
 | v9.0 페이지별 og:image (첫 생성 후 lru_cache) | `/og/slip/busan-electrical.png` 등 4종 | 0.49~0.70초 (1200×630 PNG) |
-| 정적 스냅샷 (GitHub Pages) | https://j8gvf7jg4h-cpu.github.io/genrank-sixtyes/ | CSS 인라인 단일 HTML — 첫 화면 즉시 · 하단 「실시간 앱 열기」 → 배포 주소 |
+| 정적 스냅샷 (GitHub Pages · 활성화 후) | https://j8gvf7jg4h-cpu.github.io/genrank-sixtyes/ | `docs/index.html` CSS 인라인 단일 HTML(243KB · 2026-53 live 캡처) — 첫 화면 즉시 · 맨 위/아래 「실시간 앱 열기」 → 배포 주소 |
 
 - **keepalive**: `ops/keepalive.yml` 이 `*/5 * * * *` 와 `2-59/5 * * * *` 두 cron + `workflow_dispatch` 로 `/api/health`(최대 4회 재시도) → `/` → `/api/market-gap.json?job=electrical` → `/sitemap.xml` 을 호출합니다. 공개 저장소 Actions 분은 무료이며, 마감(2027-01-11 23:59 KST)과 인기상 집계(2027-01-15 18:00 KST)까지 Render 무료 플랜 슬립(15분 유휴)을 막습니다.
   - **설치 1단계 남음**: 이 저장소 연결(GitHub App `j8gvf7jg4h-cpu`)에는 `workflows` 권한이 없어 `.github/workflows/keepalive.yml` 파일 push 가 GitHub에서 거부됩니다(`refusing to allow a GitHub App to create or update workflow … without workflows permission`). GitHub 웹에서 **Add file → Create new file → `.github/workflows/keepalive.yml`** 에 `ops/keepalive.yml` 내용을 붙여 넣고 커밋하면 즉시 동작합니다(또는 앱 권한에 Workflows 추가). 그때까지도 정적 스냅샷(GitHub Pages)이 첫 화면을 즉시 보여 주고, `workflow_dispatch` 로 첫 실행을 한 번 돌리면 됩니다.
+- **GitHub Pages 켜기(1단계 남음)**: Pages API 도 GitHub App 권한에서 403(`Resource not accessible by integration`)이라 **Settings → Pages → Source: Deploy from a branch → `main` / `/docs` → Save** 한 번이 필요합니다. 켜지면 https://j8gvf7jg4h-cpu.github.io/genrank-sixtyes/ 가 `docs/index.html` 을 서빙합니다(현재 404).
 - **정적 스냅샷**: `scripts/build_static_snapshot.py` 가 배포된 첫 HTML(2026-53 live)을 받아 `docs/index.html` 한 파일로(CSS 인라인 · 상대 링크를 배포 주소로 · 맨 위/아래 「실시간 앱 열기」 배너) 만들어 GitHub Pages 에 올립니다. 페이지 하단 `실시간 앱 열기` 버튼으로 실제 앱으로 이동합니다.
 - **측정 명령**: `curl -sS -o /dev/null -w '%{http_code} %{time_total}\n' --max-time 40 https://genrank-sixtyes.onrender.com/api/health`
 
@@ -121,6 +122,7 @@ BASE `https://www.genrank.com/api/v2` · `language=ko` — 코드가 실제 호�
 - **⑧ 새 사실 2개**: `/api/market-gap.json?job=electrical` 에 `bySurface[]`(4대 광역시 각각 AI 6표면 1순위 픽 — live 2026-53 부산: Claude Haiku 5.5 → 세호테크 · Gemini 3.5 Flash-Lite → 마린전기업체 (부산지사) · GPT-6 Luna → 케이제이에스 · Google AI Overviews → 우도전기 · Naver AI Tab → 신화전력 · Naver AI Briefing → 마린전기 = **6곳 1순위가 6개 다른 이름**) · `bySurfaceByRegion` · `bySurfaceSummary` · `weekDelta`(전주 2026-52 실측 기준선 `data/week_baseline.json` 대비 — **부산 3/6 → 3/6 (0) · 대구 6/6 → 5/6 (-1) · 대전 3/6 → 3/6 (0) · 광주 4/6 → 5/6 (+1)**) — `app/market_audit.py:117` `_by_surface_block` · `app/market_audit.py:148` `compute_week_delta` · `sixeyes/web/app.py:497` `_week_delta_for` · `sixeyes/web/render_callslip.py:726` `_by_surface_line_html` · `:755` `_week_delta_line_html`. 홈에 1줄씩(`#by-surface-line` · `#week-delta-line`). 전주 실측이 없으면 숫자를 만들지 않고 안내만 남깁니다.
 - **⑨ 업체명 옆 GenRank `/e/` 직링크**: 확인 배지 업체명 옆 `GenRank /e/ ↗`(`data-inline-genrank="registry-entity"`) + 01 후보 6곳 각 행 `/e/ ↗`(`data-entity-link="candidate"`) — 첫 HTML에 `/e/` 링크 7개 이상(`sixeyes/insight/callslip.py:621` · `sixeyes/web/render_callslip.py:711` `_entity_link_html` · `:846` `_registry_candidates_html`).
 - **① 슬립 제거**: keepalive 워크플로 + 정적 스냅샷(GitHub Pages) — 위 「응답 시간 실측」 표.
+- **라이브 실측(2026-12-31 00:24 KST · 배포 `58e22de` 후 Playwright 390×844)**: 넘침 0px · 터치 44px 미만 0 · 최소 글자 13px · 최소 대비 5.11:1 · 8px 배수 true · 첫 화면 5요소 `coreMaxBottom 706.6 ≤ 844` · 보조 동작 `top 3746.7` · 콘솔 오류 0 · `?simulate=slow` 1.2초 뒤 「보통 1~3초 걸립니다」 · `?region=busan&job=hvac` H1 「…대조는 준비 중입니다」 — `docs/screenshots/v9_live_mobile_home_390.png` · `v9_live_sim_slow_390.png` · `v9_live_pending_390.png`.
 - **문서**: [`docs/DESIGN.md`](docs/DESIGN.md) 신설(배치·토큰·상태·접근성·critical CSS·성능 설계) · `docs/screenshots/v9_*.png` 19장 · `playwright_report_v9.json` · `tests/test_v9_p1.py`(v9 계약 테스트).
 - **보존**: 핵심 기능 10/10(다음 행동 dead-end 0개 · 전화번호는 공공 명부 확인 시만 `tel:` · 비전기 업종 API 0회 · v8.3.1 `/q/` 캐시 peek · v7.1/v7.2 핫픽스) · 반전 헤드라인 실행 시점 계산(하드코딩 0건) · 4대 광역시 고정.
 
