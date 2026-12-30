@@ -1,0 +1,38 @@
+# v9.0 — Render 무료 플랜 슬립(15분 유휴 후 sleep → 첫 요청 15~24초) 회피용 keepalive.
+# 2~5분 간격으로 /api/health 와 / 를 호출해 인기상 집계(2027-01-15 18:00 KST)와 공모전 마감(2027-01-11 23:59 KST)까지
+# 배포 주소(https://genrank-sixtyes.onrender.com)가 잠들지 않게 한다. 공개 저장소 Actions 분은 무료다.
+name: keepalive-render
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+    - cron: "2-59/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keepalive-render
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wake and warm CallSlip (health + home)
+        run: |
+          set -euo pipefail
+          BASE="https://genrank-sixtyes.onrender.com"
+          echo "KST now: $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S')"
+          # 최대 4회 재시도 — 첫 요청이 슬립이었어도 다음 요청은 깨어난 상태를 받는다.
+          for attempt in 1 2 3 4; do
+            code=$(curl -sS -o /dev/null -w '%{http_code} %{time_total}' --max-time 45 "$BASE/api/health" || echo "000 0")
+            echo "attempt $attempt /api/health -> $code"
+            case "$code" in 200*) break;; esac
+            sleep 5
+          done
+          for path in "/" "/api/market-gap.json?job=electrical" "/sitemap.xml"; do
+            out=$(curl -sS -o /dev/null -w '%{http_code} %{time_total}' --max-time 30 "$BASE$path" || echo "000 0")
+            echo "warm $path -> $out"
+          done
+          curl -fsS --max-time 20 "$BASE/api/health" | head -c 200 || true
+          echo

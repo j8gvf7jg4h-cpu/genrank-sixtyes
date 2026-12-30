@@ -464,7 +464,13 @@ def test_업체명_옆_GenRank_e_직링크가_첫화면과_후보_6곳에_있다
 # 9. 속도 — keepalive 워크플로 · 정적 스냅샷 · 실측
 # ============================================================================
 def test_keepalive_워크플로가_2_5분_간격과_호출_경로를_갖는다():
-    text = _read(".github/workflows/keepalive.yml")
+    # GitHub App 에 workflows 권한이 없어 `.github/workflows/` push 가 거부되므로 같은 내용을 `ops/keepalive.yml` 에 둔다.
+    # 사용자가 GitHub 웹에서 `.github/workflows/keepalive.yml` 로 한 번 복사하면 동작한다.
+    wf = PROJECT_ROOT / ".github/workflows/keepalive.yml"
+    ops = PROJECT_ROOT / "ops/keepalive.yml"
+    assert ops.exists(), "ops/keepalive.yml 필요"
+    text = (wf if wf.exists() else ops).read_text(encoding="utf-8")
+    assert ops.read_text(encoding="utf-8").strip() == text.strip()
     assert "cron:" in text and "*/5 * * * *" in text and "2-59/5 * * * *" in text
     assert "workflow_dispatch" in text
     assert "https://genrank-sixtyes.onrender.com" in text

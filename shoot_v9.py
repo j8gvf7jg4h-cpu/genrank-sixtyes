@@ -37,11 +37,18 @@ LIVE_REFERENCE = {
     "unconfirmedCount": 8,
     "unconfirmedPct": 33.3,
     "invisiblePct": 99.3,
-    "gapBars": ["대구 5/6 (83.3%)", "광주 5/6 (83.3%)", "부산 3/6 (50.0%)", "대전 3/6 (50.0%)"],
+    "gapBars": [
+        "대구 5/6 (83.3%)",
+        "광주 5/6 (83.3%)",
+        "부산 3/6 (50.0%)",
+        "대전 3/6 (50.0%)"
+    ],
     "reversalHeadline": "AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)",
     "situationTitle": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
     "bySurfaceLine": "AI 6곳 1순위가 6개 다른 이름 — Claude Haiku 5.5 → 세호테크 · Gemini 3.5 Flash-Lite → 마린전기업체 (부산지사) · GPT-6 Luna → 케이제이에스 · Google AI Overviews → 우도전기 · Naver AI Tab → 신화전력 · Naver AI Briefing → 마린전기",
     "weekDeltaLine": "전주(2026-52) 대비 — 부산 3/6 → 3/6 (0) · 대구 6/6 → 5/6 (-1) · 대전 3/6 → 3/6 (0) · 광주 4/6 → 5/6 (+1)",
+    "measuredAt": "2026-12-31T00:24:00+09:00",
+    "sitemapUrls": 221
 }
 
 
