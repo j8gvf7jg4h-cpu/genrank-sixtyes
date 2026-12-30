@@ -566,6 +566,11 @@
 
   /* ---------- v10.0 가상 두꺼비집(분전함) 차단기 체험 ---------- */
   var BREAKER_MUTE_KEY = "callslip.breaker.muted.v1";
+  /* v11.0 — 결과 확인 뒤 다음 행동 3가지 저장 키(localStorage 전용, 외부 전송 없음) */
+  var COMPARE_KEY = "callslip.compare.v1";
+  var CALLCHECK_KEY = "callslip.callcheck.v1";
+  var SNAPSHOT_KEY = "callslip.snapshot.v1";
+  var COMPARE_MAX = 4;
   var brkAudio = { ctx: null, muted: false };
 
   function loadBreakerMuted() {
@@ -628,6 +633,7 @@
     (data.regions || []).forEach(function (reg) {
       (reg.items || []).forEach(function (it) { items[it.idx] = it; });
     });
+    var nextApi = null;
     var slots = $all("[data-breaker-item]", root);
     var mainBtn = $("[data-breaker-main]", root);
     var mainState = $("[data-breaker-main-state]", root);
@@ -783,6 +789,23 @@
         stamp.textContent = item.confirmed ? data.confirmedLabel : data.unconfirmedLabel;
         stamp.setAttribute("data-confirmed", item.confirmed ? "1" : "0");
       }
+      // v11.0 — 근거 카드 최상단: 업체별 개별 페이지(/b/) · GenRank(/e/) 직링크
+      var localLink = $("[data-card-local-link]", cardEl);
+      if (localLink) {
+        if (item.localUrl) {
+          localLink.hidden = false;
+          localLink.setAttribute("href", item.localUrl);
+          localLink.setAttribute("data-href", item.localUrl);
+        } else { localLink.hidden = true; }
+      }
+      var eLink = $("[data-card-e-link]", cardEl);
+      if (eLink) {
+        if (item.entityUrl) {
+          eLink.hidden = false;
+          eLink.setAttribute("href", item.entityUrl);
+          eLink.setAttribute("data-href", item.entityUrl);
+        } else { eLink.hidden = true; }
+      }
       if (nameEl) nameEl.textContent = item.name;
       if (metaEl) {
         metaEl.textContent = item.regionName + " · " + (item.rawStampLabel || item.stampLabel)
@@ -838,6 +861,7 @@
       cardEl.hidden = false;
       cardEl.setAttribute("data-brk-idx", String(item.idx));
       cardEl.setAttribute("data-card-confirmed", item.confirmed ? "1" : "0");
+      if (nextApi && nextApi.syncCard) nextApi.syncCard();
       slots.forEach(function (s) { s.setAttribute("aria-expanded", s === slot ? "true" : "false"); });
       try { cardEl.focus({ preventScroll: true }); } catch (err) { try { cardEl.focus(); } catch (err2) {} }
       try { if (cardEl.scrollIntoView) cardEl.scrollIntoView({ block: "nearest" }); } catch (err3) {}
@@ -898,6 +922,293 @@
         slots.forEach(function (s) { s.setAttribute("aria-expanded", "false"); });
       });
     }
+    nextApi = initBreakerNext(root, data, items);
+  }
+
+  /* ---------- v11.0 — 차단기 결과 뒤 다음 행동 3가지 ----------
+     ① 업체 비교함(localStorage · 최대 4곳) ② 전화 확인 체크리스트(localStorage)
+     ③ 다음 주 변화 알림 — 측정 주 스냅샷(localStorage) · /api/recheck.ics · /api/changes.xml */
+  function initBreakerNext(root, data, items) {
+    var byIdx = {};
+    (data.regions || []).forEach(function (reg) {
+      (reg.items || []).forEach(function (it) { it._city = reg.shortName; byIdx[it.idx] = it; });
+    });
+
+    /* ① 비교함 */
+    var compare = readJson(COMPARE_KEY, []);
+    if (!Array.isArray(compare)) compare = [];
+    compare = compare.filter(function (v) { return typeof v === "number" && byIdx[v]; }).slice(0, COMPARE_MAX);
+    var countEl = $("[data-compare-count]", root);
+    var chipsEl = $("[data-compare-chips]", root);
+    var panelEl = $("[data-compare-panel]", root);
+    var openBtn = $("[data-compare-open]", root);
+    var copyBtn = $("[data-compare-copy]", root);
+    var clearBtn = $("[data-compare-clear]", root);
+    var statusEl = $("[data-compare-status]", root);
+    var cardEl2 = $("[data-breaker-card]", root);
+    var cardAddBtn = $("[data-card-compare-add]", root);
+    var addBtns = $all("[data-compare-add]", root);
+
+    function has(idx) { return compare.indexOf(idx) !== -1; }
+    function setCompareStatus(msg, ok) { if (statusEl) { statusEl.textContent = msg || ""; statusEl.classList.toggle("is-ok", !!ok); } }
+    function cardIdx() { return cardEl2 && !cardEl2.hidden ? parseInt(cardEl2.getAttribute("data-brk-idx") || "-1", 10) : -1; }
+    function syncCard() {
+      if (!cardAddBtn) return;
+      var i = cardIdx();
+      if (i < 0 || !byIdx[i]) { cardAddBtn.disabled = true; return; }
+      cardAddBtn.disabled = false;
+      cardAddBtn.setAttribute("aria-pressed", has(i) ? "true" : "false");
+      cardAddBtn.textContent = has(i) ? "비교함에서 빼기" : "비교함 담기";
+    }
+    function compareText() {
+      var lines = ["[CallSlip 업체 비교] 측정 주 " + data.edition + " · GenRank.com × data.go.kr 전기공사업 등록 명부"];
+      compare.forEach(function (idx, i) {
+        var it = byIdx[idx];
+        lines.push((i + 1) + ". " + it.shortName + " " + it.rank + "위 " + it.name + " — " + it.stampLabel +
+          (it.regNo ? " · 등록번호 " + it.regNo : " · 등록번호 미확인") + " · 기준일 " + (it.asOf || "-"));
+        lines.push("   근거: " + it.reason);
+        if (it.localUrl) lines.push("   상세: " + it.localUrl);
+        if (it.entityUrl) lines.push("   GenRank: " + it.entityUrl);
+      });
+      lines.push("확인 기준: " + (data.checkBasis || ""));
+      lines.push(data.safeNotice + " · 출처 " + data.sourceLine);
+      return lines.join("\n");
+    }
+    function renderComparePanel() {
+      if (!panelEl) return;
+      while (panelEl.firstChild) panelEl.removeChild(panelEl.firstChild);
+      if (!compare.length) { panelEl.hidden = true; return; }
+      var head = document.createElement("p");
+      head.className = "brk-cmp-head mono";
+      head.textContent = "측정 주 " + data.edition + " · " + compare.length + "곳 나란히 비교";
+      panelEl.appendChild(head);
+      compare.forEach(function (idx) {
+        var it = byIdx[idx];
+        var card = document.createElement("article");
+        card.className = "brk-cmp-card";
+        card.setAttribute("data-compare-card", String(idx));
+        var h = document.createElement("h4");
+        h.className = "brk-cmp-name";
+        h.textContent = it.shortName + " " + it.rank + "위 · " + it.name;
+        card.appendChild(h);
+        var st = document.createElement("p");
+        st.className = "brk-cmp-stamp" + (it.confirmed ? "" : " is-red");
+        st.textContent = it.stampLabel + (it.regNo ? " · 등록번호 " + it.regNo : " · 등록번호 미확인") + " · 기준일 " + (it.asOf || "-");
+        card.appendChild(st);
+        var rs = document.createElement("p");
+        rs.className = "brk-cmp-reason";
+        rs.textContent = it.reason;
+        card.appendChild(rs);
+        var links = document.createElement("p");
+        links.className = "brk-cmp-links";
+        if (it.localUrl) {
+          var a = document.createElement("a");
+          a.className = "brk-cmp-link";
+          a.setAttribute("href", it.localUrl);
+          a.textContent = "상세 페이지 →";
+          links.appendChild(a);
+        }
+        if (it.entityUrl) {
+          var a2 = document.createElement("a");
+          a2.className = "brk-cmp-link";
+          a2.setAttribute("href", it.entityUrl);
+          a2.setAttribute("target", "_blank");
+          a2.setAttribute("rel", "noopener");
+          a2.textContent = "GenRank /e/ ↗";
+          links.appendChild(a2);
+        }
+        card.appendChild(links);
+        panelEl.appendChild(card);
+      });
+    }
+    function renderCompare() {
+      if (countEl) countEl.textContent = String(compare.length);
+      addBtns.forEach(function (b) {
+        var idx = parseInt(b.getAttribute("data-compare-add"), 10);
+        var on = has(idx);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        if (b.classList.contains("brk-idx-add")) b.textContent = on ? "비교함에서 빼기" : "비교함 담기";
+      });
+      if (chipsEl) {
+        while (chipsEl.firstChild) chipsEl.removeChild(chipsEl.firstChild);
+        if (!compare.length) {
+          var empty = document.createElement("li");
+          empty.className = "brk-compare-empty";
+          empty.setAttribute("data-compare-empty", "");
+          empty.textContent = "아직 담은 업체가 없습니다 — 아래 24곳 목록에서 「비교함 담기」를 누르세요.";
+          chipsEl.appendChild(empty);
+        } else {
+          compare.forEach(function (idx) {
+            var it = byIdx[idx];
+            var li = document.createElement("li");
+            li.className = "brk-compare-chip";
+            var span = document.createElement("span");
+            span.textContent = it.shortName + " " + it.rank + "위 " + it.name;
+            var rm = document.createElement("button");
+            rm.type = "button";
+            rm.className = "brk-chip-remove";
+            rm.setAttribute("data-compare-remove", String(idx));
+            rm.setAttribute("aria-label", it.name + " 비교함에서 빼기");
+            rm.textContent = "빼기";
+            rm.addEventListener("click", function () { toggleCompare(idx); });
+            li.appendChild(span);
+            li.appendChild(rm);
+            chipsEl.appendChild(li);
+          });
+        }
+      }
+      if (openBtn) openBtn.disabled = compare.length === 0;
+      if (copyBtn) copyBtn.disabled = compare.length === 0;
+      if (clearBtn) clearBtn.disabled = compare.length === 0;
+      if (panelEl && !panelEl.hidden) renderComparePanel();
+    }
+    function toggleCompare(idx) {
+      if (isNaN(idx) || !byIdx[idx]) return;
+      var i = compare.indexOf(idx);
+      if (i >= 0) {
+        compare.splice(i, 1);
+        setCompareStatus(byIdx[idx].name + "을(를) 비교함에서 뺐습니다.", true);
+      } else if (compare.length >= COMPARE_MAX) {
+        setCompareStatus("비교함은 최대 " + COMPARE_MAX + "곳까지 담을 수 있습니다.", false);
+        return;
+      } else {
+        compare.push(idx);
+        setCompareStatus(byIdx[idx].name + "을(를) 비교함에 담았습니다.", true);
+      }
+      writeJson(COMPARE_KEY, compare);
+      renderCompare();
+      syncCard();
+    }
+    addBtns.forEach(function (b) {
+      b.addEventListener("click", function () { toggleCompare(parseInt(b.getAttribute("data-compare-add"), 10)); });
+    });
+    if (cardAddBtn) cardAddBtn.addEventListener("click", function () { toggleCompare(cardIdx()); });
+    if (openBtn) openBtn.addEventListener("click", function () {
+      if (!panelEl) return;
+      panelEl.hidden = !panelEl.hidden;
+      openBtn.setAttribute("aria-expanded", panelEl.hidden ? "false" : "true");
+      openBtn.textContent = panelEl.hidden ? "비교표 열기" : "비교표 닫기";
+      if (!panelEl.hidden) renderComparePanel();
+    });
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      if (!compare.length) return;
+      copyText(compareText()).then(function () {
+        setCompareStatus("비교 결과를 복사했습니다 — 메모·단톡방에 붙여 넣으세요.", true);
+      }).catch(function () {
+        setCompareStatus("복사가 막혔습니다 — 비교표를 길게 눌러 직접 복사해 주세요.", false);
+      });
+    });
+    if (clearBtn) clearBtn.addEventListener("click", function () {
+      compare = [];
+      writeJson(COMPARE_KEY, compare);
+      if (panelEl) { panelEl.hidden = true; while (panelEl.firstChild) panelEl.removeChild(panelEl.firstChild); }
+      if (openBtn) { openBtn.setAttribute("aria-expanded", "false"); openBtn.textContent = "비교표 열기"; }
+      setCompareStatus("비교함을 비웠습니다.", true);
+      renderCompare();
+      syncCard();
+    });
+
+    /* ② 전화 확인 체크리스트 */
+    var boxes = $all("[data-callcheck]", root);
+    var ckState = $("[data-callcheck-state]", root);
+    var ckMsg = $("[data-callcheck-msg]", root);
+    var ck = readJson(CALLCHECK_KEY, {});
+    if (!ck || typeof ck !== "object") ck = {};
+    function syncChecklist() {
+      var done = 0;
+      boxes.forEach(function (b) {
+        var key = b.getAttribute("data-callcheck");
+        b.checked = !!ck[key];
+        if (b.checked) done += 1;
+      });
+      if (ckState) ckState.textContent = done + "/" + boxes.length;
+      if (ckMsg && boxes.length && done === boxes.length) ckMsg.textContent = boxes.length + "항목 모두 확인 — 전화 전 준비 완료";
+    }
+    function checklistText() {
+      var lines = ["[CallSlip 전화 확인 체크리스트] 측정 주 " + data.edition + " · GenRank.com × data.go.kr 전기공사업 등록 명부"];
+      boxes.forEach(function (b) {
+        lines.push((b.checked ? "[x] " : "[ ] ") + (b.parentElement ? (b.parentElement.textContent || "").trim() : b.getAttribute("data-callcheck")));
+      });
+      lines.push("전화 첫 질문: " + (data.phoneFirstLine || ""));
+      lines.push("확인 기준: " + (data.checkBasis || ""));
+      lines.push(data.safeNotice + " · 출처 " + data.sourceLine);
+      return lines.join("\n");
+    }
+    boxes.forEach(function (b) {
+      b.addEventListener("change", function () {
+        ck[b.getAttribute("data-callcheck")] = !!b.checked;
+        writeJson(CALLCHECK_KEY, ck);
+        if (ckMsg) ckMsg.textContent = "";
+        syncChecklist();
+      });
+    });
+    var ckCopy = $("[data-callcheck-copy]", root);
+    if (ckCopy) ckCopy.addEventListener("click", function () {
+      copyText(checklistText()).then(function () {
+        flashLabel(ckCopy, "복사됨 ✓");
+        if (ckMsg) ckMsg.textContent = "체크리스트를 복사했습니다.";
+      }).catch(function () { if (ckMsg) ckMsg.textContent = "복사가 막혔습니다 — 항목을 길게 눌러 직접 복사해 주세요."; });
+    });
+    var ckPrint = $("[data-callcheck-print]", root);
+    if (ckPrint) ckPrint.addEventListener("click", function () { window.print(); });
+    var ckReset = $("[data-callcheck-reset]", root);
+    if (ckReset) ckReset.addEventListener("click", function () {
+      ck = {};
+      writeJson(CALLCHECK_KEY, ck);
+      if (ckMsg) ckMsg.textContent = "체크리스트를 초기화했습니다.";
+      syncChecklist();
+    });
+
+    /* ③ 다음 주 변화 알림 — 측정 주 스냅샷(localStorage) */
+    var snapBtn = $("[data-snapshot-save]", root);
+    var snapState = $("[data-snapshot-state]", root);
+    var snap = readJson(SNAPSHOT_KEY, null);
+    function statusesNow() {
+      var o = {};
+      Object.keys(byIdx).forEach(function (k) { o[k] = byIdx[k].stampCode; });
+      return o;
+    }
+    function renderSnapshotState() {
+      if (!snapState) return;
+      if (!snap || !snap.edition) { snapState.hidden = true; return; }
+      snapState.hidden = false;
+      var prev = snap.statuses || {};
+      var changed = [];
+      Object.keys(byIdx).forEach(function (k) {
+        var it = byIdx[k];
+        if (prev[k] && prev[k] !== it.stampCode) {
+          changed.push(it.name + " (" + (prev[k] === "confirmed" ? "등록 확인" : "명부 미확인") + " → " + (it.stampCode === "confirmed" ? "등록 확인" : "명부 미확인") + ")");
+        }
+      });
+      var when = snap.savedAt ? fmtKst(snap.savedAt) : "";
+      if (snap.edition === data.edition) {
+        snapState.classList.remove("is-ok");
+        snapState.textContent = "이 기기에 저장된 " + snap.edition + " 상태가 있습니다" + (when ? " (" + when + " 저장)" : "") + " — 내일 다시 열어 바뀐 곳을 확인하세요.";
+      } else if (changed.length) {
+        snapState.classList.add("is-ok");
+        snapState.textContent = "지난 저장(" + snap.edition + ") 이후 바뀐 곳 " + changed.length + "곳: " + changed.join(", ");
+      } else {
+        snapState.classList.add("is-ok");
+        snapState.textContent = "지난 저장(" + snap.edition + ") 이후 24곳 명부 확인 상태가 그대로입니다.";
+      }
+    }
+    if (snapBtn) snapBtn.addEventListener("click", function () {
+      snap = { edition: data.edition, savedAt: new Date().toISOString(), statuses: statusesNow() };
+      var okSaved = writeJson(SNAPSHOT_KEY, snap);
+      if (snapState) {
+        snapState.hidden = false;
+        snapState.classList.toggle("is-ok", okSaved);
+        snapState.textContent = okSaved
+          ? data.edition + " 상태 24곳을 이 기기에 저장했습니다 — 다음 방문 때 바뀐 곳을 보여 줍니다."
+          : "이 브라우저에서는 저장(localStorage)이 막혀 있습니다.";
+      }
+      flashLabel(snapBtn, okSaved ? "저장됨 ✓" : "저장 실패");
+    });
+
+    renderCompare();
+    syncChecklist();
+    renderSnapshotState();
+    return { syncCard: syncCard };
   }
 
   /* ---------- 시작 ---------- */
@@ -950,7 +1261,11 @@
         resultHidden: res ? !!res.hidden : null,
         visibleSlots: root.querySelectorAll("[data-breaker-item]").length
           ? Array.prototype.filter.call(root.querySelectorAll("[data-breaker-item]"), function (s) { return s.offsetParent !== null; }).length
-          : 0
+          : 0,
+        compareCount: root.querySelectorAll("[data-compare-add][aria-pressed='true']").length,
+        compareOpen: !!document.querySelector("[data-compare-panel]:not([hidden])"),
+        callcheckCount: root.querySelectorAll("[data-callcheck]:checked").length,
+        snapshotSaved: !!readJson(SNAPSHOT_KEY, null)
       };
     }
   };

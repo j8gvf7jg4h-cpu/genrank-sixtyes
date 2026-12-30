@@ -283,7 +283,7 @@ def test_첫화면_설명은_details로_접히고_ics는_영수증_헤더_우측
     block = css[css.index(".reg-head-ics {"): css.index(".reg-head-ics {") + 520]
     assert "min-height: 44px" in block and "white-space: nowrap" in block
     audit = json.loads(_read("docs/mobile_audit.json"))
-    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v10.0"
+    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v11.0"
     for name in ("375x812", "390x844"):
         # v10.0 — 이전 확인증은 접힘 섹션 안에 있고, 접힘을 연 상태(receiptOpen)에서 잰다.
         assert audit["viewports"][name]["firstScreen"]["legacyFoldClosed"] is True
@@ -444,7 +444,7 @@ def test_홈은_좌측_영수증과_우측_AI착시_행동가이드_2단_구조�
 def test_플레이그라이트_v8_4_실측이_반응형과_첫화면_예산을_통과한다():
     """v10.0 Playwright 실측 — 첫 화면 가상 두꺼비집 in-fold · 접힘 뒤 이전 확인증 2단/1단."""
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v10.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v11.0"
     vps = data["viewports"]
     for name in ("375x812", "390x844", "1280x800"):
         v = vps[name]
@@ -693,10 +693,10 @@ def test_납품_문서가_live_실측_2026_52_수치로_통일됐다():
 
 
 def test_버전은_v8_4로_통일되고_이전_핫픽스가_보존된다(web):
-    assert APP_VERSION == "v10.0"
-    assert "v10.0" in _read("requirements.txt").splitlines()[0]
+    assert APP_VERSION == "v11.0"
+    assert "v11.0" in _read("requirements.txt").splitlines()[0]
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v10.0" and health["callslip"]["version"] == "v10.0"
+    assert health["appVersion"] == "v11.0" and health["callslip"]["version"] == "v11.0"
     hot = health["callslip"]["hotfixes"]
     for key in (
         "v9.0-keepalive-static-snapshot", "v9.0-critical-css-inline", "v9.0-first-screen-5-elements",

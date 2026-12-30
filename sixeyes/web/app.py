@@ -14,21 +14,25 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 import logging
 from contextlib import asynccontextmanager
 from dataclasses import replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote, unquote, urlencode
+
+from xml.sax.saxutils import escape as xml_escape
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from ..audit.bundle import AuditBundle, load_audit
-from ..audit.export import build_ics, export_filename, rfp_json, rfp_markdown
+from ..audit.export import _ics_fold, build_ics, export_filename, rfp_json, rfp_markdown
 from ..audit.fit import order_questions_by_keyword
 from ..audit.format import fmt_kst
 from ..audit.input import AuditInput, InputError, parse_audit_input
@@ -1215,7 +1219,7 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
         "callslip": {
             "regions": [r["slug"] for r in base_regions()],
             "jobs": [j["key"] for j in SLIP_JOBS],
-            "routes": ["/", "/slips", "/slip/{region}/{job}", "/api/slips/{region}/{job}.json", "/api/slips/{region}/{job}.ics"],
+            "routes": ["/", "/slips", "/slip/{region}/{job}", "/api/slips/{region}/{job}.json", "/api/slips/{region}/{job}.ics", "/api/market-gap.json", "/api/market-gap.csv", "/api/changes.xml", "/api/recheck.ics"],
             "regionsFixed": [r["slug"] for r in base_regions()],
             "fallbackTtlSeconds": FALLBACK_TTL_SECONDS,
             "hotfixes": [
@@ -1247,6 +1251,14 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v10.0-breaker-web-audio-mute",
                 "v10.0-breaker-safe-wording",
                 "v10.0-breaker-static-snapshot-inline",
+                "v11.0-readme-top15-quickstart-api",
+                "v11.0-entity-page-links-b-e",
+                "v11.0-og-meta-canonical-jsonld",
+                "v11.0-next-actions-compare-cart",
+                "v11.0-call-checklist-localstorage",
+                "v11.0-revisit-snapshot-ics-rss",
+                "v11.0-market-gap-csv-export",
+                "v11.0-twitter-meta-rss-alternate",
             ],
             "discovery": [
                 "climate-kma-normals",
@@ -1352,6 +1364,202 @@ def _og_content(app: FastAPI, kind: str, slug: str) -> dict[str, str] | None:
         }
     return None
 
+
+
+
+def _gap_edition(gap: dict[str, Any]) -> str:
+    """시장 격차 응답의 weekStart → 에디션 번호(없으면 LATEST_EDITION)."""
+    ws = str(gap.get("weekStart") or "").strip()
+    try:
+        return edition_number(ws) if ws else LATEST_EDITION
+    except Exception:
+        return LATEST_EDITION
+
+
+def _gap_local_entity_url(token: str) -> str:
+    token = (token or "").strip()
+    return f"{PUBLIC_BASE_URL}/b/{render_callslip_breaker_category()}/{quote(token, safe='')}" if token else ""
+
+
+def render_callslip_breaker_category() -> str:
+    from .breaker import ENTITY_CATEGORY
+
+    return ENTITY_CATEGORY
+
+
+def _market_gap_csv_text(gap: dict[str, Any]) -> str:
+    """v11.0 — /api/market-gap.csv: 24곳 교차 대조 + 계산식·출처 헤더(재현 가능)."""
+    edition = _gap_edition(gap)
+    rev = gap.get("reversal") or {}
+    buf = io.StringIO()
+    # 주석 헤더는 csv 인용 없이 원문 그대로(줄 시작 '#' 고정)
+    comments = [
+        f"# CallSlip v11.0 — AI 추천 × 전기공사업 등록 명부 교차 대조 24행 · 측정 주 {edition}",
+        "# 계산식: 명부 미확인 = AI 추천 수 − 명부 등록 확인 수 · 미확인 비율 = 미확인 ÷ AI 추천 × 100 "
+        f"(이번 주: {rev.get('aiRecommendedCount', '')} − {rev.get('confirmedCount', '')} = {rev.get('unconfirmedCount', '')} · {rev.get('unconfirmedPct', '')}%)",
+        "# 방법: 상호 정규화(공백·(주)·주식회사·유한회사·특수문자·지점 제거) + 광역시 일치 · 완전 일치 우선 · 부분 일치·동일 상호 2건 이상은 자동 확정하지 않음",
+        "# AI 언급: GenRank.com 한국어 지수 API v2 (측정 주 " + str(gap.get("weekStart") or "") + " · 방법론 v7.2) · 등록 명부: data.go.kr 전국 전기공사업 등록업체 리스트(2026-08-11 · 22,181행) + 전남광주통합특별시(2025-10-31 · 727행)",
+        "# 원자료: https://www.genrank.com/ko-kr · https://www.data.go.kr/data/15157295/fileData.do · https://www.data.go.kr/data/15043913/fileData.do",
+        "# 가짜·추정 숫자 0건 — 실행 시점 계산 · 출처: GenRank.com · data.go.kr · " + str(gap.get("computedAt") or ""),
+    ]
+    for line in comments:
+        buf.write(line + "\r\n")
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerow([
+        "측정주", "도시", "도시명", "AI순위", "업체명", "명부확인상태", "등록번호", "소재지", "명부기준일",
+        "일치방식", "대조근거", "도시등록업체수", "도시AI추천수", "도시명부확인수", "업체상세페이지", "GenRank원문", "명부출처",
+    ])
+    for reg in gap.get("regions") or []:
+        if not reg.get("available"):
+            continue
+        slug = str(reg.get("region") or "")
+        for it in reg.get("items") or []:
+            tok = str(it.get("token") or "")
+            w.writerow([
+                edition, slug, str(reg.get("regionName") or ""), it.get("rank") or "", it.get("name") or "",
+                it.get("stampLabel") or it.get("stampCode") or "", it.get("regNo") or "", it.get("address") or "",
+                it.get("asOf") or "", it.get("matchKind") or "", it.get("reason") or "",
+                reg.get("registeredCount") or 0, reg.get("aiMentionedCount") or 0, reg.get("registryConfirmedCount") or 0,
+                _gap_local_entity_url(tok), it.get("entityUrl") or "",
+                "https://www.data.go.kr/data/15043913/fileData.do" if slug == "gwangju" else "https://www.data.go.kr/data/15157295/fileData.do",
+            ])
+    return "\ufeff" + buf.getvalue()
+
+
+def _rfc822(dt: datetime) -> str:
+    from email.utils import format_datetime
+
+    return format_datetime(dt.astimezone(KST), usegmt=False)
+
+
+def _changes_rss_xml(gap: dict[str, Any], *, now: datetime, base: str) -> str:
+    """v11.0 — /api/changes.xml: 측정 주별 명부 미확인·변화 알림 RSS 2.0 (실측 계산값만)."""
+    edition = _gap_edition(gap)
+    rev = gap.get("reversal") or {}
+    week = str(gap.get("weekStart") or "")
+    pub = _rfc822(now)
+    base = base.rstrip("/")
+
+    def item(title: str, link: str, guid: str, desc: str) -> str:
+        return (
+            "<item>"
+            f"<title>{xml_escape(title)}</title>"
+            f"<link>{xml_escape(link)}</link>"
+            f'<guid isPermaLink="false">{xml_escape(guid)}</guid>'
+            f"<pubDate>{xml_escape(pub)}</pubDate>"
+            f"<description>{xml_escape(desc)}</description>"
+            "</item>"
+        )
+
+    items: list[str] = []
+    if rev.get("available"):
+        items.append(
+            item(
+                f"{edition} 4대 광역시 AI 추천 {rev.get('aiRecommendedCount')}곳 중 {rev.get('unconfirmedCount')}곳({rev.get('unconfirmedPct')}%) 명부 미확인",
+                f"{base}/",
+                f"callslip-{edition}-reversal",
+                f"{rev.get('headline', '')} · 계산식: {rev.get('formula', '')} · 출처: GenRank.com · data.go.kr",
+            )
+        )
+    wd = gap.get("weekDelta") or {}
+    if wd.get("available"):
+        items.append(
+            item(
+                f"{edition} 전주 대비 변동 — {wd.get('line', '')}",
+                f"{base}/#breaker-panel",
+                f"callslip-{edition}-weekdelta",
+                f"전주({wd.get('previousEdition') or wd.get('previousWeek') or ''}) 대비 명부 등록 확인 수 변화 · 출처: GenRank.com",
+            )
+        )
+    for reg in gap.get("regions") or []:
+        if not reg.get("available"):
+            continue
+        slug = str(reg.get("region") or "")
+        short = str(reg.get("regionName") or slug).replace("광역시", "")
+        ai = int(reg.get("aiMentionedCount") or 0)
+        conf = int(reg.get("registryConfirmedCount") or 0)
+        unc = max(ai - conf, 0)
+        pct = round(unc / ai * 100, 1) if ai else None
+        items.append(
+            item(
+                f"{short} — AI 추천 {ai}곳 중 {unc}곳({pct}%) 명부 미확인 ({edition})",
+                f"{base}/slip/{slug}/electrical",
+                f"callslip-{edition}-{slug}",
+                f"{short} 등록 전기공사업체 {int(reg.get('registeredCount') or 0):,}곳 · AI 언급 {ai}곳 · 명부 확인 {conf}곳 · 명부 미확인 {unc}곳 · 출처: GenRank.com (2026-53) · data.go.kr (2026-08-11)",
+            )
+        )
+        for it in reg.get("items") or []:
+            tok = str(it.get("token") or "")
+            link = _gap_local_entity_url(tok) or f"{base}/slip/{slug}/electrical"
+            items.append(
+                item(
+                    f"{short} {it.get('rank')}위 {it.get('name')} — {it.get('stampLabel') or it.get('stampCode')} ({edition})",
+                    link,
+                    f"callslip-{edition}-{slug}-{tok or it.get('rank')}",
+                    f"{it.get('reason') or ''} · 기준일 {it.get('asOf') or '2026-08-11'} · 원문 {it.get('entityUrl') or ''} · 출처: GenRank.com · data.go.kr",
+                )
+            )
+    title = "CallSlip — AI 추천 × 전기공사업 등록 명부 변화 알림"
+    desc = (
+        f"측정 주 {edition} 기준 4대 광역시 AI 추천 24곳과 data.go.kr 전기공사업 등록 명부를 교차 대조한 결과와 "
+        "업체별 미확인 근거를 알립니다. 숫자는 모두 실행 시점 계산이며 GenRank.com·정부의 공식 견해가 아닙니다."
+    )
+    body = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0"><channel>'
+        f"<title>{xml_escape(title)}</title>"
+        f"<link>{xml_escape(base + '/')}</link>"
+        f"<description>{xml_escape(desc)}</description>"
+        "<language>ko</language>"
+        f"<lastBuildDate>{xml_escape(pub)}</lastBuildDate>"
+        f'<atom:link xmlns:atom="http://www.w3.org/2005/Atom" href="{xml_escape(base + "/api/changes.xml")}" rel="self" type="application/rss+xml"/>'
+        + "".join(items)
+        + "</channel></rss>\n"
+    )
+    return body
+
+
+def _recheck_ics(*, week_start: str, edition: str, now: datetime) -> str:
+    """v11.0 — 다음 측정 주 재확인 일정(.ics) — 다음 주 일요일 00:30 KST, 15분 전 알림."""
+    ws = date.fromisoformat(week_start)
+    next_start = ws + timedelta(days=7)
+    next_edition = edition_number(next_start)
+    dtstart = datetime(next_start.year, next_start.month, next_start.day, 0, 30, tzinfo=KST)
+    dtstamp = now.astimezone(KST)
+
+    def z(dt: datetime) -> str:
+        return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+    summary = f"[CallSlip] GenRank {next_edition} 측정 주 재확인 — AI 추천 24곳 명부 대조"
+    description = (
+        f"GenRank {next_edition} 측정 주({next_start.isoformat()})가 시작됩니다. "
+        f"{next_start.isoformat()} 00:30 KST 이후 CallSlip 첫 화면에서 24곳의 명부 확인 상태가 바뀌었는지 다시 대조하세요. "
+        f"이번 측정 주: {edition} · 출처: GenRank.com · data.go.kr"
+    )
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//CallSlip//GenRank 2027 v11//KO",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        f"UID:callslip-recheck-{next_edition}@genrank-sixtyes.onrender.com",
+        f"DTSTAMP:{z(dtstamp)}",
+        f"DTSTART:{z(dtstart)}",
+        f"DTEND:{z(dtstart + timedelta(minutes=15))}",
+        f"SUMMARY:{summary}",
+        f"DESCRIPTION:{description}",
+        f"URL:{PUBLIC_BASE_URL}/#breaker-panel",
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        f"DESCRIPTION:{summary}",
+        "TRIGGER:-PT15M",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]
+    folded: list[str] = [_ics_fold(line) for line in lines]
+    return "\r\n".join(folded) + "\r\n"
 
 
 def create_app(
@@ -1480,6 +1688,57 @@ def create_app(
             return JSONResponse({"error": "unknown_job", "job": key}, status_code=404)
         gap = _market_gap_for(app, j)
         return JSONResponse(gap, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/market-gap.csv")
+    def market_gap_csv(job: str | None = None) -> Response:
+        """v11.0 — 24곳 교차 대조 CSV(계산식·출처 헤더 포함) — 데이터 새 쓰임: 내려받아 재현·검증."""
+        key = (job or DEFAULT_JOB_KEY).lower()
+        j = job_by_key(key)
+        if j is None:
+            return JSONResponse({"error": "unknown_job", "job": key}, status_code=404)
+        gap = _market_gap_for(app, j)
+        edition = _gap_edition(gap)
+        return Response(
+            content=_market_gap_csv_text(gap),
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="callslip-market-gap-{edition}.csv"',
+                "Cache-Control": "no-store",
+            },
+        )
+
+    @app.get("/api/changes.xml")
+    def changes_rss() -> Response:
+        """v11.0 — 변화 알림 RSS 2.0 — 측정 주별 명부 미확인·지역별·업체별(24곳) 항목."""
+        j = job_by_key(DEFAULT_JOB_KEY)
+        gap = _market_gap_for(app, j) if j is not None else {}
+        xml = _changes_rss_xml(gap, now=app.state.clock(), base=PUBLIC_BASE_URL)
+        return Response(
+            content=xml,
+            media_type="application/rss+xml; charset=utf-8",
+            headers={"Cache-Control": "public, max-age=300"},
+        )
+
+    @app.get("/api/recheck.ics")
+    def recheck_ics() -> Response:
+        """v11.0 — 다음 측정 주 재확인 일정 .ics — 다음 주 일요일 00:30 KST, 15분 전 알림."""
+        j = job_by_key(DEFAULT_JOB_KEY)
+        gap = _market_gap_for(app, j) if j is not None else {}
+        ws = str(gap.get("weekStart") or "").strip()
+        if not ws:
+            ws = (date.fromisoformat(LATEST_COMPLETED_WEEK) + timedelta(days=7)).isoformat()
+        try:
+            ics = _recheck_ics(week_start=ws, edition=_gap_edition(gap), now=app.state.clock())
+        except Exception:
+            return JSONResponse({"error": "recheck_unavailable"}, status_code=503)
+        return Response(
+            content=ics,
+            media_type="text/calendar; charset=utf-8",
+            headers={
+                "Content-Disposition": 'attachment; filename="callslip-recheck-next-week.ics"',
+                "Cache-Control": "no-store",
+            },
+        )
 
     @app.get("/api/slips/{region_slug}/{job_key}.ics")
     def slip_ics_route(region_slug: str, job_key: str, biz: str | None = None) -> Response:

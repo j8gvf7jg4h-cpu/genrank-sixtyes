@@ -1,8 +1,8 @@
-# CallSlip v10.0 — DESIGN.md
+# CallSlip v11.0 — DESIGN.md
 
 > 왜 이렇게 배치했는가: 감열지 영수증(thermal receipt) 한 장의 문법으로
 > 「AI 추천 1위가 정말 전기공사업 등록업체인가」를 **전화 걸기 10초 전**에 읽고 누르게 만드는 화면 설계.
-> 실측 근거: `docs/mobile_audit.json` (schema `callslip.mobile_audit/v2`, v10.0 · 375×812 · 390×844 · 1280×800) ·
+> 실측 근거: `docs/mobile_audit.json` (schema `callslip.mobile_audit/v2`, v11.0 · 375×812 · 390×844 · 1280×800) ·
 > `playwright_report_v10.json` · 스크린샷 `docs/screenshots/v10_*.png` (이전 `v9_*.png` 보존) · 자동 검증 `tests/test_v10_breaker.py` · `tests/test_v9_p1.py`.
 > 원칙 화면 `/principles` 와 같은 내용을 화면 밖(문서)에서도 읽히게 정리한 판본이다.
 
@@ -16,7 +16,7 @@
 | 4타일 KPI 숫자 격자 · 대시보드 | 감열지 영수증: 절취선(`.receipt-tear` 톱니 SVG + dashed `.receipt-rule`), 등폭(mono) 영수증 번호 `SLIP-2026W53-BSN-001`, 바코드 줄, 확인 도장(`.reg-stamp`) | 모든 화면 |
 | 챗봇 말풍선·아이콘 세트 | 도장 3종은 회전(−1.5°)한 테두리 상자 + 아이콘 `✓ ✕ ? …` 뿐 | `v9_receipt.png` |
 | 지도·순위표 대시보드 | 지도 없음 · 순위표 없음 · 숫자는 영수증 줄과 1줄 SVG 막대로만 | `#gap-bars` |
-| 밝은 카드에 작은 회색 글씨 | 본문 16px 고정 · 보조 ≥13px(0.8125rem) · 대비 WCAG AA ≥4.5:1(실측 최소 4.94:1) | `mobile_audit.json` |
+| 밝은 카드에 작은 회색 글씨 | 본문 16px 고정 · 보조 ≥13px(0.8125rem) · 대비 WCAG AA ≥4.5:1(실측 최소 5.52:1) | `mobile_audit.json` |
 
 디자인 토큰(전체 표는 `README.md` 상단과 `/principles`):
 
@@ -25,7 +25,7 @@
 | `--paper` / `--paper-2` | `#faf9f6` / `#fffdf8` | 바탕 |
 | `--desk` | `#e9e5d9` | 영수증 바깥 책상 |
 | `--ink` / `--ink-2` | `#111111` / `#1f1f1f` | 17.94:1 / 15.66:1 |
-| `--stamp` / `--stamp-ink` | `#c8372d` / `#b32f26` | 4.94:1 이상 |
+| `--stamp` / `--stamp-ink` | `#c8372d` / `#a82a22` | 5.52:1 이상 (v11.0에서 `--stamp-ink`를 `#b32f26 → #a82a22`로 어둡게) |
 | `--muted` | `#5c5951` | 6.64:1 |
 | `--font-sans` / `--font-mono` | Noto Sans KR 계열 / IBM Plex Mono 계열(fallback) | — |
 
@@ -122,7 +122,7 @@ D. 실제 서비스 상태:
 | 44px 미만 터치 | 0 | 0 | 0 |
 | 최소 글자 | 13px | 13px | 13px |
 | 본문 | 16px / 줄높이 24.8px | 16px | 16px |
-| 최소 대비 | 4.94:1 | 4.94:1 | 4.94:1 |
+| 최소 대비 | 5.52:1 | 5.52:1 | 5.52:1 |
 | 8px 배수 | true | true | true |
 | 첫 화면 5요소 | pass | pass | 2단(데스크톱) |
 | 보조 동작 below-fold | true | true | — |
@@ -258,4 +258,48 @@ v9.0까지 첫 화면은 영수증이었다. 9차 심사는 핵심 기능 항목
 - 24칸 버튼 각각 `aria-label`(도시·번호·업체명·상태) · `aria-pressed`(켜짐 여부) · `aria-expanded`(카드 열림). 탭은 `role="tablist"`/`role="tab"` + `aria-selected`. 결과는 `aria-live="polite"`.
 - critical CSS(`<style id="cs-critical">`)에 분전함 패널 핵심 규칙을 추가 — 외부 CSS를 차단해도 패널 테두리 2px, 메인 스위치 `rgb(17,17,17)`, 6열 그리드, 24칸이 유지된다(`v10_nocss_390.png` · `playwright_report_v10.json → criticalCssBlocked`).
 - 정적 스냅샷(`docs/index.html`): CSS 인라인 + `callslip.js` 인라인 + `cs-breaker-data` 24곳 JSON 인라인 — 네트워크 없이 차단기 체험이 그대로 동작하고 <1초에 뜬다(GitHub Pages).
-- 실측(v10.0): 375×812 · 390×844 · 1280×800 — 넘침 0px · 터치 44px 미만 0 · 최소 글자 13px · 8px 배수 true · 최소 대비 4.94:1(fixture) / 5.55:1(live) · 콘솔 오류 0.
+- 실측(v10.0): 375×812 · 390×844 · 1280×800 — 넘침 0px · 터치 44px 미만 0 · 최소 글자 13px · 8px 배수 true · 최소 대비 5.52:1(fixture) / 5.55:1(live) · 콘솔 오류 0.
+
+---
+
+## 13. v11.0 — 개별 페이지 직링크(검색 노출) · 다음 행동 3가지 · 데이터 내려받기 · 디자인 마감
+
+### 13-1. 업체별 개별 페이지 — 첫 화면에서 `/b/` · `/e/` 직링크
+- 첫 화면 `#breaker-index` **업체별 개별 페이지 24곳**: 각 행 = `부산 1위` · 업체명 · 상태 도장 · **`부산 1위 {업체} 상세 페이지 →`**(`/b/services-home-electrical/{slug}`) · **`GenRank /e/ 원문 ↗`**(`https://www.genrank.com/ko-kr/e/{slug}`, 새 탭 + `noopener`) · **[비교함 담기]**.
+- 차단기 근거 카드(`#breaker-card`) **최상단**(`p.brk-card-toplinks`)에 같은 두 직링크를 연다 — JS `openCard()`가 `data-card-local-link` / `data-card-e-link`의 `href`를 채운다.
+- `nav.brk-pages` — 도시별 `/slip/{city}/electrical` 4개 · 업종 `/c/services-home-electrical` · 질문 `/q/{slug}` 4개 · `/sitemap.xml`. 모두 44px 터치.
+- 개별 페이지 메타: `render_brand_page`(`sixeyes/web/render.py:2183`) → 고유 `<title>` · `<meta name="description">` · `<meta property="og:image" content="…/og/b/{slug}.png">` · `<meta name="twitter:title|description|image">` · `<link rel="canonical">` · JSON-LD `Article`(og:type `article`). `/q/` 는 `QAPage`(`render.py:2153`), `/c/` 는 `CollectionPage`(`render.py:2109`), `/slip/` 는 `render_slip_detail`(`render_callslip.py`)의 `Article`.
+- 페이지별 `og:image` 는 `/og/{kind}/{slug}.png`(`sixeyes/web/app.py:2108`) → `render_og_png`(`sixeyes/web/og.py:66`), 1200×630 PNG. 모르는 slug는 `/og.png` 폴백.
+- URL 구조(실측): `/b/{slug}` 85 · `/q/{query}` 104 · `/slip/{id}` 16 · `/c/{category}` 7 · 고정 8 · `/passport/…` 1 = **`sitemap.xml` 221 URL**.
+
+### 13-2. 다음 행동 3가지 (`#breaker-next`)
+| 카드 | 동작 | 저장·끝점 |
+|---|---|---|
+| ① 업체 비교함 | [비교함 담기] 최대 4곳 → [비교표 열기] 카드 나란히(상태·등록번호·기준일·근거·상세 링크) · [비교 결과 복사] · [비우기] · 카드에서도 담기 | `localStorage callslip.compare.v1` |
+| ② 전화 확인 체크리스트 | 5항목 체크(등록번호·상호/소재지·요금·범위/보증·영수증) · [체크리스트 복사] · [인쇄] · [초기화] | `localStorage callslip.callcheck.v1` |
+| ③ 다음 주 변화 알림 | [이번 측정 주 상태 저장] → 다음 방문 때 측정 주가 바뀌면 달라진 업체 문장 표시 · [다음 측정 주 재확인 .ics] `/api/recheck.ics` · [변화 알림 RSS] `/api/changes.xml` · [대조 24행 CSV] `/api/market-gap.csv` · [JSON] `/api/market-gap.json` | `localStorage callslip.snapshot.v1` |
+
+- JS `initBreakerNext(root, data, items)`(`sixeyes/web/static/callslip.js:931`) — 모든 텍스트는 `textContent`/`createElement`로만 채운다(HTML 주입 0).
+- 검수 노출: `window.CallSlip.breakerState()`에 `compareCount · compareOpen · callcheckCount · snapshotSaved` 추가.
+
+### 13-3. 데이터 내려받기·재현 (데이터의 새 쓰임 10/10)
+| 경로 | 내용 | 구현 |
+|---|---|---|
+| `/api/market-gap.json` | 교차 감사 전체(`formula · reversal · weekDelta · bySurface · items`) | `market_gap_json` `app.py:1680` |
+| `/api/market-gap.csv` | 24행 + 계산식·방법·출처 헤더 · UTF-8 BOM | `_market_gap_csv_text` `app.py:1390` · `market_gap_csv` `app.py:1690` |
+| `/api/changes.xml` | RSS 2.0 — 이번 주 결론 · 전주 대비 · 도시 4 · 업체 24 (29 items) | `_changes_rss_xml` `app.py:1432` · `changes_rss` `app.py:1708` |
+| `/api/recheck.ics` | 다음 측정 주 일요일 00:30 KST 재확인 · 15분 전 알림 | `_recheck_ics` `app.py:1519` · `recheck_ics` `app.py:1720` |
+
+### 13-4. 디자인 마감 — 대비 5.52:1 · 반응형 실측 · 비교 이미지
+- `--stamp-ink` `#b32f26 → #a82a22`: 데스크 위 4.98:1 → **5.52:1**. `--stamp`로 글자에 쓰던 `.genrank-inline` · `.reg-cand-stamp` · `.reg-cand-phone` · `.reg-stamp`도 `--stamp-ink`로 통일 → 전 페이지 실측 최소 대비 **5.52:1**(live 5.55:1), WCAG AA 초과.
+- 새 블록(개별 페이지 목록 · 페이지 내비 · 다음 행동 3가지)은 기존 토큰(종이 `#faf9f6` · 먹 `#111111` · 도장 `#c8372d`)과 8px 배수만 사용 — 그라디언트 0, 4타일 KPI 0.
+- 실측(`docs/mobile_audit.json` · v11.0 · `playwright_report_v11.json`):
+
+| 뷰포트 | 가로 넘침 | 터치 44px 미만 | 최소 글자 | 최소 대비 | 8px 배수 | 첫 화면 coreMaxBottom |
+|---|---:|---:|---:|---:|---|---:|
+| 375×812 | 0px | 0 | 13px | 5.52:1 | true | 789.3 ≤ 812 |
+| 390×844 | 0px | 0 | 13px | 5.52:1 | true | 791.3 ≤ 844 |
+| 1280×800 | 0px | 0 | 13px | 5.52:1 | true | 658.8 ≤ 800 |
+
+- 나란히 비교 이미지: `docs/screenshots/v11_responsive_pair.png`(좌 390×844 · 우 1280×800, live 2026-53) · 단독 `v11_live_switch_off_390.png` · `v11_live_trip_8red_390.png` · `v11_live_card_open_390.png` · `v11_live_next_actions_390.png` · `v11_live_desktop_1280.png` · `v11_live_mobile_375.png` · `v11_live_next_actions_390.png`.
+- live 실측: firstScreen `coreMaxBottom 791.3`(390×844) · desktop `658.8`(1280×800) · overflow 0 · touch<44 0 · contrast 5.55 · 콘솔 오류 0.

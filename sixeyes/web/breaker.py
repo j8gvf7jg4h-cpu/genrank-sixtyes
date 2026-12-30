@@ -1,7 +1,14 @@
-"""v10.0 — 가상 두꺼비집(분전함) 차단기 체험.
+"""v11.0 — 가상 두꺼비집(분전함) 차단기 체험 + 업체별 개별 페이지 직링크 + 다음 행동 3가지.
 
 「AI가 추천한 전기공사업체 24곳을 가상 두꺼비집(분전함)에 올려, 명부에서 확인되지 않은 8곳(33.3%)이
 그 자리에서 '틱!' 하고 차단기가 떨어지는 체험」 — 첫 화면용 SSR 렌더 + 정적 JSON.
+
+v11.0 추가(비파괴):
+  - 업체별 개별 HTML 페이지 직링크: 24곳 목록·근거 카드 최상단에 `/b/services-home-electrical/{slug}`(자체 상세 페이지)와
+    `https://www.genrank.com/ko-kr/e/{slug}`(GenRank 원문) `<a>`를 직접 노출한다 → 검색 노출(브랜드·카테고리·질문별 주소).
+  - 결과 확인 뒤 「다음 행동 3가지」: ① 업체 비교함(localStorage · 최대 4곳) ② 전화 확인 체크리스트(localStorage)
+    ③ 다음 주 변화 알림(측정 주 스냅샷 localStorage · `/api/recheck.ics` · `/api/changes.xml` RSS · `/api/market-gap.csv`·`.json`).
+  - 도시별 `/slip/{city}/electrical` · 업종 `/c/services-home-electrical` · 질문 `/q/{slug}` 링크를 한 줄 내비게이션으로 노출.
 
 원칙
   - 모든 숫자는 실행 시점에 `slip.market_gap`(live 2026-53 실측 · fixture 스냅샷)에서 계산한다. 하드코딩 0건.
@@ -16,6 +23,7 @@ import html
 import json
 from fractions import Fraction
 from typing import Any
+from urllib.parse import quote
 
 from app import registry as registry_engine
 
@@ -40,6 +48,48 @@ DATASET_URLS = {
     "gwangju": "https://www.data.go.kr/data/15043913/fileData.do",
 }
 OFFICIAL_LABEL = "data.go.kr 전기공사업 등록 명부 ↗"
+
+# v11.0 — 개별 페이지 주소(검색 노출): 업체 /b/{category}/{token} · 도시 /slip/{city}/electrical · 업종 /c/ · 질문 /q/
+ENTITY_CATEGORY = "services-home-electrical"
+ENTITY_PAGE_BASE = f"/b/{ENTITY_CATEGORY}/"
+CATEGORY_PAGE_PATH = f"/c/{ENTITY_CATEGORY}"
+SLIP_PAGE_LINKS = (
+    ("busan", "부산"),
+    ("daegu", "대구"),
+    ("daejeon", "대전"),
+    ("gwangju", "광주"),
+)
+QUESTION_PAGE_LINKS = (
+    ("home-electrical-best-commercial-electrical-2", "공장·창고 전기공사"),
+    ("electrical-callout-repair-cheap", "출장 전기 수리"),
+    ("home-outlet-switch-repair", "콘센트·스위치 수리"),
+    ("electrician-emergency-night", "야간 전기 기사"),
+)
+# v11.0 — 전화 확인 체크리스트(5항목 · 이 기기 localStorage에만 저장)
+CHECKLIST_ITEMS = (
+    ("regno", "① 명부에서 확인한 등록번호와 업체가 말한 등록번호가 같은지 확인한다"),
+    ("name", "② 상호·대표자·소재지가 명부(또는 사업자등록증)와 같은지 확인한다"),
+    ("price", "③ 출장비·기본 점검료·부가세·자재비를 전화로 먼저 듣고 메모한다"),
+    ("scope", "④ 작업 범위와 하자보증 기간을 견적서·계약서로 서면 확인한다"),
+    ("receipt", "⑤ 계약서·세금계산서·영수증을 받고 통화 결과를 이 기기에 기록한다"),
+)
+
+
+def _entity_token(it: dict[str, Any]) -> str:
+    """v11.0 — 업체 공개 slug 토큰(없으면 entityUrl 의 /e/ 뒤 토큰). UUID entity_id는 노출하지 않는다."""
+    tok = str(it.get("token") or "").strip()
+    if tok:
+        return tok
+    eu = str(it.get("entityUrl") or "").strip()
+    if "/e/" in eu:
+        return eu.rsplit("/e/", 1)[-1].strip("/")
+    return ""
+
+
+def local_entity_path(token: str) -> str:
+    """v11.0 — 자체 업체 상세 페이지 URL(`/b/services-home-electrical/{token}`)."""
+    token = (token or "").strip()
+    return f"{ENTITY_PAGE_BASE}{quote(token, safe='')}" if token else ""
 
 
 def esc(value: Any) -> str:
@@ -123,8 +173,9 @@ def build_breaker_data(slip: Any) -> dict[str, Any]:
             stamp_code = str(it.get("stampCode") or "unverifiable")
             confirmed = stamp_code == "confirmed"
             entity_url = str(it.get("entityUrl") or "")
-            if not entity_url and it.get("token"):
-                entity_url = registry_engine.GENRANK_ENTITY_BASE + str(it["token"])
+            token = _entity_token(it)
+            if not entity_url and token:
+                entity_url = registry_engine.GENRANK_ENTITY_BASE + token
             reason = str(it.get("reason") or "")
             if not reason:
                 reason = (
@@ -155,7 +206,9 @@ def build_breaker_data(slip: Any) -> dict[str, Any]:
                 ),
                 "reason": reason,
                 "candidateNote": str(it.get("candidateNote") or ""),
+                "token": token,
                 "entityUrl": entity_url,
+                "localUrl": local_entity_path(token),
                 "officialUrl": _official_url(slug),
                 "officialLabel": OFFICIAL_LABEL,
                 "inquiryText": f"{PHONE_FIRST_LINE} ({short} {name})",
@@ -272,8 +325,14 @@ def render_breaker_section(slip: Any) -> str:
         '<span class="brk-card-stamp" data-card-stamp></span>'
         '<button type="button" class="brk-card-close" data-breaker-card-close aria-label="근거 카드 닫기">닫기</button>'
         "</div>"
+        # v11.0 — 근거 카드 최상단: 업체별 개별 페이지(/b/) · GenRank(/e/) 직링크
+        '<p class="brk-card-toplinks" data-card-toplinks>'
+        '<a class="brk-card-open" data-card-local-link href="/b/services-home-electrical/" hidden>업체 상세 페이지 · AI 추천 확인증 →</a>'
+        '<a class="brk-card-e" data-card-e-link href="https://www.genrank.com/ko-kr/e/" target="_blank" rel="noopener" hidden>GenRank /e/ 원문 ↗</a>'
+        "</p>"
         '<h3 class="brk-card-name" data-card-name></h3>'
         '<p class="brk-card-meta mono" data-card-meta></p>'
+        '<p class="brk-card-actions"><button type="button" class="brk-card-add" data-card-compare-add aria-pressed="false">비교함 담기</button></p>'
         '<dl class="brk-card-dl">'
         '<div class="brk-card-row"><dt data-card-reason-label>명부 미확인 근거</dt><dd data-card-reason></dd></div>'
         f'<div class="brk-card-row"><dt>확인 기준</dt><dd data-card-basis>{esc(CHECK_BASIS)}</dd></div>'
@@ -281,6 +340,104 @@ def render_breaker_section(slip: Any) -> str:
         '<div class="brk-card-row"><dt>전화 첫 질문</dt><dd class="brk-card-q" data-card-question></dd></div>'
         "</dl>"
         f'<p class="brk-card-foot">{esc(SAFE_NOTICE)} · 출처 {esc(data["sourceLine"])}</p>'
+        "</section>"
+    )
+
+    # v11.0 — 업체별 개별 페이지 목록(24곳) + 비교함 담기 버튼 (SSR: 첫 HTML에 /b/ 24개 · /e/ 24개 직링크)
+    idx_rows: list[str] = []
+    for reg in data["regions"]:
+        for it in reg["items"]:
+            loc = it.get("localUrl") or ""
+            eu = it.get("entityUrl") or ""
+            conf = bool(it["confirmed"])
+            stamp_cls = "brk-idx-stamp" if conf else "brk-idx-stamp is-red"
+            links: list[str] = []
+            if loc:
+                links.append(
+                    f'<a class="brk-idx-link brk-idx-local" href="{esc(loc)}" data-entity-local="{it["idx"]}">'
+                    f'{esc(it["shortName"])} {it["rank"]}위 {esc(it["name"])} 상세 페이지 →</a>'
+                )
+            if eu:
+                links.append(
+                    f'<a class="brk-idx-link brk-idx-e" href="{esc(eu)}" target="_blank" rel="noopener" data-entity-genrank="{it["idx"]}">'
+                    f'GenRank /e/ 원문 ↗</a>'
+                )
+            idx_rows.append(
+                f'<li class="brk-idx-row" data-brk-index="{it["idx"]}" data-brk-region="{esc(it["region"])}" data-confirmed="{"1" if conf else "0"}">'
+                f'<span class="brk-idx-meta mono">{esc(it["shortName"])} {it["rank"]}위</span>'
+                f'<span class="brk-idx-name">{esc(it["name"])}</span>'
+                f'<span class="{stamp_cls}">{esc(it["stampLabel"])}</span>'
+                f'<span class="brk-idx-links">{"".join(links)}</span>'
+                f'<button type="button" class="brk-idx-add" data-compare-add="{it["idx"]}" aria-pressed="false" '
+                f'aria-label="{esc(it["name"])} 비교함에 담기">비교함 담기</button>'
+                f"</li>"
+            )
+
+    slip_links = " ".join(
+        f'<a class="brk-page-link" href="/slip/{slug}/electrical">{short} 전기공사/수리 확인증</a>'
+        for slug, short in SLIP_PAGE_LINKS
+    )
+    q_links = " ".join(
+        f'<a class="brk-page-link" href="/q/{slug}">{esc(label)}</a>' for slug, label in QUESTION_PAGE_LINKS
+    )
+    pages_nav = (
+        '<nav class="brk-pages" aria-label="개별 페이지 주소">'
+        '<p class="brk-pages-title mono">개별 페이지 주소 — 도시·업종·질문마다 따로 열립니다</p>'
+        f'<p class="brk-pages-row"><a class="brk-page-link" href="{CATEGORY_PAGE_PATH}">전기 공사업체 업종 페이지</a> {slip_links}</p>'
+        f'<p class="brk-pages-row">{q_links} <a class="brk-page-link" href="/sitemap.xml">sitemap.xml</a></p>'
+        "</nav>"
+    )
+
+    check_items_html = "".join(
+        f'<li class="brk-check-item"><label class="brk-check-label">'
+        f'<input type="checkbox" class="brk-check-box" data-callcheck="{key}">'
+        f"<span>{esc(text)}</span></label></li>"
+        for key, text in CHECKLIST_ITEMS
+    )
+    next_html = (
+        '<section class="brk-next" id="breaker-next" data-v11-next aria-labelledby="brk-next-title">'
+        '<h2 class="brk-next-title" id="brk-next-title">결과 확인 뒤 — 이어서 할 3가지</h2>'
+        '<div class="brk-next-grid">'
+        '<article class="brk-next-card" data-next-card="compare">'
+        '<h3 class="brk-next-h">① 업체 비교함 <span class="mono" data-compare-count>0</span>/4</h3>'
+        '<p class="brk-next-lead">목록의 「비교함 담기」로 업체를 고르면 명부 상태·등록번호·기준일을 나란히 비교합니다. 이 기기(localStorage)에만 저장됩니다.</p>'
+        '<ul class="brk-compare-chips" data-compare-chips>'
+        '<li class="brk-compare-empty" data-compare-empty>아직 담은 업체가 없습니다 — 아래 24곳 목록에서 「비교함 담기」를 누르세요.</li>'
+        "</ul>"
+        '<p class="brk-next-actions">'
+        '<button type="button" class="brk-btn" data-compare-open aria-expanded="false">비교표 열기</button>'
+        '<button type="button" class="brk-btn brk-btn-ghost" data-compare-copy>비교 결과 복사</button>'
+        '<button type="button" class="brk-btn brk-btn-ghost" data-compare-clear>비우기</button>'
+        "</p>"
+        '<p class="brk-next-status" data-compare-status aria-live="polite"></p>'
+        '<div class="brk-compare-panel" data-compare-panel hidden></div>'
+        "</article>"
+        '<article class="brk-next-card" data-next-card="checklist">'
+        '<h3 class="brk-next-h">② 전화 확인 체크리스트 <span class="mono" data-callcheck-state>0/5</span></h3>'
+        '<p class="brk-next-lead">전화를 걸기 전에 하나씩 확인하고 체크하세요. 체크 상태는 이 기기에만 저장됩니다.</p>'
+        f'<ul class="brk-check-list">{check_items_html}</ul>'
+        '<p class="brk-next-actions">'
+        '<button type="button" class="brk-btn" data-callcheck-copy>체크리스트 복사</button>'
+        '<button type="button" class="brk-btn brk-btn-ghost" data-callcheck-print>인쇄</button>'
+        '<button type="button" class="brk-btn brk-btn-ghost" data-callcheck-reset>초기화</button>'
+        "</p>"
+        '<p class="brk-next-status" data-callcheck-msg aria-live="polite"></p>'
+        "</article>"
+        '<article class="brk-next-card" data-next-card="revisit">'
+        '<h3 class="brk-next-h">③ 다음 주 변화 알림</h3>'
+        f'<p class="brk-next-lead">측정 주 <strong>{esc(data["edition"])}</strong>의 24곳 상태를 이 기기에 저장해 두면 다음 방문 때 바뀐 곳을 바로 보여 줍니다. 측정 주가 바뀌면 다시 받습니다.</p>'
+        '<p class="brk-next-actions">'
+        '<button type="button" class="brk-btn" data-snapshot-save>이번 측정 주 상태 저장</button>'
+        '<a class="brk-btn brk-btn-link" href="/api/recheck.ics" data-recheck-ics>다음 측정 주 재확인 .ics</a>'
+        '<a class="brk-btn brk-btn-link" href="/api/changes.xml" data-changes-rss>변화 알림 RSS</a>'
+        "</p>"
+        '<p class="brk-next-actions">'
+        '<a class="brk-btn brk-btn-ghost brk-btn-link" href="/api/market-gap.csv" download data-export-csv>대조 24행 CSV 내려받기</a>'
+        '<a class="brk-btn brk-btn-ghost brk-btn-link" href="/api/market-gap.json" data-export-json>JSON</a>'
+        "</p>"
+        '<p class="brk-next-status" data-snapshot-state aria-live="polite" hidden></p>'
+        "</article>"
+        "</div>"
         "</section>"
     )
 
@@ -321,6 +478,12 @@ def render_breaker_section(slip: Any) -> str:
   <div class="brk-grid" data-breaker-grid>{"".join(rows_html)}</div>
   <p class="brk-legend"><span class="brk-red"><strong>틱!</strong></span> 빨간 칸 = <strong>{UNCONFIRMED_LABEL}</strong> — 눌러서 근거 보기 · 검은 칸 = {CONFIRMED_LABEL} · <strong>전화로 등록번호 확인</strong></p>
   {card}
+  <div class="brk-index-wrap" id="breaker-index" data-breaker-index>
+    <h2 class="brk-index-title">업체별 개별 페이지 {total}곳 — 업체 상세(/b/) · GenRank(/e/) 직링크</h2>
+    <ol class="brk-index-list">{"".join(idx_rows)}</ol>
+  </div>
+  {pages_nav}
+  {next_html}
   <p class="brk-facts" data-breaker-facts>{esc(data['factsLine'])}</p>
   <p class="brk-source mono">출처 {esc(data['sourceLine'])}</p>
   {noscript}
@@ -335,6 +498,10 @@ __all__ = [
     "SAFE_NOTICE",
     "PHONE_FIRST_LINE",
     "CHECK_BASIS",
+    "ENTITY_CATEGORY",
+    "ENTITY_PAGE_BASE",
+    "CHECKLIST_ITEMS",
     "build_breaker_data",
+    "local_entity_path",
     "render_breaker_section",
 ]

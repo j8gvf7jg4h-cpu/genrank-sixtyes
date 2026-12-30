@@ -339,7 +339,7 @@ def test_첫화면_버튼_라벨이_1줄_고정_라벨이고_CSS가_nowrap이다
 
 def test_플레이그라이트_실측으로_버튼_1줄_keepall_끊김0건을_확인한다():
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v10.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v11.0"
     for name in ("375x812", "390x844", "1280x800"):
         ro = data["receiptOpen"][name]
         assert ro["quickIcsLines"] == 1 and ro["quickHistoryLines"] == 1, name
@@ -375,7 +375,7 @@ def test_플레이그라이트_실측으로_버튼_1줄_keepall_끊김0건을_�
 def test_requirements_상단_주석이_v8_4이다():
     req = _read("requirements.txt")
     lines = req.splitlines()
-    assert "v10.0" in lines[0]
+    assert "v11.0" in lines[0]
     assert "CallSlip" in lines[0]
     assert lines[1].startswith("#")
     for dep in ("fastapi", "uvicorn", "httpx", "pydantic", "pytest"):
@@ -384,7 +384,7 @@ def test_requirements_상단_주석이_v8_4이다():
 
 def test_health가_v8_4와_핫픽스_보존을_기록한다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v10.0"
+    assert health["appVersion"] == "v11.0"
     hot = health["callslip"]["hotfixes"]
     for key in (
         "v9.0-keepalive-static-snapshot",

@@ -1,7 +1,7 @@
 {
   "schema": "callslip.mobile_audit/v2",
-  "generatedAt": "2026-12-31T01:00:19+0900",
-  "appVersion": "v10.0",
+  "generatedAt": "2026-12-31T01:51:12+0900",
+  "appVersion": "v11.0",
   "liveReference": {
     "weekStart": "2026-12-27",
     "edition": "2026-53",
@@ -23,7 +23,7 @@
     "situationTitle": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
     "bySurfaceLine": "AI 6곳 1순위가 6개 다른 이름 — Claude Haiku 5.5 → 세호테크 · Gemini 3.5 Flash-Lite → 마린전기업체 (부산지사) · GPT-6 Luna → 케이제이에스 · Google AI Overviews → 우도전기 · Naver AI Tab → 신화전력 · Naver AI Briefing → 마린전기",
     "weekDeltaLine": "전주(2026-52) 대비 — 부산 3/6 → 3/6 (0) · 대구 6/6 → 5/6 (-1) · 대전 3/6 → 3/6 (0) · 광주 4/6 → 5/6 (+1)",
-    "measuredAt": "2026-12-31T00:24:00+09:00",
+    "measuredAt": "2026-12-31T01:50:00+09:00",
     "sitemapUrls": 221
   },
   "viewports": {
@@ -39,7 +39,7 @@
       "bodyFontPx": 16,
       "bodyLineHeightPx": 24.8,
       "minFontPx": 13,
-      "minContrastRatio": 4.94,
+      "minContrastRatio": 5.52,
       "spacingMultipleOf8": true,
       "spacingCheckedValues": 106,
       "spacingViolations": [],
@@ -62,11 +62,11 @@
         "titleText": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
         "breakerPanel": {
           "top": 153.5,
-          "bottom": 932.3,
+          "bottom": 7575.2,
           "left": 16,
           "right": 359,
           "width": 343,
-          "height": 779,
+          "height": 7422,
           "inFold": false
         },
         "mainSwitch": {
@@ -115,8 +115,8 @@
           "inFold": false
         },
         "facts": {
-          "top": 844.3,
-          "bottom": 902.8,
+          "top": 7487.2,
+          "bottom": 7545.7,
           "left": 26,
           "right": 349,
           "width": 323,
@@ -124,8 +124,8 @@
           "inFold": false
         },
         "source": {
-          "top": 902.8,
-          "bottom": 922.3,
+          "top": 7545.7,
+          "bottom": 7565.2,
           "left": 26,
           "right": 349,
           "width": 323,
@@ -133,8 +133,8 @@
           "inFold": false
         },
         "legacyFold": {
-          "top": 948.3,
-          "bottom": 1009.7,
+          "top": 7591.2,
+          "bottom": 7652.5,
           "left": 16,
           "right": 359,
           "width": 343,
@@ -161,8 +161,8 @@
         "pass": true,
         "layoutCols": 1,
         "quickIcs": {
-          "top": 4619,
-          "bottom": 4663,
+          "top": 11261.8,
+          "bottom": 11305.8,
           "left": 192,
           "right": 343,
           "width": 152,
@@ -170,8 +170,8 @@
           "inFold": false
         },
         "quickHistory": {
-          "top": 4671,
-          "bottom": 4715,
+          "top": 11313.8,
+          "bottom": 11357.8,
           "left": 32,
           "right": 343,
           "width": 311,
@@ -179,8 +179,8 @@
           "inFold": false
         },
         "share": {
-          "top": 4619,
-          "bottom": 4663,
+          "top": 11261.8,
+          "bottom": 11305.8,
           "left": 32,
           "right": 184,
           "width": 152,
@@ -188,8 +188,8 @@
           "inFold": false
         },
         "ics": {
-          "top": 4619,
-          "bottom": 4663,
+          "top": 11261.8,
+          "bottom": 11305.8,
           "left": 192,
           "right": 343,
           "width": 152,
@@ -197,8 +197,8 @@
           "inFold": false
         },
         "history": {
-          "top": 4671,
-          "bottom": 4715,
+          "top": 11313.8,
+          "bottom": 11357.8,
           "left": 32,
           "right": 343,
           "width": 311,
@@ -206,8 +206,8 @@
           "inFold": false
         },
         "intro": {
-          "top": 4723,
-          "bottom": 4767,
+          "top": 11365.8,
+          "bottom": 11409.8,
           "left": 32,
           "right": 343,
           "width": 311,
@@ -215,8 +215,8 @@
           "inFold": false
         },
         "nextActions": {
-          "top": 4423.7,
-          "bottom": 4602,
+          "top": 11066.5,
+          "bottom": 11244.8,
           "left": 32,
           "right": 343,
           "width": 311,
@@ -224,8 +224,8 @@
           "inFold": false
         },
         "secondary": {
-          "top": 4619,
-          "bottom": 4715,
+          "top": 11261.8,
+          "bottom": 11357.8,
           "left": 32,
           "right": 343,
           "width": 311,
@@ -233,8 +233,8 @@
           "inFold": false
         },
         "reversalBanner": {
-          "top": 1278.9,
-          "bottom": 1504.8,
+          "top": 7921.7,
+          "bottom": 8147.6,
           "left": 32,
           "right": 343,
           "width": 311,
@@ -242,8 +242,8 @@
           "inFold": false
         },
         "primaryCta": {
-          "top": 1512.8,
-          "bottom": 1560.8,
+          "top": 8155.6,
+          "bottom": 8203.6,
           "left": 32,
           "right": 343,
           "width": 311,
@@ -266,9 +266,9 @@
       "contrastPairs": [
         {
           "selector": ".brk-kicker",
-          "color": "rgb(179, 47, 38)",
+          "color": "rgb(168, 42, 34)",
           "background": "rgb(255, 253, 248)",
-          "ratio": 6.16,
+          "ratio": 6.84,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
         },
@@ -399,6 +399,86 @@
           "ratio": 17.94,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-index-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 20.5
+        },
+        {
+          "selector": ".brk-idx-name",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 23.6
+        },
+        {
+          "selector": ".brk-idx-link",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 17.6
+        },
+        {
+          "selector": ".brk-idx-add",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-page-link",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 17.6
+        },
+        {
+          "selector": ".brk-next-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 16,
+          "lineHeightPx": 20.8
+        },
+        {
+          "selector": ".brk-next-lead",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 15.66,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-btn",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.9
+        },
+        {
+          "selector": ".brk-next-status",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 15.66,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-check-label",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
         }
       ],
       "pages": [
@@ -451,7 +531,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -465,7 +545,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -521,7 +601,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.98,
+          "minContrastRatio": 5.52,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -535,7 +615,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.98,
+          "minContrastRatio": 5.52,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -556,7 +636,7 @@
       "bodyFontPx": 16,
       "bodyLineHeightPx": 24.8,
       "minFontPx": 13,
-      "minContrastRatio": 4.94,
+      "minContrastRatio": 5.52,
       "spacingMultipleOf8": true,
       "spacingCheckedValues": 106,
       "spacingViolations": [],
@@ -579,11 +659,11 @@
         "titleText": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
         "breakerPanel": {
           "top": 155.5,
-          "bottom": 934.3,
+          "bottom": 6858.5,
           "left": 16,
           "right": 374,
           "width": 358,
-          "height": 779,
+          "height": 6703,
           "inFold": false
         },
         "mainSwitch": {
@@ -632,8 +712,8 @@
           "inFold": true
         },
         "facts": {
-          "top": 846.3,
-          "bottom": 904.8,
+          "top": 6770.5,
+          "bottom": 6829,
           "left": 26,
           "right": 364,
           "width": 338,
@@ -641,8 +721,8 @@
           "inFold": false
         },
         "source": {
-          "top": 904.8,
-          "bottom": 924.3,
+          "top": 6829,
+          "bottom": 6848.5,
           "left": 26,
           "right": 364,
           "width": 338,
@@ -650,8 +730,8 @@
           "inFold": false
         },
         "legacyFold": {
-          "top": 950.3,
-          "bottom": 1011.7,
+          "top": 6874.5,
+          "bottom": 6935.8,
           "left": 16,
           "right": 374,
           "width": 358,
@@ -678,8 +758,8 @@
         "pass": true,
         "layoutCols": 1,
         "quickIcs": {
-          "top": 4561.9,
-          "bottom": 4605.9,
+          "top": 10486,
+          "bottom": 10530,
           "left": 199,
           "right": 358,
           "width": 159,
@@ -687,8 +767,8 @@
           "inFold": false
         },
         "quickHistory": {
-          "top": 4613.9,
-          "bottom": 4657.9,
+          "top": 10538,
+          "bottom": 10582,
           "left": 32,
           "right": 358,
           "width": 326,
@@ -696,8 +776,8 @@
           "inFold": false
         },
         "share": {
-          "top": 4561.9,
-          "bottom": 4605.9,
+          "top": 10486,
+          "bottom": 10530,
           "left": 32,
           "right": 191,
           "width": 159,
@@ -705,8 +785,8 @@
           "inFold": false
         },
         "ics": {
-          "top": 4561.9,
-          "bottom": 4605.9,
+          "top": 10486,
+          "bottom": 10530,
           "left": 199,
           "right": 358,
           "width": 159,
@@ -714,8 +794,8 @@
           "inFold": false
         },
         "history": {
-          "top": 4613.9,
-          "bottom": 4657.9,
+          "top": 10538,
+          "bottom": 10582,
           "left": 32,
           "right": 358,
           "width": 326,
@@ -723,8 +803,8 @@
           "inFold": false
         },
         "intro": {
-          "top": 4665.9,
-          "bottom": 4709.9,
+          "top": 10590,
+          "bottom": 10634,
           "left": 32,
           "right": 358,
           "width": 326,
@@ -732,8 +812,8 @@
           "inFold": false
         },
         "nextActions": {
-          "top": 4366.6,
-          "bottom": 4544.9,
+          "top": 10290.8,
+          "bottom": 10469,
           "left": 32,
           "right": 358,
           "width": 326,
@@ -741,8 +821,8 @@
           "inFold": false
         },
         "secondary": {
-          "top": 4561.9,
-          "bottom": 4657.9,
+          "top": 10486,
+          "bottom": 10582,
           "left": 32,
           "right": 358,
           "width": 326,
@@ -750,8 +830,8 @@
           "inFold": false
         },
         "reversalBanner": {
-          "top": 1280.8,
-          "bottom": 1506.8,
+          "top": 7205,
+          "bottom": 7430.9,
           "left": 32,
           "right": 358,
           "width": 326,
@@ -759,8 +839,8 @@
           "inFold": false
         },
         "primaryCta": {
-          "top": 1514.8,
-          "bottom": 1562.8,
+          "top": 7438.9,
+          "bottom": 7486.9,
           "left": 32,
           "right": 358,
           "width": 326,
@@ -783,9 +863,9 @@
       "contrastPairs": [
         {
           "selector": ".brk-kicker",
-          "color": "rgb(179, 47, 38)",
+          "color": "rgb(168, 42, 34)",
           "background": "rgb(255, 253, 248)",
-          "ratio": 6.16,
+          "ratio": 6.84,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
         },
@@ -916,6 +996,86 @@
           "ratio": 17.94,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-index-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 20.5
+        },
+        {
+          "selector": ".brk-idx-name",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 23.6
+        },
+        {
+          "selector": ".brk-idx-link",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 17.6
+        },
+        {
+          "selector": ".brk-idx-add",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-page-link",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 17.6
+        },
+        {
+          "selector": ".brk-next-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 16,
+          "lineHeightPx": 20.8
+        },
+        {
+          "selector": ".brk-next-lead",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 15.66,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-btn",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.9
+        },
+        {
+          "selector": ".brk-next-status",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 15.66,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-check-label",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
         }
       ],
       "pages": [
@@ -968,7 +1128,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -982,7 +1142,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1038,7 +1198,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.98,
+          "minContrastRatio": 5.52,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1052,7 +1212,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.98,
+          "minContrastRatio": 5.52,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1073,7 +1233,7 @@
       "bodyFontPx": 16,
       "bodyLineHeightPx": 24.8,
       "minFontPx": 13,
-      "minContrastRatio": 4.94,
+      "minContrastRatio": 5.52,
       "spacingMultipleOf8": true,
       "spacingCheckedValues": 107,
       "spacingViolations": [],
@@ -1096,12 +1256,12 @@
         "titleText": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
         "breakerPanel": {
           "top": 196.3,
-          "bottom": 715.8,
+          "bottom": 5086.3,
           "left": 180,
           "right": 1100,
           "width": 920,
-          "height": 520,
-          "inFold": true
+          "height": 4890,
+          "inFold": false
         },
         "mainSwitch": {
           "top": 258.3,
@@ -1149,31 +1309,31 @@
           "inFold": true
         },
         "facts": {
-          "top": 666.8,
-          "bottom": 686.3,
+          "top": 5037.3,
+          "bottom": 5056.8,
           "left": 190,
           "right": 1090,
           "width": 900,
           "height": 20,
-          "inFold": true
+          "inFold": false
         },
         "source": {
-          "top": 686.3,
-          "bottom": 705.8,
+          "top": 5056.8,
+          "bottom": 5076.3,
           "left": 190,
           "right": 1090,
           "width": 900,
           "height": 20,
-          "inFold": true
+          "inFold": false
         },
         "legacyFold": {
-          "top": 731.8,
-          "bottom": 775.8,
+          "top": 5102.3,
+          "bottom": 5146.3,
           "left": 180,
           "right": 1100,
           "width": 920,
           "height": 44,
-          "inFold": true
+          "inFold": false
         },
         "legacyFoldClosed": true,
         "slotCount": 24,
@@ -1191,12 +1351,12 @@
         "allInFold": true,
         "coreMaxBottom": 658.8,
         "titleTwoLinesOrLess": true,
-        "legacyBelowFold": false,
+        "legacyBelowFold": true,
         "pass": true,
         "layoutCols": 2,
         "quickIcs": {
-          "top": 4155.6,
-          "bottom": 4199.6,
+          "top": 8526,
+          "bottom": 8570,
           "left": 439,
           "right": 667,
           "width": 227,
@@ -1204,8 +1364,8 @@
           "inFold": false
         },
         "quickHistory": {
-          "top": 4207.6,
-          "bottom": 4251.6,
+          "top": 8578,
+          "bottom": 8622,
           "left": 204,
           "right": 667,
           "width": 463,
@@ -1213,8 +1373,8 @@
           "inFold": false
         },
         "share": {
-          "top": 4155.6,
-          "bottom": 4199.6,
+          "top": 8526,
+          "bottom": 8570,
           "left": 204,
           "right": 431,
           "width": 227,
@@ -1222,8 +1382,8 @@
           "inFold": false
         },
         "ics": {
-          "top": 4155.6,
-          "bottom": 4199.6,
+          "top": 8526,
+          "bottom": 8570,
           "left": 439,
           "right": 667,
           "width": 227,
@@ -1231,8 +1391,8 @@
           "inFold": false
         },
         "history": {
-          "top": 4207.6,
-          "bottom": 4251.6,
+          "top": 8578,
+          "bottom": 8622,
           "left": 204,
           "right": 667,
           "width": 463,
@@ -1240,8 +1400,8 @@
           "inFold": false
         },
         "intro": {
-          "top": 4259.6,
-          "bottom": 4303.6,
+          "top": 8630,
+          "bottom": 8674,
           "left": 204,
           "right": 667,
           "width": 463,
@@ -1249,8 +1409,8 @@
           "inFold": false
         },
         "nextActions": {
-          "top": 3988.4,
-          "bottom": 4138.6,
+          "top": 8358.9,
+          "bottom": 8509,
           "left": 204,
           "right": 667,
           "width": 463,
@@ -1258,8 +1418,8 @@
           "inFold": false
         },
         "secondary": {
-          "top": 4155.6,
-          "bottom": 4251.6,
+          "top": 8526,
+          "bottom": 8622,
           "left": 204,
           "right": 667,
           "width": 463,
@@ -1267,8 +1427,8 @@
           "inFold": false
         },
         "reversalBanner": {
-          "top": 1240.9,
-          "bottom": 1444.8,
+          "top": 5611.4,
+          "bottom": 5815.3,
           "left": 204,
           "right": 667,
           "width": 463,
@@ -1276,8 +1436,8 @@
           "inFold": false
         },
         "primaryCta": {
-          "top": 1452.8,
-          "bottom": 1500.8,
+          "top": 5823.3,
+          "bottom": 5871.3,
           "left": 204,
           "right": 667,
           "width": 463,
@@ -1300,9 +1460,9 @@
       "contrastPairs": [
         {
           "selector": ".brk-kicker",
-          "color": "rgb(179, 47, 38)",
+          "color": "rgb(168, 42, 34)",
           "background": "rgb(255, 253, 248)",
-          "ratio": 6.16,
+          "ratio": 6.84,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
         },
@@ -1428,9 +1588,9 @@
         },
         {
           "selector": ".cs-kicker",
-          "color": "rgb(179, 47, 38)",
+          "color": "rgb(168, 42, 34)",
           "background": "rgb(233, 229, 217)",
-          "ratio": 4.98,
+          "ratio": 5.52,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
         },
@@ -1449,6 +1609,86 @@
           "ratio": 14.5,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-index-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 20.5
+        },
+        {
+          "selector": ".brk-idx-name",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 23.6
+        },
+        {
+          "selector": ".brk-idx-link",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 17.6
+        },
+        {
+          "selector": ".brk-idx-add",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-page-link",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 17.6
+        },
+        {
+          "selector": ".brk-next-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 16,
+          "lineHeightPx": 20.8
+        },
+        {
+          "selector": ".brk-next-lead",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 15.66,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-btn",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.9
+        },
+        {
+          "selector": ".brk-next-status",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 15.66,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-check-label",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
         }
       ],
       "pages": [
@@ -1459,7 +1699,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.98,
+          "minContrastRatio": 5.52,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1473,7 +1713,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.98,
+          "minContrastRatio": 5.52,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1487,7 +1727,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.98,
+          "minContrastRatio": 5.52,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1501,7 +1741,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 5.52,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1515,7 +1755,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.94,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1571,7 +1811,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.98,
+          "minContrastRatio": 5.52,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1585,7 +1825,7 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 4.98,
+          "minContrastRatio": 5.52,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1608,8 +1848,8 @@
       "mgHeadlineWordBreak": "keep-all",
       "inlineLinksAligned": true,
       "share": {
-        "top": 4627,
-        "bottom": 4671,
+        "top": 11269.8,
+        "bottom": 11313.8,
         "left": 32,
         "right": 184,
         "width": 152,
@@ -1617,8 +1857,8 @@
         "inFold": false
       },
       "ics": {
-        "top": 4627,
-        "bottom": 4671,
+        "top": 11269.8,
+        "bottom": 11313.8,
         "left": 192,
         "right": 343,
         "width": 152,
@@ -1626,8 +1866,8 @@
         "inFold": false
       },
       "history": {
-        "top": 4679,
-        "bottom": 4723,
+        "top": 11321.8,
+        "bottom": 11365.8,
         "left": 32,
         "right": 343,
         "width": 311,
@@ -1635,8 +1875,8 @@
         "inFold": false
       },
       "intro": {
-        "top": 4731,
-        "bottom": 4775,
+        "top": 11373.8,
+        "bottom": 11417.8,
         "left": 32,
         "right": 343,
         "width": 311,
@@ -1644,8 +1884,8 @@
         "inFold": false
       },
       "reversalBanner": {
-        "top": 1286.9,
-        "bottom": 1512.8,
+        "top": 7929.7,
+        "bottom": 8155.6,
         "left": 32,
         "right": 343,
         "width": 311,
@@ -1653,8 +1893,8 @@
         "inFold": false
       },
       "primaryCta": {
-        "top": 1520.8,
-        "bottom": 1568.8,
+        "top": 8163.6,
+        "bottom": 8211.6,
         "left": 32,
         "right": 343,
         "width": 311,
@@ -1666,7 +1906,7 @@
       "overflowPx": 0,
       "touchTargetsBelow44": 0,
       "minFontPx": 13,
-      "minContrastRatio": 5.11
+      "minContrastRatio": 5.55
     },
     "390x844": {
       "layoutCols": 1,
@@ -1680,8 +1920,8 @@
       "mgHeadlineWordBreak": "keep-all",
       "inlineLinksAligned": true,
       "share": {
-        "top": 4569.9,
-        "bottom": 4613.9,
+        "top": 10494,
+        "bottom": 10538,
         "left": 32,
         "right": 191,
         "width": 159,
@@ -1689,8 +1929,8 @@
         "inFold": false
       },
       "ics": {
-        "top": 4569.9,
-        "bottom": 4613.9,
+        "top": 10494,
+        "bottom": 10538,
         "left": 199,
         "right": 358,
         "width": 159,
@@ -1698,8 +1938,8 @@
         "inFold": false
       },
       "history": {
-        "top": 4621.9,
-        "bottom": 4665.9,
+        "top": 10546,
+        "bottom": 10590,
         "left": 32,
         "right": 358,
         "width": 326,
@@ -1707,8 +1947,8 @@
         "inFold": false
       },
       "intro": {
-        "top": 4673.9,
-        "bottom": 4717.9,
+        "top": 10598,
+        "bottom": 10642,
         "left": 32,
         "right": 358,
         "width": 326,
@@ -1716,8 +1956,8 @@
         "inFold": false
       },
       "reversalBanner": {
-        "top": 1288.8,
-        "bottom": 1514.8,
+        "top": 7213,
+        "bottom": 7438.9,
         "left": 32,
         "right": 358,
         "width": 326,
@@ -1725,8 +1965,8 @@
         "inFold": false
       },
       "primaryCta": {
-        "top": 1522.8,
-        "bottom": 1570.8,
+        "top": 7446.9,
+        "bottom": 7494.9,
         "left": 32,
         "right": 358,
         "width": 326,
@@ -1738,7 +1978,7 @@
       "overflowPx": 0,
       "touchTargetsBelow44": 0,
       "minFontPx": 13,
-      "minContrastRatio": 5.11
+      "minContrastRatio": 5.55
     },
     "1280x800": {
       "layoutCols": 2,
@@ -1752,8 +1992,8 @@
       "mgHeadlineWordBreak": "keep-all",
       "inlineLinksAligned": true,
       "share": {
-        "top": 4163.6,
-        "bottom": 4207.6,
+        "top": 8534,
+        "bottom": 8578,
         "left": 204,
         "right": 431,
         "width": 227,
@@ -1761,8 +2001,8 @@
         "inFold": false
       },
       "ics": {
-        "top": 4163.6,
-        "bottom": 4207.6,
+        "top": 8534,
+        "bottom": 8578,
         "left": 439,
         "right": 667,
         "width": 227,
@@ -1770,8 +2010,8 @@
         "inFold": false
       },
       "history": {
-        "top": 4215.6,
-        "bottom": 4259.6,
+        "top": 8586,
+        "bottom": 8630,
         "left": 204,
         "right": 667,
         "width": 463,
@@ -1779,8 +2019,8 @@
         "inFold": false
       },
       "intro": {
-        "top": 4267.6,
-        "bottom": 4311.6,
+        "top": 8638,
+        "bottom": 8682,
         "left": 204,
         "right": 667,
         "width": 463,
@@ -1788,8 +2028,8 @@
         "inFold": false
       },
       "reversalBanner": {
-        "top": 1248.9,
-        "bottom": 1452.8,
+        "top": 5619.4,
+        "bottom": 5823.3,
         "left": 204,
         "right": 667,
         "width": 463,
@@ -1797,8 +2037,8 @@
         "inFold": false
       },
       "primaryCta": {
-        "top": 1460.8,
-        "bottom": 1508.8,
+        "top": 5831.3,
+        "bottom": 5879.3,
         "left": 204,
         "right": 667,
         "width": 463,
@@ -1810,7 +2050,7 @@
       "overflowPx": 0,
       "touchTargetsBelow44": 0,
       "minFontPx": 13,
-      "minContrastRatio": 4.98
+      "minContrastRatio": 5.52
     }
   },
   "breaker": {
@@ -1829,7 +2069,21 @@
       "resetOff": 24,
       "resetResultHidden": true,
       "audioCreated": true,
-      "audioSupported": true
+      "audioSupported": true,
+      "entityLocalLinks": 24,
+      "entityGenrankLinks": 24,
+      "indexRows": 24,
+      "pageLinks": 10,
+      "cardLocalHref": "/b/services-home-electrical/kesco",
+      "cardEHref": "https://www.genrank.com/ko-kr/e/kesco",
+      "compareAddCount": 2,
+      "compareOpen": false,
+      "comparePanelCards": 2,
+      "compareCleared": 0,
+      "callcheckCount": 2,
+      "callcheckLabel": "2/5",
+      "snapshotSaved": true,
+      "snapshotText": "2026-52 상태 24곳을 이 기기에 저장했습니다 — 다음 방문 때 바뀐 곳을 보여 줍니다."
     },
     "live": {
       "edition": "2026-53",
@@ -1847,7 +2101,11 @@
         "cardName": "",
         "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
         "resultHidden": true,
-        "visibleSlots": 24
+        "visibleSlots": 24,
+        "compareCount": 0,
+        "compareOpen": false,
+        "callcheckCount": 0,
+        "snapshotSaved": false
       },
       "trip": {
         "state": "tripped",
@@ -1863,7 +2121,11 @@
         "cardName": "",
         "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
         "resultHidden": false,
-        "visibleSlots": 24
+        "visibleSlots": 24,
+        "compareCount": 0,
+        "compareOpen": false,
+        "callcheckCount": 0,
+        "snapshotSaved": false
       },
       "cardState": {
         "state": "tripped",
@@ -1879,7 +2141,11 @@
         "cardName": "마린전기",
         "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
         "resultHidden": false,
-        "visibleSlots": 24
+        "visibleSlots": 24,
+        "compareCount": 0,
+        "compareOpen": false,
+        "callcheckCount": 0,
+        "snapshotSaved": false
       },
       "card": {
         "stamp": "명부에서 확인되지 않음",
@@ -1892,7 +2158,7 @@
         "dataGoKrHref": "https://www.data.go.kr/data/15157295/fileData.do",
         "question": "안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. (부산 마린전기)전화 첫 질문 복사",
         "foot": "AI 언급 횟수이며 품질·시공 순위가 아닙니다 · 출처 GenRank.com (2026-53) · data.go.kr (2026-08-11)",
-        "text": "명부에서 확인되지 않음\n닫기\n마린전기\n\n부산광역시 · 명부에서 못 찾음 · 기준일 2026-08-11\n\n명부 미확인 근거\n부산광역시 전기공사업 등록 명부에서 '마린전기'와 일치하는 등록업체를 찾지 못했습니다. 타 지역 동일 상호 1건 — 이 지역(부산광역시) 등록은 없음.\n확인 기준\n상호 정규화(공백·(주)·주식회사·유한회사·특수문자·지점 표기 제거) + 광역시 일치 · 완전 일치 우선 · 부분 일치와 동일 상호 2건 이상은 자동 확정하지 않음\n원자료\nGenRank /e/ 원문 ↗\ndata.go.kr 전기공사업 등록 명부 ↗\n전화 첫 질문\n안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. (부산 마린전기)\n전화 첫 질문 복사\n\nAI 언급 횟수이며 품질·시공 순위가 아닙니다 · 출처 GenRank.com (2026-53) · data.go.kr (2026-08-11)"
+        "text": "명부에서 확인되지 않음\n닫기\n\n업체 상세 페이지 · AI 추천 확인증 →\nGenRank /e/ 원문 ↗\n\n마린전기\n\n부산광역시 · 명부에서 못 찾음 · 기준일 2026-08-11\n\n비교함 담기\n\n명부 미확인 근거\n부산광역시 전기공사업 등록 명부에서 '마린전기'와 일치하는 등록업체를 찾지 못했습니다. 타 지역 동일 상호 1건 — 이 지역(부산광역시) 등록은 없음.\n확인 기준\n상호 정규화(공백·(주)·주식회사·유한회사·특수문자·지점 표기 제거) + 광역시 일치 · 완전 일치 우선 · 부분 일치와 동일 상호 2건 이상은 자동 확정하지 않음\n원자료\nGenRank /e/ 원문 ↗\ndata.go.kr 전기공사업 등록 명부 ↗\n전화 첫 질문\n안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. (부산 마린전기)\n전화 첫 질문 복사\n\nAI 언급 횟수이며 품질·시공 순위가 아닙니다 · 출처 GenRank.com (2026-53) · data.go.kr (2026-08-11)"
       },
       "trippedColors": {
         "trippedBorder": "rgb(200, 55, 45)",
@@ -1920,7 +2186,11 @@
         "cardName": "",
         "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
         "resultHidden": false,
-        "visibleSlots": 24
+        "visibleSlots": 24,
+        "compareCount": 0,
+        "compareOpen": false,
+        "callcheckCount": 0,
+        "snapshotSaved": false
       },
       "reset": {
         "state": "idle",
@@ -1936,7 +2206,11 @@
         "cardName": "",
         "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
         "resultHidden": true,
-        "visibleSlots": 24
+        "visibleSlots": 24,
+        "compareCount": 0,
+        "compareOpen": false,
+        "callcheckCount": 0,
+        "snapshotSaved": false
       },
       "consoleErrors": [],
       "firstScreen": {
@@ -1961,7 +2235,31 @@
         "tabCount": 5,
         "pass": true
       },
-      "desktopOverflowPx": 0
+      "desktopOverflowPx": 0,
+      "v11": {
+        "links": {
+          "indexRows": 24,
+          "localLinks": 24,
+          "genrankLinks": 24,
+          "cardLocal": {
+            "href": "/b/services-home-electrical/%EB%A7%88%EB%A6%B0%EC%A0%84%EA%B8%B0-busan",
+            "hidden": false
+          },
+          "cardE": {
+            "href": "https://www.genrank.com/ko-kr/e/마린전기-busan",
+            "hidden": false
+          },
+          "firstLocal": "/b/services-home-electrical/%EB%A7%88%EB%A6%B0%EC%A0%84%EA%B8%B0-busan"
+        },
+        "compareCount": 2,
+        "compareOpen": false,
+        "comparePanelCards": 2,
+        "snapshotSaved": true,
+        "text": {
+          "snapshot": "2026-53 상태 24곳을 이 기기에 저장했습니다 — 다음 방문 때 바뀐 곳을 보여 줍니다.",
+          "callcheck": "0/5"
+        }
+      }
     }
   }
 }

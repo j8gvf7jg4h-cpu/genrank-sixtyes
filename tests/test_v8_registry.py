@@ -336,7 +336,7 @@ def test_AI_언급_수는_보조_details로_내려가고_헤드라인이_등록�
 # ============================================================================
 def test_mobile_audit가_390x844_첫화면_두꺼비집_16px_13px_44px_8px_배수를_실측한다():
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v10.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v11.0"
     vps = data["viewports"]
     assert {"375x812", "390x844", "1280x800"} <= set(vps)
     for name in ("375x812", "390x844", "1280x800"):
@@ -450,7 +450,7 @@ def test_json_api가_등록명부_대조결과와_요약을_돌려준다(web):
 
 def test_api_health에_registry와_v7_1_v7_2_핫픽스가_유지된다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v10.0"
+    assert health["appVersion"] == "v11.0"
     cs = health["callslip"]
     assert cs["fallbackTtlSeconds"] == 60
     assert cs["regionsFixed"] == ["busan", "daegu", "daejeon", "gwangju"]

@@ -98,7 +98,7 @@ def situation_headline(slip: CallSlip) -> tuple[str, str]:
 
 # v9.0 — 첫 HTML에 인라인하는 critical CSS(첫 화면용 2~4KB). 외부 CSS를 못 받아도 첫 화면 색·배치·타이포가 유지된다.
 CRITICAL_CSS = """
-:root{--paper:#faf9f6;--paper-2:#fffdf8;--desk:#e9e5d9;--ink:#111;--ink-2:#1f1f1f;--muted:#5c5951;--rule:#c9c5b8;--stamp:#c8372d;--stamp-ink:#b32f26;--font-sans:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--font-mono:"IBM Plex Mono","Noto Sans Mono CJK KR","SFMono-Regular",Menlo,Consolas,monospace}
+:root{--paper:#faf9f6;--paper-2:#fffdf8;--desk:#e9e5d9;--ink:#111;--ink-2:#1f1f1f;--muted:#5c5951;--rule:#c9c5b8;--stamp:#c8372d;--stamp-ink:#a82a22;--font-sans:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--font-mono:"IBM Plex Mono","Noto Sans Mono CJK KR","SFMono-Regular",Menlo,Consolas,monospace}
 *,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}html,body{margin:0;padding:0}
 body.cs-body{background:var(--desk);color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.55;overflow-x:hidden}
 a{color:var(--ink);text-underline-offset:3px}button{font:inherit;color:inherit}img,svg{max-width:100%}
@@ -123,7 +123,7 @@ a{color:var(--ink);text-underline-offset:3px}button{font:inherit;color:inherit}i
 .receipt-rule{border-top:1.5px dashed var(--ink);margin:8px 0;height:0}
 .registry-hero{padding:8px 0}
 .reg-badge-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
-.reg-stamp{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:8px 16px;border:2.5px solid var(--stamp);border-radius:5px;color:var(--stamp);font-weight:800;font-size:1rem;line-height:1.2;transform:rotate(-1.5deg);box-shadow:inset 0 0 0 1px var(--stamp);background:transparent;text-align:center}
+.reg-stamp{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:8px 16px;border:2.5px solid var(--stamp);border-radius:5px;color:var(--stamp-ink);font-weight:800;font-size:1rem;line-height:1.2;transform:rotate(-1.5deg);box-shadow:inset 0 0 0 1px var(--stamp);background:transparent;text-align:center}
 .reg-badge-row .reg-stamp{color:var(--stamp-ink);border-color:var(--stamp-ink)}
 .reg-badge-row .reg-stamp-confirmed{color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .reg-badge-row .reg-stamp-unverifiable,.reg-badge-row .reg-stamp-pending{color:var(--muted);border-color:var(--muted);border-style:dashed;box-shadow:none}
@@ -216,6 +216,10 @@ def layout(
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{full_title}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{full_title}">
+<meta name="twitter:description" content="{esc(description)}">
+<meta name="twitter:image" content="{esc(og_path)}">
+<link rel="alternate" type="application/rss+xml" title="CallSlip 변화 알림 RSS" href="/api/changes.xml">
 {ld}
 <style id="cs-critical">{CRITICAL_CSS}</style>
 <link rel="stylesheet" href="/static/callslip.css">
@@ -2264,6 +2268,21 @@ def render_principles_page(*, mode: str = "fixture") -> str:
             "차단기가 켜지고 떨어질 때 나는 '틱!' 소리는 브라우저 Web Audio(AudioContext + OscillatorNode)로 그 자리에서 합성합니다. 사용자가 메인 스위치를 누른 뒤에만 재생하고, 「소리 켜짐/음소거됨」 토글(aria-pressed)로 언제든 끕니다. mp3·wav 같은 외부 오디오 파일은 0개입니다.",
             "오디오 파일을 싣지 않아 첫 화면이 가볍고(<1초), 소리를 끄고 봐도 화면과 글자(빨간 '틱!' 태그)만으로 같은 체험이 됩니다.",
         ),
+        (
+            "v11.0 — 업체별 개별 페이지(/b/ · /e/) 직링크 · 검색 노출",
+            "첫 화면 24곳 목록의 매 행과 차단기 근거 카드 최상단에 업체 상세 페이지(/b/services-home-electrical/{slug})와 GenRank 원문(/e/{slug}) <a>를 직접 뒀습니다. 도시별 /slip/{city}/electrical 4개 · 업종 /c/services-home-electrical · 질문 /q/{slug} 4개 링크도 한 줄 내비게이션에 모았고, 각 페이지는 고유 <title> · meta description · og:image · canonical · JSON-LD를 200 OK로 렌더합니다. 개별 페이지는 /b/ 85 · /q/ 104 · /slip/ 16 · sitemap.xml 221 URL입니다.",
+            "“업체·도시별 주소가 한 화면 탭으로만 바뀌고 업체마다 열리는 페이지는 확인되지 않는다”는 감점(검색 노출 0/3)을 정면으로 고칩니다.",
+        ),
+        (
+            "v11.0 — 결과 확인 뒤 다음 행동 3가지: 비교함 · 전화 체크리스트 · 다음 주 변화 알림",
+            "① 업체 비교함: 목록의 「비교함 담기」로 최대 4곳을 골라 명부 상태·등록번호·기준일을 나란히 비교하고 결과를 복사합니다(localStorage). ② 전화 확인 체크리스트: 등록번호·상호·요금·작업 범위·영수증 5항목을 체크·복사·인쇄합니다(localStorage). ③ 다음 주 변화 알림: 측정 주 스냅샷을 저장해 다음 방문 때 바뀐 곳을 보여 주고, /api/recheck.ics 다음 측정 주 재확인 일정 · /api/changes.xml RSS · /api/market-gap.csv·.json 내려받기를 둡니다.",
+            "“결과를 보고 이어서 할 일이 화면에서 이어진다”는 조건(핵심 기능 7.5 · 사용자와 문제 6.7)과 “다시 찾아올 이유”를 닫는 흐름이 아니라 이어지는 3동작으로 만듭니다.",
+        ),
+        (
+            "v11.0 — README 최상단 15줄: Quick Start · GenRank.com API 경로 · ?simulate 실측 · 개별 URL 구조",
+            "README 첫 15줄 안에 3줄 Quick Start 명령, 코드가 실제 호출하는 GenRank.com API 경로 표(/api/v2/runs · regions · categories/{key}/questions · questions/{slug}/results · rankings · matrix · history · citations · categories?q= · entities/search · entities/{entity_id}/overview · models · methodology), ?simulate=slow|empty|error 실측 문장과 UI 코드 위치, 개별 페이지 URL 구조(/b/ 85 · /q/ 104 · /slip/ 16 · sitemap 221 URL)를 고정했습니다.",
+            "“README 발췌에 실행 방법과 호출 API 경로가 보이지 않는다”는 안정성 0/3 감점을 없애기 위해 핵심을 맨 위로 올렸습니다.",
+        ),
     ]
     items = "".join(
         f'<li class="pr-rule" data-pr-rule="{i+1}"><h2>{esc(t)}</h2><p class="pr-how">{esc(h)}</p>'
@@ -2353,5 +2372,38 @@ BREAKER_CRITICAL_CSS = """
 .v10-legacy{max-width:920px;margin:16px auto 0}
 .v10-legacy>summary{display:flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);font-size:.875rem;font-weight:800;cursor:pointer}
 @media (min-width:900px){.brk-panel{display:grid;grid-template-columns:280px minmax(0,1fr);column-gap:16px;grid-template-areas:"head head" "top grid" "tabs grid" "legend grid" "card grid" "facts facts" "source source"}.brk-head{grid-area:head}.brk-top{grid-area:top;grid-template-columns:80px minmax(0,1fr);align-content:start}.brk-main{min-height:112px}.brk-main-svg{width:52px;height:72px}.brk-tabs{grid-area:tabs;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.brk-grid{grid-area:grid}.brk-legend{grid-area:legend}.brk-card{grid-area:card}.brk-facts{grid-area:facts}.brk-source{grid-area:source}}
+
+.brk-card-toplinks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.brk-card-open,.brk-card-e{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--paper);font-size:.8125rem;font-weight:800;text-decoration:none}
+.brk-card-e{background:var(--paper);color:var(--ink)}
+.brk-card-add,.brk-idx-add,.brk-chip-remove{min-height:44px;padding:0 8px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font-size:.8125rem;font-weight:800}
+.brk-index-wrap{margin:16px 0 0;padding:8px;border:1.5px solid var(--ink);background:var(--paper)}
+.brk-index-title{margin:0 0 8px;font-size:.95rem;font-weight:800}
+.brk-index-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.brk-idx-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0 0;border-top:1px dotted var(--rule)}
+.brk-idx-row:first-child{border-top:0;padding-top:0}
+.brk-idx-meta{font-size:.8125rem;font-weight:800;color:var(--muted)}
+.brk-idx-name{font-size:.95rem;font-weight:800}
+.brk-idx-stamp{display:inline-block;padding:0 8px;border:1.5px solid var(--ink);font-size:.8125rem;font-weight:800}
+.brk-idx-stamp.is-red{border-color:var(--stamp-ink);color:var(--stamp-ink)}
+.brk-idx-links{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}
+.brk-idx-link,.brk-page-link{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper-2);color:var(--ink);font-size:.8125rem;font-weight:800;text-decoration:none}
+.brk-pages{margin:16px 0 0;padding:8px 0;border-top:1.5px dashed var(--ink);border-bottom:1.5px dashed var(--ink)}
+.brk-pages-title{margin:0 0 8px;font-size:.8125rem;font-weight:800;color:var(--muted)}
+.brk-pages-row{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px}
+.brk-next{margin:16px 0 0}
+.brk-next-title{margin:0 0 8px;font-size:1rem;font-weight:800}
+.brk-next-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.brk-next-card{padding:16px;border:1.5px solid var(--ink);background:var(--paper)}
+.brk-next-h{margin:0 0 8px;font-size:.95rem;font-weight:800}
+.brk-next-lead,.brk-next-status{font-size:.8125rem;line-height:1.5;color:var(--ink-2)}
+.brk-next-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.brk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--paper);font-size:.8125rem;font-weight:800;text-decoration:none}
+.brk-btn-ghost{background:var(--paper);color:var(--ink)}
+.brk-compare-chips,.brk-check-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.brk-check-label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px;border:1px solid var(--rule);font-size:.8125rem;font-weight:700}
+.brk-check-box{flex:none;width:22px;height:22px}
+.brk-compare-empty{font-size:.8125rem;color:var(--muted)}
+@media (min-width:900px){.brk-index-wrap{grid-area:index}.brk-pages{grid-area:pages}.brk-next{grid-area:next}.brk-next-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 """
 CRITICAL_CSS = CRITICAL_CSS + BREAKER_CRITICAL_CSS

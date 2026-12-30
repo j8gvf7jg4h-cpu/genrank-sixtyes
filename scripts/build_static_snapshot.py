@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v10.0 — 배포된 첫 화면(2026-53 live)을 GitHub Pages 용 정적 스냅샷(docs/index.html) 한 파일로 만든다.
+"""v11.0 — 배포된 첫 화면(2026-53 live)을 GitHub Pages 용 정적 스냅샷(docs/index.html) 한 파일로 만든다.
 
 - `https://genrank-sixtyes.onrender.com/` 의 SSR HTML(가상 두꺼비집 24칸 + 이전 확인증 영수증)을 받아
   `/static/callslip.css` 를 `<style id="cs-full-css">` 로, `/static/callslip.js` 를 `<script id="cs-inline-js">` 로
@@ -41,11 +41,15 @@ def absolute_links(html: str, base: str) -> str:
 def build(live_base: str = BASE, public_base: str = BASE) -> Path:
     html = fetch(live_base + "/")
     if 'id="cs-critical"' not in html:
-        raise SystemExit("live HTML 에 critical CSS 가 없습니다 — v10.0 배포 후 실행하세요")
+        raise SystemExit("live HTML 에 critical CSS 가 없습니다 — v11.0 배포 후 실행하세요")
     if 'id="breaker-panel"' not in html or html.count("data-breaker-item") < 24:
-        raise SystemExit("live HTML 에 가상 두꺼비집 24칸이 없습니다 — v10.0 배포 후 실행하세요")
+        raise SystemExit("live HTML 에 가상 두꺼비집 24칸이 없습니다 — v11.0 배포 후 실행하세요")
     if 'id="cs-breaker-data"' not in html:
         raise SystemExit("live HTML 에 cs-breaker-data 정적 JSON 이 없습니다")
+    if html.count("data-entity-local=") < 24:
+        raise SystemExit("live HTML 에 업체별 개별 페이지(/b/) 직링크 24개가 없습니다 — v11.0 배포 후 실행하세요")
+    if 'id="breaker-next"' not in html:
+        raise SystemExit("live HTML 에 다음 행동 3가지(breaker-next)가 없습니다 — v11.0 배포 후 실행하세요")
     try:
         css = fetch(live_base + "/static/callslip.css")
     except Exception:
@@ -100,7 +104,7 @@ def build(live_base: str = BASE, public_base: str = BASE) -> Path:
         f'<link rel="canonical" href="{public_base}/">\n<meta name="robots" content="noindex">\n</head>',
         1,
     )
-    html = html.replace("<body", '<body data-static-snapshot="v10"', 1)
+    html = html.replace("<body", '<body data-static-snapshot="v11"', 1)
     html = html.replace('<a class="cs-skip"', banner + '\n<a class="cs-skip"', 1)
     html = html.replace("</body>", footer_banner + "\n</body>", 1)
 

@@ -109,9 +109,9 @@ def _forbidden_hits(text: str) -> list[str]:
 # 1. 버전 · 첫 화면 24칸 · 정적 JSON
 # ============================================================================
 def test_버전과_health가_v10_0이고_핫픽스를_기록한다(web):
-    assert APP_VERSION == "v10.0"
+    assert APP_VERSION == "v11.0"
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v10.0"
+    assert health["appVersion"] == "v11.0"
     hot = health["callslip"]["hotfixes"]
     for key in (
         "v10.0-breaker-experience",
@@ -332,7 +332,7 @@ def test_정적_스냅샷_빌더가_브레이커와_24곳_JSON을_인라인한�
     snap = PROJECT_ROOT / "docs/index.html"
     assert snap.exists() and snap.stat().st_size > 60_000
     s = snap.read_text(encoding="utf-8")
-    assert 'data-static-snapshot="v10"' in s
+    assert 'data-static-snapshot="v11"' in s
     assert 'id="breaker-panel"' in s and s.count('class="brk-slot"') == 24
     assert 'id="cs-inline-js"' in s and "initBreaker" in s and "AudioContext" in s
     assert "/static/callslip.js" not in s and 'id="cs-full-css"' in s
@@ -365,7 +365,7 @@ def test_README_상단에_v10_스크린샷_3장과_차단기_설명이_있다():
 
     readme = _read("README.md")
     top = "\n".join(readme.splitlines()[:40])
-    assert "CallSlip v10.0" in top and "가상 두꺼비집" in top
+    assert "CallSlip v11.0" in top and "가상 두꺼비집" in top
     for shot in ("v10_switch_off.png", "v10_trip_8red.png", "v10_card_open.png"):
         assert f"docs/screenshots/{shot}" in top, shot
         f = PROJECT_ROOT / "docs/screenshots" / shot
@@ -380,10 +380,10 @@ def test_README_상단에_v10_스크린샷_3장과_차단기_설명이_있다():
 def test_제출_설명과_DESIGN과_원칙_화면에_v10이_있다(web):
     desc = _read("SUBMISSION_DESCRIPTION_2000.md")
     assert len(desc) <= 2000
-    for needle in ("v10.0", "가상 두꺼비집", "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인", "명부에서 확인되지 않음", "전화로 등록번호 확인", "Web Audio", FIXED_SOURCE):
+    for needle in ("v11.0", "가상 두꺼비집", "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인", "명부에서 확인되지 않음", "전화로 등록번호 확인", "Web Audio", FIXED_SOURCE):
         assert needle in desc, needle
     design = _read("docs/DESIGN.md")
-    for needle in ("v10.0", "가상 두꺼비집", "근거 카드", "Web Audio", "critical CSS", "첫 화면 5요소", "simulate"):
+    for needle in ("v11.0", "가상 두꺼비집", "근거 카드", "Web Audio", "critical CSS", "첫 화면 5요소", "simulate"):
         assert needle in design, needle
     principles = web.get("/principles").text
     for needle in ("v10.0 — 가상 두꺼비집", "Web Audio", UNCONFIRMED_LABEL, "4도시"):
@@ -395,7 +395,7 @@ def test_제출_설명과_DESIGN과_원칙_화면에_v10이_있다(web):
 # ============================================================================
 def test_audit_세_뷰포트와_live_실측이_v10_기준을_통과한다():
     audit = json.loads(_read("docs/mobile_audit.json"))
-    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v10.0"
+    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v11.0"
     assert {"375x812", "390x844", "1280x800"} <= set(audit["viewports"])
     for name in ("375x812", "390x844", "1280x800"):
         v = audit["viewports"][name]

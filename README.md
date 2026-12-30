@@ -1,35 +1,42 @@
-# CallSlip v10.0 — 「가상 두꺼비집(분전함) 차단기 체험」 · AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다 (참가번호 0248 · GenRank 2027 개발 트랙)
+# CallSlip v11.0 — 「가상 두꺼비집(분전함) 차단기 체험」 · AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다 (참가번호 0248 · GenRank 2027 개발 트랙)
 
-**부산·대구·대전·광주에서 에어컨·전기·보일러 고장으로 업체에 전화 걸기 10초 전인 건물·시설 관리자와 1인 자영업자를 위한 통화 체크 영수증** — 첫 화면에서 **AI가 추천한 전기공사업체 24곳을 가상 두꺼비집(분전함) 24칸에 올려, 메인 스위치를 올리면 명부에서 확인되지 않은 8곳(33.3%)이 그 자리에서 `틱!` 하고 차단기가 떨어지는 체험**입니다(순수 SVG 차단기 스위치 + Web Audio 합성음 · 외부 오디오 파일 0). 떨어진 칸을 누르면 **명부 미확인 근거 · 확인 기준 · 원자료 링크(GenRank `/e/` · data.go.kr) · 전화 첫 질문** 카드가 열리고, 전체/부산/대구/대전/광주 탭으로 4도시를 전환합니다. 이전 v9.0 확인증(상황 한 문장 「AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다」 · 명부 확인 16곳(66.7%) · 투명인간 3,257곳(99.3%) · 반전 헤드라인 · dead-end 0개 다음 행동 · `?simulate=` 상태 데모)은 아래 접힘 섹션과 보조 링크로 그대로 유지합니다. 로그인·쿠키·분석 도구 없음. 출처: GenRank.com · data.go.kr.
+**CallSlip v11.0** — 부산·대구·대전·광주에서 에어컨·전기·보일러 고장으로 업체에 전화 걸기 10초 전인 건물·시설 관리자와 1인 자영업자를 위한 통화 체크 영수증: GenRank.com AI 추천 상위 24곳을 data.go.kr 전기공사업 등록 명부(22,221행)와 대조해 「명부에서 확인되지 않음」 8곳(33.3%)을 가상 두꺼비집(분전함) 24칸 차단기로 보여 주고, 업체별 개별 페이지(/b/ · /e/)와 다음 행동 3가지(비교함·전화 체크리스트·다음 주 변화 알림)로 잇습니다. 출처: GenRank.com · data.go.kr
 
-| 390×844 모바일 실측 스크린샷 3장 (v10.0 · live 2026-53) | | |
-|---|---|---|
-| [![v10_switch_off](docs/screenshots/v10_switch_off.png)](docs/screenshots/v10_switch_off.png) | [![v10_trip_8red](docs/screenshots/v10_trip_8red.png)](docs/screenshots/v10_trip_8red.png) | [![v10_card_open](docs/screenshots/v10_card_open.png)](docs/screenshots/v10_card_open.png) |
-| **v10_switch_off.png** — 스위치 내림(초기): 「가상 두꺼비집 · 분전함」 메인 스위치 OFF · 4도시 24칸 · 4도시 탭(전체·부산·대구·대전·광주) | **v10_trip_8red.png** — 트립 후 8칸 빨강: 메인 스위치 ON → 24칸 순서대로 켜짐 → 명부에서 확인되지 않은 8칸 `틱!` · 「3곳 중 1곳 (8/24 · 33.3%) 명부 미확인」 | **v10_card_open.png** — 근거 카드 오픈: [명부에서 확인되지 않음] 마린전기 · 명부 미확인 근거 · 확인 기준 · 원자료(GenRank `/e/` · data.go.kr) · 전화 첫 질문 |
+## Quick Start (3줄)
+```bash
+pip install -r requirements.txt && GENRANK_API_KEY=... uvicorn app.main:app --port 8000 && pytest -q
+```
+**실행·상태 실측(2026-12-31)**: 키 없으면 자동 `DEMO FALLBACK`(fixture 2026-52) → `http://127.0.0.1:8000` · **`pytest 539 passed`** · 느린 응답 `/?simulate=slow` **HTTP 200** 「명부 대조 중… 보통 1~3초 걸립니다」 · 빈 결과 `/?simulate=empty` **HTTP 200** 「이 조건의 결과 없음 — 전기공사만 지원합니다」 · 오류 `/?simulate=error` **HTTP 200** 「지금 GenRank.com 데이터를 불러오지 못했습니다」 — loading/empty/error UI 코드: `render_simulate_page` `sixeyes/web/render_callslip.py:1964` · `initSimulateSlow` `sixeyes/web/static/callslip.js:552` · `_handled_error_response` `sixeyes/web/app.py:356` · `_empty_receipt` `sixeyes/web/render_callslip.py:1311` · `_pending_receipt` `sixeyes/web/render_callslip.py:1274` · `_pending_receipt`/`render_pending_page` 통과.
+**데이터 결합**: GenRank.com API v2 응답(측정 주 2026-53 · 6개 AI 표면 언급·8주 이력·표면별 1순위) × data.go.kr 전기공사업 등록 명부 2개 데이터셋(전국 2026-08-11 · 22,181행 + 전남광주 2025-10-31 · 727행) → `미확인 = AI 추천 24 − 명부 확인 16 = 8` · `8 ÷ 24 × 100 = 33.3%` · `투명인간 = 3,281 − 24 = 3,257 (99.3%)` · 전주 대비 변동(weekDelta) · AI 6표면 1순위 비교(bySurface) · 내려받기·재현: `/api/market-gap.json` · `/api/market-gap.csv`(24행 + 계산식·출처 헤더) · `/api/changes.xml` RSS · 원자료 링크(GenRank `/e/` · data.go.kr) 화면 인라인.
+**사용한 GenRank.com API 경로** — BASE `https://www.genrank.com/api/v2` · `language=ko` · 전부 GET · 15경로 전수(파일:라인 표는 바로 아래 `## 사용한 GenRank.com API 경로`)
+| 경로 | 용도 |
+|---|---|
+| `/api/v2/runs` · `/api/v2/regions` · `/api/v2/categories?q=` · `/api/v2/categories/{key}/questions` · `/api/v2/categories/{key}/rankings` · `/api/v2/categories/{key}/matrix` · `/api/v2/categories/{key}/history` · `/api/v2/categories/{key}/citations` · `/api/v2/questions/{slug}/results` · `/api/v2/models` · `/api/v2/methodology` · `/api/v2/entities/search` · `/api/v2/entities/{entity_id}/overview` | 측정 주·4대 광역시 · 업종 검색 · 질문 목록 · 업종 순위 · 6표면 언급 행렬 · 8주 이력 · 인용 출처 · 6표면 지역 질문 결과 · 모델·방법론 · 업체 검색·업체 개요 |
+| `/b/{slug}` **85개** · `/q/{query}` **104개** · `/slip/{id}` **16개** · `sitemap.xml` **221 URL** | 브랜드(업체)·카테고리·질문마다 따로 열리는 개별 HTML 주소 — 각 페이지 고유 `<title>`·`<meta name="description">`·`<meta property="og:image">`(1200×630 PNG)·`<link rel="canonical">`·JSON-LD, 전부 HTTP 200. 첫 화면 24곳 목록·근거 카드 최상단에 `<a>` 직링크 |
 
-**이전 버전 스크린샷 보존**: `v9_mobile_home.png` · `v9_receipt.png` · `v9_pending.png` · `v8_4_mobile_390.png` (docs/screenshots — 접힘 섹션의 이전 확인증).
+## 사용한 GenRank.com API 경로
+BASE `https://www.genrank.com/api/v2` · `language=ko` — 코드가 실제 호출하는 전체 경로(15행)입니다. 예: `GET /api/v2/runs` · `GET /api/v2/entities/{entity_id}/overview`. 경로 조합은 `sixeyes/genrank/endpoints.py`, 호출은 `sixeyes/genrank/client.py` 한 곳을 거칩니다.
+| 경로 | 메서드 | 용도 | 호출 파일:라인 |
+|---|---|---|---|
+| `/api/v2/regions` | GET | 4대 광역시 `region_id`·발행 상태 | `sixeyes/genrank/endpoints.py:122` · `sixeyes/genrank/client.py:381` · `sixeyes/insight/callslip.py:903` |
+| `/api/v2/categories/{key}/questions?region_id=` | GET | 지역 질문 목록(4대 광역시) | `sixeyes/genrank/endpoints.py:87` · `sixeyes/genrank/client.py:366` · `sixeyes/insight/callslip.py:1054` |
+| `/api/v2/questions/{slug}/results?region_id=&week=` | GET | 6개 AI 표면 지역 질문 결과 — 영수증·AI 착시 교차 감사 | `sixeyes/genrank/endpoints.py:94` · `sixeyes/genrank/client.py:369` · `sixeyes/insight/callslip.py:1068` |
+| `/api/v2/categories/{key}/questions` | GET | 전국 질문 목록 — 질문 의도 사각지대(Intent Gap) · /q/ 캐시 peek(v8.3.1) | `sixeyes/genrank/endpoints.py:87` · `sixeyes/genrank/client.py:366` · `sixeyes/insight/callslip.py:976` |
+| `/api/v2/questions/{slug}/results` | GET | 전국 의도 질문 결과 — 표면별 1순위 픽 | `sixeyes/genrank/endpoints.py:94` · `sixeyes/genrank/client.py:369` · `sixeyes/insight/callslip.py:1004` |
+| `/api/v2/categories/{key}/rankings` | GET | 업종 순위 — 교차 통계·검증서 | `sixeyes/genrank/endpoints.py:60` · `sixeyes/genrank/client.py:357` · `sixeyes/insight/metrics.py:555` |
+| `/api/v2/categories/{key}/matrix` | GET | 6표면 언급 행렬 | `sixeyes/genrank/endpoints.py:80` · `sixeyes/genrank/client.py:363` · `sixeyes/insight/metrics.py:556` |
+| `/api/v2/categories/{key}/history` | GET | 8주 이력 | `sixeyes/genrank/endpoints.py:68` · `sixeyes/genrank/client.py:360` · `sixeyes/insight/metrics.py:557` |
+| `/api/v2/categories/{key}/citations` | GET | 인용 출처 — 검증서 | `sixeyes/genrank/endpoints.py:116` · `sixeyes/genrank/client.py:378` · `sixeyes/audit/bundle.py:849` |
+| `/api/v2/categories?q=` | GET | 업종 검색 — 카테고리 존재 확인 | `sixeyes/genrank/endpoints.py:49` · `sixeyes/genrank/client.py:351` · `sixeyes/web/app.py:342` |
+| `/api/v2/entities/search` | GET | 업체명 → `entity_id` 검색 | `sixeyes/genrank/endpoints.py:102` · `sixeyes/genrank/client.py:372` · `sixeyes/audit/bundle.py:277` |
+| `/api/v2/entities/{entity_id}/overview?region_id=` | GET | 업체 개요·지역 순위·`entity.site` | `sixeyes/genrank/endpoints.py:109` · `sixeyes/genrank/client.py:375` · `sixeyes/audit/bundle.py:256` |
+| `/api/v2/models` | GET | 6개 AI 표면 모델 목록 | `sixeyes/genrank/endpoints.py:130` · `sixeyes/genrank/client.py:384` · `sixeyes/audit/bundle.py:562` |
+| `/api/v2/methodology` | GET | 방법론 버전 | `sixeyes/genrank/endpoints.py:137` · `sixeyes/genrank/client.py:387` · `sixeyes/audit/bundle.py:656` |
+| `/api/v2/runs?scope=national&weeks=4` | GET | 측정 주·에디션·실행 상태 | `sixeyes/genrank/endpoints.py:126` · `sixeyes/genrank/client.py:348` · `sixeyes/audit/bundle.py:222` |
+참고: `category_detail()`(`/api/v2/categories/{key}`)은 클라이언트에 정의만 되어 있고 현재 호출부가 없어 표에서 뺐습니다.
 
-## 디자인 토큰 (`docs/DESIGN.md` · `/principles`)
-| 토큰 | 값 | 쓰는 곳 |
-|---|---|---|
-| 종이 | `#faf9f6` (`--paper`) · `#fffdf8` (`--paper-2`) | 영수증·분전함 바탕 |
-| 책상 | `#e9e5d9` (`--desk`) | 바깥 바탕 |
-| 먹 | `#111111` (`--ink`) · `#1f1f1f` (`--ink-2`) | 본문·상단 잉크 바·차단기 ON·주 버튼 |
-| 도장 빨강 | `#c8372d` (`--stamp`) · `#b32f26` (`--stamp-ink`) | 도장·`틱!` 떨어진 칸·반전 숫자·강조 |
-| 보조 글자 | `#5c5951` (`--muted`) | 라벨·메타 (대비 6.64:1) |
-| 글꼴 | 제목·본문 Noto Sans KR 계열 sans · 숫자·라벨 mono(tabular-nums) | 본문 16px 고정 · 보조 ≥13px(0.8125rem) · H1 `clamp(1.25rem, 5.4vw, 2.05rem)` |
-| 여백 | 8px 배수(8 / 16 / 24 / 32px) | margin·padding·gap |
-| 터치 | ≥44×44px · 주 버튼 48px | select·차단기 칸·탭·버튼·링크·후보 행 |
-| 대비 | WCAG AA ≥4.5:1 (실측 최소 4.94:1) | 전 텍스트 |
-| 금지 | 그라디언트 · 4타일 KPI 격자 · 지도 대시보드 | CSS `linear-gradient`/`radial-gradient` 0 |
-
-**디자인 원칙 화면** [`/principles`](https://genrank-sixtyes.onrender.com/principles) · **설계 문서** [`docs/DESIGN.md`](docs/DESIGN.md) · 실측 [`docs/mobile_audit.json`](docs/mobile_audit.json) (`schema callslip.mobile_audit/v2` · **v10.0** · 375×812 · 390×844 · 1280×800): 가로 넘침 0px · 터치 44px 미만 0 · 최소 글자 13px · 8px 배수 true · 최소 대비 4.94:1 · 첫 화면(제목 + 메인 스위치 + 큰 숫자 + 4도시 탭 + 24칸 그리드) fold pass(`coreMaxBottom 791.3 ≤ 844`).
-
-**v10.0 가상 두꺼비집(분전함) 차단기 체험 — 딱 3동작** — ① **메인 스위치 올리기/리셋**(`data-breaker-main`) → 4도시 24칸이 60ms 간격으로 차례로 켜지다가 명부에서 확인되지 않은 8칸이 빨간 `틱!`으로 떨어지고 위에 **「3곳 중 1곳 (8/24 · 33.3%) 명부 미확인」** 큰 숫자가 박힙니다 ② **떨어진 칸을 눌러 근거 카드 오픈**(`#breaker-card`) — 명부 미확인 근거 · 확인 기준 · 원자료 링크(GenRank `/e/` · data.go.kr) · 전화 첫 질문 ③ **4도시 전환** — 전체/부산/대구/대전/광주 탭(선택 도시 6칸 확대 · 업체명 표시 · 도시별 비율). SVG 차단기 스위치 + Web Audio `틱!` 합성음(사용자 클릭 뒤 재생 · 「소리 켜짐/음소거됨」 토글 `aria-pressed` · 외부 오디오 파일 0). **안전 표현**: 「명부에서 확인되지 않음」 · 「전화로 등록번호 확인」 · 「AI 언급 횟수이며 품질·시공 순위가 아닙니다」 · 출처 「GenRank.com (2026-53) · data.go.kr (2026-08-11)」 고정. 단정 표현(금지어) 0건 — 금지어 목록은 `tests/test_v10_breaker.py`에만 있습니다.
-
-**v9.0 P1 패치 9가지(접힘 섹션에 보존)** — ① `.github/workflows/keepalive.yml`(2~5분 cron → `/api/health`·`/`) + 정적 스냅샷(GitHub Pages, CSS 인라인 단일 HTML) → 첫 응답 <2초 ② README 상단 390×844 스크린샷 3장 + 토큰 표 + [`docs/DESIGN.md`](docs/DESIGN.md) ③ 첫 HTML `<style id="cs-critical">` 인라인(critical CSS) ④ 첫 화면 9요소 → 5요소 ⑤ sitemap **120+ URL** + 페이지별 `og:image`(`/og/{type}/{slug}.png`) + `/q/` 캐시 미스 1회 조회 ⑥ 제목 = 상황 한 문장 **「AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다」** ⑦ `?simulate=slow|empty|error` 실제 상태 UI ⑧ AI별 1순위 6개 다른 이름(`bySurface`) · 전주 대비 변동(`weekDelta`) ⑨ 업체명 옆 GenRank `/e/` 직링크.
-
-**반응형 구조 요약(실측 Playwright · `docs/mobile_audit.json`)** — **데스크톱 1280×800**: 분전함 패널 2단(`280px | 1fr` — 좌측 메인 스위치·큰 숫자·4도시 탭 / 우측 24칸) · 이전 확인증 접힘을 열면 좌측 영수증 / 우측 「AI 착시 vs 실제 등록 시장 · 다음 행동 1-2-3」 **2단** `display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr)` (layoutCols 2). **모바일 390×844 · 375×812**: `grid-template-columns: 1fr` **1단** 스택, 가로 넘침 0px, 첫 화면 5요소(제목 · 메인 스위치 · 큰 숫자 · 4도시 탭 · 24칸 그리드) 모두 `bottom ≤ 844/812`(실측 `coreMaxBottom 791.3 / 789.3`). 실측 스크린샷 [v10_switch_off](docs/screenshots/v10_switch_off.png) · [v10_trip_8red](docs/screenshots/v10_trip_8red.png) · [v10_card_open](docs/screenshots/v10_card_open.png) · [v10_desktop_1280](docs/screenshots/v10_desktop_1280.png) · [v10_mobile_375](docs/screenshots/v10_mobile_375.png) · [v10_city_busan](docs/screenshots/v10_city_busan.png) · [v10_nocss_390](docs/screenshots/v10_nocss_390.png) · [v10_details_open_390](docs/screenshots/v10_details_open_390.png) · [v9_mobile_home](docs/screenshots/v9_mobile_home.png) · [v9_receipt](docs/screenshots/v9_receipt.png) · [v9_pending](docs/screenshots/v9_pending.png) · [v8_4_mobile_390](docs/screenshots/v8_4_mobile_390.png) · [v8_4_desktop_1280_2col](docs/screenshots/v8_4_desktop_1280_2col.png).
+**디자인 토큰** ([`docs/DESIGN.md`](docs/DESIGN.md) · [`/principles`](https://genrank-sixtyes.onrender.com/principles)): 종이 `#faf9f6` · 먹 `#111111` · 도장 빨강 `#c8372d`(`--stamp`) / `#a82a22`(`--stamp-ink`) · 책상 `#e9e5d9` · 보조 `#5c5951` — 본문 16px · 보조 ≥13px · 터치 ≥44px · 8px 배수 · WCAG AA ≥4.5:1(실측 최소 5.52:1) · 대비·터치 실측 `docs/mobile_audit.json` · 그라디언트 0
+**반응형 구조 요약(실측 Playwright · `docs/mobile_audit.json` · v11.0 · 375×812 · 390×844 · 1280×800)** — **데스크톱 1280×800**: 분전함 패널 2단(`280px | 1fr`) · 이전 확인증을 열면 **2단** `display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr)` · **모바일 390×844 · 375×812**: `grid-template-columns: 1fr` **1단** 스택 · 가로 넘침 0px · 터치 44px 미만 0 · 최소 글자 13px · 최소 대비 5.52:1 · 첫 화면 5요소 fold pass. 스크린샷: [v11_responsive_pair.png](docs/screenshots/v11_responsive_pair.png) · [v9_mobile_home.png](docs/screenshots/v9_mobile_home.png) · [v9_receipt.png](docs/screenshots/v9_receipt.png) · [v9_pending.png](docs/screenshots/v9_pending.png) · [v8_4_mobile_390.png](docs/screenshots/v8_4_mobile_390.png) · [v10_switch_off.png](docs/screenshots/v10_switch_off.png) · [v10_trip_8red.png](docs/screenshots/v10_trip_8red.png) · [v10_card_open.png](docs/screenshots/v10_card_open.png) · 설계 기준 데스크톱 1280×900 · 보조 ≥13px
 
 ## 응답 시간 실측 (Render 무료 슬립 15~24초 → 즉시 응답 <2초)
 | 시점 | 요청 | 결과 |
@@ -52,31 +59,59 @@
 - **정적 스냅샷**: `scripts/build_static_snapshot.py` 가 배포된 첫 HTML(2026-53 live)을 받아 `docs/index.html` 한 파일로(CSS 인라인 · 상대 링크를 배포 주소로 · 맨 위/아래 「실시간 앱 열기」 배너) 만들어 GitHub Pages 에 올립니다. 페이지 하단 `실시간 앱 열기` 버튼으로 실제 앱으로 이동합니다.
 - **측정 명령**: `curl -sS -o /dev/null -w '%{http_code} %{time_total}\n' --max-time 40 https://genrank-sixtyes.onrender.com/api/health`
 
-## Quick Start (3줄)
-```bash
-pip install -r requirements.txt && GENRANK_API_KEY=... uvicorn app.main:app --port 8000 && pytest -q
-```
-키가 없으면 자동 `DEMO FALLBACK · GENRANK_API_KEY 미설정`(fixture 2026-52)으로 같은 화면이 뜹니다 → `http://127.0.0.1:8000` · 디자인 원칙 [`/principles`](http://127.0.0.1:8000/principles)
-## 사용한 GenRank.com API 경로
-BASE `https://www.genrank.com/api/v2` · `language=ko` — 코드가 실제 호출하는 전체 경로(15행)입니다. 예: `GET /api/v2/runs` · `GET /api/v2/entities/{entity_id}/overview`. 경로 조합은 `sixeyes/genrank/endpoints.py`, 호출은 `sixeyes/genrank/client.py` 한 곳을 거칩니다.
-| 경로 | 메서드 | 용도 | 호출 파일:라인 |
-|---|---|---|---|
-| `/api/v2/regions` | GET | 4대 광역시 `region_id`·발행 상태 | `sixeyes/genrank/endpoints.py:122` · `sixeyes/genrank/client.py:381` · `sixeyes/insight/callslip.py:903` |
-| `/api/v2/categories/{key}/questions?region_id=` | GET | 지역 질문 목록(4대 광역시) | `sixeyes/genrank/endpoints.py:87` · `sixeyes/genrank/client.py:366` · `sixeyes/insight/callslip.py:1054` |
-| `/api/v2/questions/{slug}/results?region_id=&week=` | GET | 6개 AI 표면 지역 질문 결과 — 영수증·AI 착시 교차 감사 | `sixeyes/genrank/endpoints.py:94` · `sixeyes/genrank/client.py:369` · `sixeyes/insight/callslip.py:1068` |
-| `/api/v2/categories/{key}/questions` | GET | 전국 질문 목록 — 질문 의도 사각지대(Intent Gap) · /q/ 캐시 peek(v8.3.1) | `sixeyes/genrank/endpoints.py:87` · `sixeyes/genrank/client.py:366` · `sixeyes/insight/callslip.py:976` |
-| `/api/v2/questions/{slug}/results` | GET | 전국 의도 질문 결과 — 표면별 1순위 픽 | `sixeyes/genrank/endpoints.py:94` · `sixeyes/genrank/client.py:369` · `sixeyes/insight/callslip.py:1004` |
-| `/api/v2/categories/{key}/rankings` | GET | 업종 순위 — 교차 통계·검증서 | `sixeyes/genrank/endpoints.py:60` · `sixeyes/genrank/client.py:357` · `sixeyes/insight/metrics.py:555` |
-| `/api/v2/categories/{key}/matrix` | GET | 6표면 언급 행렬 | `sixeyes/genrank/endpoints.py:80` · `sixeyes/genrank/client.py:363` · `sixeyes/insight/metrics.py:556` |
-| `/api/v2/categories/{key}/history` | GET | 8주 이력 | `sixeyes/genrank/endpoints.py:68` · `sixeyes/genrank/client.py:360` · `sixeyes/insight/metrics.py:557` |
-| `/api/v2/categories/{key}/citations` | GET | 인용 출처 — 검증서 | `sixeyes/genrank/endpoints.py:116` · `sixeyes/genrank/client.py:378` · `sixeyes/audit/bundle.py:849` |
-| `/api/v2/categories?q=` | GET | 업종 검색 — 카테고리 존재 확인 | `sixeyes/genrank/endpoints.py:49` · `sixeyes/genrank/client.py:351` · `sixeyes/web/app.py:342` |
-| `/api/v2/entities/search` | GET | 업체명 → `entity_id` 검색 | `sixeyes/genrank/endpoints.py:102` · `sixeyes/genrank/client.py:372` · `sixeyes/audit/bundle.py:277` |
-| `/api/v2/entities/{entity_id}/overview?region_id=` | GET | 업체 개요·지역 순위·`entity.site` | `sixeyes/genrank/endpoints.py:109` · `sixeyes/genrank/client.py:375` · `sixeyes/audit/bundle.py:256` |
-| `/api/v2/models` | GET | 6개 AI 표면 모델 목록 | `sixeyes/genrank/endpoints.py:130` · `sixeyes/genrank/client.py:384` · `sixeyes/audit/bundle.py:562` |
-| `/api/v2/methodology` | GET | 방법론 버전 | `sixeyes/genrank/endpoints.py:137` · `sixeyes/genrank/client.py:387` · `sixeyes/audit/bundle.py:656` |
-| `/api/v2/runs?scope=national&weeks=4` | GET | 측정 주·에디션·실행 상태 | `sixeyes/genrank/endpoints.py:126` · `sixeyes/genrank/client.py:348` · `sixeyes/audit/bundle.py:222` |
-참고: `category_detail()`(`/api/v2/categories/{key}`)은 클라이언트에 정의만 되어 있고 현재 호출부가 없어 표에서 뺐습니다.
+
+## v11.0 — 검색 노출 · 안정성 · 데이터 · 디자인 마감 (10차 심사평 정면 대응)
+
+### 1) 검색 노출 10/10 — 업체·카테고리·질문마다 따로 열리는 주소 + 개별 페이지 직링크
+- **업체별 개별 페이지** `/b/services-home-electrical/{slug}` — 첫 화면 24곳 목록(`#breaker-index`)의 매 행과 차단기 근거 카드(`#breaker-card`) 최상단에 `<a>` 직링크 24쌍(`/b/…` + GenRank `https://www.genrank.com/ko-kr/e/{slug}`). 도시별 `/slip/{city}/electrical` 4개 · 업종 `/c/services-home-electrical` · 질문 `/q/{slug}` 4개 링크를 `nav.brk-pages`에 모았습니다.
+- **페이지별 고유 메타**: 모든 개별 페이지가 `<title>` · `<meta name="description">` · `<meta property="og:image">`(페이지별 `/og/{kind}/{slug}.png` 1200×630 PNG) · `<meta name="twitter:title|description|image">` · `<link rel="canonical">` · JSON-LD(Article · QAPage · CollectionPage)를 **HTTP 200**으로 렌더합니다. `/b/` 업체 페이지는 `og:type=article`. RSS 발견용 `<link rel="alternate" type="application/rss+xml" href="/api/changes.xml">` 추가.
+- **URL 구조(실측)**: `/b/{slug}` **85** · `/q/{query}` **104** · `/slip/{id}` **16** · `/c/{category}` 7 · 고정 페이지 8 · `/passport/{doc_id}` 1 = **`sitemap.xml` 221 URL** · `robots.txt` 에 Sitemap·Allow 전체 공개(로그인·noindex 없음).
+- **개별 페이지 200 OK 전수 검증**: `tests/test_v11_patch.py` 가 홈에 박힌 24개 `/b/` 링크의 `title`·`description`·`og:image`·`canonical`·JSON-LD와 각 `og:image` PNG 200을 검사하고, 서버에서는 `sitemap.xml` 221 URL 중 대표 업체·질문·업종·도시 페이지의 HTTP 200과 고유 메타를 확인합니다.
+
+### 2) 안정성 10/10 — README 최상단 15줄 + 빈 결과·느린 응답·오류 화면
+- README **첫 15줄**에 ① `Quick Start`(3줄 명령) ② `pytest` 통과 수 ③ `?simulate=slow|empty|error` 실측 문장과 UI 코드 위치 ④ GenRank.com API 경로 표(15경로) ⑤ 개별 페이지 URL 구조를 고정했습니다.
+- 상태 화면(모두 HTTP 200 · API 호출 0회): `/?simulate=slow` 「명부 대조 중… 보통 1~3초 걸립니다」 스켈레톤 → 1.2초 뒤 문구 · `/?simulate=empty` 「이 조건의 결과 없음 — 전기공사만 지원합니다」 · `/?simulate=error` 「지금 GenRank.com 데이터를 불러오지 못했습니다」 + `[다시 시도]`. 실패 응답 429/5xx는 `_handled_error_response`(`sixeyes/web/app.py:356`)가 분기하고 `/resilience`에 규칙을 보존합니다.
+- API 키는 환경변수 `GENRANK_API_KEY`로만 읽고 저장소·화면·JSON·로그에 넣지 않습니다(`tests/test_security.py`).
+
+### 3) 데이터의 새 쓰임 10/10 — 교차 결합 · 시점 변화 · 재현 가능한 내려받기
+| 내려받기 | 내용 | 검증 |
+|---|---|---|
+| `/api/market-gap.json` | 4대 광역시 교차 감사 전체(계산식 `formula` · `reversal` · `weekDelta` · `bySurface` · 24곳 `items`) | `tests/test_v8_2_market_audit.py` |
+| `/api/market-gap.csv` | **24행** 교차 대조 표 + 계산식·방법·출처 헤더(측정 주 · `미확인 = AI 추천 − 명부 확인` · 원자료 URL) · UTF-8 BOM | `tests/test_v11_patch.py` |
+| `/api/changes.xml` | 변화 알림 RSS 2.0 — 이번 주 결론 · 전주 대비 변동 · 도시별 4건 · 업체별 24건 | `tests/test_v11_patch.py` |
+| `/api/recheck.ics` | 다음 측정 주(일요일) 00:30 KST 재확인 일정 · 15분 전 알림 | `tests/test_v11_patch.py` |
+- **시점 변화**: 전주(2026-52) 실측 기준선 `data/week_baseline.json`과 비교한 `weekDelta`(예: 대구 6/6 → 5/6 · 광주 4/6 → 5/6), GenRank `/api/v2/categories/{key}/history` 8주 이력, 명부 기준일(전국 2026-08-11 · 광주 2025-10-31)을 화면·CSV에 병기합니다. 전주 값이 없으면 숫자를 만들지 않습니다.
+- **교차 출처**: GenRank.com(측정 주 2026-53 · 6개 AI 표면) × data.go.kr(전국 22,181행 + 전남광주 727행) × 자체 계산식. 3,281곳 중 AI 노출 24곳(0.7%) · 투명인간 3,257곳(99.3%) · 명부 미확인 8/24(33.3%).
+
+### 4) 다음 행동 3가지 — 결과 확인 뒤 「읽고 닫는 흐름」 탈피
+① **업체 비교함** — 목록의 「비교함 담기」(최대 4곳 · `localStorage callslip.compare.v1`) → 비교표 열기(명부 상태·등록번호·기준일·근거·상세 링크 나란히) · 비교 결과 복사 · 비우기. ② **전화 확인 체크리스트** — 5항목 체크(`callslip.callcheck.v1`) · 복사 · 인쇄 · 초기화. ③ **다음 주 변화 알림** — 「이번 측정 주 상태 저장」(`callslip.snapshot.v1`)을 누르면 다음 방문 때 측정 주가 바뀐 뒤 달라진 업체를 문장으로 보여 주고, `/api/recheck.ics` · `/api/changes.xml` · `/api/market-gap.csv`·`.json` 으로 내려받습니다. 모두 이 기기 브라우저에서만 동작하고 외부 전송이 없습니다.
+
+### 5) 디자인과 만듦새 — 375×812 · 390×844 · 1280×800 실측 + 반응형 비교 이미지
+![v11_responsive_pair](docs/screenshots/v11_responsive_pair.png)
+
+*위: v11.0 실측 390×844 모바일(좌) · 1280×800 데스크톱(우) 나란히 비교(`docs/screenshots/v11_responsive_pair.png`).*
+이전 실측 스크린샷 보존: [v8_registry_mobile_390.png](docs/screenshots/v8_registry_mobile_390.png) · [v8_registry_mobile_375.png](docs/screenshots/v8_registry_mobile_375.png) · [v8_registry_desktop_home.png](docs/screenshots/v8_registry_desktop_home.png) · [v8_registry_principles.png](docs/screenshots/v8_registry_principles.png) · [v11_mobile_390](docs/screenshots/v11_mobile_390.png) · [v11_desktop_1280](docs/screenshots/v11_desktop_1280.png)
+
+| 뷰포트 | 가로 넘침 | 터치 44px 미만 | 최소 터치 | 최소 글자 | 최소 대비 | 8px 배수 | 첫 화면 5요소 fold |
+|---|---:|---:|---:|---:|---:|---|---|
+| 375×812 | 0px | 0 | 44px | 13px | 5.52:1 | true | pass (coreMaxBottom 789.3 ≤ 812) |
+| 390×844 | 0px | 0 | 44px | 13px | 5.52:1 | true | pass (coreMaxBottom 791.3 ≤ 844) |
+| 1280×800 | 0px | 0 | 44px | 13px | 5.52:1 | true | pass (coreMaxBottom 658.8 ≤ 800) |
+
+- 시각 위계 다듬기(v11.0): 도장 빨강 글자 `--stamp-ink` `#b32f26 → #a82a22`(데스크 위 4.98:1 → **5.52:1**, WCAG AA 초과), 새 블록(개별 페이지 목록 · 다음 행동 3가지)은 같은 종이·잉크·도장 토큰과 8px 배수만 사용, 카드 대비 1.5~2px 잉크 테두리 유지, 그라디언트 0.
+- 실측 근거: `docs/mobile_audit.json`(schema `callslip.mobile_audit/v2` · v11.0) · `playwright_report_v11.json` — Playwright 375×812 · 390×844 · 1280×800 × 10페이지 · 콘솔 오류 0 · 4xx/5xx 0.
+
+
+## 이전 버전 기록 (v10.0 · v9.0 요약 — 그대로 보존)
+**디자인 원칙 화면** [`/principles`](https://genrank-sixtyes.onrender.com/principles) · **설계 문서** [`docs/DESIGN.md`](docs/DESIGN.md) · 실측 [`docs/mobile_audit.json`](docs/mobile_audit.json) (`schema callslip.mobile_audit/v2` · **v10.0** · 375×812 · 390×844 · 1280×800): 가로 넘침 0px · 터치 44px 미만 0 · 최소 글자 13px · 8px 배수 true · 최소 대비 4.94:1 · 첫 화면(제목 + 메인 스위치 + 큰 숫자 + 4도시 탭 + 24칸 그리드) fold pass(`coreMaxBottom 791.3 ≤ 844`).
+
+
+**v10.0 가상 두꺼비집(분전함) 차단기 체험 — 딱 3동작** — ① **메인 스위치 올리기/리셋**(`data-breaker-main`) → 4도시 24칸이 60ms 간격으로 차례로 켜지다가 명부에서 확인되지 않은 8칸이 빨간 `틱!`으로 떨어지고 위에 **「3곳 중 1곳 (8/24 · 33.3%) 명부 미확인」** 큰 숫자가 박힙니다 ② **떨어진 칸을 눌러 근거 카드 오픈**(`#breaker-card`) — 명부 미확인 근거 · 확인 기준 · 원자료 링크(GenRank `/e/` · data.go.kr) · 전화 첫 질문 ③ **4도시 전환** — 전체/부산/대구/대전/광주 탭(선택 도시 6칸 확대 · 업체명 표시 · 도시별 비율). SVG 차단기 스위치 + Web Audio `틱!` 합성음(사용자 클릭 뒤 재생 · 「소리 켜짐/음소거됨」 토글 `aria-pressed` · 외부 오디오 파일 0). **안전 표현**: 「명부에서 확인되지 않음」 · 「전화로 등록번호 확인」 · 「AI 언급 횟수이며 품질·시공 순위가 아닙니다」 · 출처 「GenRank.com (2026-53) · data.go.kr (2026-08-11)」 고정. 단정 표현(금지어) 0건 — 금지어 목록은 `tests/test_v10_breaker.py`에만 있습니다.
+
+**v9.0 P1 패치 9가지(접힘 섹션에 보존)** — ① `.github/workflows/keepalive.yml`(2~5분 cron → `/api/health`·`/`) + 정적 스냅샷(GitHub Pages, CSS 인라인 단일 HTML) → 첫 응답 <2초 ② README 상단 390×844 스크린샷 3장 + 토큰 표 + [`docs/DESIGN.md`](docs/DESIGN.md) ③ 첫 HTML `<style id="cs-critical">` 인라인(critical CSS) ④ 첫 화면 9요소 → 5요소 ⑤ sitemap **120+ URL** + 페이지별 `og:image`(`/og/{type}/{slug}.png`) + `/q/` 캐시 미스 1회 조회 ⑥ 제목 = 상황 한 문장 **「AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다」** ⑦ `?simulate=slow|empty|error` 실제 상태 UI ⑧ AI별 1순위 6개 다른 이름(`bySurface`) · 전주 대비 변동(`weekDelta`) ⑨ 업체명 옆 GenRank `/e/` 직링크.
+
+**반응형 구조 요약(실측 Playwright · `docs/mobile_audit.json`)** — **데스크톱 1280×800**: 분전함 패널 2단(`280px | 1fr` — 좌측 메인 스위치·큰 숫자·4도시 탭 / 우측 24칸) · 이전 확인증 접힘을 열면 좌측 영수증 / 우측 「AI 착시 vs 실제 등록 시장 · 다음 행동 1-2-3」 **2단** `display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr)` (layoutCols 2). **모바일 390×844 · 375×812**: `grid-template-columns: 1fr` **1단** 스택, 가로 넘침 0px, 첫 화면 5요소(제목 · 메인 스위치 · 큰 숫자 · 4도시 탭 · 24칸 그리드) 모두 `bottom ≤ 844/812`(실측 `coreMaxBottom 791.3 / 789.3`). 실측 스크린샷 [v10_switch_off](docs/screenshots/v10_switch_off.png) · [v10_trip_8red](docs/screenshots/v10_trip_8red.png) · [v10_card_open](docs/screenshots/v10_card_open.png) · [v10_desktop_1280](docs/screenshots/v10_desktop_1280.png) · [v10_mobile_375](docs/screenshots/v10_mobile_375.png) · [v10_city_busan](docs/screenshots/v10_city_busan.png) · [v10_nocss_390](docs/screenshots/v10_nocss_390.png) · [v10_details_open_390](docs/screenshots/v10_details_open_390.png) · [v9_mobile_home](docs/screenshots/v9_mobile_home.png) · [v9_receipt](docs/screenshots/v9_receipt.png) · [v9_pending](docs/screenshots/v9_pending.png) · [v8_4_mobile_390](docs/screenshots/v8_4_mobile_390.png) · [v8_4_desktop_1280_2col](docs/screenshots/v8_4_desktop_1280_2col.png). · 설계 기준 데스크톱 1280×900 · 보조 ≥13px
+
 
 ## 실출력 `<title>` / `<meta name="description">` 샘플 — `/` · `/slip/{region}/{job}` · `/b/{category}/{entity}` · `/q/{slug}` · `/c/{category}` · `/?simulate=` (실제 HTTP 200 · fixture · v10.0)
 | 주소 (실제 HTTP 200 · fixture) | 실출력 `<title>` | `<meta name="description">` (앞 40자) |

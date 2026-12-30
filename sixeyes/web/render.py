@@ -209,6 +209,10 @@ def layout(
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{full_title}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{full_title}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{esc(og_image)}">
+<link rel="alternate" type="application/rss+xml" title="CallSlip 변화 알림 RSS" href="/api/changes.xml">
 {jsonld_html}
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/receipt_skin.css">
@@ -2377,6 +2381,7 @@ def render_brand_page(
         description=brand_desc,
         path=canonical_path,
         jsonld=brand_jsonld,
+        og_type="article",
         og_image_path=f"/og/b/{quote(str(entity_slug), safe='')}.png",
     )
 

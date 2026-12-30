@@ -95,7 +95,10 @@ def test_wool기준_site_host와_self_domain이_표시된다():
 def test_한라전기_검증서_화면이_site_null을_안내하고_깨지지_않는다(make_audit):
     bundle, verdict = make_audit(entity="한라전기", claim="regional_1st", region="44972680-30c1-4b92-9561-a584159d8a69")
     assert bundle.entity.site is None
-    client = TestClient(create_app())
+    # v11.0 — live GenRank API가 방법론 v7.3으로 넘어가며 '한라전기'가 검색에서 빠졌다(2026-12-31 확인).
+    # 이 테스트는 entity.site가 null일 때의 '검증서 화면'을 보는 것이므로 fixture 앱으로 고정해 외부 응답 변동과 분리한다.
+    from sixeyes.config import Settings
+    client = TestClient(create_app(Settings(api_key=None, mode="fixture")))
     resp = client.get(
         "/audit",
         params={

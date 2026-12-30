@@ -87,9 +87,9 @@ def _plain(html: str) -> str:
 # 1. 버전 · critical CSS 인라인
 # ============================================================================
 def test_버전과_health가_v10_0이다(web):
-    assert APP_VERSION == "v10.0"
+    assert APP_VERSION == "v11.0"
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v10.0"
+    assert health["appVersion"] == "v11.0"
     hot = health["callslip"]["hotfixes"]
     for key in ("v9.0-keepalive-static-snapshot", "v9.0-critical-css-inline", "v9.0-first-screen-5-elements",
                 "v9.0-situation-sentence-title", "v9.0-simulate-states", "v9.0-sitemap-120-per-page-og",
@@ -184,7 +184,7 @@ def test_첫_화면은_5요소와_주_버튼_하나다(web):
 
 def test_실측_JSON이_v10_첫화면_두꺼비집과_접근성을_증명한다():
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v10.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v11.0"
     for name, limit in (("375x812", 812), ("390x844", 844)):
         fs = data["viewports"][name]["firstScreen"]
         assert fs["allInFold"] is True and fs["coreMaxBottom"] <= limit

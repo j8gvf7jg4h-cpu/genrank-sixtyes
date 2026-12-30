@@ -507,7 +507,7 @@ def test_첫화면_전화버튼_아래_1줄_액션바에_ics와_기록_진입점
 def test_390x844_실측에_첫화면_두꺼비집_24칸과_접근성_기준이_포함된다():
     """v10.0 Playwright 실측(schema v2) — 첫 화면 가상 두꺼비집(제목·메인 스위치·큰 숫자·4도시 탭·24칸) in-fold · 접근성."""
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v10.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v11.0"
     vps = data["viewports"]
     assert {"375x812", "390x844", "1280x800"} <= set(vps)
     for name in ("375x812", "390x844", "1280x800"):

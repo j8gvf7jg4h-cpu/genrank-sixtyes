@@ -587,7 +587,7 @@ def test_v7_1_지역_선택기는_live에서도_4대_광역시_고정이다():
     assert "v7.1-fallback-ttl-60s" in health["callslip"]["hotfixes"]
     assert "v7.2-entities-uuid-restore" in health["callslip"]["hotfixes"]
     assert "v7.2-unpublished-gwangju-plumbing" in health["callslip"]["hotfixes"]
-    assert health["appVersion"] == "v10.0"
+    assert health["appVersion"] == "v11.0"
 
 
 # ============================================================================
@@ -619,7 +619,7 @@ def test_mobile_audit_실측_JSON이_세_뷰포트에서_기준을_통과한다(
     path = PROJECT_ROOT / "docs/mobile_audit.json"
     assert path.exists(), "docs/mobile_audit.json 필요(Playwright 실측)"
     data = json.loads(path.read_text(encoding="utf-8"))
-    assert data.get("schema") == "callslip.mobile_audit/v2" and data.get("appVersion") == "v10.0"
+    assert data.get("schema") == "callslip.mobile_audit/v2" and data.get("appVersion") == "v11.0"
     vps = data["viewports"]
     assert set(vps) >= {"375x812", "390x844", "1280x800"}
     for name in ("375x812", "390x844", "1280x800"):
