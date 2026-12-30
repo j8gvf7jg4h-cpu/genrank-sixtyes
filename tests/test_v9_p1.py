@@ -504,7 +504,7 @@ def test_정적_스냅샷_빌더와_결과가_있다():
     snap = PROJECT_ROOT / "docs/index.html"
     assert snap.exists() and snap.stat().st_size > 60_000
     s = snap.read_text(encoding="utf-8")
-    assert 'data-static-snapshot="v10"' in s and "실시간 앱 열기" in s
+    assert 'data-static-snapshot="v11"' in s and "실시간 앱 열기" in s
     assert '<style id="cs-critical">' in s and 'id="cs-full-css"' in s
     assert "/static/callslip.css" not in s.split("</head>")[0].replace(f"{BASE}/static/callslip.css", "")
     assert SITUATION in s

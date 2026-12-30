@@ -326,7 +326,7 @@ def test_web_audio_틱은_합성이고_음소거_토글이_있다(web):
 # ============================================================================
 def test_정적_스냅샷_빌더가_브레이커와_24곳_JSON을_인라인한다():
     script = _read("scripts/build_static_snapshot.py")
-    assert "data-static-snapshot" in script and 'v10"' in script
+    assert "data-static-snapshot" in script and 'v11"' in script
     assert "cs-inline-js" in script and "cs-breaker-data" in script
     assert "data-breaker-item" in script and "cs-full-css" in script
     snap = PROJECT_ROOT / "docs/index.html"
