@@ -590,7 +590,7 @@ def test_기존_핵심_라우트가_모두_살아있다(web):
     for path, code in checks:
         r = web.get(path, params=ex if path == "/audit" else None)
         assert r.status_code == code, (path, r.status_code)
-    assert web.get("/api/health").json()["appVersion"] == "v9.0"
+    assert web.get("/api/health").json()["appVersion"] == "v10.0"
     pas = web.get("/audit", params=ex).text
     m = re.search(r"/passport/(YS-[0-9\-a-z]+)", pas)
     assert m, "패스포트 링크 없음"

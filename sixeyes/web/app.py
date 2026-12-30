@@ -1241,6 +1241,12 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v9.0-by-surface-week-delta",
                 "v9.0-entity-e-links",
                 "v9.0-q-cache-miss-lookup",
+                "v10.0-breaker-experience",
+                "v10.0-breaker-evidence-card",
+                "v10.0-breaker-4city-tabs",
+                "v10.0-breaker-web-audio-mute",
+                "v10.0-breaker-safe-wording",
+                "v10.0-breaker-static-snapshot-inline",
             ],
             "discovery": [
                 "climate-kma-normals",

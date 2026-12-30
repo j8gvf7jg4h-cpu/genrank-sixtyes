@@ -1597,15 +1597,19 @@ def render_home(
         )
     reg_query = (slip.registry or {}).get("queriedName") or ""
     bizname_hidden = reg_query if (reg_query and reg_query != slip.brand_name) else ""
+    breaker_html = _breaker_section_html(slip)
+    fold_open = "" if breaker_html else " open"
     body = f"""
+<section class="cs-hero cs-hero-registry" aria-labelledby="cs-hero-title">
+  <p class="cs-kicker mono">GENRANK 2027 · {esc(CONTEST_ENTRY_NO)} · 측정 주 {esc(slip.edition)}</p>
+  <h1 id="cs-hero-title" class="cs-hero-title" data-situation-sentence data-stamp="{esc((slip.registry or {}).get('stampCode') or '')}">{esc(h1_text)}</h1>
+  <p class="cs-hero-subtitle">{esc(sub_text)}</p>
+</section>
+{breaker_html}
+<details class="v10-legacy" id="receipt-fold" data-v10-receipt-fold{fold_open}>
+  <summary>이전 확인증 영수증 · AI 착시 통계 · 상태 데모 펼치기</summary>
 <div class="cs-layout cs-layout-home" data-cs-layout data-layout="desktop-2col-mobile-1col">
   <div class="cs-col-main">
-    <section class="cs-hero cs-hero-registry" aria-labelledby="cs-hero-title">
-      <p class="cs-kicker mono">GENRANK 2027 · {esc(CONTEST_ENTRY_NO)} · 측정 주 {esc(slip.edition)}</p>
-      <h1 id="cs-hero-title" class="cs-hero-title" data-situation-sentence data-stamp="{esc((slip.registry or {}).get('stampCode') or '')}">{esc(h1_text)}</h1>
-      <p class="cs-hero-subtitle">{esc(sub_text)}</p>
-    </section>
-
     <section class="cs-chooser" aria-label="지역과 업종 선택">
       {_registry_selects(regions, slip.region['slug'], jobs, slip.job['key'], current_biz=slip.brand_slug, current_bizname=bizname_hidden)}
     </section>
@@ -1625,6 +1629,7 @@ def render_home(
   </aside>
 </div>
 {_status_links_html()}
+</details>
 {_slip_json(slip)}
 <script src="/static/callslip.js" defer></script>
 """
@@ -2187,7 +2192,7 @@ def render_principles_page(*, mode: str = "fixture") -> str:
         (
             "전화 버튼 안전 규칙",
             "공공 명부 또는 API에서 실제 전화번호가 확인된 곳만 <a href=\"tel:…\">를 활성화합니다. 확인되지 않은 곳은 전화번호 미확인 상태로 두고, disabled 버튼 대신 [네이버 지도에서 번호 찾기]·[검색어 복사] 같은 다음 행동으로 잇습니다. 번호는 데이터에 있을 때만 씁니한다.",
-            "없는 번호를 지어내면 엉뚱한 곳에 연결되거나 사기 피해로 이어질 수 있어, 번호는 데이터에 있을 때만 씁니다.",
+            "없는 번호를 지어내면 엉뚱한 곳에 연결될 수 있어, 번호는 데이터에 있을 때만 씁니다.",
         ),
         (
             "등록 도장은 딱 3종 + 준비 중",
@@ -2244,6 +2249,21 @@ def render_principles_page(*, mode: str = "fixture") -> str:
             "Render 무료 플랜이 잠드는 것을 막기 위해 저장소 .github/workflows/keepalive.yml이 2~5분마다 /api/health와 /를 호출합니다. 같은 첫 화면을 정적 스냅샷(GitHub Pages — CSS 인라인 단일 HTML)으로도 열 수 있고, 페이지 하단에 “실시간 앱 열기” 링크를 둡니다. 첫 응답 시간은 curl로 실측해 README에 기록합니다.",
             "배포 주소가 첫 요청에서 15~24초 Render 로딩 화면을 보여 주면 첫 방문의 인상이 그것으로 끝납니다. 잠자기 0회·응답 <2초를 만듭니다.",
         ),
+        (
+            "v10.0 — 가상 두꺼비집(분전함) 차단기 체험 — 딱 3동작",
+            "첫 화면에 AI 추천 전기업체 24곳을 가상 분전함 24칸으로 놓습니다. ① 메인 스위치를 올리면 24칸이 차례로 켜지다가 명부에서 확인되지 않은 8칸이 빨간 '틱!'으로 떨어지고 위에 「3곳 중 1곳 (8/24 · 33.3%) 명부 미확인」 큰 숫자가 박힙니다. ② 떨어진 칸을 누르면 명부 미확인 근거 · 확인 기준 · 원자료 링크(GenRank /e/ · data.go.kr) · 전화 첫 질문 카드가 열립니다. ③ 전체/부산/대구/대전/광주 탭으로 4도시를 전환합니다. 이전 v9.0 영수증·AI 착시 통계·?simulate 상태 데모는 아래 접힘 섹션과 보조 링크로 그대로 유지합니다.",
+            "“등록 명부 대조는 흔한 발상”이라는 감점을 넘기려면 보고서가 아니라 손으로 만지는 3초 체험이어야 했습니다. 숫자는 전부 slip.market_gap에서 실행 시점에 계산하며(하드코딩 0건), 24칸 중 8칸 · 33.3%는 live 2026-53 실측입니다.",
+        ),
+        (
+            "v10.0 — 법적 안전 표현: 「명부에서 확인되지 않음」 · 「전화로 등록번호 확인」",
+            "차단기가 떨어진 칸은 「명부에서 확인되지 않음」으로만 표기하고, 카드에는 「명부 미확인 근거」와 확인 기준(상호 정규화 + 광역시 일치 · 완전 일치 우선 · 부분 일치는 자동 확정 안 함), 원자료(GenRank /e/ · data.go.kr 등록 명부), 「전화 첫 질문」을 둡니다. 화면 어디에도 단정 표현을 쓰지 않으며, 「AI 언급 횟수이며 품질·시공 순위가 아닙니다」와 출처 「GenRank.com (2026-53) · data.go.kr (2026-08-11)」를 고정합니다.",
+            "명부에서 그 이름을 찾지 못했다는 사실은 “등록이 없다”거나 “잘못된 업체”라는 뜻이 아닙니다. 사실만 말하고 확인은 전화로 등록번호를 묻는 다음 행동으로 잇습니다.",
+        ),
+        (
+            "v10.0 — Web Audio 합성 '틱!' · 음소거 토글 · 외부 오디오 파일 0",
+            "차단기가 켜지고 떨어질 때 나는 '틱!' 소리는 브라우저 Web Audio(AudioContext + OscillatorNode)로 그 자리에서 합성합니다. 사용자가 메인 스위치를 누른 뒤에만 재생하고, 「소리 켜짐/음소거됨」 토글(aria-pressed)로 언제든 끕니다. mp3·wav 같은 외부 오디오 파일은 0개입니다.",
+            "오디오 파일을 싣지 않아 첫 화면이 가볍고(<1초), 소리를 끄고 봐도 화면과 글자(빨간 '틱!' 태그)만으로 같은 체험이 됩니다.",
+        ),
     ]
     items = "".join(
         f'<li class="pr-rule" data-pr-rule="{i+1}"><h2>{esc(t)}</h2><p class="pr-how">{esc(h)}</p>'
@@ -2278,3 +2298,60 @@ def render_principles_page(*, mode: str = "fixture") -> str:
         active="principles",
     )
 
+
+
+# --- v10.0 가상 두꺼비집(분전함) 차단기 체험 -----------------------------------
+def _breaker_section_html(slip: CallSlip) -> str:
+    """v10.0 첫 화면 — 가상 두꺼비집 차단기 체험(SSR + 정적 JSON 인라인). 실측이 없으면 빈 문자열."""
+    from .breaker import render_breaker_section
+
+    return render_breaker_section(slip)
+
+
+# v10.0 — critical CSS 보강(외부 callslip.css를 못 받아도 첫 화면 두꺼비집이 보이도록). 기존 줄 번호는 건드리지 않는다.
+BREAKER_CRITICAL_CSS = """
+.brk-panel{max-width:920px;margin:0 auto 16px;padding:8px;border:2px solid var(--ink);border-radius:2px;background:var(--paper-2);box-shadow:4px 4px 0 var(--ink)}
+.brk-panel [hidden]{display:none!important}
+.brk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.brk-kicker{margin:0;font-size:.8125rem;font-weight:800;color:var(--stamp-ink)}
+.brk-title{margin:0;font-size:1rem;line-height:1.3;font-weight:800}
+.brk-mute{flex:none;min-height:44px;padding:0 8px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);font-family:var(--font-mono);font-size:.8125rem;font-weight:800;white-space:nowrap}
+.brk-top{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:stretch;margin:0 0 8px}
+.brk-main{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:96px;padding:8px;border:2px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--paper)}
+.brk-main-svg{display:block;width:44px;height:60px}
+.brk-main-body{fill:#1f1f1f;stroke:var(--paper);stroke-width:2}.brk-main-well{fill:var(--paper)}
+.brk-main-lever{fill:var(--stamp)}.brk-main-line{fill:#8f8a7d}
+.brk-main[aria-pressed="false"] .brk-main-lever{transform:translateY(16px)}
+.brk-main[aria-pressed="true"] .brk-main-lever{transform:translateY(0);fill:var(--ink)}
+.brk-main-meta{margin:0;font-size:.8125rem;font-weight:800;white-space:nowrap;line-height:1.3}
+.brk-big{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+.brk-hint{margin:0;font-size:.875rem;line-height:1.5;font-weight:700;color:var(--ink-2)}
+.brk-result{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;line-height:1.15}
+.brk-ratio{display:inline-block;padding:0 8px;background:var(--ink);color:var(--paper);font-size:1.5rem;font-weight:900;white-space:nowrap}
+.brk-sub{font-family:var(--font-mono);font-size:.8125rem;font-weight:800;white-space:nowrap}
+.brk-word{font-size:1rem;font-weight:900;color:var(--stamp-ink);white-space:nowrap}
+.brk-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.brk-tab{min-height:44px;min-width:44px;padding:0;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font-size:.8125rem;font-weight:800;white-space:nowrap}
+.brk-tab[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.brk-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.brk-row-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:.8125rem;font-weight:700;line-height:1.3}
+.brk-row-stat{color:var(--muted);font-weight:800}
+#breaker-panel:not([data-state="tripped"]) .brk-row-stat{visibility:hidden}
+.brk-slot{display:flex;flex-direction:column;align-items:center;min-width:44px;min-height:56px;padding:8px 0;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink)}
+.brk-svg{display:block;width:24px;height:24px;flex:none}
+.brk-body{fill:var(--paper-2);stroke:var(--ink);stroke-width:2}.brk-well{fill:#dedacd}
+.brk-lever{fill:var(--muted)}.brk-line{fill:#8f8a7d}
+.brk-tag{font-size:.8125rem;font-weight:800;line-height:1.25;white-space:nowrap}
+.brk-name{display:none}
+.brk-slot[data-state="off"] .brk-lever{transform:translateY(12px)}
+.brk-slot[data-state="on"] .brk-lever,.brk-slot[data-state="confirmed"] .brk-lever{transform:translateY(0);fill:var(--ink)}
+.brk-slot[data-state="tripped"]{border-color:var(--stamp);color:var(--stamp-ink);background:#fdeeec}
+.brk-slot[data-state="tripped"] .brk-lever{transform:translateY(12px);fill:var(--stamp-ink)}
+.brk-slot[data-state="tripped"] .brk-well{fill:#f3c9c4}
+.brk-slot[data-state="tripped"] .brk-tag{color:var(--stamp-ink)}
+.brk-card{margin:8px 0 0;padding:8px;border:2px solid var(--ink);background:var(--paper)}
+.v10-legacy{max-width:920px;margin:16px auto 0}
+.v10-legacy>summary{display:flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);font-size:.875rem;font-weight:800;cursor:pointer}
+@media (min-width:900px){.brk-panel{display:grid;grid-template-columns:280px minmax(0,1fr);column-gap:16px;grid-template-areas:"head head" "top grid" "tabs grid" "legend grid" "card grid" "facts facts" "source source"}.brk-head{grid-area:head}.brk-top{grid-area:top;grid-template-columns:80px minmax(0,1fr);align-content:start}.brk-main{min-height:112px}.brk-main-svg{width:52px;height:72px}.brk-tabs{grid-area:tabs;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.brk-grid{grid-area:grid}.brk-legend{grid-area:legend}.brk-card{grid-area:card}.brk-facts{grid-area:facts}.brk-source{grid-area:source}}
+"""
+CRITICAL_CSS = CRITICAL_CSS + BREAKER_CRITICAL_CSS

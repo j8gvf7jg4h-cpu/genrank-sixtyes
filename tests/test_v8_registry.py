@@ -334,12 +334,12 @@ def test_AI_언급_수는_보조_details로_내려가고_헤드라인이_등록�
 # ============================================================================
 # 5. 390×844 첫 화면 완결 · 16px/≥13px/≥44px/8px 배수 실측
 # ============================================================================
-def test_mobile_audit가_390x844_첫화면_5요소_16px_13px_44px_8px_배수를_실측한다():
+def test_mobile_audit가_390x844_첫화면_두꺼비집_16px_13px_44px_8px_배수를_실측한다():
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v9.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v10.0"
     vps = data["viewports"]
-    assert {"375x812", "390x844", "1280x900"} <= set(vps)
-    for name in ("375x812", "390x844", "1280x900"):
+    assert {"375x812", "390x844", "1280x800"} <= set(vps)
+    for name in ("375x812", "390x844", "1280x800"):
         v = vps[name]
         assert v["overflowPx"] == 0, name
         assert v["bodyFontSizePx"] == 16 and v["bodyFontPx"] == 16, name
@@ -352,36 +352,33 @@ def test_mobile_audit가_390x844_첫화면_5요소_16px_13px_44px_8px_배수를_
         assert v["firstScreenPass"] is True, name
         for p in v["pages"]:
             assert p["overflowPx"] == 0 and p["touchTargetsBelow44"] == 0
-            assert p["consoleErrors"] == [] and p["badResponses"] == []
+            assert p["consoleErrors"] == [] and p["pageErrors"] == [] and p["badResponses"] == []
             assert p["minFontSizePx"] >= 13
-    # v9.0 390×844 홈 첫 화면 5요소: 상황 한 문장 제목 · 나란한 select 2개(≥44px) · 확인 배지+업체명(+GenRank /e/) ·
-    # 반전 헤드라인+1줄 SVG 막대 · 주 버튼 1개. 보조 동작(공유·.ics·기록·자세히·다음 행동)은 접힘 밖.
+    # v10.0 390×844 홈 첫 화면: H1 + 가상 두꺼비집(메인 스위치 · 큰 숫자 · 4도시 탭 · 24칸)이 fold 안.
     fs = vps["390x844"]["firstScreen"]
     assert fs["viewport"] == {"width": 390, "height": 844}
     assert fs["scrollY"] == 0
     assert fs["titleLines"] <= 2 and fs["title"]["height"] > 0
     assert fs["titleText"] == "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다"
-    assert fs["selectsSideBySide"] is True
-    assert fs["selectHeightsOk"] is True
-    assert fs["regionSelect"]["height"] >= 44 and fs["jobSelect"]["height"] >= 44
-    assert fs["layoutCols"] == 1 and fs["mobileOneColumn"] is True
-    for key in ("title", "regionSelect", "jobSelect", "badge", "reversalHeadline", "gapBars", "primaryCta"):
+    for key in ("title", "mainSwitch", "bigResult", "tabs", "grid"):
         box = fs[key]
         assert box["inFold"] is True, key
         assert box["bottom"] <= 844, (key, box["bottom"])
-    for key in ("share", "ics", "history", "intro", "nextActions"):
-        assert fs[key]["inFold"] is False, key
-    assert fs["secondaryBelowFold"] is True
-    assert fs["summaryPresent"] is True and "summary" not in fs  # fixture 수치 문자열은 audit에서 제거
+    assert fs["slotCount"] == 24 and fs["tabCount"] == 5
+    assert fs["muteLabel"] == "소리 켜짐"
+    assert fs["legacyFoldClosed"] is True
     assert fs["allInFold"] and fs["titleTwoLinesOrLess"] and fs["pass"]
     # 375×812도 첫 화면 완결 (핵심 요소 y+height ≤ 812)
     fs375 = vps["375x812"]["firstScreen"]
     assert fs375["allInFold"] is True and fs375["coreMaxBottom"] <= 812 and fs375["pass"] is True
-    assert fs375["secondaryBelowFold"] is True
-    # 1280×900은 좌우 2단
-    fs1280 = vps["1280x900"]["firstScreen"]
-    assert fs1280["layoutCols"] == 2 and fs1280["desktopTwoColumn"] is True
-    assert vps["1280x900"]["firstScreenPass"] is True
+    assert fs375["legacyFoldClosed"] is True
+    # 1280×800 접힘을 연 이전 확인증은 좌우 2단, 첫 화면은 24칸 in-fold
+    fs1280 = vps["1280x800"]["firstScreen"]
+    assert fs1280["allInFold"] is True and fs1280["coreMaxBottom"] <= 800
+    assert data["receiptOpen"]["1280x800"]["layoutCols"] == 2
+    assert vps["1280x800"]["firstScreenPass"] is True
+
+
 
 
 def test_390x844_규격이_CSS와_스크린샷으로_근거를_남긴다():
@@ -453,7 +450,7 @@ def test_json_api가_등록명부_대조결과와_요약을_돌려준다(web):
 
 def test_api_health에_registry와_v7_1_v7_2_핫픽스가_유지된다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v9.0"
+    assert health["appVersion"] == "v10.0"
     cs = health["callslip"]
     assert cs["fallbackTtlSeconds"] == 60
     assert cs["regionsFixed"] == ["busan", "daegu", "daejeon", "gwangju"]

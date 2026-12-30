@@ -86,10 +86,10 @@ def _plain(html: str) -> str:
 # ============================================================================
 # 1. 버전 · critical CSS 인라인
 # ============================================================================
-def test_버전과_health가_v9_0이다(web):
-    assert APP_VERSION == "v9.0"
+def test_버전과_health가_v10_0이다(web):
+    assert APP_VERSION == "v10.0"
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v9.0"
+    assert health["appVersion"] == "v10.0"
     hot = health["callslip"]["hotfixes"]
     for key in ("v9.0-keepalive-static-snapshot", "v9.0-critical-css-inline", "v9.0-first-screen-5-elements",
                 "v9.0-situation-sentence-title", "v9.0-simulate-states", "v9.0-sitemap-120-per-page-og",
@@ -182,32 +182,48 @@ def test_첫_화면은_5요소와_주_버튼_하나다(web):
     assert 'disabled="disabled"' not in html and " disabled>" not in html
 
 
-def test_실측_JSON이_첫화면_5요소와_below_fold를_증명한다():
+def test_실측_JSON이_v10_첫화면_두꺼비집과_접근성을_증명한다():
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v9.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v10.0"
     for name, limit in (("375x812", 812), ("390x844", 844)):
         fs = data["viewports"][name]["firstScreen"]
         assert fs["allInFold"] is True and fs["coreMaxBottom"] <= limit
-        assert fs["secondaryBelowFold"] is True and fs["secondaryMinTop"] >= limit
         assert fs["titleText"] == SITUATION
-        assert fs["primaryCtaText"] == "이 업체에게 물어볼 3가지 보기"
+        assert fs["coreElements"] == ["title", "mainSwitch", "bigResult", "tabs", "grid"]
+        assert fs["slotCount"] == 24 and fs["tabCount"] == 5
+        assert fs["legacyFoldClosed"] is True and fs["legacyBelowFold"] is True
         assert fs["pass"] is True and fs["titleTwoLinesOrLess"] is True
-        for key in ("share", "ics", "history", "intro", "nextActions"):
-            assert fs[key]["inFold"] is False, (name, key)
     fs = data["viewports"]["390x844"]["firstScreen"]
-    assert fs["coreElements"] == ["title", "regionSelect", "jobSelect", "badge", "reversalHeadline", "gapBars", "primaryCta"]
-    assert fs["secondaryKeys"] == ["share", "ics", "history", "intro", "nextActions"]
-    for name in ("375x812", "390x844", "1280x900"):
+    for name in ("375x812", "390x844", "1280x800"):
         v = data["viewports"][name]
         assert v["overflowPx"] == 0 and v["touchTargetsBelow44"] == 0 and v["minFontPx"] >= 13
         assert v["spacingMultipleOf8"] is True and v["minContrastRatio"] >= 4.5 and v["firstScreenPass"] is True
-    # 실측 인터랙션 — 주 버튼 → #receipt-questions · simulate slow 1.2초 뒤 문구 · 통화 저장
-    rep = json.loads(_read("playwright_report_v9.json"))
+    # v10.0 가상 두꺼비집 — live 2026-53 실측(24곳 중 8곳 33.3%)
+    live = data["breaker"]["live"]
+    assert live["trip"]["confirmed"] == 16 and live["trip"]["tripped"] == 8
+    assert live["trip"]["resultLabel"] == "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인"
+    assert live["card"]["stamp"] == "명부에서 확인되지 않음"
+    assert live["card"]["genrankHref"].startswith("https://www.genrank.com/ko-kr/e/")
+    assert "data.go.kr" in live["card"]["dataGoKrHref"]
+    assert live["card"]["reasonLabel"] == "명부 미확인 근거"
+    assert "전기공사업 등록번호 확인 부탁드립니다" in live["card"]["question"]
+    assert "AI 언급 횟수이며 품질·시공 순위가 아닙니다" in live["card"]["foot"]
+    assert "GenRank.com (2026-53) · data.go.kr (2026-08-11)" in live["card"]["foot"]
+    assert live["mute"]["muted"] is True and live["mute"]["audioCreated"] is True
+    assert live["reset"]["off"] == 24 and live["reset"]["resultHidden"] is True
+    assert live["busanVisibleSlots"] == 6 and live["busanLabel"] == "2곳 중 1곳 (3/6 · 50.0%) 명부 미확인"
+    # 실측 인터랙션(v10 report) — 접힘을 연 주 버튼 → #receipt-questions · simulate slow 1.2초 · 통화 저장
+    rep = json.loads(_read("playwright_report_v10.json"))
     assert rep["interaction"]["primaryCtaHash"] == "#receipt-questions"
     assert "보통 1~3초" in rep["interaction"]["simSlow"]["after1200ms"]
     assert rep["interaction"]["simSlow"]["initial"] == "명부 대조 중…"
     assert rep["interaction"]["historyLen"] >= 1 and "저장했습니다" in rep["interaction"]["saveStatus"]
     assert rep["printPdf"]["pages"] == 1
+    # v9.0 리포트(역사 증빙)도 그대로 남아 있다
+    rep9 = json.loads(_read("playwright_report_v9.json"))
+    assert rep9["criticalCssBlocked"]["criticalPresent"] is True
+
+
 
 
 # ============================================================================
@@ -216,14 +232,17 @@ def test_실측_JSON이_첫화면_5요소와_below_fold를_증명한다():
 def test_README_상단에_스크린샷_3장과_토큰_표와_DESIGN_링크가_있다():
     readme = _read("README.md")
     top = "\n".join(readme.splitlines()[:40])
-    for shot in ("docs/screenshots/v9_mobile_home.png", "docs/screenshots/v9_receipt.png", "docs/screenshots/v9_pending.png"):
+    for shot in ("docs/screenshots/v10_switch_off.png", "docs/screenshots/v10_trip_8red.png", "docs/screenshots/v10_card_open.png"):
         assert shot in top, shot
         f = PROJECT_ROOT / shot
         assert f.exists() and f.stat().st_size > 10_000 and f.read_bytes().startswith(b"\x89PNG"), shot
     from PIL import Image
-    for shot in ("v9_mobile_home.png", "v9_receipt.png", "v9_pending.png"):
+    for shot in ("v10_switch_off.png", "v10_trip_8red.png", "v10_card_open.png"):
         with Image.open(PROJECT_ROOT / "docs/screenshots" / shot) as im:
             assert im.size == (390, 844), (shot, im.size)
+    # v9.0 스크린샷도 보존(접힘 섹션)
+    for shot in ("v9_mobile_home.png", "v9_receipt.png", "v9_pending.png"):
+        assert (PROJECT_ROOT / "docs/screenshots" / shot).exists(), shot
     for token in ("디자인 토큰", "#faf9f6", "#e9e5d9", "#111111", "#c8372d", "#5c5951", "44px", "8px 배수", "WCAG AA"):
         assert token in top, token
     assert "docs/DESIGN.md" in top
@@ -485,10 +504,14 @@ def test_정적_스냅샷_빌더와_결과가_있다():
     snap = PROJECT_ROOT / "docs/index.html"
     assert snap.exists() and snap.stat().st_size > 60_000
     s = snap.read_text(encoding="utf-8")
-    assert 'data-static-snapshot="v9"' in s and "실시간 앱 열기" in s
+    assert 'data-static-snapshot="v10"' in s and "실시간 앱 열기" in s
     assert '<style id="cs-critical">' in s and 'id="cs-full-css"' in s
     assert "/static/callslip.css" not in s.split("</head>")[0].replace(f"{BASE}/static/callslip.css", "")
     assert SITUATION in s
+    # v10.0 — 정적 스냅샷에도 가상 두꺼비집 체험(24칸 · 24곳 정적 JSON · 인라인 JS)이 들어간다
+    assert 'id="breaker-panel"' in s and s.count("data-breaker-item") >= 24
+    assert 'id="cs-breaker-data"' in s and 'id="cs-inline-js"' in s
+    assert "initBreaker" in s and "/static/callslip.js" not in s
     # 상대 링크가 배포 주소로 바뀌었다
     assert 'href="/slip/' not in s and f'href="{BASE}/slip/' in s
     assert (PROJECT_ROOT / "docs/.nojekyll").exists()

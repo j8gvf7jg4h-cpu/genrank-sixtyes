@@ -63,7 +63,7 @@ SLIP_JOBS: tuple[dict[str, str], ...] = (
         "category": "services-home-electrical",
         "category_name": "전기 공사업체",
         "cost_item": "출장비·기본 점검료와 차단기·배선 자재비",
-        "scope_item": "누전·차단기 점검과 배선 시공 범위",
+        "scope_item": "차단기 점검과 배선 시공 범위",
         "demand": "전기 고장·수리",
     },
     {

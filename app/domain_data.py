@@ -330,10 +330,10 @@ def climate_risk(region_slug: str, job_key: str, month: int | None = None) -> di
             title = f"{city_ko} · {month_ko} 전기공사/수리 — {'동절기 전열 과부하·결빙 위험' if level == '높음' else '해안 습기·결로 점검'}"
             judgment = (
                 f"{city_ko} {month_ko} 평년 평균 {dec_mean:.1f}℃·최저 {dec_min:+.1f}℃({n['zone']}). {cold_contrast}. "
-                "겨울철 히터·전열기 과부하와 결빙으로 인한 차단기 트립·누전이 먼저 — "
-                "전화 첫 질문: 당일 출장과 차단기·누전 점검 가능 시간."
+                "겨울철 히터·전열기 과부하와 결빙으로 인한 차단기 트립이 먼저 — "
+                "전화 첫 질문: 당일 출장과 차단기 점검 가능 시간."
             )
-            action = f"전화 첫 문장: '{city_ko} 당일 출장·차단기(누전) 점검 가능 시간과 야간 할증 유무'"
+            action = f"전화 첫 문장: '{city_ko} 당일 출장·차단기 점검 가능 시간과 야간 할증 유무'"
         elif job == "hvac":
             title = f"{city_ko} · {month_ko} 에어컨·냉난방 — {'난방 전환·실외기 결빙 위험' if level == '높음' else '해안 실외기 결로 점검'}"
             judgment = (
@@ -367,9 +367,9 @@ def climate_risk(region_slug: str, job_key: str, month: int | None = None) -> di
             title = f"{city_ko} · {month_ko} 전기공사/수리 — 냉방 피크 차단기·배선 {'높음' if level == '높음' else ''}".strip()
             judgment = (
                 f"{city_ko} 8월 평년 평균 {aug_mean:.1f}℃ — 냉방 피크로 차단기 트립·배선 과열이 먼저. "
-                "전화 첫 질문: 당일 출장과 누전·배선 점검 가능 시간."
+                "전화 첫 질문: 당일 출장과 차단기·배선 점검 가능 시간."
             )
-            action = f"전화 첫 문장: '{city_ko} 당일 출장·차단기(누전) 점검 가능 시간과 야간 할증 유무'"
+            action = f"전화 첫 문장: '{city_ko} 당일 출장·차단기 점검 가능 시간과 야간 할증 유무'"
         elif job == "plumbing":
             title = f"{city_ko} · {month_ko} 보일러·배관 — 배관 막힘·누수"
             judgment = (

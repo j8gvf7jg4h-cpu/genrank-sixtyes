@@ -564,6 +564,342 @@
     }, 1200);
   }
 
+  /* ---------- v10.0 가상 두꺼비집(분전함) 차단기 체험 ---------- */
+  var BREAKER_MUTE_KEY = "callslip.breaker.muted.v1";
+  var brkAudio = { ctx: null, muted: false };
+
+  function loadBreakerMuted() {
+    try { return window.localStorage.getItem(BREAKER_MUTE_KEY) === "1"; } catch (err) { return false; }
+  }
+  function saveBreakerMuted(muted) {
+    try { window.localStorage.setItem(BREAKER_MUTE_KEY, muted ? "1" : "0"); } catch (err) {}
+  }
+  function breakerAudioCtx() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!brkAudio.ctx) {
+      try { brkAudio.ctx = new AC(); } catch (err) { brkAudio.ctx = null; return null; }
+    }
+    if (brkAudio.ctx.state === "suspended") {
+      try { brkAudio.ctx.resume(); } catch (err) {}
+    }
+    return brkAudio.ctx;
+  }
+  /* Web Audio 합성 '틱!' — 외부 오디오 파일 0 · 사용자 클릭 뒤에만 재생 */
+  function playBreakerTick(kind) {
+    if (brkAudio.muted) return;
+    var ctx = breakerAudioCtx();
+    if (!ctx) return;
+    try {
+      var now = ctx.currentTime;
+      var cfg = kind === "trip"
+        ? { type: "square", f0: 150, f1: 55, dur: 0.16, vol: 0.24 }
+        : (kind === "main"
+          ? { type: "square", f0: 240, f1: 80, dur: 0.11, vol: 0.2 }
+          : { type: "square", f0: 560, f1: 300, dur: 0.045, vol: 0.08 });
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = cfg.type;
+      osc.frequency.setValueAtTime(cfg.f0, now);
+      if (osc.frequency.exponentialRampToValueAtTime) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(cfg.f1, 1), now + cfg.dur);
+      }
+      gain.gain.setValueAtTime(cfg.vol, now);
+      if (gain.gain.exponentialRampToValueAtTime) {
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + cfg.dur);
+      }
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + cfg.dur + 0.02);
+    } catch (err) { /* 오디오가 막힌 브라우저에서도 체험은 그대로 동작 */ }
+  }
+
+  function initBreaker() {
+    var root = document.querySelector("[data-breaker-root]");
+    if (!root) return;
+    var data = null;
+    var dataEl = document.getElementById("cs-breaker-data");
+    if (dataEl) {
+      try { data = JSON.parse(dataEl.textContent || "{}"); } catch (err) { data = null; }
+    }
+    if (!data || !data.available) return;
+    var items = [];
+    (data.regions || []).forEach(function (reg) {
+      (reg.items || []).forEach(function (it) { items[it.idx] = it; });
+    });
+    var slots = $all("[data-breaker-item]", root);
+    var mainBtn = $("[data-breaker-main]", root);
+    var mainState = $("[data-breaker-main-state]", root);
+    var muteBtn = $("[data-breaker-mute]", root);
+    var hintEl = $("[data-breaker-hint]", root);
+    var resultEl = $("[data-breaker-result]", root);
+    var ratioEl = $("[data-breaker-ratio]", root);
+    var subEl = $("[data-breaker-sub]", root);
+    var sublineEl = $("[data-breaker-subline]", root);
+    var cardEl = $("[data-breaker-card]", root);
+    var tabs = $all("[data-breaker-city]", root);
+    var rows = $all("[data-breaker-row]", root);
+    var timers = [];
+    var state = "idle";
+    var view = "all";
+    var defaultHint = hintEl ? hintEl.textContent : "";
+    var defaultHintHtml = defaultHint;
+
+    brkAudio.muted = loadBreakerMuted();
+    syncMuteUi();
+
+    function fmtPct(v) {
+      return (typeof v === "number" && isFinite(v)) ? v.toFixed(1) + "%" : "—";
+    }
+    function regionOf(slug) {
+      var found = null;
+      (data.regions || []).forEach(function (r) { if (r.slug === slug) found = r; });
+      return found;
+    }
+    function syncMuteUi() {
+      if (!muteBtn) return;
+      muteBtn.setAttribute("aria-pressed", brkAudio.muted ? "true" : "false");
+      muteBtn.textContent = brkAudio.muted ? "음소거됨" : "소리 켜짐";
+      muteBtn.setAttribute("aria-label", brkAudio.muted ? "틱 효과음 음소거됨 — 누르면 소리 켜기" : "틱 효과음 소리 켜짐 — 누르면 음소거");
+    }
+    function slotAria(item, st) {
+      var base = item ? (item.shortName + " " + item.rank + "번 칸 " + item.name + " — ") : "";
+      if (st === "off") return base + "차단기 내림. 메인 스위치를 올리면 결과가 표시됩니다";
+      if (st === "on") return base + "차단기 켜짐";
+      if (st === "confirmed") return base + data.confirmedLabel;
+      if (st === "tripped") return base + data.unconfirmedLabel + ". 눌러서 근거 보기";
+      return base;
+    }
+    function setSlot(slot, st) {
+      slot.setAttribute("data-state", st);
+      var tag = $("[data-breaker-tag]", slot);
+      var item = items[parseInt(slot.getAttribute("data-brk-idx"), 10)];
+      if (tag) {
+        if (st === "off") tag.textContent = item ? String(item.rank) : "";
+        else if (st === "on") tag.textContent = "ON";
+        else if (st === "confirmed") tag.textContent = "확인";
+        else if (st === "tripped") tag.textContent = "틱!";
+      }
+      slot.setAttribute("aria-pressed", (st === "on" || st === "confirmed") ? "true" : "false");
+      slot.setAttribute("aria-label", slotAria(item, st));
+    }
+    function clearTimers() {
+      timers.forEach(function (t) { window.clearTimeout(t); });
+      timers = [];
+    }
+    function setBig(ratio, sub, label, subline) {
+      if (ratioEl) ratioEl.textContent = ratio;
+      if (subEl) subEl.textContent = sub;
+      if (resultEl) resultEl.setAttribute("data-breaker-label", label || "");
+      if (sublineEl) sublineEl.textContent = subline || "";
+      if (hintEl) hintEl.hidden = true;
+    }
+    function updateBigForView() {
+      var reg = view === "all" ? null : regionOf(view);
+      if (reg) {
+        setBig(reg.ratioText, "(" + reg.unconfirmedCount + "/" + reg.aiCount + " · " + fmtPct(reg.unconfirmedPct) + ")",
+          reg.ratioLabel,
+          reg.shortName + " " + reg.aiCount + "곳 — 명부 확인 " + reg.confirmedCount + "곳 · " + data.unconfirmedLabel + " " + reg.unconfirmedCount + "곳");
+      } else {
+        setBig(data.ratioText, "(" + data.unconfirmedCount + "/" + data.totalCount + " · " + fmtPct(data.unconfirmedPct) + ")",
+          data.ratioLabel,
+          "틱! " + data.unconfirmedCount + "칸이 떨어졌습니다 · 떨어진 칸을 눌러 근거를 보세요");
+      }
+    }
+    function resetAll() {
+      clearTimers();
+      state = "idle";
+      root.setAttribute("data-state", "idle");
+      slots.forEach(function (s) { setSlot(s, "off"); s.setAttribute("aria-expanded", "false"); });
+      if (hintEl) hintEl.hidden = false;
+      if (resultEl) resultEl.hidden = true;
+      if (sublineEl) { sublineEl.hidden = true; sublineEl.textContent = ""; }
+      if (cardEl) cardEl.hidden = true;
+      if (mainBtn) {
+        mainBtn.setAttribute("aria-pressed", "false");
+        mainBtn.setAttribute("aria-label", "메인 차단기 스위치 올리기");
+      }
+      if (mainState) mainState.textContent = "OFF";
+    }
+    function runSequence() {
+      clearTimers();
+      state = "running";
+      root.setAttribute("data-state", "running");
+      if (mainBtn) {
+        mainBtn.setAttribute("aria-pressed", "true");
+        mainBtn.setAttribute("aria-label", "메인 차단기 스위치 내려서 리셋");
+      }
+      if (mainState) mainState.textContent = "ON";
+      if (hintEl) hintEl.hidden = true;
+      if (resultEl) resultEl.hidden = true;
+      if (sublineEl) sublineEl.hidden = true;
+      if (cardEl) cardEl.hidden = true;
+      playBreakerTick("main");
+      var step = 60;
+      slots.forEach(function (s, i) {
+        timers.push(window.setTimeout(function () {
+          setSlot(s, "on");
+          playBreakerTick("tick");
+        }, 80 + i * step));
+      });
+      var tripStart = 80 + slots.length * step + 240;
+      var tripped = slots.filter(function (s) { return s.getAttribute("data-brk-tripped") === "1"; });
+      tripped.forEach(function (s, j) {
+        timers.push(window.setTimeout(function () {
+          setSlot(s, "tripped");
+          playBreakerTick("trip");
+        }, tripStart + j * 110));
+      });
+      var finish = tripStart + tripped.length * 110 + 160;
+      timers.push(window.setTimeout(function () {
+        slots.forEach(function (s) {
+          if (s.getAttribute("data-brk-tripped") !== "1") setSlot(s, "confirmed");
+        });
+        state = "tripped";
+        root.setAttribute("data-state", "tripped");
+        if (resultEl) resultEl.hidden = false;
+        if (sublineEl) sublineEl.hidden = false;
+        updateBigForView();
+      }, finish));
+    }
+
+    function el(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+    function openCard(item, slot) {
+      if (!cardEl) return;
+      var stamp = $("[data-card-stamp]", cardEl);
+      var nameEl = $("[data-card-name]", cardEl);
+      var metaEl = $("[data-card-meta]", cardEl);
+      var reasonLabel = $("[data-card-reason-label]", cardEl);
+      var reasonEl = $("[data-card-reason]", cardEl);
+      var linksEl = $("[data-card-links]", cardEl);
+      var qEl = $("[data-card-question]", cardEl);
+      if (stamp) {
+        stamp.textContent = item.confirmed ? data.confirmedLabel : data.unconfirmedLabel;
+        stamp.setAttribute("data-confirmed", item.confirmed ? "1" : "0");
+      }
+      if (nameEl) nameEl.textContent = item.name;
+      if (metaEl) {
+        metaEl.textContent = item.regionName + " · " + (item.rawStampLabel || item.stampLabel)
+          + (item.regNo ? " · 등록번호 " + item.regNo : "") + (item.asOf ? " · 기준일 " + item.asOf : "");
+      }
+      if (reasonLabel) reasonLabel.textContent = item.confirmed ? "명부 확인 근거" : "명부 미확인 근거";
+      if (reasonEl) {
+        while (reasonEl.firstChild) reasonEl.removeChild(reasonEl.firstChild);
+        reasonEl.appendChild(el("span", null, item.reason));
+        if (item.confirmed && item.matchBasis) reasonEl.appendChild(el("span", null, " (" + item.matchBasis + ")"));
+        if (item.confirmed && item.address) reasonEl.appendChild(el("span", null, " 소재지: " + item.address));
+        if (item.candidates && item.candidates.length) {
+          var ul = el("ul", "brk-card-cands");
+          item.candidates.forEach(function (c) {
+            ul.appendChild(el("li", null, "타 지역 동일 상호 후보: " + (c.name || "") + (c.regNo ? " · " + c.regNo : "") + (c.address ? " · " + c.address : "")));
+          });
+          reasonEl.appendChild(ul);
+        }
+      }
+      if (linksEl) {
+        while (linksEl.firstChild) linksEl.removeChild(linksEl.firstChild);
+        if (item.entityUrl) {
+          var a1 = el("a", "brk-card-link", "GenRank /e/ 원문 ↗");
+          a1.setAttribute("href", item.entityUrl);
+          a1.setAttribute("target", "_blank");
+          a1.setAttribute("rel", "noopener");
+          a1.setAttribute("data-card-link", "genrank");
+          linksEl.appendChild(a1);
+        }
+        var a2 = el("a", "brk-card-link", item.officialLabel || "data.go.kr 등록 명부 ↗");
+        a2.setAttribute("href", item.officialUrl);
+        a2.setAttribute("target", "_blank");
+        a2.setAttribute("rel", "noopener");
+        a2.setAttribute("data-card-link", "data-go-kr");
+        linksEl.appendChild(a2);
+      }
+      if (qEl) {
+        while (qEl.firstChild) qEl.removeChild(qEl.firstChild);
+        qEl.appendChild(el("span", "brk-card-qtext", item.inquiryText));
+        var copyBtn = el("button", "brk-card-copy", "전화 첫 질문 복사");
+        copyBtn.setAttribute("type", "button");
+        copyBtn.setAttribute("data-card-copy", "1");
+        copyBtn.addEventListener("click", function () {
+          copyText(item.inquiryText).then(function () {
+            copyBtn.textContent = "복사됨 ✓";
+            window.setTimeout(function () { copyBtn.textContent = "전화 첫 질문 복사"; }, 1800);
+          }).catch(function () {
+            copyBtn.textContent = "복사 실패 — 길게 눌러 복사";
+          });
+        });
+        qEl.appendChild(copyBtn);
+      }
+      cardEl.hidden = false;
+      cardEl.setAttribute("data-brk-idx", String(item.idx));
+      cardEl.setAttribute("data-card-confirmed", item.confirmed ? "1" : "0");
+      slots.forEach(function (s) { s.setAttribute("aria-expanded", s === slot ? "true" : "false"); });
+      try { cardEl.focus({ preventScroll: true }); } catch (err) { try { cardEl.focus(); } catch (err2) {} }
+      try { if (cardEl.scrollIntoView) cardEl.scrollIntoView({ block: "nearest" }); } catch (err3) {}
+    }
+    function applyView(nextView) {
+      view = nextView || "all";
+      root.setAttribute("data-view", view);
+      tabs.forEach(function (t) {
+        t.setAttribute("aria-selected", t.getAttribute("data-breaker-city") === view ? "true" : "false");
+      });
+      rows.forEach(function (r) {
+        var on = view !== "all" && r.getAttribute("data-breaker-row") === view;
+        if (on) r.classList.add("is-active"); else r.classList.remove("is-active");
+      });
+      if (state === "tripped") updateBigForView();
+      else if (hintEl) {
+        var reg = view === "all" ? null : regionOf(view);
+        hintEl.textContent = reg
+          ? (reg.shortName + " " + reg.aiCount + "곳 — 메인 스위치를 올려 확인")
+          : defaultHintHtml;
+      }
+      if (cardEl) cardEl.hidden = true;
+    }
+
+    slots.forEach(function (slot) {
+      slot.setAttribute("aria-expanded", "false");
+      slot.addEventListener("click", function () {
+        if (state !== "tripped") return;
+        var idx = parseInt(slot.getAttribute("data-brk-idx"), 10);
+        var item = items[idx];
+        if (item) openCard(item, slot);
+      });
+    });
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        applyView(tab.getAttribute("data-breaker-city") || "all");
+      });
+    });
+    if (mainBtn) {
+      mainBtn.addEventListener("click", function () {
+        if (state === "running") return;
+        if (state === "tripped") { resetAll(); return; }
+        runSequence();
+      });
+    }
+    if (muteBtn) {
+      muteBtn.addEventListener("click", function () {
+        brkAudio.muted = !brkAudio.muted;
+        saveBreakerMuted(brkAudio.muted);
+        syncMuteUi();
+        if (!brkAudio.muted) playBreakerTick("tick");
+      });
+    }
+    var closeBtn = $("[data-breaker-card-close]", root);
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        if (cardEl) cardEl.hidden = true;
+        slots.forEach(function (s) { s.setAttribute("aria-expanded", "false"); });
+      });
+    }
+  }
+
   /* ---------- 시작 ---------- */
   function init() {
     bindCopyButtons();
@@ -571,6 +907,7 @@
     bindPrintButtons();
     bindRegistryForm();
     initSimulateSlow();
+    initBreaker();
     var payload = parseSlipData();
     if (payload) initSlipPage(payload);
     initSlipsPage();
@@ -591,6 +928,30 @@
     loadHistory: loadHistory,
     recheckEntry: recheckEntry,
     copyText: copyText,
-    showCopyToast: showCopyToast
+    showCopyToast: showCopyToast,
+    breakerState: function () {
+      var root = document.querySelector("[data-breaker-root]");
+      if (!root) return null;
+      var res = document.querySelector("[data-breaker-result]");
+      var card = document.querySelector("[data-breaker-card]");
+      return {
+        state: root.getAttribute("data-state"),
+        view: root.getAttribute("data-view"),
+        muted: brkAudio.muted,
+        audioCreated: !!brkAudio.ctx,
+        audioSupported: !!(window.AudioContext || window.webkitAudioContext),
+        off: root.querySelectorAll('[data-breaker-item][data-state="off"]').length,
+        on: root.querySelectorAll('[data-breaker-item][data-state="on"]').length,
+        confirmed: root.querySelectorAll('[data-breaker-item][data-state="confirmed"]').length,
+        tripped: root.querySelectorAll('[data-breaker-item][data-state="tripped"]').length,
+        cardOpen: !!(card && !card.hidden),
+        cardName: card && !card.hidden ? (card.querySelector("[data-card-name]") || {}).textContent || "" : "",
+        resultLabel: res ? res.getAttribute("data-breaker-label") : null,
+        resultHidden: res ? !!res.hidden : null,
+        visibleSlots: root.querySelectorAll("[data-breaker-item]").length
+          ? Array.prototype.filter.call(root.querySelectorAll("[data-breaker-item]"), function (s) { return s.offsetParent !== null; }).length
+          : 0
+      };
+    }
   };
 })();

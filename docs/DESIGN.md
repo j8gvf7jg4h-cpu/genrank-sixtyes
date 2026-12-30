@@ -1,9 +1,9 @@
-# CallSlip v9.0 — DESIGN.md
+# CallSlip v10.0 — DESIGN.md
 
 > 왜 이렇게 배치했는가: 감열지 영수증(thermal receipt) 한 장의 문법으로
 > 「AI 추천 1위가 정말 전기공사업 등록업체인가」를 **전화 걸기 10초 전**에 읽고 누르게 만드는 화면 설계.
-> 실측 근거: `docs/mobile_audit.json` (schema `callslip.mobile_audit/v2`, v9.0 · 375×812 · 390×844 · 1280×900) ·
-> `playwright_report_v9.json` · 스크린샷 `docs/screenshots/v9_*.png` · 자동 검증 `tests/test_v9_p1.py`.
+> 실측 근거: `docs/mobile_audit.json` (schema `callslip.mobile_audit/v2`, v10.0 · 375×812 · 390×844 · 1280×800) ·
+> `playwright_report_v10.json` · 스크린샷 `docs/screenshots/v10_*.png` (이전 `v9_*.png` 보존) · 자동 검증 `tests/test_v10_breaker.py` · `tests/test_v9_p1.py`.
 > 원칙 화면 `/principles` 와 같은 내용을 화면 밖(문서)에서도 읽히게 정리한 판본이다.
 
 ---
@@ -194,3 +194,68 @@ Playwright가 `**/static/callslip.css` 를 차단(abort)하고 다시 열어 확
 - 2026-53 live 수치는 배포 후 실측으로 확인했고(`README.md` 「응답 시간 실측」 · `docs/mobile_audit.json` `liveReference`), fixture 스냅샷(2026-52 예시)은 오프라인 테스트용으로 그대로 둔다.
 - weekDelta 전주 기준선은 2026-52 1주 분량만 번들(`data/week_baseline.json`)이며, 그 이후 주는 직전 주 live 조회로 계산하고 실패하면 숫자를 만들지 않는다.
 - 움직임(애니메이션)은 스켈레톤 펄스와 도장 회전뿐이다 — `zoompan`·캔번즈 같은 흔들림은 쓰지 않는다.
+
+
+---
+
+## 12. v10.0 — 가상 두꺼비집(분전함) 차단기 체험 (첫 화면의 주인공)
+
+> 「AI가 추천한 전기공사업체 24곳을 가상 두꺼비집(분전함)에 올려, 명부에서 확인되지 않은 8곳(33.3%)이 그 자리에서 `틱!` 하고 차단기가 떨어지는 체험」
+
+### 12-1. 왜 첫 화면을 "차단기"로 바꿨나
+v9.0까지 첫 화면은 영수증이었다. 9차 심사는 핵심 기능 항목은 만점을 줬지만 독창성은 10점 만점에 3.0이었다("등록 명부 대조는 참가작 가운데 흔한 발상")이었다. 보고서 틀을 유지한 채 문장만 바꾸는 것으로는 오르지 않는다. 같은 실측 데이터(24곳 · 등록 확인 16곳 · 명부에서 확인되지 않음 8곳)를 **손으로 만지는 3초 체험**으로 바꿨다 — 집 분전함의 차단기가 떨어지는 그 장면에 "명부에서 확인되지 않음"을 겹쳤다.
+
+### 12-2. 첫 화면 예산 (390×844 / 375×812 / 1280×800, 실측 `docs/mobile_audit.json → viewports.*.firstScreen`)
+| 요소 | 선택자 | 390×844 bottom | 375×812 bottom | 1280×800 bottom |
+|---|---|---|---|---|
+| 상황 한 문장 H1(2줄) | `#cs-hero-title` | 119 | 119 | 1줄 |
+| 메인 차단기 스위치 | `[data-breaker-main]` | ~360 | ~360 | — |
+| 큰 숫자 / 안내 | `[data-breaker-big]` | ~360 | ~360 | — |
+| 4도시 탭 5개 | `.brk-tabs` | ~415 | ~415 | — |
+| 4도시 24칸 그리드 | `.brk-grid` | **791.3** | **789.3** | **658.8** |
+| 이전 확인증 접힘 | `#receipt-fold` | below-fold(닫힘) | below-fold | below-fold |
+
+- 핵심 5요소(`coreElements = title · mainSwitch · bigResult · tabs · grid`)가 모두 fold 안(`allInFold true`). 24칸 중 어느 칸도 스크롤 없이 보인다(390·375 모두 `coreMaxBottom ≤ 844/812`).
+- `#receipt-fold`(이전 v9.0 영수증·AI 착시 통계·simulate 데모)는 첫 화면에서는 닫혀 있고, 열면 1280×800에서 좌우 2단(`minmax(0, 1.15fr) minmax(320px, 0.85fr)`), 모바일에서 1단으로 돌아온다(`audit.receiptOpen.*.layoutCols`).
+
+### 12-3. 상태와 색 — "어둠 → 켜짐 → 떨어짐"
+| 상태 | 트리거 | 차단기 칸(`data-state`) | 태그(13px) | 색 |
+|---|---|---|---|---|
+| 초기 | 페이지 로드 | `off` — 레버 아래(`translateY(12px)`) | 번호 1–6 | 종이 `#faf9f6` · 먹 `#111` |
+| 켜짐 | 메인 스위치 ON → 60ms 간격 | `on` — 레버 위 | `ON` | 먹 레버 |
+| 등록 확인 | 순서 완료 | `confirmed` | `확인` | 먹 `#111` 테두리 |
+| **떨어짐** | 순서 완료 → 110ms 간격 | `tripped` — 레버 아래 + 0.24s 흔들림 | **`틱!`** | 도장 빨강 `#c8372d`(실측 `rgb(200, 55, 45)`) · 배경 `#fdeeec` |
+
+- 큰 숫자: 초기에는 안내 문장(`[data-breaker-hint]`), 트립 후 `[data-breaker-result]`가 열리며 **「3곳 중 1곳 (8/24 · 33.3%) 명부 미확인」** — 비율은 기약분수(`Fraction(8,24) = 1/3` → "3곳 중 1곳"), 100% 실행 시점 계산(하드코딩 0건).
+- 도시 탭(전체·부산·대구·대전·광주)을 고르면 `data-view`가 바뀌어 선택 도시 6칸을 3열로 크게(업체명 `.brk-name` 표시) 보여 주고, 큰 숫자도 도시 비율(예: 부산 「2곳 중 1곳 (3/6 · 50.0%) 명부 미확인」)로 바뀐다.
+- 메인 스위치(`aria-pressed`)는 ON 뒤 다시 누르면 리셋(24칸 OFF · 결과 숨김). 진행 중에는 무시한다.
+
+### 12-4. 오디오 — 외부 파일 0 · Web Audio 합성
+- `playBreakerTick(kind)`(`sixeyes/web/static/callslip.js:589`): `AudioContext` + `OscillatorNode`(square) + `GainNode` 지수 감쇠 — `tick`(560→300Hz · 45ms) · `main`(240→80Hz · 110ms) · `trip`(150→55Hz · 160ms, `틱!`).
+- 사용자가 메인 스위치를 누른 뒤(제스처)에만 `AudioContext`를 만든다. 오디오가 막힌 브라우저에서도 체험은 그대로 동작(try/catch).
+- `[data-breaker-mute]` 버튼(44px, `aria-pressed`) — 「소리 켜짐」 ↔ 「음소거됨」, `localStorage`(`callslip.breaker.muted.v1`)에 기억. `prefers-reduced-motion: reduce`에서 레버 전환·흔들림 제거.
+
+### 12-5. 근거 카드(`#breaker-card`) — 떨어진 칸을 누르면
+| 줄 | 내용 | 출처 |
+|---|---|---|
+| 도장 | `[명부에서 확인되지 않음]` (등록 확인이면 `[등록 확인]`) | `sixeyes/web/breaker.py:23` |
+| 업체명·메타 | 마린전기 · 부산광역시 · 명부에서 못 찾음 · 기준일 2026-08-11 | `lookup` |
+| **명부 미확인 근거** | 「부산광역시 전기공사업 등록 명부에서 '마린전기'와 일치하는 등록업체를 찾지 못했습니다. 타 지역 동일 상호 1건 — 이 지역(부산광역시) 등록은 없음」 | `registry.lookup.reason` |
+| **확인 기준** | 상호 정규화(공백·(주)·주식회사·유한회사·특수문자·지점 표기 제거) + 광역시 일치 · 완전 일치 우선 · 부분 일치·동일 상호 2건 이상은 자동 확정하지 않음 | `breaker.CHECK_BASIS` |
+| **원자료** | GenRank `/e/{slug}` 원문 ↗ · data.go.kr 전기공사업 등록 명부 ↗ (새 탭 + `noopener`) | `market_gap.items[].entityUrl` |
+| **전화 첫 질문** | 「안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. (부산 마린전기)」 + [전화 첫 질문 복사] | `breaker.PHONE_FIRST_LINE` |
+| 바닥 | 「AI 언급 횟수이며 품질·시공 순위가 아닙니다 · 출처 GenRank.com (2026-53) · data.go.kr (2026-08-11)」 | `breaker.SAFE_NOTICE` |
+
+- 등록 확인 칸을 누르면 같은 카드가 「명부 확인 근거 · 일치 근거(정규화 일치) · 소재지」로 바뀐다(카드 하나).
+- 카드는 `hidden`으로 SSR되고 JS가 `textContent`/`createElement`로만 채운다(HTML 주입 없음). `aria-live="polite"` · 포커스 이동 · [닫기] 44px.
+
+### 12-6. 법적 안전 표현 (고정 카피)
+- 쓰지 않는 단정 표현(금지어 목록은 `tests/test_v10_breaker.py`) — 화면·JSON·문서·코드 주석 0건.
+- 쓰는 문장: 「**명부에서 확인되지 않음**」 · 「**전화로 등록번호 확인**」 · 「**AI 언급 횟수이며 품질·시공 순위가 아닙니다**」 · 「**GenRank.com (2026-53) · data.go.kr (2026-08-11)**」.
+- 「명부에서 확인되지 않음」은 이름·지역이 명부와 일치하지 않았다는 사실만 말한다. "등록이 없다"거나 "잘못된 업체"라는 뜻이 아니며, 확인은 전화로 등록번호를 묻는 다음 행동으로 잇는다(카드의 「전화 첫 질문」).
+
+### 12-7. 접근성·성능
+- 24칸 버튼 각각 `aria-label`(도시·번호·업체명·상태) · `aria-pressed`(켜짐 여부) · `aria-expanded`(카드 열림). 탭은 `role="tablist"`/`role="tab"` + `aria-selected`. 결과는 `aria-live="polite"`.
+- critical CSS(`<style id="cs-critical">`)에 분전함 패널 핵심 규칙을 추가 — 외부 CSS를 차단해도 패널 테두리 2px, 메인 스위치 `rgb(17,17,17)`, 6열 그리드, 24칸이 유지된다(`v10_nocss_390.png` · `playwright_report_v10.json → criticalCssBlocked`).
+- 정적 스냅샷(`docs/index.html`): CSS 인라인 + `callslip.js` 인라인 + `cs-breaker-data` 24곳 JSON 인라인 — 네트워크 없이 차단기 체험이 그대로 동작하고 <1초에 뜬다(GitHub Pages).
+- 실측(v10.0): 375×812 · 390×844 · 1280×800 — 넘침 0px · 터치 44px 미만 0 · 최소 글자 13px · 8px 배수 true · 최소 대비 4.94:1(fixture) / 5.55:1(live) · 콘솔 오류 0.

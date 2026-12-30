@@ -1,4 +1,4 @@
-# CallSlip v9.0 (전화 전 10초 확인증 · GenRank 2027 참가번호 0248) — 서버·테스트 의존성
+# CallSlip v10.0 (전화 전 10초 확인증 · GenRank 2027 참가번호 0248) — 서버·테스트 의존성
 # v9.0: 첫 응답 <2초(5분 keepalive·정적 스냅샷) · critical CSS 인라인 · 첫 화면 5요소 · 상황 한 문장 제목
 #       · ?simulate=slow|empty|error 상태 UI · sitemap 120+ · 페이지별 og:image(Pillow) · AI별 1순위·전주 대비 · /e/ 직링크
 fastapi>=0.115

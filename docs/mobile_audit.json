@@ -1,7 +1,7 @@
 {
   "schema": "callslip.mobile_audit/v2",
-  "generatedAt": "2026-12-31T00:20:08+0900",
-  "appVersion": "v9.0",
+  "generatedAt": "2026-12-31T01:00:19+0900",
+  "appVersion": "v10.0",
   "liveReference": {
     "weekStart": "2026-12-27",
     "edition": "2026-53",
@@ -11,6 +11,8 @@
     "unconfirmedCount": 8,
     "unconfirmedPct": 33.3,
     "invisiblePct": 99.3,
+    "ratioLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+    "cityRatioBusan": "2곳 중 1곳 (3/6 · 50.0%) 명부 미확인",
     "gapBars": [
       "대구 5/6 (83.3%)",
       "광주 5/6 (83.3%)",
@@ -39,7 +41,7 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 130,
+      "spacingCheckedValues": 106,
       "spacingViolations": [],
       "firstScreen": {
         "scrollY": 0,
@@ -58,174 +60,127 @@
         },
         "titleLines": 2,
         "titleText": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
-        "regionSelect": {
-          "top": 181.7,
-          "bottom": 225.7,
+        "breakerPanel": {
+          "top": 153.5,
+          "bottom": 932.3,
           "left": 16,
-          "right": 184,
-          "width": 168,
-          "height": 44,
-          "inFold": true
-        },
-        "jobSelect": {
-          "top": 181.7,
-          "bottom": 225.7,
-          "left": 192,
           "right": 359,
-          "width": 168,
-          "height": 44,
-          "inFold": true
-        },
-        "selectsSideBySide": true,
-        "selectHeightsOk": true,
-        "badge": {
-          "top": 318.7,
-          "bottom": 414.7,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 96,
-          "inFold": true
-        },
-        "stamp": {
-          "top": 316.3,
-          "bottom": 365.1,
-          "left": 31,
-          "right": 217,
-          "width": 185,
-          "height": 49,
-          "inFold": true
-        },
-        "bizName": {
-          "top": 328.3,
-          "bottom": 353.1,
-          "left": 224,
-          "right": 300,
-          "width": 76,
-          "height": 25,
-          "inFold": true
-        },
-        "entityLink": {
-          "top": 370.7,
-          "bottom": 414.7,
-          "left": 32,
-          "right": 133,
-          "width": 101,
-          "height": 44,
-          "inFold": true
-        },
-        "entityLinkHref": "https://www.genrank.com/ko-kr/e/kesco",
-        "reversalBanner": {
-          "top": 422.7,
-          "bottom": 648.6,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 226,
-          "inFold": true
-        },
-        "reversalHeadline": {
-          "top": 460.8,
-          "bottom": 534.2,
-          "left": 42,
-          "right": 333,
-          "width": 291,
-          "height": 73,
-          "inFold": true
-        },
-        "reversalTextPresent": true,
-        "gapBars": {
-          "top": 542.2,
-          "bottom": 586.6,
-          "left": 42,
-          "right": 333,
-          "width": 291,
-          "height": 44,
-          "inFold": true
-        },
-        "gapBarsRole": "img",
-        "gapBarsHasAria": true,
-        "gapBarCount": 4,
-        "primaryCta": {
-          "top": 656.6,
-          "bottom": 704.6,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 48,
-          "inFold": true
-        },
-        "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
-        "primaryCtaLines": 1,
-        "summaryPresent": true,
-        "marketGapTextPresent": true,
-        "bySurface": {
-          "top": 788.1,
-          "bottom": 942.6,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 155,
+          "width": 343,
+          "height": 779,
           "inFold": false
         },
-        "bySurfaceItems": 6,
-        "weekDelta": {
-          "top": 950.6,
-          "bottom": 1009.6,
-          "left": 32,
-          "right": 343,
-          "width": 311,
+        "mainSwitch": {
+          "top": 231.2,
+          "bottom": 360.8,
+          "left": 26,
+          "right": 90,
+          "width": 64,
+          "height": 130,
+          "inFold": true
+        },
+        "bigResult": {
+          "top": 231.2,
+          "bottom": 360.8,
+          "left": 98,
+          "right": 349,
+          "width": 251,
+          "height": 130,
+          "inFold": true
+        },
+        "tabs": {
+          "top": 368.8,
+          "bottom": 412.8,
+          "left": 26,
+          "right": 349,
+          "width": 323,
+          "height": 44,
+          "inFold": true
+        },
+        "grid": {
+          "top": 420.8,
+          "bottom": 789.3,
+          "left": 26,
+          "right": 349,
+          "width": 323,
+          "height": 369,
+          "inFold": true
+        },
+        "legend": {
+          "top": 797.3,
+          "bottom": 836.3,
+          "left": 26,
+          "right": 349,
+          "width": 323,
+          "height": 39,
+          "inFold": false
+        },
+        "facts": {
+          "top": 844.3,
+          "bottom": 902.8,
+          "left": 26,
+          "right": 349,
+          "width": 323,
           "height": 59,
           "inFold": false
         },
-        "inlineLinks": {
-          "top": 1017.6,
-          "bottom": 1113.6,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 96,
+        "source": {
+          "top": 902.8,
+          "bottom": 922.3,
+          "left": 26,
+          "right": 349,
+          "width": 323,
+          "height": 20,
           "inFold": false
         },
-        "candidates": {
-          "top": 1353.7,
-          "bottom": 1859.8,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 506,
+        "legacyFold": {
+          "top": 948.3,
+          "bottom": 1009.7,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 61,
           "inFold": false
         },
-        "questions": {
-          "top": 2176.7,
-          "bottom": 3550.5,
-          "left": 32,
+        "legacyFoldClosed": true,
+        "slotCount": 24,
+        "tabCount": 5,
+        "mainSwitchLabel": "메인 차단기 스위치 올리기",
+        "muteLabel": "소리 켜짐",
+        "hintText": "메인 스위치를 올리면 24칸이 차례로 켜지고, 명부에서 확인되지 않음 칸이 떨어집니다.",
+        "coreElements": [
+          "title",
+          "mainSwitch",
+          "bigResult",
+          "tabs",
+          "grid"
+        ],
+        "allInFold": true,
+        "coreMaxBottom": 789.3,
+        "titleTwoLinesOrLess": true,
+        "legacyBelowFold": true,
+        "pass": true,
+        "layoutCols": 1,
+        "quickIcs": {
+          "top": 4619,
+          "bottom": 4663,
+          "left": 192,
           "right": 343,
-          "width": 311,
-          "height": 1374,
+          "width": 152,
+          "height": 44,
           "inFold": false
         },
-        "nextActions": {
-          "top": 3567.5,
-          "bottom": 3745.8,
+        "quickHistory": {
+          "top": 4671,
+          "bottom": 4715,
           "left": 32,
           "right": 343,
           "width": 311,
-          "height": 178,
-          "inFold": false
-        },
-        "secondary": {
-          "top": 3762.8,
-          "bottom": 3858.8,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 96,
+          "height": 44,
           "inFold": false
         },
         "share": {
-          "top": 3762.8,
-          "bottom": 3806.8,
+          "top": 4619,
+          "bottom": 4663,
           "left": 32,
           "right": 184,
           "width": 152,
@@ -233,8 +188,8 @@
           "inFold": false
         },
         "ics": {
-          "top": 3762.8,
-          "bottom": 3806.8,
+          "top": 4619,
+          "bottom": 4663,
           "left": 192,
           "right": 343,
           "width": 152,
@@ -242,8 +197,8 @@
           "inFold": false
         },
         "history": {
-          "top": 3814.8,
-          "bottom": 3858.8,
+          "top": 4671,
+          "bottom": 4715,
           "left": 32,
           "right": 343,
           "width": 311,
@@ -251,53 +206,176 @@
           "inFold": false
         },
         "intro": {
-          "top": 3866.8,
-          "bottom": 3910.8,
+          "top": 4723,
+          "bottom": 4767,
           "left": 32,
           "right": 343,
           "width": 311,
           "height": 44,
           "inFold": false
         },
-        "coreElements": [
-          "title",
-          "regionSelect",
-          "jobSelect",
-          "badge",
-          "reversalHeadline",
-          "gapBars",
-          "primaryCta"
-        ],
-        "allInFold": true,
-        "coreMaxBottom": 704.6,
-        "secondaryKeys": [
-          "share",
-          "ics",
-          "history",
-          "intro",
-          "nextActions"
-        ],
-        "secondaryBelowFold": true,
-        "secondaryMinTop": 3567.5,
-        "titleTwoLinesOrLess": true,
-        "primaryCtaSingleLine": true,
-        "layoutCols": 1,
-        "mobileOneColumn": true,
-        "desktopTwoColumn": false,
-        "nowrapTokenCount": 59,
-        "nowrapBrokenTokens": [],
-        "nowrapOk": true,
+        "nextActions": {
+          "top": 4423.7,
+          "bottom": 4602,
+          "left": 32,
+          "right": 343,
+          "width": 311,
+          "height": 178,
+          "inFold": false
+        },
+        "secondary": {
+          "top": 4619,
+          "bottom": 4715,
+          "left": 32,
+          "right": 343,
+          "width": 311,
+          "height": 96,
+          "inFold": false
+        },
+        "reversalBanner": {
+          "top": 1278.9,
+          "bottom": 1504.8,
+          "left": 32,
+          "right": 343,
+          "width": 311,
+          "height": 226,
+          "inFold": false
+        },
+        "primaryCta": {
+          "top": 1512.8,
+          "bottom": 1560.8,
+          "left": 32,
+          "right": 343,
+          "width": 311,
+          "height": 48,
+          "inFold": false
+        },
+        "primaryCtaLines": 1,
+        "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
         "quickIcsLines": 1,
         "quickHistoryLines": 1,
         "quickSingleLineOk": true,
         "mgWordBreak": "keep-all",
         "mgHeadlineWordBreak": "keep-all",
-        "inlineLinksAligned": true,
-        "desktopPass": false,
-        "pass": true
+        "nowrapTokenCount": 59,
+        "nowrapBrokenTokens": [],
+        "nowrapOk": true,
+        "inlineLinksAligned": null
       },
       "firstScreenPass": true,
       "contrastPairs": [
+        {
+          "selector": ".brk-kicker",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.16,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 19.8
+        },
+        {
+          "selector": ".brk-mute",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-main",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 16,
+          "lineHeightPx": 24.8
+        },
+        {
+          "selector": ".brk-hint",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 16.21,
+          "fontSizePx": 14,
+          "lineHeightPx": 21
+        },
+        {
+          "selector": ".brk-tab",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-tab[aria-selected=\"true\"]",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-row-head",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.9
+        },
+        {
+          "selector": ".brk-city",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.9
+        },
+        {
+          "selector": ".brk-tag",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".brk-legend",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 16.21,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-facts",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-source",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".v10-legacy > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14,
+          "lineHeightPx": 21.7
+        },
         {
           "selector": ".cs-hero-title",
           "color": "rgb(17, 17, 17)",
@@ -315,340 +393,12 @@
           "lineHeightPx": 20.2
         },
         {
-          "selector": ".cs-select-label",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(233, 229, 217)",
-          "ratio": 5.55,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".cs-select-field select",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 16,
-          "lineHeightPx": NaN
-        },
-        {
-          "selector": ".reg-biz-name",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 21.6,
-          "lineHeightPx": 24.8
-        },
-        {
-          "selector": ".reg-stamp",
-          "color": "rgb(179, 47, 38)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 5.95,
-          "fontSizePx": 16,
-          "lineHeightPx": 19.2
-        },
-        {
-          "selector": ".reg-entity-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-primary-cta",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 20
-        },
-        {
-          "selector": ".reg-summary",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 22
-        },
-        {
-          "selector": ".reg-summary-sub",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".reg-inline-links a",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
-        },
-        {
-          "selector": ".reg-reason",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 22.3
-        },
-        {
-          "selector": ".reg-action",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 21.6
-        },
-        {
-          "selector": ".reg-cand-name",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 23.6
-        },
-        {
-          "selector": ".reg-cand-stamp",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-cand-e",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-search-field",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-search-note",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".btn-ink",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 20
-        },
-        {
-          "selector": ".btn-ghost",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
-        },
-        {
           "selector": ".cs-nav a",
           "color": "rgb(250, 249, 246)",
           "background": "rgb(17, 17, 17)",
           "ratio": 17.94,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".q-text",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 20.9
-        },
-        {
-          "selector": ".q-why",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 18.9
-        },
-        {
-          "selector": ".q-basis",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".q-action",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".genrank-inline",
-          "color": "rgb(200, 55, 45)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 5.11,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".src-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
-        },
-        {
-          "selector": ".cs-status-links",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(233, 229, 217)",
-          "ratio": 5.55,
-          "fontSizePx": 13,
-          "lineHeightPx": 26
-        },
-        {
-          "selector": ".receipt-foot p",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".cand-name",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 22.3
-        },
-        {
-          "selector": ".cand-meter",
-          "color": "rgb(207, 202, 189)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 11.54,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".pad-title",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 22.3
-        },
-        {
-          "selector": ".pad-empty",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".bs-line",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".bs-k",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".wd-line",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".wd-k",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".rev-headline",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 22
-        },
-        {
-          "selector": ".rev-k",
-          "color": "rgb(179, 47, 38)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 6.16,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".rev-share",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 15.6
-        },
-        {
-          "selector": ".reg-head-ics",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 15.6
-        },
-        {
-          "selector": ".rev-mid",
-          "color": "rgb(179, 47, 38)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 6.16,
-          "fontSizePx": 16.8,
-          "lineHeightPx": 24.4
-        },
-        {
-          "selector": ".rev-em",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 24,
-          "lineHeightPx": 26.4
-        },
-        {
-          "selector": ".gap-bars",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 18.2
         }
       ],
       "pages": [
@@ -659,10 +409,11 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 5.11,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -672,10 +423,11 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 5.11,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -685,10 +437,11 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 5.11,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -702,6 +455,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -715,6 +469,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -728,6 +483,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -741,6 +497,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -754,6 +511,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -767,6 +525,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -780,6 +539,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         }
       ]
@@ -798,7 +558,7 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 130,
+      "spacingCheckedValues": 106,
       "spacingViolations": [],
       "firstScreen": {
         "scrollY": 0,
@@ -817,174 +577,127 @@
         },
         "titleLines": 2,
         "titleText": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
-        "regionSelect": {
-          "top": 183.7,
-          "bottom": 227.7,
+        "breakerPanel": {
+          "top": 155.5,
+          "bottom": 934.3,
           "left": 16,
-          "right": 191,
-          "width": 175,
-          "height": 44,
-          "inFold": true
-        },
-        "jobSelect": {
-          "top": 183.7,
-          "bottom": 227.7,
-          "left": 199,
           "right": 374,
-          "width": 175,
-          "height": 44,
-          "inFold": true
-        },
-        "selectsSideBySide": true,
-        "selectHeightsOk": true,
-        "badge": {
-          "top": 320.7,
-          "bottom": 416.7,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 96,
-          "inFold": true
-        },
-        "stamp": {
-          "top": 318.3,
-          "bottom": 367.1,
-          "left": 31,
-          "right": 217,
-          "width": 185,
-          "height": 49,
-          "inFold": true
-        },
-        "bizName": {
-          "top": 330.1,
-          "bottom": 355.2,
-          "left": 224,
-          "right": 300,
-          "width": 76,
-          "height": 25,
-          "inFold": true
-        },
-        "entityLink": {
-          "top": 372.7,
-          "bottom": 416.7,
-          "left": 32,
-          "right": 133,
-          "width": 101,
-          "height": 44,
-          "inFold": true
-        },
-        "entityLinkHref": "https://www.genrank.com/ko-kr/e/kesco",
-        "reversalBanner": {
-          "top": 424.7,
-          "bottom": 650.6,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 226,
-          "inFold": true
-        },
-        "reversalHeadline": {
-          "top": 462.8,
-          "bottom": 536.2,
-          "left": 42,
-          "right": 348,
-          "width": 306,
-          "height": 73,
-          "inFold": true
-        },
-        "reversalTextPresent": true,
-        "gapBars": {
-          "top": 544.2,
-          "bottom": 588.6,
-          "left": 42,
-          "right": 348,
-          "width": 306,
-          "height": 44,
-          "inFold": true
-        },
-        "gapBarsRole": "img",
-        "gapBarsHasAria": true,
-        "gapBarCount": 4,
-        "primaryCta": {
-          "top": 658.6,
-          "bottom": 706.6,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 48,
-          "inFold": true
-        },
-        "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
-        "primaryCtaLines": 1,
-        "summaryPresent": true,
-        "marketGapTextPresent": true,
-        "bySurface": {
-          "top": 790.1,
-          "bottom": 925.1,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 135,
+          "width": 358,
+          "height": 779,
           "inFold": false
         },
-        "bySurfaceItems": 6,
-        "weekDelta": {
-          "top": 933.1,
-          "bottom": 992.1,
-          "left": 32,
-          "right": 358,
-          "width": 326,
+        "mainSwitch": {
+          "top": 233.2,
+          "bottom": 362.8,
+          "left": 26,
+          "right": 90,
+          "width": 64,
+          "height": 130,
+          "inFold": true
+        },
+        "bigResult": {
+          "top": 233.2,
+          "bottom": 362.8,
+          "left": 98,
+          "right": 364,
+          "width": 266,
+          "height": 130,
+          "inFold": true
+        },
+        "tabs": {
+          "top": 370.8,
+          "bottom": 414.8,
+          "left": 26,
+          "right": 364,
+          "width": 338,
+          "height": 44,
+          "inFold": true
+        },
+        "grid": {
+          "top": 422.8,
+          "bottom": 791.3,
+          "left": 26,
+          "right": 364,
+          "width": 338,
+          "height": 369,
+          "inFold": true
+        },
+        "legend": {
+          "top": 799.3,
+          "bottom": 838.3,
+          "left": 26,
+          "right": 364,
+          "width": 338,
+          "height": 39,
+          "inFold": true
+        },
+        "facts": {
+          "top": 846.3,
+          "bottom": 904.8,
+          "left": 26,
+          "right": 364,
+          "width": 338,
           "height": 59,
           "inFold": false
         },
-        "inlineLinks": {
-          "top": 1000.1,
-          "bottom": 1096.1,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 96,
+        "source": {
+          "top": 904.8,
+          "bottom": 924.3,
+          "left": 26,
+          "right": 364,
+          "width": 338,
+          "height": 20,
           "inFold": false
         },
-        "candidates": {
-          "top": 1314.6,
-          "bottom": 1802.7,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 488,
+        "legacyFold": {
+          "top": 950.3,
+          "bottom": 1011.7,
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "height": 61,
           "inFold": false
         },
-        "questions": {
-          "top": 2119.6,
-          "bottom": 3493.4,
-          "left": 32,
+        "legacyFoldClosed": true,
+        "slotCount": 24,
+        "tabCount": 5,
+        "mainSwitchLabel": "메인 차단기 스위치 올리기",
+        "muteLabel": "소리 켜짐",
+        "hintText": "메인 스위치를 올리면 24칸이 차례로 켜지고, 명부에서 확인되지 않음 칸이 떨어집니다.",
+        "coreElements": [
+          "title",
+          "mainSwitch",
+          "bigResult",
+          "tabs",
+          "grid"
+        ],
+        "allInFold": true,
+        "coreMaxBottom": 791.3,
+        "titleTwoLinesOrLess": true,
+        "legacyBelowFold": true,
+        "pass": true,
+        "layoutCols": 1,
+        "quickIcs": {
+          "top": 4561.9,
+          "bottom": 4605.9,
+          "left": 199,
           "right": 358,
-          "width": 326,
-          "height": 1374,
+          "width": 159,
+          "height": 44,
           "inFold": false
         },
-        "nextActions": {
-          "top": 3510.4,
-          "bottom": 3688.7,
+        "quickHistory": {
+          "top": 4613.9,
+          "bottom": 4657.9,
           "left": 32,
           "right": 358,
           "width": 326,
-          "height": 178,
-          "inFold": false
-        },
-        "secondary": {
-          "top": 3705.7,
-          "bottom": 3801.7,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 96,
+          "height": 44,
           "inFold": false
         },
         "share": {
-          "top": 3705.7,
-          "bottom": 3749.7,
+          "top": 4561.9,
+          "bottom": 4605.9,
           "left": 32,
           "right": 191,
           "width": 159,
@@ -992,8 +705,8 @@
           "inFold": false
         },
         "ics": {
-          "top": 3705.7,
-          "bottom": 3749.7,
+          "top": 4561.9,
+          "bottom": 4605.9,
           "left": 199,
           "right": 358,
           "width": 159,
@@ -1001,8 +714,8 @@
           "inFold": false
         },
         "history": {
-          "top": 3757.7,
-          "bottom": 3801.7,
+          "top": 4613.9,
+          "bottom": 4657.9,
           "left": 32,
           "right": 358,
           "width": 326,
@@ -1010,53 +723,176 @@
           "inFold": false
         },
         "intro": {
-          "top": 3809.7,
-          "bottom": 3853.7,
+          "top": 4665.9,
+          "bottom": 4709.9,
           "left": 32,
           "right": 358,
           "width": 326,
           "height": 44,
           "inFold": false
         },
-        "coreElements": [
-          "title",
-          "regionSelect",
-          "jobSelect",
-          "badge",
-          "reversalHeadline",
-          "gapBars",
-          "primaryCta"
-        ],
-        "allInFold": true,
-        "coreMaxBottom": 706.6,
-        "secondaryKeys": [
-          "share",
-          "ics",
-          "history",
-          "intro",
-          "nextActions"
-        ],
-        "secondaryBelowFold": true,
-        "secondaryMinTop": 3510.4,
-        "titleTwoLinesOrLess": true,
-        "primaryCtaSingleLine": true,
-        "layoutCols": 1,
-        "mobileOneColumn": true,
-        "desktopTwoColumn": false,
-        "nowrapTokenCount": 59,
-        "nowrapBrokenTokens": [],
-        "nowrapOk": true,
+        "nextActions": {
+          "top": 4366.6,
+          "bottom": 4544.9,
+          "left": 32,
+          "right": 358,
+          "width": 326,
+          "height": 178,
+          "inFold": false
+        },
+        "secondary": {
+          "top": 4561.9,
+          "bottom": 4657.9,
+          "left": 32,
+          "right": 358,
+          "width": 326,
+          "height": 96,
+          "inFold": false
+        },
+        "reversalBanner": {
+          "top": 1280.8,
+          "bottom": 1506.8,
+          "left": 32,
+          "right": 358,
+          "width": 326,
+          "height": 226,
+          "inFold": false
+        },
+        "primaryCta": {
+          "top": 1514.8,
+          "bottom": 1562.8,
+          "left": 32,
+          "right": 358,
+          "width": 326,
+          "height": 48,
+          "inFold": false
+        },
+        "primaryCtaLines": 1,
+        "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
         "quickIcsLines": 1,
         "quickHistoryLines": 1,
         "quickSingleLineOk": true,
         "mgWordBreak": "keep-all",
         "mgHeadlineWordBreak": "keep-all",
-        "inlineLinksAligned": true,
-        "desktopPass": false,
-        "pass": true
+        "nowrapTokenCount": 59,
+        "nowrapBrokenTokens": [],
+        "nowrapOk": true,
+        "inlineLinksAligned": null
       },
       "firstScreenPass": true,
       "contrastPairs": [
+        {
+          "selector": ".brk-kicker",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.16,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15.2,
+          "lineHeightPx": 19.8
+        },
+        {
+          "selector": ".brk-mute",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-main",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 16,
+          "lineHeightPx": 24.8
+        },
+        {
+          "selector": ".brk-hint",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 16.21,
+          "fontSizePx": 14,
+          "lineHeightPx": 21
+        },
+        {
+          "selector": ".brk-tab",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-tab[aria-selected=\"true\"]",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-row-head",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.9
+        },
+        {
+          "selector": ".brk-city",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.9
+        },
+        {
+          "selector": ".brk-tag",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".brk-legend",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 16.21,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-facts",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-source",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".v10-legacy > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14,
+          "lineHeightPx": 21.7
+        },
         {
           "selector": ".cs-hero-title",
           "color": "rgb(17, 17, 17)",
@@ -1074,340 +910,12 @@
           "lineHeightPx": 20.2
         },
         {
-          "selector": ".cs-select-label",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(233, 229, 217)",
-          "ratio": 5.55,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".cs-select-field select",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 16,
-          "lineHeightPx": NaN
-        },
-        {
-          "selector": ".reg-biz-name",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 21.8,
-          "lineHeightPx": 25.1
-        },
-        {
-          "selector": ".reg-stamp",
-          "color": "rgb(179, 47, 38)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 5.95,
-          "fontSizePx": 16,
-          "lineHeightPx": 19.2
-        },
-        {
-          "selector": ".reg-entity-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-primary-cta",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 20
-        },
-        {
-          "selector": ".reg-summary",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 22
-        },
-        {
-          "selector": ".reg-summary-sub",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".reg-inline-links a",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
-        },
-        {
-          "selector": ".reg-reason",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 22.3
-        },
-        {
-          "selector": ".reg-action",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 21.6
-        },
-        {
-          "selector": ".reg-cand-name",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 23.6
-        },
-        {
-          "selector": ".reg-cand-stamp",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-cand-e",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-search-field",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-search-note",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".btn-ink",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 20
-        },
-        {
-          "selector": ".btn-ghost",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
-        },
-        {
           "selector": ".cs-nav a",
           "color": "rgb(250, 249, 246)",
           "background": "rgb(17, 17, 17)",
           "ratio": 17.94,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".q-text",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 20.9
-        },
-        {
-          "selector": ".q-why",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 18.9
-        },
-        {
-          "selector": ".q-basis",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".q-action",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".genrank-inline",
-          "color": "rgb(200, 55, 45)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 5.11,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".src-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
-        },
-        {
-          "selector": ".cs-status-links",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(233, 229, 217)",
-          "ratio": 5.55,
-          "fontSizePx": 13,
-          "lineHeightPx": 26
-        },
-        {
-          "selector": ".receipt-foot p",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".cand-name",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 22.3
-        },
-        {
-          "selector": ".cand-meter",
-          "color": "rgb(207, 202, 189)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 11.54,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".pad-title",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 22.3
-        },
-        {
-          "selector": ".pad-empty",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".bs-line",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".bs-k",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".wd-line",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".wd-k",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".rev-headline",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 22
-        },
-        {
-          "selector": ".rev-k",
-          "color": "rgb(179, 47, 38)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 6.16,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".rev-share",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 15.6
-        },
-        {
-          "selector": ".reg-head-ics",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 15.6
-        },
-        {
-          "selector": ".rev-mid",
-          "color": "rgb(179, 47, 38)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 6.16,
-          "fontSizePx": 16.8,
-          "lineHeightPx": 24.4
-        },
-        {
-          "selector": ".rev-em",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 24,
-          "lineHeightPx": 26.4
-        },
-        {
-          "selector": ".gap-bars",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 18.2
         }
       ],
       "pages": [
@@ -1418,10 +926,11 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 5.11,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -1431,10 +940,11 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 5.11,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -1444,10 +954,11 @@
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 5.11,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -1461,6 +972,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -1474,6 +986,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -1487,6 +1000,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -1500,6 +1014,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -1513,6 +1028,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -1526,6 +1042,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -1539,14 +1056,15 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         }
       ]
     },
-    "1280x900": {
+    "1280x800": {
       "viewport": {
         "width": 1280,
-        "height": 900
+        "height": 800
       },
       "overflowPx": 0,
       "minTouchHeightPx": 44,
@@ -1557,265 +1075,341 @@
       "minFontPx": 13,
       "minContrastRatio": 4.94,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 131,
+      "spacingCheckedValues": 107,
       "spacingViolations": [],
       "firstScreen": {
         "scrollY": 0,
         "viewport": {
           "width": 1280,
-          "height": 900
+          "height": 800
         },
         "title": {
           "top": 112.1,
-          "bottom": 192.1,
-          "left": 96,
-          "right": 703,
-          "width": 607,
-          "height": 80,
-          "inFold": true
-        },
-        "titleLines": 2,
-        "titleText": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
-        "regionSelect": {
-          "top": 264.4,
-          "bottom": 308.4,
-          "left": 96,
-          "right": 396,
-          "width": 300,
-          "height": 44,
-          "inFold": true
-        },
-        "jobSelect": {
-          "top": 264.4,
-          "bottom": 308.4,
-          "left": 404,
-          "right": 703,
-          "width": 300,
-          "height": 44,
-          "inFold": true
-        },
-        "selectsSideBySide": true,
-        "selectHeightsOk": true,
-        "badge": {
-          "top": 621.2,
-          "bottom": 665.2,
-          "left": 144,
-          "right": 656,
-          "width": 512,
-          "height": 44,
-          "inFold": true
-        },
-        "stamp": {
-          "top": 618.8,
-          "bottom": 667.6,
-          "left": 143,
-          "right": 328,
-          "width": 185,
-          "height": 49,
-          "inFold": true
-        },
-        "bizName": {
-          "top": 625.7,
-          "bottom": 660.7,
-          "left": 336,
-          "right": 438,
-          "width": 102,
-          "height": 35,
-          "inFold": true
-        },
-        "entityLink": {
-          "top": 621.2,
-          "bottom": 665.2,
-          "left": 446,
-          "right": 547,
-          "width": 101,
-          "height": 44,
-          "inFold": true
-        },
-        "entityLinkHref": "https://www.genrank.com/ko-kr/e/kesco",
-        "reversalBanner": {
-          "top": 673.2,
-          "bottom": 877.1,
-          "left": 144,
-          "right": 656,
-          "width": 512,
-          "height": 204,
-          "inFold": true
-        },
-        "reversalHeadline": {
-          "top": 711.4,
-          "bottom": 762.7,
-          "left": 154,
-          "right": 646,
-          "width": 492,
-          "height": 51,
-          "inFold": true
-        },
-        "reversalTextPresent": true,
-        "gapBars": {
-          "top": 770.7,
-          "bottom": 815.1,
-          "left": 154,
-          "right": 646,
-          "width": 492,
-          "height": 44,
-          "inFold": true
-        },
-        "gapBarsRole": "img",
-        "gapBarsHasAria": true,
-        "gapBarCount": 4,
-        "primaryCta": {
-          "top": 885.1,
-          "bottom": 933.1,
-          "left": 144,
-          "right": 656,
-          "width": 512,
-          "height": 48,
-          "inFold": false
-        },
-        "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
-        "primaryCtaLines": 1,
-        "summaryPresent": true,
-        "marketGapTextPresent": true,
-        "bySurface": {
-          "top": 1016.6,
-          "bottom": 1112.6,
-          "left": 144,
-          "right": 656,
-          "width": 512,
-          "height": 96,
-          "inFold": false
-        },
-        "bySurfaceItems": 6,
-        "weekDelta": {
-          "top": 1120.6,
-          "bottom": 1160.1,
-          "left": 144,
-          "right": 656,
-          "width": 512,
+          "bottom": 152.1,
+          "left": 180,
+          "right": 1100,
+          "width": 920,
           "height": 40,
-          "inFold": false
+          "inFold": true
         },
-        "inlineLinks": {
-          "top": 1168.1,
-          "bottom": 1212.1,
-          "left": 144,
-          "right": 656,
-          "width": 512,
+        "titleLines": 1,
+        "titleText": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
+        "breakerPanel": {
+          "top": 196.3,
+          "bottom": 715.8,
+          "left": 180,
+          "right": 1100,
+          "width": 920,
+          "height": 520,
+          "inFold": true
+        },
+        "mainSwitch": {
+          "top": 258.3,
+          "bottom": 399.9,
+          "left": 190,
+          "right": 270,
+          "width": 80,
+          "height": 142,
+          "inFold": true
+        },
+        "bigResult": {
+          "top": 258.3,
+          "bottom": 399.9,
+          "left": 278,
+          "right": 470,
+          "width": 192,
+          "height": 142,
+          "inFold": true
+        },
+        "tabs": {
+          "top": 407.9,
+          "bottom": 555.9,
+          "left": 190,
+          "right": 470,
+          "width": 280,
+          "height": 148,
+          "inFold": true
+        },
+        "grid": {
+          "top": 258.3,
+          "bottom": 658.8,
+          "left": 486,
+          "right": 1090,
+          "width": 604,
+          "height": 401,
+          "inFold": true
+        },
+        "legend": {
+          "top": 571.9,
+          "bottom": 630.4,
+          "left": 190,
+          "right": 470,
+          "width": 280,
+          "height": 59,
+          "inFold": true
+        },
+        "facts": {
+          "top": 666.8,
+          "bottom": 686.3,
+          "left": 190,
+          "right": 1090,
+          "width": 900,
+          "height": 20,
+          "inFold": true
+        },
+        "source": {
+          "top": 686.3,
+          "bottom": 705.8,
+          "left": 190,
+          "right": 1090,
+          "width": 900,
+          "height": 20,
+          "inFold": true
+        },
+        "legacyFold": {
+          "top": 731.8,
+          "bottom": 775.8,
+          "left": 180,
+          "right": 1100,
+          "width": 920,
+          "height": 44,
+          "inFold": true
+        },
+        "legacyFoldClosed": true,
+        "slotCount": 24,
+        "tabCount": 5,
+        "mainSwitchLabel": "메인 차단기 스위치 올리기",
+        "muteLabel": "소리 켜짐",
+        "hintText": "메인 스위치를 올리면 24칸이 차례로 켜지고, 명부에서 확인되지 않음 칸이 떨어집니다.",
+        "coreElements": [
+          "title",
+          "mainSwitch",
+          "bigResult",
+          "tabs",
+          "grid"
+        ],
+        "allInFold": true,
+        "coreMaxBottom": 658.8,
+        "titleTwoLinesOrLess": true,
+        "legacyBelowFold": false,
+        "pass": true,
+        "layoutCols": 2,
+        "quickIcs": {
+          "top": 4155.6,
+          "bottom": 4199.6,
+          "left": 439,
+          "right": 667,
+          "width": 227,
           "height": 44,
           "inFold": false
         },
-        "candidates": {
-          "top": 1409,
-          "bottom": 1897.1,
-          "left": 144,
-          "right": 656,
-          "width": 512,
-          "height": 488,
-          "inFold": false
-        },
-        "questions": {
-          "top": 2174.8,
-          "bottom": 3179.1,
-          "left": 144,
-          "right": 656,
-          "width": 512,
-          "height": 1004,
-          "inFold": false
-        },
-        "nextActions": {
-          "top": 3196.1,
-          "bottom": 3346.3,
-          "left": 144,
-          "right": 656,
-          "width": 512,
-          "height": 150,
-          "inFold": false
-        },
-        "secondary": {
-          "top": 3363.3,
-          "bottom": 3459.3,
-          "left": 144,
-          "right": 656,
-          "width": 512,
-          "height": 96,
+        "quickHistory": {
+          "top": 4207.6,
+          "bottom": 4251.6,
+          "left": 204,
+          "right": 667,
+          "width": 463,
+          "height": 44,
           "inFold": false
         },
         "share": {
-          "top": 3363.3,
-          "bottom": 3407.3,
-          "left": 144,
-          "right": 396,
-          "width": 252,
+          "top": 4155.6,
+          "bottom": 4199.6,
+          "left": 204,
+          "right": 431,
+          "width": 227,
           "height": 44,
           "inFold": false
         },
         "ics": {
-          "top": 3363.3,
-          "bottom": 3407.3,
-          "left": 404,
-          "right": 656,
-          "width": 252,
+          "top": 4155.6,
+          "bottom": 4199.6,
+          "left": 439,
+          "right": 667,
+          "width": 227,
           "height": 44,
           "inFold": false
         },
         "history": {
-          "top": 3415.3,
-          "bottom": 3459.3,
-          "left": 144,
-          "right": 656,
-          "width": 512,
+          "top": 4207.6,
+          "bottom": 4251.6,
+          "left": 204,
+          "right": 667,
+          "width": 463,
           "height": 44,
           "inFold": false
         },
         "intro": {
-          "top": 3467.3,
-          "bottom": 3511.3,
-          "left": 144,
-          "right": 656,
-          "width": 512,
+          "top": 4259.6,
+          "bottom": 4303.6,
+          "left": 204,
+          "right": 667,
+          "width": 463,
           "height": 44,
           "inFold": false
         },
-        "coreElements": [
-          "title",
-          "regionSelect",
-          "jobSelect",
-          "badge",
-          "reversalHeadline",
-          "gapBars",
-          "primaryCta"
-        ],
-        "allInFold": false,
-        "coreMaxBottom": 933.1,
-        "secondaryKeys": [
-          "share",
-          "ics",
-          "history",
-          "intro",
-          "nextActions"
-        ],
-        "secondaryBelowFold": true,
-        "secondaryMinTop": 3196.1,
-        "titleTwoLinesOrLess": true,
-        "primaryCtaSingleLine": true,
-        "layoutCols": 2,
-        "mobileOneColumn": false,
-        "desktopTwoColumn": true,
-        "nowrapTokenCount": 59,
-        "nowrapBrokenTokens": [],
-        "nowrapOk": true,
+        "nextActions": {
+          "top": 3988.4,
+          "bottom": 4138.6,
+          "left": 204,
+          "right": 667,
+          "width": 463,
+          "height": 150,
+          "inFold": false
+        },
+        "secondary": {
+          "top": 4155.6,
+          "bottom": 4251.6,
+          "left": 204,
+          "right": 667,
+          "width": 463,
+          "height": 96,
+          "inFold": false
+        },
+        "reversalBanner": {
+          "top": 1240.9,
+          "bottom": 1444.8,
+          "left": 204,
+          "right": 667,
+          "width": 463,
+          "height": 204,
+          "inFold": false
+        },
+        "primaryCta": {
+          "top": 1452.8,
+          "bottom": 1500.8,
+          "left": 204,
+          "right": 667,
+          "width": 463,
+          "height": 48,
+          "inFold": false
+        },
+        "primaryCtaLines": 1,
+        "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
         "quickIcsLines": 1,
         "quickHistoryLines": 1,
         "quickSingleLineOk": true,
         "mgWordBreak": "keep-all",
         "mgHeadlineWordBreak": "keep-all",
-        "inlineLinksAligned": true,
-        "desktopPass": true,
-        "pass": true
+        "nowrapTokenCount": 59,
+        "nowrapBrokenTokens": [],
+        "nowrapOk": true,
+        "inlineLinksAligned": null
       },
       "firstScreenPass": true,
       "contrastPairs": [
+        {
+          "selector": ".brk-kicker",
+          "color": "rgb(179, 47, 38)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.16,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 16,
+          "lineHeightPx": 20.8
+        },
+        {
+          "selector": ".brk-mute",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-main",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 16,
+          "lineHeightPx": 24.8
+        },
+        {
+          "selector": ".brk-hint",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 16.21,
+          "fontSizePx": 14,
+          "lineHeightPx": 21
+        },
+        {
+          "selector": ".brk-tab",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-tab[aria-selected=\"true\"]",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 20.2
+        },
+        {
+          "selector": ".brk-row-head",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.9
+        },
+        {
+          "selector": ".brk-city",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.9
+        },
+        {
+          "selector": ".brk-tag",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 13,
+          "lineHeightPx": 16.3
+        },
+        {
+          "selector": ".brk-legend",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 16.21,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-facts",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".brk-source",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13,
+          "lineHeightPx": 19.5
+        },
+        {
+          "selector": ".v10-legacy > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14,
+          "lineHeightPx": 21.7
+        },
         {
           "selector": ".cs-hero-title",
           "color": "rgb(17, 17, 17)",
@@ -1841,166 +1435,6 @@
           "lineHeightPx": 20.2
         },
         {
-          "selector": ".cs-select-label",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(233, 229, 217)",
-          "ratio": 5.55,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".cs-select-field select",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 16,
-          "lineHeightPx": NaN
-        },
-        {
-          "selector": ".receipt-tag",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".receipt-meta",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-biz-name",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 30.4,
-          "lineHeightPx": 35
-        },
-        {
-          "selector": ".reg-stamp",
-          "color": "rgb(179, 47, 38)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 5.95,
-          "fontSizePx": 16,
-          "lineHeightPx": 19.2
-        },
-        {
-          "selector": ".reg-entity-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-primary-cta",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 20
-        },
-        {
-          "selector": ".reg-summary",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 22
-        },
-        {
-          "selector": ".reg-summary-sub",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".reg-inline-links a",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
-        },
-        {
-          "selector": ".reg-reason",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 22.3
-        },
-        {
-          "selector": ".reg-action",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 21.6
-        },
-        {
-          "selector": ".reg-cand-name",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 23.6
-        },
-        {
-          "selector": ".reg-cand-stamp",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-cand-e",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-search-field",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".reg-search-note",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".btn-ink",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 20
-        },
-        {
-          "selector": ".btn-ghost",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
-        },
-        {
           "selector": ".cs-nav a",
           "color": "rgb(250, 249, 246)",
           "background": "rgb(17, 17, 17)",
@@ -2015,198 +1449,6 @@
           "ratio": 14.5,
           "fontSizePx": 13,
           "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".q-text",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 20.9
-        },
-        {
-          "selector": ".q-why",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 18.9
-        },
-        {
-          "selector": ".q-basis",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".q-action",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".receipt-reuse",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13.1,
-          "lineHeightPx": 19.7
-        },
-        {
-          "selector": ".genrank-inline",
-          "color": "rgb(200, 55, 45)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 5.11,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".src-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
-        },
-        {
-          "selector": ".cs-status-links",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(233, 229, 217)",
-          "ratio": 5.55,
-          "fontSizePx": 13,
-          "lineHeightPx": 26
-        },
-        {
-          "selector": ".receipt-foot p",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".cand-name",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 22.3
-        },
-        {
-          "selector": ".cand-meter",
-          "color": "rgb(207, 202, 189)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 11.54,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".pad-title",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 14.4,
-          "lineHeightPx": 22.3
-        },
-        {
-          "selector": ".pad-empty",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".bs-line",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".bs-k",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".wd-line",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 6.64,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".wd-k",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".rev-headline",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 22
-        },
-        {
-          "selector": ".rev-k",
-          "color": "rgb(179, 47, 38)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 6.16,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".rev-share",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 15.6
-        },
-        {
-          "selector": ".reg-head-ics",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 15.6
-        },
-        {
-          "selector": ".rev-mid",
-          "color": "rgb(179, 47, 38)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 6.16,
-          "fontSizePx": 16.8,
-          "lineHeightPx": 24.4
-        },
-        {
-          "selector": ".rev-em",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 24,
-          "lineHeightPx": 26.4
-        },
-        {
-          "selector": ".gap-bars",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 18.2
         }
       ],
       "pages": [
@@ -2221,6 +1463,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -2234,6 +1477,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -2247,6 +1491,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -2260,6 +1505,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -2273,6 +1519,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -2286,6 +1533,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -2299,6 +1547,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -2312,6 +1561,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -2325,6 +1575,7 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         },
         {
@@ -2338,9 +1589,379 @@
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
+          "pageErrors": [],
           "badResponses": []
         }
       ]
+    }
+  },
+  "receiptOpen": {
+    "375x812": {
+      "layoutCols": 1,
+      "quickIcsLines": 1,
+      "quickHistoryLines": 1,
+      "quickSingleLineOk": true,
+      "nowrapTokenCount": 59,
+      "nowrapBrokenTokens": [],
+      "nowrapOk": true,
+      "mgWordBreak": "keep-all",
+      "mgHeadlineWordBreak": "keep-all",
+      "inlineLinksAligned": true,
+      "share": {
+        "top": 4627,
+        "bottom": 4671,
+        "left": 32,
+        "right": 184,
+        "width": 152,
+        "height": 44,
+        "inFold": false
+      },
+      "ics": {
+        "top": 4627,
+        "bottom": 4671,
+        "left": 192,
+        "right": 343,
+        "width": 152,
+        "height": 44,
+        "inFold": false
+      },
+      "history": {
+        "top": 4679,
+        "bottom": 4723,
+        "left": 32,
+        "right": 343,
+        "width": 311,
+        "height": 44,
+        "inFold": false
+      },
+      "intro": {
+        "top": 4731,
+        "bottom": 4775,
+        "left": 32,
+        "right": 343,
+        "width": 311,
+        "height": 44,
+        "inFold": false
+      },
+      "reversalBanner": {
+        "top": 1286.9,
+        "bottom": 1512.8,
+        "left": 32,
+        "right": 343,
+        "width": 311,
+        "height": 226,
+        "inFold": false
+      },
+      "primaryCta": {
+        "top": 1520.8,
+        "bottom": 1568.8,
+        "left": 32,
+        "right": 343,
+        "width": 311,
+        "height": 48,
+        "inFold": false
+      },
+      "primaryCtaLines": 1,
+      "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
+      "overflowPx": 0,
+      "touchTargetsBelow44": 0,
+      "minFontPx": 13,
+      "minContrastRatio": 5.11
+    },
+    "390x844": {
+      "layoutCols": 1,
+      "quickIcsLines": 1,
+      "quickHistoryLines": 1,
+      "quickSingleLineOk": true,
+      "nowrapTokenCount": 59,
+      "nowrapBrokenTokens": [],
+      "nowrapOk": true,
+      "mgWordBreak": "keep-all",
+      "mgHeadlineWordBreak": "keep-all",
+      "inlineLinksAligned": true,
+      "share": {
+        "top": 4569.9,
+        "bottom": 4613.9,
+        "left": 32,
+        "right": 191,
+        "width": 159,
+        "height": 44,
+        "inFold": false
+      },
+      "ics": {
+        "top": 4569.9,
+        "bottom": 4613.9,
+        "left": 199,
+        "right": 358,
+        "width": 159,
+        "height": 44,
+        "inFold": false
+      },
+      "history": {
+        "top": 4621.9,
+        "bottom": 4665.9,
+        "left": 32,
+        "right": 358,
+        "width": 326,
+        "height": 44,
+        "inFold": false
+      },
+      "intro": {
+        "top": 4673.9,
+        "bottom": 4717.9,
+        "left": 32,
+        "right": 358,
+        "width": 326,
+        "height": 44,
+        "inFold": false
+      },
+      "reversalBanner": {
+        "top": 1288.8,
+        "bottom": 1514.8,
+        "left": 32,
+        "right": 358,
+        "width": 326,
+        "height": 226,
+        "inFold": false
+      },
+      "primaryCta": {
+        "top": 1522.8,
+        "bottom": 1570.8,
+        "left": 32,
+        "right": 358,
+        "width": 326,
+        "height": 48,
+        "inFold": false
+      },
+      "primaryCtaLines": 1,
+      "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
+      "overflowPx": 0,
+      "touchTargetsBelow44": 0,
+      "minFontPx": 13,
+      "minContrastRatio": 5.11
+    },
+    "1280x800": {
+      "layoutCols": 2,
+      "quickIcsLines": 1,
+      "quickHistoryLines": 1,
+      "quickSingleLineOk": true,
+      "nowrapTokenCount": 59,
+      "nowrapBrokenTokens": [],
+      "nowrapOk": true,
+      "mgWordBreak": "keep-all",
+      "mgHeadlineWordBreak": "keep-all",
+      "inlineLinksAligned": true,
+      "share": {
+        "top": 4163.6,
+        "bottom": 4207.6,
+        "left": 204,
+        "right": 431,
+        "width": 227,
+        "height": 44,
+        "inFold": false
+      },
+      "ics": {
+        "top": 4163.6,
+        "bottom": 4207.6,
+        "left": 439,
+        "right": 667,
+        "width": 227,
+        "height": 44,
+        "inFold": false
+      },
+      "history": {
+        "top": 4215.6,
+        "bottom": 4259.6,
+        "left": 204,
+        "right": 667,
+        "width": 463,
+        "height": 44,
+        "inFold": false
+      },
+      "intro": {
+        "top": 4267.6,
+        "bottom": 4311.6,
+        "left": 204,
+        "right": 667,
+        "width": 463,
+        "height": 44,
+        "inFold": false
+      },
+      "reversalBanner": {
+        "top": 1248.9,
+        "bottom": 1452.8,
+        "left": 204,
+        "right": 667,
+        "width": 463,
+        "height": 204,
+        "inFold": false
+      },
+      "primaryCta": {
+        "top": 1460.8,
+        "bottom": 1508.8,
+        "left": 204,
+        "right": 667,
+        "width": 463,
+        "height": 48,
+        "inFold": false
+      },
+      "primaryCtaLines": 1,
+      "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
+      "overflowPx": 0,
+      "touchTargetsBelow44": 0,
+      "minFontPx": 13,
+      "minContrastRatio": 4.98
+    }
+  },
+  "breaker": {
+    "fixture": {
+      "initialOff": 24,
+      "trippedCount": 23,
+      "confirmedCount": 1,
+      "resultLabelComputed": true,
+      "resultHiddenAfterTrip": false,
+      "cardOpen": true,
+      "cardName": "KESCO",
+      "mutePressed": true,
+      "muteLabel": "음소거됨",
+      "cityVisibleSlots": 6,
+      "cityLabel": "6곳 중 5곳 (5/6 · 83.3%) 명부 미확인",
+      "resetOff": 24,
+      "resetResultHidden": true,
+      "audioCreated": true,
+      "audioSupported": true
+    },
+    "live": {
+      "edition": "2026-53",
+      "initial": {
+        "state": "idle",
+        "view": "all",
+        "muted": false,
+        "audioCreated": false,
+        "audioSupported": true,
+        "off": 24,
+        "on": 0,
+        "confirmed": 0,
+        "tripped": 0,
+        "cardOpen": false,
+        "cardName": "",
+        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+        "resultHidden": true,
+        "visibleSlots": 24
+      },
+      "trip": {
+        "state": "tripped",
+        "view": "all",
+        "muted": false,
+        "audioCreated": true,
+        "audioSupported": true,
+        "off": 0,
+        "on": 0,
+        "confirmed": 16,
+        "tripped": 8,
+        "cardOpen": false,
+        "cardName": "",
+        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+        "resultHidden": false,
+        "visibleSlots": 24
+      },
+      "cardState": {
+        "state": "tripped",
+        "view": "all",
+        "muted": false,
+        "audioCreated": true,
+        "audioSupported": true,
+        "off": 0,
+        "on": 0,
+        "confirmed": 16,
+        "tripped": 8,
+        "cardOpen": true,
+        "cardName": "마린전기",
+        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+        "resultHidden": false,
+        "visibleSlots": 24
+      },
+      "card": {
+        "stamp": "명부에서 확인되지 않음",
+        "name": "마린전기",
+        "meta": "부산광역시 · 명부에서 못 찾음 · 기준일 2026-08-11",
+        "reasonLabel": "명부 미확인 근거",
+        "reason": "부산광역시 전기공사업 등록 명부에서 '마린전기'와 일치하는 등록업체를 찾지 못했습니다. 타 지역 동일 상호 1건 — 이 지역(부산광역시) 등록은 없음.",
+        "basis": "상호 정규화(공백·(주)·주식회사·유한회사·특수문자·지점 표기 제거) + 광역시 일치 · 완전 일치 우선 · 부분 일치와 동일 상호 2건 이상은 자동 확정하지 않음",
+        "genrankHref": "https://www.genrank.com/ko-kr/e/마린전기-busan",
+        "dataGoKrHref": "https://www.data.go.kr/data/15157295/fileData.do",
+        "question": "안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. (부산 마린전기)전화 첫 질문 복사",
+        "foot": "AI 언급 횟수이며 품질·시공 순위가 아닙니다 · 출처 GenRank.com (2026-53) · data.go.kr (2026-08-11)",
+        "text": "명부에서 확인되지 않음\n닫기\n마린전기\n\n부산광역시 · 명부에서 못 찾음 · 기준일 2026-08-11\n\n명부 미확인 근거\n부산광역시 전기공사업 등록 명부에서 '마린전기'와 일치하는 등록업체를 찾지 못했습니다. 타 지역 동일 상호 1건 — 이 지역(부산광역시) 등록은 없음.\n확인 기준\n상호 정규화(공백·(주)·주식회사·유한회사·특수문자·지점 표기 제거) + 광역시 일치 · 완전 일치 우선 · 부분 일치와 동일 상호 2건 이상은 자동 확정하지 않음\n원자료\nGenRank /e/ 원문 ↗\ndata.go.kr 전기공사업 등록 명부 ↗\n전화 첫 질문\n안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. (부산 마린전기)\n전화 첫 질문 복사\n\nAI 언급 횟수이며 품질·시공 순위가 아닙니다 · 출처 GenRank.com (2026-53) · data.go.kr (2026-08-11)"
+      },
+      "trippedColors": {
+        "trippedBorder": "rgb(200, 55, 45)",
+        "trippedTagText": "틱!",
+        "confirmedTagText": "확인",
+        "chipText": "3곳 중 1곳",
+        "subText": "(8/24 · 33.3%)",
+        "resultText": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+        "hintOrResultVisible": true
+      },
+      "busanLabel": "2곳 중 1곳 (3/6 · 50.0%) 명부 미확인",
+      "busanVisibleSlots": 6,
+      "mute": {
+        "state": "tripped",
+        "view": "all",
+        "muted": true,
+        "audioCreated": true,
+        "audioSupported": true,
+        "off": 0,
+        "on": 0,
+        "confirmed": 16,
+        "tripped": 8,
+        "cardOpen": false,
+        "cardName": "",
+        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+        "resultHidden": false,
+        "visibleSlots": 24
+      },
+      "reset": {
+        "state": "idle",
+        "view": "all",
+        "muted": false,
+        "audioCreated": true,
+        "audioSupported": true,
+        "off": 24,
+        "on": 0,
+        "confirmed": 0,
+        "tripped": 0,
+        "cardOpen": false,
+        "cardName": "",
+        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+        "resultHidden": true,
+        "visibleSlots": 24
+      },
+      "consoleErrors": [],
+      "firstScreen": {
+        "titleLines": 2,
+        "allInFold": true,
+        "coreMaxBottom": 791.3,
+        "slotCount": 24,
+        "tabCount": 5,
+        "pass": true,
+        "legacyFoldClosed": true
+      },
+      "overflowPx": 0,
+      "touchTargetsBelow44": 0,
+      "minFontPx": 13,
+      "minContrastRatio": 5.55,
+      "spacingMultipleOf8": true,
+      "desktopFirstScreen": {
+        "titleLines": 1,
+        "allInFold": true,
+        "coreMaxBottom": 658.8,
+        "slotCount": 24,
+        "tabCount": 5,
+        "pass": true
+      },
+      "desktopOverflowPx": 0
     }
   }
 }

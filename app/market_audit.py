@@ -320,6 +320,15 @@ def _region_entry(
                     "stampCode": i.get("stampCode"),
                     "stampLabel": i.get("stampLabel"),
                     "regNo": i.get("regNo"),
+                    # v10.0 — 가상 두꺼비집 근거 카드: 명부 미확인 근거 · 원자료 링크
+                    "rank": i.get("rank"),
+                    "address": i.get("address"),
+                    "asOf": i.get("asOf"),
+                    "matchKind": i.get("matchKind"),
+                    "reason": i.get("reason") or "",
+                    "candidateNote": i.get("candidateNote") or "",
+                    "token": i.get("token") or "",
+                    "entityUrl": i.get("entityUrl") or "",
                 }
                 for i in uniq
             ],

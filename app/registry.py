@@ -52,6 +52,26 @@ REGION_NAMES = {
 }
 TOP_WINDOW = 6
 
+# v10.0 — 가상 두꺼비집 차단기 카드의 GenRank /e/ 원자료 링크용 공개 토큰(UUID entity_id는 노출하지 않음).
+_UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+GENRANK_ENTITY_BASE = "https://www.genrank.com/ko-kr/e/"
+
+
+def entity_token(brand: Any) -> str:
+    """v10.0 — RegionBrand의 공개 slug 토큰(없거나 UUID면 빈 문자열)."""
+    slug = (getattr(brand, "slug", None) or "").strip()
+    if slug and not _UUID_RE.match(slug):
+        return slug
+    bid = (getattr(brand, "id", None) or "").strip()
+    if bid and not _UUID_RE.match(bid):
+        return bid
+    return ""
+
+
+def entity_url(brand: Any) -> str:
+    token = entity_token(brand)
+    return f"{GENRANK_ENTITY_BASE}{token}" if token else ""
+
 # v8.3 핫픽스(0feb157) — 비전기 업종 API 헛호출 차단: live GenRank.com API 조회는 전기공사업(electrical)만.
 PENDING_REASON = (
     "대조 준비 중 — 전기공사업(전기공사/수리) 업종만 GenRank.com AI 실측과 등록 명부 대조를 조회합니다. "
@@ -586,6 +606,12 @@ def candidate_rows(spot: Any, region_slug: str, job_key: str = SUPPORTED_JOB) ->
                 "asOf": (hit.get("entry") or {}).get("asOf"),
                 "matchKind": hit.get("matchKind"),
                 "phoneConfirmed": hit["phoneConfirmed"],
+                # v10.0 — 가상 두꺼비집 근거 카드(명부 미확인 근거 · 원자료 링크)용
+                "token": entity_token(b),
+                "entityUrl": entity_url(b),
+                "reason": hit.get("reason") or "",
+                "candidateNote": hit.get("candidateNote") or "",
+                "candidates": hit.get("candidates") or [],
             }
         )
     return rows

@@ -299,10 +299,14 @@ def test_mobile_audit에는_fixture_수치_문자열이_없다():
     text = json.dumps(data, ensure_ascii=False)
     for banned in ("4.2%", "1곳(", "등록 확인 0곳", "등록 확인 1곳", "1/6"):
         assert banned not in text, banned
-    for name in ("375x812", "390x844", "1280x900"):
-        fs = data["viewports"][name]["firstScreen"]
-        assert fs["summaryPresent"] is True and fs["marketGapTextPresent"] is True
-        assert "summary" not in fs and "marketGapText" not in fs
+    for name in ("375x812", "390x844", "1280x800"):
+        v = data["viewports"][name]
+        fs = v["firstScreen"]
+        assert fs["slotCount"] == 24 and fs["tabCount"] == 5
+        assert fs["legacyFoldClosed"] is True
+        assert v["pages"] and all(p["consoleErrors"] == [] and p["pageErrors"] == [] for p in v["pages"])
+
+
 
 
 # ============================================================================
@@ -335,29 +339,23 @@ def test_첫화면_버튼_라벨이_1줄_고정_라벨이고_CSS가_nowrap이다
 
 def test_플레이그라이트_실측으로_버튼_1줄_keepall_끊김0건을_확인한다():
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v9.0"
-    for name in ("375x812", "390x844", "1280x900"):
-        fs = data["viewports"][name]["firstScreen"]
-        assert fs["quickIcsLines"] == 1 and fs["quickHistoryLines"] == 1, name
-        assert fs["quickSingleLineOk"] is True
-        assert fs["mgWordBreak"] == "keep-all" and fs["mgHeadlineWordBreak"] == "keep-all"
-        assert fs["nowrapTokenCount"] >= 5 and fs["nowrapBrokenTokens"] == []
-        assert fs["nowrapOk"] is True
-        assert fs["inlineLinksAligned"] is True
-        assert fs["pass"] is True
-        if name == "1280x900":
-            assert fs["layoutCols"] == 2 and fs["desktopTwoColumn"] is True
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v10.0"
+    for name in ("375x812", "390x844", "1280x800"):
+        ro = data["receiptOpen"][name]
+        assert ro["quickIcsLines"] == 1 and ro["quickHistoryLines"] == 1, name
+        assert ro["quickSingleLineOk"] is True
+        assert ro["mgWordBreak"] == "keep-all" and ro["mgHeadlineWordBreak"] == "keep-all"
+        assert ro["nowrapTokenCount"] >= 5 and ro["nowrapBrokenTokens"] == []
+        assert ro["nowrapOk"] is True
+        assert ro["inlineLinksAligned"] is True
+        if name == "1280x800":
+            assert ro["layoutCols"] == 2
         else:
-            assert fs["allInFold"] is True
-            limit = 812 if name == "375x812" else 844
-            assert fs["coreMaxBottom"] <= limit, (name, fs["coreMaxBottom"])
-            for key in ("title", "regionSelect", "jobSelect", "badge", "reversalHeadline", "gapBars", "primaryCta"):
-                assert fs[key]["inFold"] is True and fs[key]["bottom"] <= limit, (name, key)
-            # v9.0 — .ics·공유·이전 기록·자세히 보기·다음 행동은 첫 화면 밖(보조 영역)
-            assert fs["secondaryBelowFold"] is True
-            for key in ("share", "ics", "history", "intro", "nextActions"):
-                assert fs[key]["inFold"] is False, (name, key)
+            assert ro["layoutCols"] == 1
+            assert ro["overflowPx"] == 0 and ro["touchTargetsBelow44"] == 0
     for name in (
+        "v10_switch_off.png", "v10_trip_8red.png", "v10_card_open.png",
+        "v10_desktop_1280.png", "v10_mobile_375.png", "v10_nocss_390.png",
         "v9_mobile_home.png", "v9_receipt.png", "v9_pending.png",
         "v9_sim_slow.png", "v9_sim_empty.png", "v9_sim_error.png", "v9_nocss_390.png",
         "v8_3_mobile_390.png", "v8_3_mobile_375.png", "v8_3_desktop_home.png",
@@ -369,13 +367,15 @@ def test_플레이그라이트_실측으로_버튼_1줄_keepall_끊김0건을_�
         assert f.exists() and f.stat().st_size > 10_000 and f.read_bytes().startswith(b"\x89PNG"), name
 
 
+
+
 # ============================================================================
 # 5. requirements.txt v8.3 주석 · health v8.3 · 핫픽스 기록
 # ============================================================================
 def test_requirements_상단_주석이_v8_4이다():
     req = _read("requirements.txt")
     lines = req.splitlines()
-    assert "v9.0" in lines[0]
+    assert "v10.0" in lines[0]
     assert "CallSlip" in lines[0]
     assert lines[1].startswith("#")
     for dep in ("fastapi", "uvicorn", "httpx", "pydantic", "pytest"):
@@ -384,7 +384,7 @@ def test_requirements_상단_주석이_v8_4이다():
 
 def test_health가_v8_4와_핫픽스_보존을_기록한다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v9.0"
+    assert health["appVersion"] == "v10.0"
     hot = health["callslip"]["hotfixes"]
     for key in (
         "v9.0-keepalive-static-snapshot",

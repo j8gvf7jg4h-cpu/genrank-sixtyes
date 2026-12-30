@@ -283,13 +283,15 @@ def test_첫화면_설명은_details로_접히고_ics는_영수증_헤더_우측
     block = css[css.index(".reg-head-ics {"): css.index(".reg-head-ics {") + 520]
     assert "min-height: 44px" in block and "white-space: nowrap" in block
     audit = json.loads(_read("docs/mobile_audit.json"))
-    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v9.0"
+    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v10.0"
     for name in ("375x812", "390x844"):
-        fs = audit["viewports"][name]["firstScreen"]
-        assert fs["intro"]["inFold"] is False and fs["ics"]["inFold"] is False
-        assert fs["quickIcsLines"] == 1 and fs["quickHistoryLines"] == 1
-        assert fs["quickSingleLineOk"] is True
-        assert fs["ics"]["height"] >= 44 and fs["share"]["height"] >= 44 and fs["history"]["height"] >= 44
+        # v10.0 — 이전 확인증은 접힘 섹션 안에 있고, 접힘을 연 상태(receiptOpen)에서 잰다.
+        assert audit["viewports"][name]["firstScreen"]["legacyFoldClosed"] is True
+        ro = audit["receiptOpen"][name]
+        assert ro["intro"] and ro["intro"]["height"] >= 44
+        assert ro["quickIcsLines"] == 1 and ro["quickHistoryLines"] == 1
+        assert ro["quickSingleLineOk"] is True
+        assert ro["ics"]["height"] >= 44 and ro["share"]["height"] >= 44 and ro["history"]["height"] >= 44
 
 
 # ============================================================================
@@ -440,11 +442,11 @@ def test_홈은_좌측_영수증과_우측_AI착시_행동가이드_2단_구조�
 
 
 def test_플레이그라이트_v8_4_실측이_반응형과_첫화면_예산을_통과한다():
-    """v9.0 Playwright 실측 — 첫 화면 5요소 in-fold · 보조 동작 below-fold · 반응형 2단/1단."""
+    """v10.0 Playwright 실측 — 첫 화면 가상 두꺼비집 in-fold · 접힘 뒤 이전 확인증 2단/1단."""
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v9.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v10.0"
     vps = data["viewports"]
-    for name in ("375x812", "390x844", "1280x900"):
+    for name in ("375x812", "390x844", "1280x800"):
         v = vps[name]
         assert v["overflowPx"] == 0, name
         assert v["minFontPx"] >= 13 and v["minTouchHeightPx"] >= 44 and v["touchTargetsBelow44"] == 0
@@ -455,28 +457,22 @@ def test_플레이그라이트_v8_4_실측이_반응형과_첫화면_예산을_�
             assert p["consoleErrors"] == [] and p["badResponses"] == []
     fs390 = vps["390x844"]["firstScreen"]
     assert fs390["viewport"] == {"width": 390, "height": 844}
-    assert fs390["layoutCols"] == 1 and fs390["mobileOneColumn"] is True
     assert fs390["allInFold"] is True and fs390["coreMaxBottom"] <= 844
-    assert fs390["nowrapBrokenTokens"] == [] and fs390["nowrapOk"] is True
-    assert fs390["reversalTextPresent"] is True
-    assert fs390["gapBarsRole"] == "img" and fs390["gapBarsHasAria"] is True and fs390["gapBarCount"] == 4
-    assert fs390["primaryCtaSingleLine"] is True
-    for key in ("title", "regionSelect", "jobSelect", "badge", "reversalHeadline", "gapBars", "primaryCta"):
-        assert fs390[key]["inFold"] is True and fs390[key]["bottom"] <= 844, (key, fs390[key])
-    assert fs390["secondaryBelowFold"] is True
-    for key in ("share", "ics", "history", "intro", "nextActions"):
-        assert fs390[key]["inFold"] is False, key
-    assert fs390["secondaryMinTop"] >= 844
+    assert fs390["slotCount"] == 24 and fs390["tabCount"] == 5 and fs390["legacyFoldClosed"] is True
+    assert fs390["coreMaxBottom"] <= 844
     fs375 = vps["375x812"]["firstScreen"]
-    assert fs375["layoutCols"] == 1 and fs375["mobileOneColumn"] is True
     assert fs375["allInFold"] is True and fs375["coreMaxBottom"] <= 812
-    assert fs375["nowrapBrokenTokens"] == [] and fs375["secondaryBelowFold"] is True
-    assert fs375["secondaryMinTop"] >= 812
-    fs1280 = vps["1280x900"]["firstScreen"]
-    assert fs1280["layoutCols"] == 2 and fs1280["desktopTwoColumn"] is True
+    assert fs375["legacyFoldClosed"] is True
+    fs1280 = vps["1280x800"]["firstScreen"]
+    assert fs1280["allInFold"] is True and fs1280["coreMaxBottom"] <= 800
+    assert data["receiptOpen"]["390x844"]["layoutCols"] == 1
+    assert data["receiptOpen"]["375x812"]["layoutCols"] == 1
+    assert data["receiptOpen"]["1280x800"]["layoutCols"] == 2
     for page in vps["390x844"]["pages"]:
         assert page["touchTargetsBelow44"] == 0 and page["overflowPx"] == 0
     for name in (
+        "v10_switch_off.png", "v10_trip_8red.png", "v10_card_open.png",
+        "v10_desktop_1280.png", "v10_mobile_375.png",
         "v9_mobile_home.png", "v9_receipt.png", "v9_pending.png",
         "v8_4_mobile_390.png", "v8_4_mobile_375.png", "v8_4_desktop_1280_2col.png",
         "v8_4_actions_390.png", "v8_4_notfound_390.png",
@@ -484,7 +480,9 @@ def test_플레이그라이트_v8_4_실측이_반응형과_첫화면_예산을_�
         f = PROJECT_ROOT / "docs/screenshots" / name
         assert f.exists() and f.stat().st_size > 10_000 and f.read_bytes().startswith(b"\x89PNG"), name
     assert data["liveReference"]["unconfirmedCount"] == 8 and data["liveReference"]["unconfirmedPct"] == 33.3
-    assert "summary" not in fs390 and "marketGapText" not in fs390
+    assert data["liveReference"]["ratioLabel"] == "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인"
+
+
 
 
 # ============================================================================
@@ -695,10 +693,10 @@ def test_납품_문서가_live_실측_2026_52_수치로_통일됐다():
 
 
 def test_버전은_v8_4로_통일되고_이전_핫픽스가_보존된다(web):
-    assert APP_VERSION == "v9.0"
-    assert "v9.0" in _read("requirements.txt").splitlines()[0]
+    assert APP_VERSION == "v10.0"
+    assert "v10.0" in _read("requirements.txt").splitlines()[0]
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v9.0" and health["callslip"]["version"] == "v9.0"
+    assert health["appVersion"] == "v10.0" and health["callslip"]["version"] == "v10.0"
     hot = health["callslip"]["hotfixes"]
     for key in (
         "v9.0-keepalive-static-snapshot", "v9.0-critical-css-inline", "v9.0-first-screen-5-elements",

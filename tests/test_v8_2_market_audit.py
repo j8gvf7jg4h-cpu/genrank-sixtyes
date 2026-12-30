@@ -504,13 +504,13 @@ def test_첫화면_전화버튼_아래_1줄_액션바에_ics와_기록_진입점
     assert "data-quick-ics" in hv and "data-quick-history" in hv
 
 
-def test_390x844_실측에_첫화면_5요소와_보조_belowfold가_포함된다():
-    """v9.0 Playwright 실측(schema v2) — 첫 화면 5요소 in-fold · 보조 동작 below-fold · 접근성."""
+def test_390x844_실측에_첫화면_두꺼비집_24칸과_접근성_기준이_포함된다():
+    """v10.0 Playwright 실측(schema v2) — 첫 화면 가상 두꺼비집(제목·메인 스위치·큰 숫자·4도시 탭·24칸) in-fold · 접근성."""
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v9.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v10.0"
     vps = data["viewports"]
-    assert {"375x812", "390x844", "1280x900"} <= set(vps)
-    for name in ("375x812", "390x844", "1280x900"):
+    assert {"375x812", "390x844", "1280x800"} <= set(vps)
+    for name in ("375x812", "390x844", "1280x800"):
         v = vps[name]
         assert v["overflowPx"] == 0, name
         assert v["bodyFontPx"] == 16 and v["bodyFontSizePx"] == 16, name
@@ -523,39 +523,38 @@ def test_390x844_실측에_첫화면_5요소와_보조_belowfold가_포함된다
         assert len(v["pages"]) >= 9, name
         for p in v["pages"]:
             assert p["overflowPx"] == 0 and p["touchTargetsBelow44"] == 0, (name, p["name"])
-            assert p["consoleErrors"] == [] and p["badResponses"] == [], (name, p["name"])
+            assert p["consoleErrors"] == [] and p["pageErrors"] == [] and p["badResponses"] == [], (name, p["name"])
             assert p["minFontSizePx"] >= 13
         fs = v["firstScreen"]
         assert fs["titleText"] == "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다"
-        assert fs["primaryCtaText"] == "이 업체에게 물어볼 3가지 보기"
-        assert fs["primaryCtaSingleLine"] is True and fs["primaryCtaLines"] == 1
-        assert fs["quickIcsLines"] == 1 and fs["quickHistoryLines"] == 1
-        assert fs["quickSingleLineOk"] is True and fs["nowrapOk"] is True and fs["nowrapBrokenTokens"] == []
-        assert fs["mgWordBreak"] == "keep-all" and fs["mgHeadlineWordBreak"] == "keep-all"
-        assert fs["gapBarsRole"] == "img" and fs["gapBarsHasAria"] is True and fs["gapBarCount"] == 4
-        assert fs["reversalTextPresent"] is True
-        assert fs["bySurfaceItems"] >= 6 and fs["summaryPresent"] is True and fs["marketGapTextPresent"] is True
-        assert fs["entityLinkHref"] and fs["entityLinkHref"].startswith("https://www.genrank.com/ko-kr/e/")
-        assert fs["inlineLinksAligned"] is True
-        if name != "1280x900":
-            assert fs["layoutCols"] == 1 and fs["mobileOneColumn"] is True
+        assert fs["coreElements"] == ["title", "mainSwitch", "bigResult", "tabs", "grid"]
+        assert fs["slotCount"] == 24 and fs["tabCount"] == 5
+        assert fs["legacyFoldClosed"] is True
+        assert fs["titleLines"] <= 2
+        if name != "1280x800":
+            assert fs["allInFold"] is True
             limit = 844 if name == "390x844" else 812
-            assert fs["allInFold"] is True and fs["coreMaxBottom"] <= limit, (name, fs["coreMaxBottom"])
-            assert fs["secondaryBelowFold"] is True, name
-            for key in ("title", "regionSelect", "jobSelect", "badge", "reversalHeadline", "gapBars", "primaryCta"):
-                assert fs[key]["inFold"] is True, (name, key)
-            for key in ("share", "ics", "history", "intro", "nextActions"):
-                assert fs[key]["inFold"] is False, (name, key)
+            assert fs["coreMaxBottom"] <= limit, (name, fs["coreMaxBottom"])
+            assert fs["legacyBelowFold"] is True, name
+            assert data["receiptOpen"][name]["layoutCols"] == 1
         else:
-            assert fs["layoutCols"] == 2 and fs["desktopTwoColumn"] is True
-    fs390 = vps["390x844"]["firstScreen"]
-    assert fs390["viewport"] == {"width": 390, "height": 844}
-    assert fs390["scrollY"] == 0
-    assert fs390["titleLines"] <= 2 and fs390["title"]["height"] > 0
-    assert fs390["selectsSideBySide"] is True and fs390["selectHeightsOk"] is True
-    assert fs390["allInFold"] is True and fs390["titleTwoLinesOrLess"] is True and fs390["pass"] is True
-    # v9.0 스크린샷 (390×844 3장 + 상태/캡처)
+            assert data["receiptOpen"][name]["layoutCols"] == 2
+    # live 실측(2026-53) — 24곳 중 8곳(33.3%)이 명부에서 확인되지 않아 떨어짐
+    live = data["breaker"]["live"]
+    assert live["trip"]["confirmed"] == 16 and live["trip"]["tripped"] == 8
+    assert live["trip"]["resultLabel"] == "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인"
+    assert live["trippedColors"]["trippedBorder"] == "rgb(200, 55, 45)"
+    assert live["trippedColors"]["trippedTagText"] == "틱!" and live["trippedColors"]["confirmedTagText"] == "확인"
+    assert live["busanVisibleSlots"] == 6 and "3/6 · 50.0%" in live["busanLabel"]
+    assert live["mute"]["muted"] is True and live["reset"]["off"] == 24
+    assert live["consoleErrors"] == []
+    assert live["card"]["genrankHref"].startswith("https://www.genrank.com/ko-kr/e/")
+    assert "data.go.kr" in live["card"]["dataGoKrHref"]
+    # v10.0 + v9.0 스크린샷 (390×844 3장 + 상태/캡처)
     for name in (
+        "v10_switch_off.png", "v10_trip_8red.png", "v10_card_open.png",
+        "v10_desktop_1280.png", "v10_mobile_375.png", "v10_city_busan.png",
+        "v10_nocss_390.png", "v10_details_open_390.png",
         "v9_mobile_home.png", "v9_receipt.png", "v9_pending.png",
         "v9_mobile_375.png", "v9_desktop_1280_home.png",
         "v9_sim_slow.png", "v9_sim_empty.png", "v9_sim_error.png",
@@ -566,6 +565,8 @@ def test_390x844_실측에_첫화면_5요소와_보조_belowfold가_포함된다
     ):
         f = PROJECT_ROOT / "docs/screenshots" / name
         assert f.exists() and f.stat().st_size > 10_000 and f.read_bytes().startswith(b"\x89PNG"), name
+
+
 
 
 # 6. 문서 갱신 — v8.2 수치·산식
