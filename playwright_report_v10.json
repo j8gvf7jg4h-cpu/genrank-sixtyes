@@ -9366,5 +9366,82 @@
       "initial": "명부 대조 중…",
       "after1200ms": "명부 대조 중… 보통 1~3초 걸립니다"
     }
+  },
+  "liveDeploy": {
+    "url": "https://genrank-sixtyes.onrender.com/",
+    "deployedAt": "2026-12-31T01:06:18+09:00",
+    "appVersion": "v10.0",
+    "commit": "edf1a76",
+    "homeHttp": {
+      "status": 200,
+      "timeSeconds": 0.13,
+      "bytes": 249828
+    },
+    "warmTimingsSeconds": {
+      "home": [
+        0.152,
+        0.14
+      ],
+      "health": [
+        0.088,
+        0.087
+      ],
+      "marketGap": [
+        0.14,
+        0.098
+      ],
+      "sitemap": [
+        0.07,
+        0.089
+      ]
+    },
+    "playwright390x844": {
+      "initialOff": 24,
+      "resultHidden": true,
+      "afterTrip": {
+        "confirmed": 16,
+        "tripped": 8,
+        "tags": {
+          "tripped:틱!": 8,
+          "confirmed:확인": 16
+        }
+      },
+      "resultText": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+      "trippedBorder": "rgb(200, 55, 45)",
+      "card": {
+        "stamp": "명부에서 확인되지 않음",
+        "name": "마린전기",
+        "meta": "부산광역시 · 명부 못 찾음 · 기준일 2026-08-11",
+        "genrank": "https://www.genrank.com/ko-kr/e/마린전기-busan",
+        "datagokr": "https://www.data.go.kr/data/15157295/fileData.do",
+        "question": "안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. (부산 마린전기)",
+        "foot": "AI 언급 횟수이며 품질·시공 순위가 아닙니다 · 출처 GenRank.com (2026-53) · data.go.kr (2026-08-11)"
+      },
+      "cityDaejeonVisibleSlots": 6,
+      "cityDaejeonLabel": "2곳 중 1곳 (3/6 · 50.0%) 명부 미확인",
+      "mute": true,
+      "resetOff": 24,
+      "consoleErrors": [],
+      "badResponses": [],
+      "gridBottomPx": 791,
+      "legendBottomPx": 838,
+      "foldTopPx": 950,
+      "scrollWidth": 390
+    },
+    "snapshotOffline390x844": {
+      "loadSeconds": 0.426,
+      "externalRequests": 0,
+      "afterTrip": {
+        "confirmed": 16,
+        "tripped": 8
+      },
+      "cardName": "마린전기",
+      "consoleErrors": []
+    },
+    "screenshots": [
+      "docs/screenshots/v10_live_switch_off_390.png",
+      "docs/screenshots/v10_live_trip_8red_390.png",
+      "docs/screenshots/v10_live_card_open_390.png"
+    ]
   }
 }
