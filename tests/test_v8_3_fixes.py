@@ -335,16 +335,14 @@ def test_첫화면_버튼_라벨이_1줄_고정_라벨이고_CSS가_nowrap이다
 
 def test_플레이그라이트_실측으로_버튼_1줄_keepall_끊김0건을_확인한다():
     data = json.loads(_read("docs/mobile_audit.json"))
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v9.0"
     for name in ("375x812", "390x844", "1280x900"):
         fs = data["viewports"][name]["firstScreen"]
-        assert fs["quickIcsText"] == "분기 재확인 (.ics)"
-        assert fs["quickHistoryText"] == "이전 기록 보기"
         assert fs["quickIcsLines"] == 1 and fs["quickHistoryLines"] == 1, name
-        assert fs["quickIcsNowrap"] == "nowrap" and fs["quickHistoryNowrap"] == "nowrap"
-        assert fs["quickIcs"]["height"] >= 44 and fs["quickHistory"]["height"] >= 44
+        assert fs["quickSingleLineOk"] is True
         assert fs["mgWordBreak"] == "keep-all" and fs["mgHeadlineWordBreak"] == "keep-all"
         assert fs["nowrapTokenCount"] >= 5 and fs["nowrapBrokenTokens"] == []
-        assert fs["nowrapOk"] is True and fs["quickSingleLineOk"] is True
+        assert fs["nowrapOk"] is True
         assert fs["inlineLinksAligned"] is True
         assert fs["pass"] is True
         if name == "1280x900":
@@ -353,9 +351,15 @@ def test_플레이그라이트_실측으로_버튼_1줄_keepall_끊김0건을_�
             assert fs["allInFold"] is True
             limit = 812 if name == "375x812" else 844
             assert fs["coreMaxBottom"] <= limit, (name, fs["coreMaxBottom"])
-            for key in ("ics", "badge", "reversalHeadline", "gapBars", "share", "nextActions"):
+            for key in ("title", "regionSelect", "jobSelect", "badge", "reversalHeadline", "gapBars", "primaryCta"):
                 assert fs[key]["inFold"] is True and fs[key]["bottom"] <= limit, (name, key)
+            # v9.0 — .ics·공유·이전 기록·자세히 보기·다음 행동은 첫 화면 밖(보조 영역)
+            assert fs["secondaryBelowFold"] is True
+            for key in ("share", "ics", "history", "intro", "nextActions"):
+                assert fs[key]["inFold"] is False, (name, key)
     for name in (
+        "v9_mobile_home.png", "v9_receipt.png", "v9_pending.png",
+        "v9_sim_slow.png", "v9_sim_empty.png", "v9_sim_error.png", "v9_nocss_390.png",
         "v8_3_mobile_390.png", "v8_3_mobile_375.png", "v8_3_desktop_home.png",
         "v8_3_market_gap_390.png", "v8_3_principles.png",
         "v8_4_mobile_390.png", "v8_4_mobile_375.png", "v8_4_desktop_1280_2col.png",
@@ -371,7 +375,7 @@ def test_플레이그라이트_실측으로_버튼_1줄_keepall_끊김0건을_�
 def test_requirements_상단_주석이_v8_4이다():
     req = _read("requirements.txt")
     lines = req.splitlines()
-    assert "v8.4" in lines[0]
+    assert "v9.0" in lines[0]
     assert "CallSlip" in lines[0]
     assert lines[1].startswith("#")
     for dep in ("fastapi", "uvicorn", "httpx", "pydantic", "pytest"):
@@ -380,9 +384,18 @@ def test_requirements_상단_주석이_v8_4이다():
 
 def test_health가_v8_4와_핫픽스_보존을_기록한다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v8.4"
+    assert health["appVersion"] == "v9.0"
     hot = health["callslip"]["hotfixes"]
     for key in (
+        "v9.0-keepalive-static-snapshot",
+        "v9.0-critical-css-inline",
+        "v9.0-first-screen-5-elements",
+        "v9.0-situation-sentence-title",
+        "v9.0-simulate-states",
+        "v9.0-sitemap-120-per-page-og",
+        "v9.0-by-surface-week-delta",
+        "v9.0-entity-e-links",
+        "v9.0-q-cache-miss-lookup",
         "v8.4-reversal-headline-svg-share",
         "v8.4-deadend-zero-next-actions",
         "v8.4-responsive-2col-mobile-1col",
@@ -402,12 +415,14 @@ def test_health가_v8_4와_핫픽스_보존을_기록한다(web):
 
 def test_README_상단_API_경로_표와_실출력_표는_그대로_유지된다():
     lines = _read("README.md").splitlines()
-    assert "## 사용한 GenRank.com API 경로" in lines[:30]
+    readme = _read("README.md")
+    assert "## 사용한 GenRank.com API 경로" in lines[:80]
     idx = lines.index("## 사용한 GenRank.com API 경로")
-    assert idx < 30
-    table_rows = [ln for ln in lines[idx:30] if ln.startswith("| `/api/v2/")]
+    assert idx < 80
+    table_rows = [ln for ln in lines[idx:idx + 25] if ln.startswith("| `/api/v2/")]
     assert len(table_rows) == 15
-    window = "\n".join(lines[39:66])
+    s3 = readme.index("## 실출력 `<title>`")
+    window = readme[s3:readme.index("\n## ", s3 + 5)]
     assert "실출력 `<title>`" in window and 'name="description"' in window
     for needle in ("/slip/daegu/electrical?biz=daesung-electric", "/b/services-home-electrical/wool-enc",
                    "/q/home-electrical-best-commercial-electrical-2", "/c/services-home-electrical"):

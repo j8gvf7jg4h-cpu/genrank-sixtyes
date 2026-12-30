@@ -1102,3 +1102,90 @@ button { font: inherit; color: inherit; }
   .cs-kicker { letter-spacing: 0.04em; }
   .cs-hero-registry .cs-kicker { white-space: nowrap; }
 }
+
+/* ============================================================================
+   v9.0 — 상황 한 문장 제목 · 첫 화면 5요소 · GenRank /e/ 직링크 · AI별 1순위 · 전주 대비 · simulate 상태
+   · 터치 ≥44px · 본문 16px · 보조 ≥13px(0.8125rem) · 8px 배수 · WCAG AA ≥4.5:1 · 그라디언트 0
+   ============================================================================ */
+.cs-hero-subtitle { margin: 0; font-size: 0.8125rem; font-weight: 700; color: var(--muted); letter-spacing: 0.01em; }
+.cs-hero-title { word-break: keep-all; overflow-wrap: break-word; }
+.reg-entity-link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px;
+  border: 1.5px solid var(--ink); border-radius: 2px; background: var(--paper); color: var(--ink);
+  font-family: var(--font-mono); font-weight: 800; font-size: 0.8125rem; text-decoration: none; white-space: nowrap;
+}
+.reg-entity-link:hover { background: var(--ink); color: var(--paper); }
+.reg-primary-cta {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
+  margin: 8px 0; padding: 8px 16px; font-size: 1rem; line-height: 1.25;
+  white-space: nowrap; overflow-wrap: normal; word-break: keep-all;
+}
+
+/* AI별 1순위 · 전주 대비 1줄 */
+.bs-line {
+  margin: 8px 0 0; padding: 8px; border: 1.5px solid var(--ink); background: var(--paper-2);
+  font-size: 0.8125rem; line-height: 1.5; color: var(--ink); word-break: keep-all; overflow-wrap: break-word;
+}
+.bs-k {
+  display: inline-block; padding: 0 8px; margin: 0 8px 0 0; background: var(--ink); color: var(--paper);
+  font-size: 0.8125rem; font-weight: 800; white-space: nowrap;
+}
+.bs-head { font-weight: 800; }
+.bs-item { display: inline-block; white-space: nowrap; }
+.bs-name { font-weight: 700; }
+.bs-arrow { color: var(--stamp-ink); }
+.bs-pick { font-weight: 800; }
+.wd-line {
+  margin: 8px 0 0; padding: 8px; border: 1.5px dashed var(--ink); background: var(--paper);
+  font-size: 0.8125rem; line-height: 1.5; font-weight: 700; word-break: keep-all; overflow-wrap: break-word;
+}
+.wd-line.wd-muted { border-style: dotted; color: var(--muted); font-weight: 400; }
+.wd-k {
+  display: inline-block; padding: 0 8px; margin: 0 8px 0 0; border: 1px solid var(--ink); color: var(--ink);
+  font-size: 0.8125rem; font-weight: 800; white-space: nowrap;
+}
+.wd-item { display: inline-block; white-space: nowrap; }
+
+/* 후보 6곳 — 각 행 업체명 옆 GenRank /e/ 직링크 */
+.reg-cand-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; border-bottom: 1px dotted var(--rule); }
+.reg-cand-item:last-child { border-bottom: 0; }
+.reg-cand-item .reg-cand { border-bottom: 0; }
+.reg-cand-e {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px;
+  border: 1.5px solid var(--ink); border-radius: 2px; background: var(--paper); color: var(--ink);
+  font-family: var(--font-mono); font-weight: 800; font-size: 0.8125rem; text-decoration: none; white-space: nowrap;
+}
+.reg-cand-e:hover { background: var(--ink); color: var(--paper); }
+
+/* 질문 아래 보조 영역 — 공유 카드 · 분기 재확인(.ics) · 이전 기록 · 자세히 보기 */
+.receipt-next { padding: 8px 0; }
+.reg-secondary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.reg-secondary-actions .rev-share, .reg-secondary-actions .reg-head-ics { width: 100%; }
+.reg-secondary-actions .reg-secondary-links { grid-column: 1 / -1; margin: 0; }
+.reg-secondary-actions .intro-details { grid-column: 1 / -1; }
+.reg-secondary-actions .reg-quick-btn { width: 100%; }
+
+/* /?simulate=slow|empty|error 실제 상태 UI */
+.receipt-sim { border-top: 4px solid var(--stamp); }
+.sim-body { padding: 8px 0; }
+.sim-title { margin: 8px 0; font-size: 1.25rem; line-height: 1.35; font-weight: 800; word-break: keep-all; }
+.sim-lead { margin: 8px 0; font-size: 1.05rem; line-height: 1.45; font-weight: 800; word-break: keep-all; }
+.sim-note { margin: 8px 0; font-size: 0.9rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.sim-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+.sim-skeleton { display: grid; gap: 8px; margin: 8px 0; }
+.sim-skeleton span { display: block; height: 16px; background: #dedacd; animation: cs-pulse 1.2s ease-in-out infinite; }
+.sim-skeleton span:nth-child(2) { width: 80%; }
+.sim-skeleton span:nth-child(3) { width: 60%; }
+@keyframes cs-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.resilience-sim-links { max-width: 920px; margin: 16px auto 24px; padding: 16px; border: 1.5px solid var(--ink); background: var(--paper); }
+.resilience-sim-links h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.resilience-sim-links p { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+@media (max-width: 768px) {
+  .cs-hero-registry .cs-kicker { display: none; }
+  .bs-item { white-space: normal; }
+  .wd-item { white-space: normal; }
+  .reg-cand-e { padding: 0 8px; }
+}
+@media print {
+  .reg-primary-cta, .reg-entity-link, .reg-cand-e, .bs-line, .wd-line, .reg-secondary-actions, .receipt-next { display: none !important; }
+}

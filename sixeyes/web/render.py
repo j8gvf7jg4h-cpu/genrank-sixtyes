@@ -165,10 +165,11 @@ def layout(
     og_type: str = "website",
     noindex: bool = False,
     jsonld: dict[str, Any] | list[dict[str, Any]] | None = None,
+    og_image_path: str | None = None,
 ) -> str:
     desc = (description or SITE_DESCRIPTION).strip()
     canonical = f"{PUBLIC_BASE_URL}{path}" if path is not None else None
-    og_image = f"{PUBLIC_BASE_URL}/og.png"
+    og_image = f"{PUBLIC_BASE_URL}{og_image_path}" if og_image_path else f"{PUBLIC_BASE_URL}/og.png"
     full_title = f"{esc(title)} · CallSlip"
     if jsonld is None and not noindex:
         graph: dict[str, Any] = {"@context": "https://schema.org", **_webapp_ref()}
@@ -206,6 +207,7 @@ def layout(
 {og_url_html}<meta property="og:image" content="{esc(og_image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{full_title}">
 <meta name="twitter:card" content="summary_large_image">
 {jsonld_html}
 <link rel="stylesheet" href="/static/style.css">
@@ -2131,6 +2133,7 @@ def render_category_page(category: str, name_ko: str, questions: list[Any], *, m
         active="home",
         description=f"{name_ko} 업종의 AI 추천 주장을 GenRank.com 한국어 지수(측정 주 {LATEST_EDITION}, 방법론 v{LATEST_METHODOLOGY})로 대조해 검증서로 판정합니다. 출처: GenRank.com.",
         path=f"/c/{category}",
+        og_image_path=f"/og/c/{category}.png",
         jsonld={
             "@context": "https://schema.org",
             "@type": "CollectionPage",
@@ -2159,6 +2162,7 @@ def render_question_page(category: str, category_name: str, question: Any, *, mo
         active="home",
         description=f"'{question.text}' 질문에 대한 GenRank.com 한국어 지수 AI 6곳의 답변에서 업체 언급을 대조해 검증서로 판정합니다. 측정 주 {LATEST_EDITION} · 출처: GenRank.com.",
         path=f"/q/{question.slug}",
+        og_image_path=f"/og/q/{question.slug}.png",
         jsonld={
             "@context": "https://schema.org",
             "@type": "QAPage",
@@ -2373,6 +2377,7 @@ def render_brand_page(
         description=brand_desc,
         path=canonical_path,
         jsonld=brand_jsonld,
+        og_image_path=f"/og/b/{quote(str(entity_slug), safe='')}.png",
     )
 
 

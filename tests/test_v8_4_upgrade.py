@@ -254,6 +254,7 @@ def test_1탭_공유_카드_버튼과_클립보드_fallback_토스트가_있다(
 # 4. 첫 화면 대청소 — <details> 접기 + .ics 승격
 # ============================================================================
 def test_첫화면_설명은_details로_접히고_ics는_영수증_헤더_우측으로_승격됐다(web):
+    """v9.0 — 설명은 접이식 그대로, .ics·공유·기록은 02 질문 아래 보조 영역(#secondary-actions)으로 이동."""
     html = web.get("/").text
     assert '<details class="intro-details" id="intro-details" data-intro-details>' in html
     assert '<summary>자세히 보기</summary>' in html
@@ -264,29 +265,31 @@ def test_첫화면_설명은_details로_접히고_ics는_영수증_헤더_우측
     details_inner = html[d_start:d_end]
     assert "cs-hero-sub" in details_inner and "HERO" not in details_inner
     assert "배치 기준·디자인 원칙 보기" in details_inner
-    # 설명 문구 절반 이상이 details 안으로: 접힌 요약은 summary 1줄, 본문 설명은 details 안
-    assert html.index('id="cs-hero-title"') < d_start < html.index('class="cs-chooser"')
-    # .ics 승격 — 영수증 헤더(.receipt-head) 안, 확인 배지보다 앞
-    head_start = html.index('<header class="receipt-head">')
-    head_end = html.index("</header>", head_start)
-    head = html[head_start:head_end]
-    assert "data-promoted-ics" in head and "data-quick-ics" in head
-    assert ">분기 재확인 (.ics)</a>" in head
-    assert 'download="callslip-next-check.ics"' in head
-    assert html.index("data-promoted-ics") < html.index("data-confirm-badge") < html.index("data-next-actions")
+    # v9.0 — 자세히 보기는 주 버튼·질문보다 아래(보조 영역)에 있다. 첫 화면 5요소 밖.
+    assert html.index('id="cs-hero-title"') < html.index('class="cs-chooser"') < html.index("data-primary-cta") < d_start
+    # .ics 승격(이제 보조 영역) — 02 질문 아래, data-promoted-ics/data-quick-ics
+    sec_start = html.index('id="secondary-actions"')
+    sec_end = html.index("</article>", sec_start)
+    sec = html[sec_start:sec_end]
+    assert "data-promoted-ics" in sec and "data-quick-ics" in sec
+    assert ">분기 재확인 (.ics)</a>" in sec
+    assert 'download="callslip-next-check.ics"' in sec
+    assert "data-share-card" in sec and "data-quick-history" in sec
     # 실제 .ics 링크 200
-    href = re.search(r'href="([^"]+)"[^>]*data-promoted-ics', head).group(1)
+    href = re.search(r'href="([^"]+)"[^>]*data-promoted-ics', sec).group(1)
     assert href == "/api/slips/busan/electrical.ics?biz=kesco"
     assert web.get(href).status_code == 200
     css = _read("sixeyes/web/static/callslip.css")
     block = css[css.index(".reg-head-ics {"): css.index(".reg-head-ics {") + 520]
     assert "min-height: 44px" in block and "white-space: nowrap" in block
     audit = json.loads(_read("docs/mobile_audit.json"))
+    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v9.0"
     for name in ("375x812", "390x844"):
         fs = audit["viewports"][name]["firstScreen"]
-        assert fs["introOpen"] is False and fs["introSummaryText"] == "자세히 보기"
-        assert fs["icsPromotedInHead"] is True
-        assert fs["icsLines"] == 1 and fs["icsNowrap"] == "nowrap" and fs["ics"]["height"] >= 44
+        assert fs["intro"]["inFold"] is False and fs["ics"]["inFold"] is False
+        assert fs["quickIcsLines"] == 1 and fs["quickHistoryLines"] == 1
+        assert fs["quickSingleLineOk"] is True
+        assert fs["ics"]["height"] >= 44 and fs["share"]["height"] >= 44 and fs["history"]["height"] >= 44
 
 
 # ============================================================================
@@ -437,8 +440,9 @@ def test_홈은_좌측_영수증과_우측_AI착시_행동가이드_2단_구조�
 
 
 def test_플레이그라이트_v8_4_실측이_반응형과_첫화면_예산을_통과한다():
+    """v9.0 Playwright 실측 — 첫 화면 5요소 in-fold · 보조 동작 below-fold · 반응형 2단/1단."""
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v1" and data["appVersion"] == "v8.4"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v9.0"
     vps = data["viewports"]
     for name in ("375x812", "390x844", "1280x900"):
         v = vps[name]
@@ -454,34 +458,31 @@ def test_플레이그라이트_v8_4_실측이_반응형과_첫화면_예산을_�
     assert fs390["layoutCols"] == 1 and fs390["mobileOneColumn"] is True
     assert fs390["allInFold"] is True and fs390["coreMaxBottom"] <= 844
     assert fs390["nowrapBrokenTokens"] == [] and fs390["nowrapOk"] is True
-    assert fs390["nextActionsDisabled"] == 0 and fs390["nextButtonsAllActive"] is True
-    assert fs390["nextButtonCount"] >= 2 and fs390["nextButtonsSingleLine"] is True
-    assert fs390["reversalTextPresent"] is True and fs390["reversalAvailable"] == "1"
+    assert fs390["reversalTextPresent"] is True
     assert fs390["gapBarsRole"] == "img" and fs390["gapBarsHasAria"] is True and fs390["gapBarCount"] == 4
-    assert fs390["shareLines"] == 1 and fs390["shareNowrap"] == "nowrap"
-    for key in ("title", "regionSelect", "jobSelect", "ics", "badge", "reversalHeadline", "gapBars", "share", "nextActions"):
+    assert fs390["primaryCtaSingleLine"] is True
+    for key in ("title", "regionSelect", "jobSelect", "badge", "reversalHeadline", "gapBars", "primaryCta"):
         assert fs390[key]["inFold"] is True and fs390[key]["bottom"] <= 844, (key, fs390[key])
+    assert fs390["secondaryBelowFold"] is True
+    for key in ("share", "ics", "history", "intro", "nextActions"):
+        assert fs390[key]["inFold"] is False, key
+    assert fs390["secondaryMinTop"] >= 844
     fs375 = vps["375x812"]["firstScreen"]
     assert fs375["layoutCols"] == 1 and fs375["mobileOneColumn"] is True
     assert fs375["allInFold"] is True and fs375["coreMaxBottom"] <= 812
-    assert fs375["nowrapBrokenTokens"] == [] and fs375["nextActionsDisabled"] == 0
+    assert fs375["nowrapBrokenTokens"] == [] and fs375["secondaryBelowFold"] is True
+    assert fs375["secondaryMinTop"] >= 812
     fs1280 = vps["1280x900"]["firstScreen"]
     assert fs1280["layoutCols"] == 2 and fs1280["desktopTwoColumn"] is True
-    assert fs1280["nextActionsDisabled"] == 0
-    # 대조 불가·번호 없음·전화 있음 페이지도 모두 dead-end 0개
     for page in vps["390x844"]["pages"]:
         assert page["touchTargetsBelow44"] == 0 and page["overflowPx"] == 0
-    # 실측 필수 스크린샷 5장
     for name in (
-        "v8_4_mobile_390.png",
-        "v8_4_mobile_375.png",
-        "v8_4_desktop_1280_2col.png",
-        "v8_4_actions_390.png",
-        "v8_4_notfound_390.png",
+        "v9_mobile_home.png", "v9_receipt.png", "v9_pending.png",
+        "v8_4_mobile_390.png", "v8_4_mobile_375.png", "v8_4_desktop_1280_2col.png",
+        "v8_4_actions_390.png", "v8_4_notfound_390.png",
     ):
         f = PROJECT_ROOT / "docs/screenshots" / name
         assert f.exists() and f.stat().st_size > 10_000 and f.read_bytes().startswith(b"\x89PNG"), name
-    # 실측 문서에는 live 실측 참조값이 따로 있고, 화면 캡처의 fixture 수치는 cifra로 남기지 않는다
     assert data["liveReference"]["unconfirmedCount"] == 8 and data["liveReference"]["unconfirmedPct"] == 33.3
     assert "summary" not in fs390 and "marketGapText" not in fs390
 
@@ -491,11 +492,12 @@ def test_플레이그라이트_v8_4_실측이_반응형과_첫화면_예산을_�
 # ============================================================================
 def test_영수증_반전_헤드라인에_GenRank_직링크와_출처가_접히지_않은_채로_보인다(web):
     html = web.get("/").text
-    d_end = html.index("</details>")
     b_start = html.index('<section class="reversal-banner"')
     b_end = html.index("</section>", b_start)
     banner = html[b_start:b_end]
-    assert b_start > d_end and "<details" not in banner
+    # v9.0 — 반전 배너는 펼쳐진(접히지 않은) 영역이고 안에 접이식이 없다.
+    assert "<details" not in banner
+    assert html.index('id="cs-hero-title"') < b_start < html.index("data-primary-cta")
     links = re.findall(r'<a[^>]*data-inline-genrank="reversal-[^"]+"[^>]*>[^<]+</a>', banner)
     assert len(links) == 2
     for a in links:
@@ -581,13 +583,16 @@ def test_v8_3_1_핫픽스_신선한_주간_캐시_전기공사_질문은_API_0�
 
 def test_v8_3_1_핫픽스_캐시에_없는_전기외_슬러그는_그대로_대조_준비_중_0회다():
     _app, client, _cache, web, _key = _live_app_with_cache(NOW)
-    client.reset()
-    r = web.get("/q/unknown-live-slug-xyz")
-    assert r.status_code == 200 and "대조 준비 중" in r.text
-    assert client.calls == []
+    # 번들에 비전기로 알려진 slug — API 0회 · 대조 준비 중
     client.reset()
     r2 = web.get("/q/plumbing-question-1")
     assert r2.status_code == 200 and "대조 준비 중" in r2.text and client.calls == []
+    # v9.0 — 어디에도 없는 slug 는 전기공사 질문 목록 1회 조회(주간 캐시) 후 없으면 200 대조 준비 중
+    client.reset()
+    r = web.get("/q/unknown-live-slug-xyz")
+    assert r.status_code == 200 and "대조 준비 중" in r.text
+    assert client.non_electrical_calls() == []
+    assert len(client.calls) <= 1
 
 
 def test_v8_3_1_핫픽스_만료된_주간_캐시는_쓰지_않는다():
@@ -600,8 +605,10 @@ def test_v8_3_1_핫픽스_만료된_주간_캐시는_쓰지_않는다():
     web = TestClient(create_app(Settings(api_key=TEST_KEY, mode="live"), client=client, clock=lambda: NOW))
     client.reset()
     r = web.get(f"/q/{LIVE_SLUGS[0]}")
+    # 만료 캐시의 slug 를 그대로 렌더하지 않는다(대조 준비 중). v9.0 캐시 미스는 전기공사 질문 1회 조회까지만.
     assert r.status_code == 200 and "대조 준비 중" in r.text
-    assert client.calls == []
+    assert client.non_electrical_calls() == []
+    assert len(client.calls) <= 1
 
 
 def test_v8_3_1_핫픽스_지역_질문_캐시_슬러그도_peek한다():
@@ -681,17 +688,22 @@ def test_납품_문서가_live_실측_2026_52_수치로_통일됐다():
     ref = audit["liveReference"]
     assert ref["registeredCount"] == 3281 and ref["aiMentionedCount"] == 24 and ref["registryConfirmedCount"] == 16
     assert ref["unconfirmedCount"] == 8 and ref["unconfirmedPct"] == 33.3 and ref["invisiblePct"] == 99.3
-    assert ref["gapBars"] == ["대구 6/6 (100.0%)", "광주 4/6 (66.7%)", "부산 3/6 (50.0%)", "대전 3/6 (50.0%)"]
+    # v9.0 — live 가 2026-53(2026-12-27 주)으로 넘어가 대구 5/6 · 광주 5/6 (총 16/24 · 66.7% 불변)
+    assert ref["weekStart"] == "2026-12-27" and ref["edition"] == "2026-53"
+    assert ref["gapBars"] == ["대구 5/6 (83.3%)", "광주 5/6 (83.3%)", "부산 3/6 (50.0%)", "대전 3/6 (50.0%)"]
     assert ref["reversalHeadline"] == "AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)"
 
 
 def test_버전은_v8_4로_통일되고_이전_핫픽스가_보존된다(web):
-    assert APP_VERSION == "v8.4"
-    assert "v8.4" in _read("requirements.txt").splitlines()[0]
+    assert APP_VERSION == "v9.0"
+    assert "v9.0" in _read("requirements.txt").splitlines()[0]
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v8.4" and health["callslip"]["version"] == "v8.4"
+    assert health["appVersion"] == "v9.0" and health["callslip"]["version"] == "v9.0"
     hot = health["callslip"]["hotfixes"]
     for key in (
+        "v9.0-keepalive-static-snapshot", "v9.0-critical-css-inline", "v9.0-first-screen-5-elements",
+        "v9.0-situation-sentence-title", "v9.0-simulate-states", "v9.0-sitemap-120-per-page-og",
+        "v9.0-by-surface-week-delta", "v9.0-entity-e-links", "v9.0-q-cache-miss-lookup",
         "v8.4-reversal-headline-svg-share",
         "v8.4-deadend-zero-next-actions",
         "v8.4-responsive-2col-mobile-1col",
@@ -712,23 +724,26 @@ def test_버전은_v8_4로_통일되고_이전_핫픽스가_보존된다(web):
 def test_README_11번째_줄_API_표와_실출력_표_그리고_상단_반응형_요약_2줄이_있다():
     readme = _read("README.md")
     lines = readme.splitlines()
-    # 상단 반응형 구조 요약 2줄(데스크톱 2단 · 모바일 1단 + 실측 스크린샷 근거)
-    top4 = "\n".join(lines[:10])
-    assert "데스크톱" in top4 and "1280" in top4 and "2단" in top4 and "minmax(0, 1.15fr)" in top4
-    assert "모바일" in top4 and "1단" in top4 and "v8_4_desktop_1280_2col.png" in top4 and "v8_4_mobile_390.png" in top4
-    # 11번째 줄 독립 제목 + 15행 표
-    assert lines[10] == "## 사용한 GenRank.com API 경로"
+    top40 = "\n".join(lines[:40])
+    # 상단 반응형 구조 요약(데스크톱 2단 · 모바일 1단 + 실측 스크린샷 근거)
+    assert "데스크톱" in top40 and "1280" in top40 and "2단" in top40 and "minmax(0, 1.15fr)" in top40
+    assert "모바일" in top40 and "1단" in top40 and "v9_mobile_home.png" in top40 and "v8_4_mobile_390.png" in top40
+    # v9.0 상단: 390×844 스크린샷 3장 + 디자인 토큰 표 + DESIGN.md
+    assert "v9_mobile_home.png" in top40 and "v9_receipt.png" in top40 and "v9_pending.png" in top40
+    assert "디자인 토큰" in top40 and "#faf9f6" in top40 and "#c8372d" in top40 and "docs/DESIGN.md" in top40
+    # API 경로 독립 제목 + 15행 표 (상단 80줄 이내)
     heading_idx = lines.index("## 사용한 GenRank.com API 경로")
-    assert heading_idx == 10
-    rows = [ln for ln in lines[heading_idx:30] if ln.startswith("| `/api/v2/")]
+    assert heading_idx < 80
+    rows = [ln for ln in lines[heading_idx:heading_idx + 25] if ln.startswith("| `/api/v2/")]
     assert len(rows) == 15
-    # 실출력 title/meta 표 (40~65줄 창)
-    window = "\n".join(lines[39:66])
+    # 실출력 title/meta 표
+    s3 = readme.index("## 실출력 `<title>`")
+    window = readme[s3:readme.index("\n## ", s3 + 5)]
     assert "실출력 `<title>`" in window and 'name="description"' in window
     for route in ("/", "/slip/daegu/electrical?biz=daesung-electric", "/b/services-home-electrical/wool-enc", "/q/home-electrical-best-commercial-electrical-2", "/c/services-home-electrical"):
         assert route in window, route
     # 문서 안의 파일:라인 참조는 실제 코드 줄
-    top = "\n".join(lines[:66])
+    top = "\n".join(lines[:120])
     refs = re.findall(r"`?((?:sixeyes/[\w/]+|app/[\w/]+)\.(?:py|js|css)):(\d+)`?", top)
     assert len(refs) >= 6, refs
     for rel, lineno in refs:

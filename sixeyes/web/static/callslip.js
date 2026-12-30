@@ -548,12 +548,29 @@
     });
   }
 
+  /* ---------- v9.0 ?simulate=slow 실제 상태 UI: 1.2초 뒤 "명부 대조 중… 보통 1~3초" 안내 ---------- */
+  function initSimulateSlow() {
+    var root = $("[data-simulate='slow']");
+    if (!root) return;
+    var textEl = $("[data-sim-slow-text]", root);
+    var skeleton = $("[data-sim-skeleton]", root);
+    if (!textEl) return;
+    var finalText = textEl.textContent;
+    textEl.textContent = "명부 대조 중…";
+    if (skeleton) skeleton.hidden = false;
+    window.setTimeout(function () {
+      textEl.textContent = finalText || "명부 대조 중… 보통 1~3초 걸립니다";
+      if (skeleton) skeleton.hidden = true;
+    }, 1200);
+  }
+
   /* ---------- 시작 ---------- */
   function init() {
     bindCopyButtons();
     bindCopyTargets();
     bindPrintButtons();
     bindRegistryForm();
+    initSimulateSlow();
     var payload = parseSlipData();
     if (payload) initSlipPage(payload);
     initSlipsPage();

@@ -395,7 +395,7 @@ def test_바로_쓰고_다시_찾아올_이유가_영수증_상단과_하단에_
         assert "가격·AI 추천 변화 자동 비교" in b
         assert ".ics" in b
     # 상단 스트립은 등록명부 hero보다 위, 하단 스트립은 참고 근거보다 아래
-    assert html.index('data-reuse="top"') < html.index("registry-hero")
+    assert html.index('data-reuse="top"') < html.index('id="registry-hero"')
     assert html.index('data-reuse="bottom"') > html.index("receipt-consensus-detail")
     # ICS API가 실제로 2027-01-04 일정을 준다
     ics = web.get("/api/slips/busan/electrical.ics", params={"biz": "kesco"}).text
@@ -587,7 +587,7 @@ def test_v7_1_지역_선택기는_live에서도_4대_광역시_고정이다():
     assert "v7.1-fallback-ttl-60s" in health["callslip"]["hotfixes"]
     assert "v7.2-entities-uuid-restore" in health["callslip"]["hotfixes"]
     assert "v7.2-unpublished-gwangju-plumbing" in health["callslip"]["hotfixes"]
-    assert health["appVersion"] == "v8.4"
+    assert health["appVersion"] == "v9.0"
 
 
 # ============================================================================
@@ -619,7 +619,7 @@ def test_mobile_audit_실측_JSON이_세_뷰포트에서_기준을_통과한다(
     path = PROJECT_ROOT / "docs/mobile_audit.json"
     assert path.exists(), "docs/mobile_audit.json 필요(Playwright 실측)"
     data = json.loads(path.read_text(encoding="utf-8"))
-    assert data.get("schema") == "callslip.mobile_audit/v1"
+    assert data.get("schema") == "callslip.mobile_audit/v2" and data.get("appVersion") == "v9.0"
     vps = data["viewports"]
     assert set(vps) >= {"375x812", "390x844", "1280x900"}
     for name in ("375x812", "390x844", "1280x900"):
@@ -659,7 +659,8 @@ def test_v8_스크린샷_6장이_실제_PNG로_있다():
 # ============================================================================
 def test_README에_실제_출력_title_meta_샘플과_주소_표가_있다(web):
     readme = _read("README.md")
-    top = "\n".join(readme.splitlines()[:66])
+    s3 = readme.index("## 실출력 `<title>`")
+    top = readme[s3:readme.index("\n## ", s3 + 5)]
     routes = [
         "/",
         "/slip/daegu/electrical?biz=daesung-electric",

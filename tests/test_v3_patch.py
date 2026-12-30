@@ -191,7 +191,11 @@ def test_og_png_root_200_and_meta_consistent(web):
     assert len(resp.content) > 1000
     assert web.get("/static/og.png").status_code == 200
     home = web.get("/").text
-    assert 'property="og:image" content="https://genrank-sixtyes.onrender.com/og.png"' in home
+    # v9.0 — 홈은 페이지별 og:image(/og/slip/{region}-{job}.png)를 쓰고, 기본 /og.png도 그대로 200.
+    assert 'property="og:image" content="https://genrank-sixtyes.onrender.com/og/slip/busan-electrical.png"' in home
+    og_page = web.get("/og/slip/busan-electrical.png")
+    assert og_page.status_code == 200 and og_page.headers["content-type"] == "image/png"
+    assert og_page.content.startswith(b"\x89PNG") and len(og_page.content) > 5000
     assert 'name="twitter:card" content="summary_large_image"' in home
 
 

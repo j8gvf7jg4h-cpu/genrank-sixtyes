@@ -18,10 +18,10 @@ import json
 import logging
 from contextlib import asynccontextmanager
 from dataclasses import replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, unquote, urlencode
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
@@ -87,8 +87,19 @@ from ..genrank.quota import (
     INTERNAL_MINUTE_CAP_WEEKDAY,
     QuotaTracker,
 )
-from ..genrank.types import CategoriesResponse, QuestionsResponse, RankingsResponse, RegionsResponse
+from ..genrank.types import (
+    CategoriesResponse,
+    QuestionResultsResponse,
+    QuestionsResponse,
+    RankingsResponse,
+    RegionsResponse,
+)
 from . import render, render_callslip, render_v6
+
+BASELINE_PATH = Path(__file__).resolve().parents[2] / "data" / "week_baseline.json"
+# v9.0 — sitemap을 120+ URL로 확장: /c/ 7 + /q/ 전기공사(live 8 + 번들 13 + 번들 비전기 63) + /b/ 35+ + /slip/ 16
+SITEMAP_BRAND_LIMIT_LIVE = 35
+SITEMAP_EXTRA_BRAND_LIMIT = 5
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 OG_IMAGE_FILE = STATIC_DIR / "og.png"
@@ -117,7 +128,59 @@ def _load_electrical_question_slugs() -> frozenset[str]:
     return frozenset(str(q.get("slug") or "") for q in data.get("questions", []) if q.get("slug"))
 
 
+def _load_non_electrical_question_slugs() -> frozenset[str]:
+    """v9.0 — 번들 fixture의 비전기 업종 질문 slug 목록(API 0회로 `대조 준비 중` 판정)."""
+    root = Path(__file__).resolve().parents[2] / "fixtures"
+    out: set[str] = set()
+    try:
+        for path in sorted(root.glob("questions_*.json")):
+            name = path.name
+            if name.startswith("questions_services-home-electrical"):
+                continue
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            for q in data.get("questions", []):
+                slug = str(q.get("slug") or "")
+                if slug:
+                    out.add(slug)
+    except Exception:
+        pass
+    return frozenset(out)
+
+
+def _bundled_brand_tokens(category: str, limit: int = 20) -> list[str]:
+    """v9.0 — 번들 fixture 순위의 업체 토큰(API 0회). 비전기 업종 /b/ 사이트맵 URL용."""
+    path = Path(__file__).resolve().parents[2] / "fixtures" / f"rankings_{category}.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out: list[str] = []
+    for row in (data.get("rankings") or [])[:limit]:
+        token = row.get("slug") or row.get("id") or ""
+        if token:
+            out.append(str(token))
+    return out
+
+
+def _bundled_question_text(slug: str) -> str:
+    """번들 fixture에서 질문 문구 찾기(OG 카드용 · API 0회)."""
+    root = Path(__file__).resolve().parents[2] / "fixtures"
+    for path in sorted(root.glob("questions_*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for q in data.get("questions", []):
+            if str(q.get("slug") or "") == slug and q.get("text"):
+                return str(q["text"])
+    return ""
+
+
 ELECTRICAL_QUESTION_SLUGS = _load_electrical_question_slugs()
+NON_ELECTRICAL_QUESTION_SLUGS = _load_non_electrical_question_slugs() - ELECTRICAL_QUESTION_SLUGS
 
 
 def _fresh_electrical_questions(app: FastAPI) -> list[Any]:
@@ -266,12 +329,12 @@ def _safe_questions(client, category: str, keyword: str | None = None) -> list[A
         return []
 
 
-def _safe_rankings(client, category: str, limit: int = 100) -> list[Any]:
+def _safe_rankings(client, category: str, limit: int = 100, top: int | None = None) -> list[Any]:
     """사이트맵용 대표 브랜드 목록. 실패해도 사이트맵의 나머지 URL은 그대로 만든다."""
     try:
         response = client.rankings(category, limit=limit, week_key=LATEST_COMPLETED_WEEK)
         data = RankingsResponse.model_validate(response.data)
-        return data.rankings[:SITEMAP_BRAND_LIMIT]
+        return data.rankings[: (SITEMAP_BRAND_LIMIT if top is None else top)]
     except Exception:
         return []
 
@@ -367,6 +430,106 @@ def is_failure_bundle(bundle: AuditBundle) -> bool:
     if "ENTITY_NOT_FOUND" in kinds:
         return False
     return True
+
+
+def _load_week_baseline() -> dict[str, Any]:
+    """v9.0 — 전주 대비 변동 기준선(2026-52 live 실측 스냅샷, data/week_baseline.json)."""
+    try:
+        return json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _prev_week_live_confirmed(app: FastAPI, job: dict[str, str], prev_week: str) -> dict[str, dict[str, int]] | None:
+    """v9.0 — 기준선이 아닌 전주는 live API 1회(지역별)로 불러와 등록 확인 수를 센다. 실패 시 None(숫자 0건)."""
+    if not _job_supported(job) or app.state.mode != "live":
+        return None
+    from ..insight.blindspot import build_region_spot
+
+    try:
+        regions = _slip_regions(app)
+    except Exception:
+        return None
+    out: dict[str, dict[str, int]] = {}
+    for region in regions[:4]:
+        rid = region.get("region_id")
+        if not rid:
+            return None
+        try:
+            q_resp = app.state.client.questions(job["category"], region_id=rid)
+            data = q_resp.data if isinstance(q_resp.data, dict) else {}
+            active = [q for q in (data.get("questions") or []) if (q.get("status") or "active") == "active"]
+            if not active:
+                return None
+            primary = next((q for q in active if str(q.get("slug") or "").endswith(f"--{region['slug']}")), active[0])
+            slug = primary.get("slug")
+            if not slug:
+                return None
+            r_resp = app.state.client.question_results(slug, region_id=rid, week=prev_week)
+            results = QuestionResultsResponse.model_validate(r_resp.data)
+            spot = build_region_spot(
+                slug=region["slug"],
+                name_ko=region.get("full_name") or region["name_ko"],
+                level="sido",
+                lat=None,
+                lon=None,
+                region_id=rid,
+                parent_slug=None,
+                results=results,
+                category_key=job["category"],
+            )
+            rows = registry_engine.candidate_rows(spot, region["slug"], job["key"])
+            seen: dict[str, dict[str, Any]] = {}
+            for it in rows:
+                norm = registry_engine.normalize_name(it.get("name"))
+                if norm and norm not in seen:
+                    seen[norm] = it
+            uniq = list(seen.values())
+            out[region["slug"]] = {
+                "confirmed": sum(1 for i in uniq if i.get("stampCode") == "confirmed"),
+                "aiMentioned": len(uniq),
+            }
+        except Exception:
+            return None
+    return out or None
+
+
+def _week_delta_for(app: FastAPI, gap_regions: list[dict[str, Any]], *, week: str, basis: str, job: dict[str, str]) -> dict[str, Any]:
+    """v9.0 — 전주 대비 변동(weekDelta). 전주 실측이 없으면 숫자를 만들지 않고 available=False."""
+    try:
+        cur = date.fromisoformat(week)
+    except Exception:
+        return {"available": False, "line": "전주 실측값이 없어 변동을 계산하지 않았습니다"}
+    prev = (cur - timedelta(days=7)).isoformat()
+    common = dict(
+        current_week=week,
+        current_edition=edition_number(week),
+        previous_week=prev,
+        previous_edition=edition_number(prev),
+    )
+    if basis != "live":
+        return market_audit_engine.compute_week_delta(
+            gap_regions,
+            previous=None,
+            reason="fixture 모드에서는 전주 실측 스냅샷이 없어 변동을 비교하지 않습니다",
+            **common,
+        )
+    baseline = _load_week_baseline()
+    previous: dict[str, dict[str, int]] | None = None
+    source = ""
+    if baseline.get("weekStart") == prev and baseline.get("job") == job.get("key"):
+        previous = baseline.get("regions") or None
+        source = f"baseline-live-{baseline.get('edition') or prev}"
+    else:
+        previous = _prev_week_live_confirmed(app, job, prev)
+        source = "live" if previous else ""
+    return market_audit_engine.compute_week_delta(
+        gap_regions,
+        previous=previous,
+        source=source,
+        reason="전주 실측값을 불러오지 못해 변동을 계산하지 않았습니다",
+        **common,
+    )
 
 
 def _error_snapshot(app: FastAPI) -> dict[str, Any]:
@@ -747,6 +910,8 @@ def _market_gap_for(app: FastAPI, job: dict[str, str], *, allow_fetch: bool = Tr
         computed_at=now.isoformat(),
         unavailable=unavailable,
     )
+    # v9.0 — 전주 대비 변동(weekDelta): 2026-52 기준선 또는 직전 주 live 실측과 비교
+    gap["weekDelta"] = _week_delta_for(app, gap.get("regions") or [], week=week, basis=basis, job=job)
     complete = len(spots) == len(regions) and len(regions) == 4
     if basis == "fixture" or complete:
         store[key] = {"gap": gap, "expiresAt": None}
@@ -1067,6 +1232,15 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v8.4-reversal-headline-svg-share",
                 "v8.4-deadend-zero-next-actions",
                 "v8.4-responsive-2col-mobile-1col",
+                "v9.0-keepalive-static-snapshot",
+                "v9.0-critical-css-inline",
+                "v9.0-first-screen-5-elements",
+                "v9.0-situation-sentence-title",
+                "v9.0-simulate-states",
+                "v9.0-sitemap-120-per-page-og",
+                "v9.0-by-surface-week-delta",
+                "v9.0-entity-e-links",
+                "v9.0-q-cache-miss-lookup",
             ],
             "discovery": [
                 "climate-kma-normals",
@@ -1105,6 +1279,73 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
         "calendar": {"nextEdition": NEXT_EDITION, "recheckAt": f"{NEXT_EDITION_START} 00:30 KST"},
         "lastFetchedAt": last_meta.get("fetched_at"),
     }
+
+
+def _og_content(app: FastAPI, kind: str, slug: str) -> dict[str, str] | None:
+    """v9.0 — `/og/{kind}/{slug}.png` 카드 내용(1200×630). 모르는 종류·slug는 None(기본 og.png 폴백)."""
+    kind = (kind or "").lower()
+    raw = unquote(slug or "").strip()
+    if not raw or len(raw) > 160:
+        return None
+    if kind == "slip":
+        if "-" not in raw:
+            return None
+        region_slug, job_key = raw.rsplit("-", 1)
+        region = region_by_slug(region_slug)
+        job = job_by_key(job_key)
+        if region is None or job is None:
+            return None
+        return {
+            "kicker": "REGION · JOB RECEIPT",
+            "title": f"{region['name_ko']} {job['label']} — AI 추천 × 등록 명부 확인증",
+            "subtitle": "AI가 추천한 상위 업체를 data.go.kr 전기공사업 등록 명부와 대조한 영수증 · 출처: GenRank.com · data.go.kr",
+        }
+    if kind == "c":
+        try:
+            endpoints.validate_category_key(raw.lower())
+        except ValueError:
+            return None
+        meta = next((c for c in REPRESENTATIVE_CATEGORIES if c["key"] == raw.lower()), None)
+        name = meta["name_ko"] if meta else render.category_display_name(raw.lower())
+        return {
+            "kicker": "CATEGORY",
+            "title": f"{name} — AI 추천 × 등록 명부 대조",
+            "subtitle": f"업종별 AI 추천 확인증 · 측정 주 {LATEST_EDITION} · 출처: GenRank.com · data.go.kr",
+        }
+    if kind == "q":
+        try:
+            endpoints.validate_question_slug(raw.lower())
+        except ValueError:
+            return None
+        slug_l = raw.lower()
+        text = _bundled_question_text(slug_l)
+        if not text:
+            for q in _fresh_electrical_questions(app):
+                if getattr(q, "slug", None) == slug_l:
+                    text = getattr(q, "text", "") or ""
+                    break
+        return {
+            "kicker": "QUESTION",
+            "title": text or slug_l,
+            "subtitle": f"GenRank.com 질문 · AI 6곳 답변 대조 · 측정 주 {LATEST_EDITION}",
+        }
+    if kind == "b":
+        if not raw:
+            return None
+        display = raw.replace("-", " ") if " " not in raw else raw
+        return {
+            "kicker": "BUSINESS",
+            "title": display,
+            "subtitle": "업체별 AI 추천 확인증 · 출처: GenRank.com · data.go.kr 전기공사업 등록 명부",
+        }
+    if kind == "home":
+        return {
+            "kicker": "GENRANK 2027 · 0248",
+            "title": render_callslip.SITUATION_TITLE,
+            "subtitle": f"{render_callslip.SITUATION_SUBTITLE} — 부산·대구·대전·광주 전기공사/수리 · 출처: GenRank.com · data.go.kr",
+        }
+    return None
+
 
 
 def create_app(
@@ -1160,8 +1401,13 @@ def create_app(
         }
 
     @app.get("/", response_class=HTMLResponse)
-    def home(request: Request, region: str | None = None, job: str | None = None, biz: str | None = None, bizname: str | None = None) -> HTMLResponse:
-        """CallSlip 첫 화면 — 첫 GET HTML에 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」이 통째로 들어 있다(SSR)."""
+    def home(request: Request, region: str | None = None, job: str | None = None, biz: str | None = None, bizname: str | None = None, simulate: str | None = None) -> HTMLResponse:
+        """CallSlip 첫 화면 — 첫 GET HTML에 「AI 추천 × 전기공사업 등록 명부 어긋남 영수증」이 통째로 들어 있다(SSR).
+
+        v9.0: `?simulate=slow|empty|error` → 실제 상태 UI를 HTTP 200으로 보여 준다(API 호출 0회).
+        """
+        if simulate in render_callslip.SIMULATE_KINDS:
+            return HTMLResponse(render_callslip.render_simulate_page(simulate, mode=mode))
         slip, ctx = _callslip_context(app, region, job, biz, bizname)
         html = render_callslip.render_home(slip, regions=ctx["regions"], jobs=SLIP_JOBS, mode=mode)
         return HTMLResponse(html)
@@ -1392,8 +1638,13 @@ def create_app(
         )
 
     @app.get("/resilience", response_class=HTMLResponse)
-    def resilience() -> HTMLResponse:
-        """상태별 폴백 UI 데모 — 빈 결과 · 느린 응답 · 429 분기 · 5xx · 미발행(gwangju/plumbing) v8 미리보기."""
+    def resilience(simulate: str | None = None) -> HTMLResponse:
+        """상태별 폴백 UI 데모 — 빈 결과 · 느린 응답 · 429 분기 · 5xx · 미발행(gwangju/plumbing) v8 미리보기.
+
+        v9.0: `?simulate=slow|empty|error` → 실제 상태 UI를 HTTP 200으로 보여 준다.
+        """
+        if simulate in render_callslip.SIMULATE_KINDS:
+            return HTMLResponse(render_callslip.render_simulate_page(simulate, mode=mode))
         legacy = render.render_resilience_page(mode=mode)
         section = render_callslip.render_resilience_v8_section(mode=mode)
         html = legacy.replace(
@@ -1591,6 +1842,18 @@ def create_app(
         # 공유 그림(1200×630)을 루트 경로에서도 직접 서빙한다. `/static/og.png`도 그대로 200.
         return FileResponse(OG_IMAGE_FILE, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
 
+    @app.get("/og/{kind}/{slug}.png", include_in_schema=False)
+    def og_page_image(kind: str, slug: str) -> Response:
+        """v9.0 — 페이지별 og:image(1200×630 PNG) 동적 생성. 모르면 기본 /og.png 폴백."""
+        content = _og_content(app, kind, slug)
+        if content is not None:
+            from . import og as og_engine
+
+            png = og_engine.render_og_png(content["kicker"], content["title"], content["subtitle"])
+            if png is not None:
+                return Response(content=png, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+        return FileResponse(OG_IMAGE_FILE, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+
     @app.get("/c/{category}", response_class=HTMLResponse)
     def category_page(category: str) -> HTMLResponse:
         key = category.lower()
@@ -1644,7 +1907,31 @@ def create_app(
                     )
                 )
             if slug not in ELECTRICAL_QUESTION_SLUGS:
-                # v8.3(0feb157): 비전기 업종 질문 slug — API 호출 0회로 `대조 준비 중` 안내만.
+                if slug in NON_ELECTRICAL_QUESTION_SLUGS:
+                    # 비전기 업종으로 번들에 알려진 질문 slug — API 호출 0회로 `대조 준비 중` 안내만.
+                    return HTMLResponse(
+                        render_callslip.render_pending_page(
+                            name_ko="질문", kind="question", category_key=slug, mode=mode, path=f"/q/{slug}"
+                        ),
+                        status_code=200,
+                    )
+                # v9.0 — 캐시 미스: 주간 캐시 질문 목록 1회 조회(GenRankClient 주간 캐시 TTL)로
+                # 전기공사 질문인지 확인해 `대조 준비 중`을 줄인다. 여전히 없으면 기존처럼 안내 페이지.
+                try:
+                    fetched = _safe_questions(app.state.client, ELECTRICAL_CATEGORY)
+                except Exception:
+                    fetched = []
+                found = next((q for q in fetched if getattr(q, "slug", None) == slug), None)
+                if found is not None:
+                    cat_meta = next((c for c in REPRESENTATIVE_CATEGORIES if c["key"] == ELECTRICAL_CATEGORY), None)
+                    return HTMLResponse(
+                        render.render_question_page(
+                            ELECTRICAL_CATEGORY,
+                            cat_meta["name_ko"] if cat_meta else ELECTRICAL_CATEGORY,
+                            found,
+                            mode=mode,
+                        )
+                    )
                 return HTMLResponse(
                     render_callslip.render_pending_page(
                         name_ko="질문", kind="question", category_key=slug, mode=mode, path=f"/q/{slug}"
@@ -1725,36 +2012,51 @@ def create_app(
 
     @app.get("/sitemap.xml", response_class=HTMLResponse)
     def sitemap() -> HTMLResponse:
+        """v9.0 — sitemap 120+ URL. 전기공사는 주간 캐시(API 0회 peek) + 번들 fixture, 비전기는 번들 fixture만(live API 0회)."""
         urls: list[str] = []
+        seen: set[str] = set()
 
         def add(loc: str) -> None:
+            if loc in seen:
+                return
+            seen.add(loc)
             urls.append(
                 f"  <url><loc>{render.esc(loc)}</loc><lastmod>{render.esc(LATEST_COMPLETED_WEEK)}</lastmod></url>\n"
             )
 
-        add(f"{PUBLIC_BASE_URL}/")
-        add(f"{PUBLIC_BASE_URL}/slips")
-        add(f"{PUBLIC_BASE_URL}/about")
-        add(f"{PUBLIC_BASE_URL}/docket")
-        add(f"{PUBLIC_BASE_URL}/board")
-        add(f"{PUBLIC_BASE_URL}/compare")
-        add(f"{PUBLIC_BASE_URL}/resilience")
-        # CallSlip 영수증 전용 주소 — 4대 광역시 × 4개 고장·시공 항목
+        base = PUBLIC_BASE_URL
+        for p in ("/", "/slips", "/about", "/docket", "/board", "/compare", "/resilience", "/principles"):
+            add(f"{base}{p}")
+        # CallSlip 영수증 전용 주소 — 4대 광역시 × 4개 고장·시공 항목 (16)
         for r in SLIP_REGIONS:
             for j in SLIP_JOBS:
-                add(f"{PUBLIC_BASE_URL}/slip/{r['slug']}/{j['key']}")
-        add(f"{PUBLIC_BASE_URL}/passport/YS-{LATEST_COMPLETED_WEEK}-services-home-electrical-hanra-electric")
+                add(f"{base}/slip/{r['slug']}/{j['key']}")
+        add(f"{base}/passport/YS-{LATEST_COMPLETED_WEEK}-services-home-electrical-hanra-electric")
+        # /c/ — 대표 7업종
+        for cat in REPRESENTATIVE_CATEGORIES:
+            add(f"{base}/c/{cat['key']}")
+        # /q/ — 전기공사: 신선한 주간 캐시(0회 peek) + 번들 fixture / 비전기: 번들 fixture만(API 0회)
+        q_slugs: list[str] = []
+        for q in _fresh_electrical_questions(app):
+            s = getattr(q, "slug", None)
+            if s:
+                q_slugs.append(str(s))
+        q_slugs.extend(sorted(ELECTRICAL_QUESTION_SLUGS))
+        q_slugs.extend(sorted(NON_ELECTRICAL_QUESTION_SLUGS))
+        for s in q_slugs:
+            add(f"{base}/q/{quote(str(s), safe='')}")
+        # /b/ — 전기공사: live 상위 35곳(주간 캐시) + 번들 fixture / 비전기: 번들 fixture 토큰만(API 0회)
+        brand_pairs: list[tuple[str, str]] = []
+        for row in _safe_rankings(app.state.client, ELECTRICAL_CATEGORY, limit=100, top=SITEMAP_BRAND_LIMIT_LIVE):
+            token = row.slug or row.id
+            if token:
+                brand_pairs.append((ELECTRICAL_CATEGORY, str(token)))
         for cat in REPRESENTATIVE_CATEGORIES:
             key = cat["key"]
-            add(f"{PUBLIC_BASE_URL}/c/{key}")
-            if mode == "live" and not _category_supported(key):
-                # v8.3(0feb157): 비전기 업종은 사이트맵 생성 중에도 GenRank.com API를 호출하지 않는다(0회).
-                continue
-            for q in _safe_questions(app.state.client, key):
-                add(f"{PUBLIC_BASE_URL}/q/{q.slug}")
-            for row in _safe_rankings(app.state.client, key):
-                token = row.slug or row.id
-                add(f"{PUBLIC_BASE_URL}/b/{key}/{quote(str(token), safe='')}")
+            for token in _bundled_brand_tokens(key, limit=20):
+                brand_pairs.append((key, token))
+        for key, token in brand_pairs:
+            add(f"{base}/b/{key}/{quote(token, safe='')}")
         body = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

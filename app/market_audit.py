@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import Any
 
 from app import registry as registry_engine
+from sixeyes.config import SURFACE_DISPLAY_NAMES, SURFACE_ORDER, canonical_surface_name
 
 SCHEMA = "callslip.market_gap/v1"
 REGION_ORDER = ("busan", "daegu", "daejeon", "gwangju")
@@ -79,6 +80,149 @@ def _pct(part: int, whole: int, digits: int = 2) -> float | None:
     if not whole:
         return None
     return round(part / whole * 100, digits)
+
+
+def _surface_rows(spot: Any) -> list[dict[str, Any]]:
+    """v9.0 — 한 지역 spot의 AI 6표면별 1순위 픽(v8.4 slip.surfaces[].primary_pick과 같은 값).
+
+    화면·JSON 어디에나 실행 시점 응답값만 쓴다(하드코딩 0건).
+    """
+    if spot is None:
+        return []
+    rows: list[dict[str, Any]] = []
+    for s in getattr(spot, "surfaces", []) or []:
+        mid = getattr(s, "model_id", "") or ""
+        name = canonical_surface_name(mid, getattr(s, "name", "")) if mid in SURFACE_DISPLAY_NAMES else (getattr(s, "name", "") or mid)
+        picks = list(getattr(s, "picks", []) or [])
+        rows.append(
+            {
+                "modelId": mid,
+                "name": name,
+                "primaryPick": picks[0] if picks else None,
+                "mentions": int(getattr(s, "mentions", 0) or 0),
+                "trials": int(getattr(s, "trials", 0) or 0),
+            }
+        )
+    order = {mid: i for i, mid in enumerate(SURFACE_ORDER)}
+    rows.sort(key=lambda r: order.get(r["modelId"], 99))
+    return rows
+
+
+def _distinct_picks(rows: list[dict[str, Any]]) -> int:
+    names = {registry_engine.normalize_name(r.get("primaryPick") or "") for r in rows if r.get("primaryPick")}
+    names.discard("")
+    return len(names)
+
+
+def _by_surface_block(spots: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]], dict[str, Any]]:
+    """v9.0 — 「AI별 1순위가 다르다」 비교: 4대 광역시 각각의 6표면 1순위 픽."""
+    by_region: dict[str, list[dict[str, Any]]] = {}
+    for slug in REGION_ORDER:
+        rows = _surface_rows(spots.get(slug))
+        if rows:
+            by_region[slug] = rows
+    focus = next((slug for slug in REGION_ORDER if slug in by_region), None)
+    if focus is None:
+        return [], {}, {"available": False, "region": None, "regionName": None, "distinctPicks": 0, "total": 0, "line": "실측 없음 — AI별 1순위 비교를 계산하지 않았습니다"}
+    rows = by_region[focus]
+    distinct = _distinct_picks(rows)
+    total = len(rows)
+    picks_text = " · ".join(f"{r['name']} → {r.get('primaryPick') or '—'}" for r in rows)
+    all_distinct = total > 0 and distinct == total
+    summary = {
+        "available": True,
+        "region": focus,
+        "regionName": REGION_NAMES.get(focus, focus),
+        "distinctPicks": distinct,
+        "total": total,
+        "allDistinct": all_distinct,
+        "line": (
+            f"AI {total}곳 1순위가 {distinct}개 다른 이름 — {picks_text}"
+            if all_distinct
+            else f"AI {total}곳 1순위 중 {distinct}개 다른 이름 — {picks_text}"
+        ),
+    }
+    return rows, by_region, summary
+
+
+def compute_week_delta(
+    regions: list[dict[str, Any]],
+    *,
+    current_week: str,
+    current_edition: str = "",
+    previous_week: str = "",
+    previous_edition: str = "",
+    previous: dict[str, dict[str, int]] | None = None,
+    source: str = "",
+    reason: str = "",
+) -> dict[str, Any]:
+    """v9.0 — 전주 대비 변동: 지역별 명부 등록 확인 수(확인/전체)의 변화.
+
+    `previous`는 {"busan": {"confirmed": 3, "aiMentioned": 6}, ...} 모양의 전주 실측값.
+    전주 값이 없으면 숫자를 만들지 않고 available=False만 남긴다.
+    """
+    base: dict[str, Any] = {
+        "available": False,
+        "currentWeek": current_week,
+        "currentEdition": current_edition,
+        "previousWeek": previous_week,
+        "previousEdition": previous_edition,
+        "source": source,
+        "regions": [],
+        "changed": [],
+        "line": reason or "전주 실측값이 없어 변동을 계산하지 않았습니다",
+        "note": "명부 등록 확인 수 = AI 언급 후보 중 data.go.kr 전기공사업 등록 명부에서 등록 확인된 수(전주 실측 대비).",
+    }
+    if not previous:
+        return base
+    out_regions: list[dict[str, Any]] = []
+    bits: list[str] = []
+    changed: list[dict[str, Any]] = []
+    for r in regions:
+        slug = r.get("region") or ""
+        prev = previous.get(slug)
+        if not prev or not r.get("available"):
+            continue
+        cur_c = int(r.get("registryConfirmedCount") or 0)
+        cur_n = int(r.get("aiMentionedCount") or 0)
+        prev_c = int(prev.get("confirmed") or 0)
+        prev_n = int(prev.get("aiMentioned") or 0)
+        delta_c = cur_c - prev_c
+        prev_rate = round(prev_c / prev_n * 100, 1) if prev_n else None
+        cur_rate = round(cur_c / cur_n * 100, 1) if cur_n else None
+        delta_rate = round((cur_rate or 0.0) - (prev_rate or 0.0), 1) if (cur_rate is not None and prev_rate is not None) else None
+        sign = f"+{delta_c}" if delta_c > 0 else str(delta_c)
+        short = str(r.get("regionName") or slug).replace("광역시", "")
+        text = f"{short} {prev_c}/{prev_n} → {cur_c}/{cur_n} ({sign})"
+        row = {
+            "region": slug,
+            "regionName": r.get("regionName") or REGION_NAMES.get(slug, slug),
+            "prevConfirmed": prev_c,
+            "prevAiMentioned": prev_n,
+            "curConfirmed": cur_c,
+            "curAiMentioned": cur_n,
+            "deltaConfirmed": delta_c,
+            "prevRatePct": prev_rate,
+            "curRatePct": cur_rate,
+            "deltaRatePct": delta_rate,
+            "text": text,
+        }
+        out_regions.append(row)
+        bits.append(text)
+        if delta_c != 0:
+            changed.append(row)
+    if not out_regions:
+        return base
+    base.update(
+        {
+            "available": True,
+            "source": source or "live",
+            "regions": out_regions,
+            "changed": changed,
+            "line": f"전주({previous_edition or previous_week}) 대비 — " + " · ".join(bits),
+        }
+    )
+    return base
 
 
 def registered_count(region_slug: str) -> int:
@@ -210,6 +354,7 @@ def compute_market_gap(
     week_key: str = "",
     computed_at: str = "",
     unavailable: dict[str, str] | None = None,
+    week_delta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """4대 광역시 AI 언급 후보 × 등록 명부 교차 집계(100% 실측 계산)."""
     job_label = (job or {}).get("label") or ("전기공사/수리" if job_key == "electrical" else "전기 외 업종")
@@ -232,6 +377,10 @@ def compute_market_gap(
         "totals": {},
         "reversal": {},
         "gapBars": [],
+        "bySurface": [],
+        "bySurfaceByRegion": {},
+        "bySurfaceSummary": {},
+        "weekDelta": week_delta or {"available": False, "line": "전주 실측값이 없어 변동을 계산하지 않았습니다"},
         "headline": "",
         "gapLine": "",
         "oneLiner": "",
@@ -249,6 +398,10 @@ def compute_market_gap(
         return gap
 
     unavailable = unavailable or {}
+    by_surface, by_surface_by_region, by_surface_summary = _by_surface_block(spots)
+    gap["bySurface"] = by_surface
+    gap["bySurfaceByRegion"] = by_surface_by_region
+    gap["bySurfaceSummary"] = by_surface_summary
     regions = [
         _region_entry(slug, spot=spots.get(slug), job_key=job_key, reason=unavailable.get(slug))
         for slug in REGION_ORDER
@@ -397,4 +550,5 @@ __all__ = [
     "registered_count",
     "national_jeonnam_gwangju_count",
     "compute_market_gap",
+    "compute_week_delta",
 ]

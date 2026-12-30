@@ -200,7 +200,9 @@ def test_첫_화면은_히어로가_짧고_선택기와_영수증이_최상단�
     assert positions == sorted(positions)
     hero_block = html[positions[0]:positions[1]]
     assert hero_block.count("<h1") == 1
-    assert "전화 걸기 10초 전" in hero_block
+    # v9.0 — 히어로는 상황 한 문장 H1과 부제 「CallSlip — 전화 전 10초 확인증」만 남긴다.
+    assert "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다" in hero_block
+    assert "전화 전 10초 확인증" in hero_block
     assert "이미 많이 나온" not in hero_block
     for phrase in ("AI 6표면", "전화로 꼭 물어볼 3가지", "합의 부족", "다음 분기 점검"):
         assert phrase in html

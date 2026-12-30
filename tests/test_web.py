@@ -360,7 +360,7 @@ def test_검색_노출용_메타와_업종_질문_주소가_있다(web):
     home = web.get("/").text
     assert '<meta name="description"' in home
     assert 'rel="canonical"' in home
-    assert 'property="og:image"' in home and "og.png" in home
+    assert 'property="og:image"' in home and "/og/" in home
     assert "noindex" not in home.lower()
 
     cat = web.get("/c/services-home-electrical")

@@ -618,6 +618,7 @@ def build_call_slip(
                 "selected": b.id == brand.id,
                 "href": f"/?region={region['slug']}&job={job['key']}&biz={token}",
                 "slip_href": f"/slip/{region['slug']}/{job['key']}?biz={token}",
+                "genrank_entity": f"https://www.genrank.com/ko-kr/e/{token}" if not token.startswith("cand-") else "",
                 "registry_code": reg_hit["stampCode"],
                 "registry_label": reg_hit["stampLabel"],
                 "registry_tone": reg_hit["stampTone"],

@@ -1,0 +1,196 @@
+# CallSlip v9.0 — DESIGN.md
+
+> 왜 이렇게 배치했는가: 감열지 영수증(thermal receipt) 한 장의 문법으로
+> 「AI 추천 1위가 정말 전기공사업 등록업체인가」를 **전화 걸기 10초 전**에 읽고 누르게 만드는 화면 설계.
+> 실측 근거: `docs/mobile_audit.json` (schema `callslip.mobile_audit/v2`, v9.0 · 375×812 · 390×844 · 1280×900) ·
+> `playwright_report_v9.json` · 스크린샷 `docs/screenshots/v9_*.png` · 자동 검증 `tests/test_v9_p1.py`.
+> 원칙 화면 `/principles` 와 같은 내용을 화면 밖(문서)에서도 읽히게 정리한 판본이다.
+
+---
+
+## 1. 정체성 — 흔한 AI 디자인이 아닌 이유
+
+| 흔한 AI 디자인 | CallSlip v9.0 | 근거 화면 |
+|---|---|---|
+| 보라·파랑 그라디언트 히어로, 유리 카드 | 종이 `#faf9f6` 바탕 · 먹 `#111` · 도장 빨강 `#c8372d` 단색 3색. CSS에 `linear-gradient`/`radial-gradient` **0건** | `v9_mobile_home.png` |
+| 4타일 KPI 숫자 격자 · 대시보드 | 감열지 영수증: 절취선(`.receipt-tear` 톱니 SVG + dashed `.receipt-rule`), 등폭(mono) 영수증 번호 `SLIP-2026W53-BSN-001`, 바코드 줄, 확인 도장(`.reg-stamp`) | 모든 화면 |
+| 챗봇 말풍선·아이콘 세트 | 도장 3종은 회전(−1.5°)한 테두리 상자 + 아이콘 `✓ ✕ ? …` 뿐 | `v9_receipt.png` |
+| 지도·순위표 대시보드 | 지도 없음 · 순위표 없음 · 숫자는 영수증 줄과 1줄 SVG 막대로만 | `#gap-bars` |
+| 밝은 카드에 작은 회색 글씨 | 본문 16px 고정 · 보조 ≥13px(0.8125rem) · 대비 WCAG AA ≥4.5:1(실측 최소 4.94:1) | `mobile_audit.json` |
+
+디자인 토큰(전체 표는 `README.md` 상단과 `/principles`):
+
+| 토큰 | 값 | 대비(종이 대비) |
+|---|---|---|
+| `--paper` / `--paper-2` | `#faf9f6` / `#fffdf8` | 바탕 |
+| `--desk` | `#e9e5d9` | 영수증 바깥 책상 |
+| `--ink` / `--ink-2` | `#111111` / `#1f1f1f` | 17.94:1 / 15.66:1 |
+| `--stamp` / `--stamp-ink` | `#c8372d` / `#b32f26` | 4.94:1 이상 |
+| `--muted` | `#5c5951` | 6.64:1 |
+| `--font-sans` / `--font-mono` | Noto Sans KR 계열 / IBM Plex Mono 계열(fallback) | — |
+
+타입 스케일: 13(최소) / 14 / 15 / 16(본문 고정) / 18 / 22 / `clamp(1.25rem, 5.4vw, 2.05rem)`(H1).
+여백: 8px 배수(8/16/24/32)만 사용(Playwright가 첫 화면 margin/padding/gap을 자동 검사).
+터치: 모든 링크·버튼·select·후보 행·`summary` ≥44px, 주 버튼(`.reg-primary-cta`) 48px.
+
+---
+
+## 2. 첫 화면 5요소 — 9요소에서 줄인 이유
+
+390×844 한 화면(스크롤 0px)에 **다섯 요소만** 남긴다.
+
+1. **H1 — 상황 한 문장**: 「AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다」
+   (같은 페이지 `<title>` 첫 문장 · meta description 첫 줄과 동일. 상태가 다르면 「…확인했습니다 / …대조할 수 없었습니다 / …대조는 준비 중입니다」로 바뀐다 — 거짓 문장 0건. `situation_headline()`, `render_callslip.py:66`.)
+   부제 한 줄 「CallSlip — 전화 전 10초 확인증」.
+2. **지역·업종 select 두 개 (한 줄, 1fr 1fr, ≥44px)** — 바꾸면 폼이 바로 제출된다(JS `bindRegistryForm`), JS가 없으면 `<noscript>` 버튼.
+3. **확인 배지 + 업체명** — 도장(`[명부에서 못 찾음]` 등) + 업체명 + GenRank `/e/` 직링크(`GenRank /e/ ↗`). 업체명 옆에서 바로 GenRank 원문으로 갈 수 있다.
+4. **반전 헤드라인 + 1줄 SVG 막대** — 「AI가 추천한 24곳 중 **8곳(33.3%)**은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)」.
+   큰 숫자 하나(`.rev-em` 1.5rem/900 반전 블록)와 지역별 막대 4개(`role="img"` + `aria-label`). 숫자는 실행 시점 계산(하드코딩 0건). 하단에 `GenRank 지역지수 ↗` · `GenRank 질문상세 ↗`.
+5. **주 버튼 1개** — 「이 업체에게 물어볼 3가지 보기」(`#primary-cta` → `#receipt-questions` 앵커).
+
+그 밖의 것은 모두 **접힘 밖(보조 영역)** 으로 내렸다.
+- 02 질문 섹션 아래 `#next-actions-section`(02+ 전화 전 다음 행동: 문의 문구 복사 · 공식 조회처 · 번호 찾기 · tel:)과
+- `#secondary-actions`(공유 카드 복사 · 분기 재확인 `.ics` · 이전 기록 보기 · `자세히 보기` 접이식 설명).
+- v8.4의 9요소(긴 설명 · 자세히 보기 · 승격 `.ics` · 공유 버튼 · 다음 행동 2버튼 · 요약 줄 · 인라인 링크)를 첫 화면에서 제거해, 시선이 「제목 → 선택 → 결과 → 사실 → 한 가지 동작」 한 줄로 흐른다.
+
+Playwright 검수(`shoot_v9.py` · `mobile_audit.json`):
+- 390×844: 핵심 7박스(제목·select 2·배지·반전 헤드라인·막대·주 버튼) 모두 `bottom ≤ 844` (`coreMaxBottom` ≈ 708).
+- 375×812: 동일하게 `≤ 812`.
+- 보조 5요소(`share` · `ics` · `history` · `intro` · `nextActions`)의 최소 `top ≥ 3800px` → `secondaryBelowFold: true`.
+- H1 줄 수 ≤ 2 · 주 버튼 1줄 · select 나란히 · nowrap 토큰 끊김 0.
+
+---
+
+## 3. 영수증의 순서 — 왜 이 순서인가
+
+| 순서 | 섹션 | 왜 여기인가 |
+|---|---|---|
+| 헤더 | CALLSLIP · LIVE/DEMO · NO. · 에디션 · 측정 주 | 영수증임을 1초에 알린다. 모바일에서는 로고+모드만 남긴다 |
+| 00 | `registry-hero` (배지 · 반전 헤드라인 · 주 버튼 · 요약 · AI별 1순위 · 전주 대비 · 출처 링크) | **한 입에 물었을 때의 결론** |
+| 00-상세 | `registry-detail` (등록번호·소재지·기준일 / 못 찾음 사유·타지역 동일 상호 / 분류) | 결론의 근거와 한계 |
+| 01 | `registry-candidates` (AI 언급 상위 6곳 각각의 도장 + `/e/` 링크) | 「1곳만 본 게 아니라 6곳을 다 봤다」 — 눌러서 업체 교체 |
+| — | 다른 업체명으로 명부 조회 | AI가 추천하지 않은 이름도 명부에서 찾아볼 수 있다 |
+| — | 현장과 질문(지역·업종·업체명·AI 질문 원문) | 영수증의 「품목」 |
+| 02 | 전화로 꼭 물어볼 3가지(체크박스·확인 도장·출처 근거·발주 전 필수 확인·답 메모) | 주 버튼이 도착하는 곳 — 통화 10초를 이 3문장으로 쓴다 |
+| 02+ | 전화 전 다음 행동(상태별 1-2-3, dead-end 0개) | 질문을 읽은 직후 할 수 있는 복사·링크·전화 |
+| 보조 | 공유 카드 · 분기 재확인 `.ics` · 이전 기록 보기 · 자세히 보기 | 통화 전후의 보조 동작 |
+| 03 | 통화 기록(localStorage 전용) | 통화 결과를 남겨 다음 분기·다음 고장 때 재확인 |
+| 04 | 전화·길찾기·원문(네이버 지도·카카오맵·GenRank 원문·업종/지역 지수·인쇄·복사·.ics·tel:) | 인쇄·공유용 전체 동작 |
+| 05 | 참고 근거(AI 6표면 언급 수 — 접이식) | 주인공은 「명부 대조」이므로 언급 수는 보조 |
+| 푸터 | 영수증 번호 · 출처 · 명부 기준일 · 공식 견해 아님 · 로그인·쿠키 없음 | 신뢰의 경계 |
+
+데스크톱(≥980px)은 좌측 영수증 / 우측 「다음 행동 1-2-3 · AI 착시 vs 실제 등록 시장 · 후보 · 통화 기록 · 다음 분기 · 왜 10초인가」 2단(`minmax(0, 1.15fr) minmax(320px, 0.85fr)`), 모바일은 1단(`1fr`).
+
+---
+
+## 4. 상태는 「문구」가 아니라 「화면」으로 — `?simulate=`
+
+「안내 문구가 코드에 있다」로는 부족하다. 세 상태를 **같은 영수증 틀** 안에서 실제 화면으로 보여 준다(`render_simulate_page`, `render_callslip.py:1955` · 모두 HTTP 200 · noindex).
+
+| URL | 도장/제목 | 내용 | 동작 |
+|---|---|---|---|
+| `/?simulate=slow` | `[명부 대조 중…]` · 「명부 대조 중… 보통 1~3초 걸립니다」 | 스켈레톤 3줄(1.2초 펄스) → JS가 1.2초 뒤 최종 문구로 교체(`initSimulateSlow`, `callslip.js:552`) | `[다시 불러오기]` |
+| `/?simulate=empty` | `[결과 없음]` · 「이 조건의 결과 없음 — 전기공사만 지원합니다」 | 숫자·업체명을 지어내지 않는다는 안내 | `[부산 전기공사/수리 확인증 보기]` |
+| `/?simulate=error` | `[일시 오류 · 502]` · 「지금 GenRank.com 데이터를 불러오지 못했습니다」 | `/api/health` 안내 | `[다시 시도]` |
+
+`/resilience` 의 「실제 상태 데모」 절에 세 링크가 있고, `/resilience?simulate=...` 도 같은 화면을 돌려준다.
+D. 실제 서비스 상태:
+- **미발행** `[미발행 · 실측 없음]`(예: live `gwangju/plumbing`) — 같은 도시 다른 항목 · 다른 도시 같은 항목 대안 링크(`_empty_receipt`).
+- **대조 준비 중** `[대조 준비 중]` — 비전기 업종은 API 호출 0회(`_pending_receipt` · `v9_pending.png`).
+- **DEMO FALLBACK** — live 응답 실패 시 60초 TTL 스냅샷(배지 `DEMO`).
+- **429/5xx** — 분당/일·월 한도 분리 안내(`_handled_error_response`).
+
+---
+
+## 5. 데이터 정직성 — 디자인의 일부
+
+- **하드코딩 숫자 0건**: 반전 헤드라인 · 막대 · bySurface · weekDelta · 요약 줄은 모두 실행 시점 응답으로 계산한다. fixture 캡처(숫자 다름)와 live 문서 수치를 섞어 쓰지 않는다.
+- **상태별 문장 분기**: H1 상황 문장은 선택 업체의 실제 도장(`stampCode`)을 따른다. 「없었습니다」는 정말 `not_found`일 때만 나온다.
+- **전화번호는 공공 명부에서 확인된 곳만 `tel:`**: 확인 불가는 번호를 지어내지 않고 [네이버 지도에서 번호 찾기]·[검색어 복사]·[분기 재확인]으로 잇는다(dead-end 0개).
+- **전주 변동**: `data/week_baseline.json`(2026-52 live 실측) 또는 직전 주 live 조회가 있을 때만 숫자를 만들고, 없으면 안내만 남긴다.
+- **면책**: 「AI 언급 수는 품질·시공 순위가 아닙니다」 · 「명부 대조는 CallSlip 자체 값, GenRank.com·정부의 공식 견해가 아닙니다」를 푸터에 상시 표시.
+- **개인정보**: 로그인·쿠키·분석 도구 없음. 통화 기록은 이 브라우저 localStorage에만. API 키는 서버 환경변수로만 읽고 화면·JSON·로그에 넣지 않는다.
+
+---
+
+## 6. 접근성·반응형 실측 요약 (`docs/mobile_audit.json`)
+
+| 항목 | 375×812 | 390×844 | 1280×900 |
+|---|---:|---:|---:|
+| 가로 넘침 | 0px | 0px | 0px |
+| 최소 터치 높이 | 44px | 44px | 44px |
+| 44px 미만 터치 | 0 | 0 | 0 |
+| 최소 글자 | 13px | 13px | 13px |
+| 본문 | 16px / 줄높이 24.8px | 16px | 16px |
+| 최소 대비 | 4.94:1 | 4.94:1 | 4.94:1 |
+| 8px 배수 | true | true | true |
+| 첫 화면 5요소 | pass | pass | 2단(데스크톱) |
+| 보조 동작 below-fold | true | true | — |
+
+- 콘솔 오류 0 · 4xx/5xx 리소스 0 (10페이지 × 3뷰포트).
+- 키보드: `.cs-skip`(영수증으로 건너뛰기) · `:focus-visible` 2px dashed 도장 빨강 · `aria-current="page"` 내비.
+- `prefers-reduced-motion: reduce`에서 스켈레톤 애니메이션 정지.
+- 인쇄(`@media print`): 영수증 1장 A4 1쪽(`docs/callslip-print-preview.pdf`), 내비·가이드·보조 버튼 숨김.
+
+---
+
+## 7. critical CSS — 외부 CSS를 못 받아도 첫 화면은 선다
+
+첫 HTML `<head>`에 `<style id="cs-critical">`(약 4KB)를 넣고 `/static/callslip.css`를 뒤에 둔다(`CRITICAL_CSS`, `render_callslip.py:100` · `layout()` `:179`).
+포함: 토큰 변수 · body · 상단 잉크 바 · H1/부제 · select 2개 · 영수증 카드 · 도장(`.reg-stamp*`) · 반전 배너(`.reversal-banner` · `.rev-em` · `.gap-bars` · `.gap-bar-*`) · 주 버튼(`.btn-ink` · `.reg-primary-cta`) · 모바일 요약 규칙.
+Playwright가 `**/static/callslip.css` 를 차단(abort)하고 다시 열어 확인한 값(`playwright_report_v9.json → criticalCssBlocked`):
+
+- `body` 배경 `rgb(233,229,217)` · 글자 16px
+- 도장 테두리 `rgb(179,47,38) 2px` · 반전 배너 `border 2px` + `box-shadow 4px 4px 0 rgb(17,17,17)`
+- 주 버튼 배경 `rgb(17,17,17)` · 높이 48px · H1 21px
+- 외부 시트 로드 여부 `false` · `criticalPresent true` · 스크린샷 `v9_nocss_390.png`
+
+---
+
+## 8. 검색·공유를 위한 화면 밖 설계
+
+- **상황 한 문장 제목**: `<title>` = `{H1} — CallSlip · {지역} {업종} · {도장} · 요약`(156자 이내), `meta description` 첫 문장 = H1.
+- **페이지별 og:image** `/og/{type}/{slug}.png` — 1200×630 PNG(Pillow + 번들 NanumGothic). 종이 배경 · 잉크 바 · 제목 2줄 · 부제 · 출처 줄. 종류 `slip`(지역-업종) · `q`(질문) · `b`(업체) · `c`(업종) · `home`. 생성 실패 시 `/og.png` 폴백.
+- **sitemap 120+**: `/` 계열 8 · `/slip/` 16 · `/c/` 7 · `/q/` 전기공사(live 8 + 번들 13) + 번들 비전기 63 · `/b/` live 상위 35 + 번들 50 · passport 1.
+- **첫 HTML 본문**: 영수증 1장 전체가 SSR(JS 없이도 읽힌다). 하단에 상태 안내 링크(`/resilience#…`).
+- **캐시 미스 최소화**: `/q/{slug}` 가 주간 캐시에 없으면 전기공사 질문 목록 1회 조회(주간 캐시 TTL) 후 렌더. 번들 비전기 slug는 API 0회.
+
+---
+
+## 9. 속도 — 첫인상이 로딩 화면이면 디자인이 아니다
+
+| | 개선 전 | 개선 후 |
+|---|---|---|
+| 첫 요청 | 15.4초(2026-12-30 23:19) · 24.14초(23:40 재실측) — Render 무료 슬립 | `<2초` (keepalive 2~5분 cron) |
+| 정적 미러 | 없음 | GitHub Pages 단일 HTML(CSS 인라인) — 즉시 표시 + 「실시간 앱 열기」 |
+| 외부 CSS | 66KB 단일 파일(첫 화면 깨질 수 있음) | critical CSS ~4KB 인라인 + 나머지 CSS |
+| JSON API | `/api/market-gap.json` 22필드 | + `bySurface[]` · `bySurfaceByRegion` · `bySurfaceSummary` · `weekDelta` |
+
+- `.github/workflows/keepalive.yml`: `*/5 * * * *` + `2-59/5 * * * *` + `workflow_dispatch`, `/api/health`(최대 4회 재시도) → `/` → `/api/market-gap.json?job=electrical` → `/sitemap.xml`.
+- `scripts/build_static_snapshot.py`: 배포 첫 HTML을 받아 CSS 인라인 · 상대 링크 절대화 · 하단 「실시간 앱 열기」 배너를 넣어 `docs/index.html` 생성.
+
+---
+
+## 10. 파일 지도
+
+| 관심사 | 파일 |
+|---|---|
+| H1 상황 문장 · critical CSS · v9 렌더 | `sixeyes/web/render_callslip.py` (`situation_headline` `:66`, `CRITICAL_CSS` `:100`, `_registry_section_html` `:808`, `_by_surface_line_html` `:726`, `_week_delta_line_html` `:755`, `render_simulate_page` `:1951`) |
+| 라우트 · sitemap · og · simulate · weekDelta | `sixeyes/web/app.py` (`home` `:1404`, `question_page` `:1886`, `sitemap` `:2014`, `_og_content` `:1284`, `og_page_image` `:1846`, `_week_delta_for` `:497`) |
+| bySurface · weekDelta 계산 | `app/market_audit.py` (`_by_surface_block` `:117`, `compute_week_delta` `:148`) |
+| og:image 생성 | `sixeyes/web/og.py` (`render_og_png` `:66`) · 글꼴 `sixeyes/web/static/fonts/NanumGothic-*.ttf` |
+| 스타일 | `sixeyes/web/static/callslip.css` (v9 블록은 파일 끝 「v9.0 — 상황 한 문장 제목 …」) |
+| 스크립트 | `sixeyes/web/static/callslip.js` (`initSimulateSlow` `:552`) |
+| keepalive | `.github/workflows/keepalive.yml` |
+| 정적 스냅샷 | `scripts/build_static_snapshot.py` → `docs/index.html` |
+| 실측·캡처 | `shoot_v9.py` → `docs/mobile_audit.json` · `playwright_report_v9.json` · `docs/screenshots/v9_*.png` |
+| 테스트 | `tests/test_v9_p1.py` (v9 계약) + 기존 `tests/` 전체 |
+
+---
+
+## 11. 하지 않은 것 / 한계
+
+- Render 무료 플랜 자체를 유료로 바꾸지 않았다 — keepalive cron은 GitHub Actions 스케줄 지연(수 분)이 있을 수 있어, 15분 유휴 직전 간격(2~5분)으로 이중 cron을 둔다. 그래도 잠들면 정적 스냅샷(GitHub Pages)이 즉시 첫 화면을 보여 준다.
+- 2026-53 live 수치는 배포 후 실측으로 확인했고(`README.md` 「응답 시간 실측」 · `docs/mobile_audit.json` `liveReference`), fixture 스냅샷(2026-52 예시)은 오프라인 테스트용으로 그대로 둔다.
+- weekDelta 전주 기준선은 2026-52 1주 분량만 번들(`data/week_baseline.json`)이며, 그 이후 주는 직전 주 live 조회로 계산하고 실패하면 숫자를 만들지 않는다.
+- 움직임(애니메이션)은 스켈레톤 펄스와 도장 회전뿐이다 — `zoompan`·캔번즈 같은 흔들림은 쓰지 않는다.
