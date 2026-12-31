@@ -741,7 +741,7 @@ def test_README와_문서가_v7_핵심_요소를_설명한다(web):
     desc = (PROJECT_ROOT / "SUBMISSION_DESCRIPTION_2000.md").read_text(encoding="utf-8")
     assert len(desc) <= 2000
     assert "CallSlip" in desc
-    for needle in ["2026-52", "SHA-256", "2026-53"]:
+    for needle in ["2026-53", "sankun.com", "출처 35개"]:
         assert needle in desc, needle
 
 

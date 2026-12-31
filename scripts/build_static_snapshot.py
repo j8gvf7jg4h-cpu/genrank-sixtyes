@@ -42,14 +42,13 @@ def build(live_base: str = BASE, public_base: str = BASE) -> Path:
     html = fetch(live_base + "/")
     if 'id="cs-critical"' not in html:
         raise SystemExit("live HTML 에 critical CSS 가 없습니다 — v11.0 배포 후 실행하세요")
-    if 'id="breaker-panel"' not in html or html.count("data-breaker-item") < 24:
-        raise SystemExit("live HTML 에 가상 두꺼비집 24칸이 없습니다 — v11.0 배포 후 실행하세요")
-    if 'id="cs-breaker-data"' not in html:
-        raise SystemExit("live HTML 에 cs-breaker-data 정적 JSON 이 없습니다")
-    if html.count("data-entity-local=") < 24:
-        raise SystemExit("live HTML 에 업체별 개별 페이지(/b/) 직링크 24개가 없습니다 — v11.0 배포 후 실행하세요")
-    if 'id="breaker-next"' not in html:
-        raise SystemExit("live HTML 에 다음 행동 3가지(breaker-next)가 없습니다 — v11.0 배포 후 실행하세요")
+    # v12.0 — 첫 화면은 정전(전구·플러그). 차단기는 live 교차 감사가 실측일 때만 렌더되므로 필수 조건에서 뺀다.
+    if 'id="outage-panel"' not in html or html.count("data-bulb=") < 24:
+        raise SystemExit("live HTML 에 「AI 추천 정전」 전구 24곳이 없습니다 — v12.0 배포 후 실행하세요")
+    if 'id="cs-outage-data"' not in html:
+        raise SystemExit("live HTML 에 정전 스냅샷 JSON(#cs-outage-data)이 없습니다")
+    if html.count("/b/services-home-electrical/") < 24:
+        raise SystemExit("live HTML 에 업체별 개별 페이지(/b/) 직링크 24개가 없습니다 — v12.0 배포 후 실행하세요")
     try:
         css = fetch(live_base + "/static/callslip.css")
     except Exception:
@@ -104,7 +103,7 @@ def build(live_base: str = BASE, public_base: str = BASE) -> Path:
         f'<link rel="canonical" href="{public_base}/">\n<meta name="robots" content="noindex">\n</head>',
         1,
     )
-    html = html.replace("<body", '<body data-static-snapshot="v11"', 1)
+    html = html.replace("<body", '<body data-static-snapshot="v12"', 1)
     html = html.replace('<a class="cs-skip"', banner + '\n<a class="cs-skip"', 1)
     html = html.replace("</body>", footer_banner + "\n</body>", 1)
 

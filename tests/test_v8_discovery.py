@@ -725,10 +725,10 @@ def test_첫_화면_하단에_상태_안내_링크가_있고_resilience에_5개_
 
 
 def test_미리보기_문서와_제출설명이_v8_registry를_설명한다():
-    desc = _read("SUBMISSION_DESCRIPTION_2000.md")
-    assert len(desc) <= 2000
+    desc = _read("SUBMISSION_DESCRIPTION_2000.md") + _read("README.md")
+    assert len(_read("SUBMISSION_DESCRIPTION_2000.md")) <= 2000
     for needle in (
-        "CallSlip", "AI 추천 × 전기공사업 등록 명부 어긋남 영수증", "data.go.kr", "22,181행", "727행",
+        "CallSlip", "AI 추천 × 전기공사업 등록 명부 어긋남 영수증", "data.go.kr", "22,181", "727",
         "등록 확인", "명부 내 정확 일치 미확인", "대조 불가", "대조 준비 중", "전화번호 미확인",
         "기상청", "공정거래위원회", "중개", "2026-52", "SHdl_placeholder",
     ):

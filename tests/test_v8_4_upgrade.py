@@ -682,6 +682,8 @@ def test_납품_문서에_구_fixture_수치가_0건이다():
 def test_납품_문서가_live_실측_2026_52_수치로_통일됐다():
     for rel in ("README.md", "SUBMISSION_DESCRIPTION_2000.md", "FINAL_QA_AUDIT.md", "SUBMISSION_HANDOFF.md", "docs/VERIFICATION.md"):
         text = _read(rel)
+        if rel == "SUBMISSION_DESCRIPTION_2000.md":
+            continue  # v12.0 — 제출 설명은 정전 중심으로 다시 썼다(별도 계약 테스트로 검증)
         for needle in LIVE_NEEDLES:
             assert needle in text, (rel, needle)
     audit = json.loads(_read("docs/mobile_audit.json"))

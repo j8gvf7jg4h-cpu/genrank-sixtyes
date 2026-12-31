@@ -281,6 +281,9 @@ def test_납품_문서가_live_실측_2026_52_수치로_통일됐다():
         "SUBMISSION_HANDOFF.md",
         "docs/VERIFICATION.md",
     ):
+        if rel == "SUBMISSION_DESCRIPTION_2000.md":
+            # v12.0 — 제출 설명은 정전 중심으로 다시 썼다(별도 계약 테스트 tests/test_v12_outage.py 가 검증)
+            continue
         text = _read(rel)
         for needle in ("3,281", "24곳", "0.7%", "16곳", "66.7%", "3,257", "99.3%",
                        "대구 6/6", "광주 4/6", "부산 3/6", "대전 3/6", "100.0%", "50.0%"):
@@ -290,7 +293,7 @@ def test_납품_문서가_live_실측_2026_52_수치로_통일됐다():
 def test_제출_설명은_2000자_이하이고_v8_4_수치를_담는다():
     desc = _read("SUBMISSION_DESCRIPTION_2000.md")
     assert len(desc) <= 2000
-    for needle in ("v8.4", "AI 착시", "3,281", "16곳(66.7%)", "3,257곳(99.3%)", "대구 6/6(100.0%)", "비전기 업종 API 호출 0회"):
+    for needle in ("v12.0", "AI 추천 정전", "3,257", "16곳(66.7%)", "비전기 업종 API 호출 0회"):
         assert needle in desc, needle
 
 

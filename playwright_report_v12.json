@@ -15,6 +15,26 @@
       "file": "docs/screenshots/v12_plugs_1440.png",
       "viewport": "1440x900",
       "base": "http://127.0.0.1:8796"
+    },
+    {
+      "file": "docs/screenshots/v12_initial.png",
+      "base": "https://genrank-sixtyes.onrender.com",
+      "live": true
+    },
+    {
+      "file": "docs/screenshots/v12_sankun_off_12.png",
+      "base": "https://genrank-sixtyes.onrender.com",
+      "live": true
+    },
+    {
+      "file": "docs/screenshots/v12_mobile.png",
+      "base": "https://genrank-sixtyes.onrender.com",
+      "live": true
+    },
+    {
+      "file": "docs/screenshots/v12_mobile_sankun_off_12.png",
+      "base": "https://genrank-sixtyes.onrender.com",
+      "live": true
     }
   ],
   "checks": {

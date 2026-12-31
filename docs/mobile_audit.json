@@ -1,6 +1,6 @@
 {
   "schema": "callslip.mobile_audit/v2",
-  "generatedAt": "2026-12-31T13:49:17+0900",
+  "generatedAt": "2026-12-31T14:00:06+0900",
   "appVersion": "v12.0",
   "liveReference": {
     "weekStart": "2026-12-27",
@@ -39,7 +39,8 @@
       "대전 3/6 (50.0%)"
     ],
     "reversalHeadline": "AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)",
-    "situationTitle": "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다"
+    "situationTitle": "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다",
+    "outageInitialLit": 23
   },
   "viewports": {
     "375x812": {
@@ -2001,6 +2002,67 @@
       "resetLit": 23,
       "resetDarkNew": 0,
       "inlineJsonBytes": 84187
+    },
+    "live": {
+      "warmUpSeconds": 0.1,
+      "firstLoadSeconds": 1.24,
+      "initialLit": 23,
+      "initialEmpty": 1,
+      "sankunRemovedAnswers": 11,
+      "sankunDarkNew": 12,
+      "sankunDaejeon": "켜짐 0 / 6 · 꺼짐 6",
+      "restoredLit": 23,
+      "mobileSankunDarkNew": 12,
+      "consoleErrors": [],
+      "health": {
+        "week": "2026-12-27",
+        "edition": "2026-53",
+        "methodology": "7.3",
+        "appVersion": "v12.0"
+      },
+      "warmHealthSeconds": [
+        0.094,
+        0.087,
+        0.092
+      ],
+      "warmHomeSeconds": [
+        0.261,
+        0.301
+      ],
+      "bannedOurCopy": {
+        "illegal": 0,
+        "fraud": 0,
+        "fake": 0,
+        "invisible": 0
+      },
+      "bannedHtml": {
+        "illegal": 3,
+        "fraud": 0,
+        "fake": 9,
+        "invisible": 0
+      },
+      "apiKeyLeak": false,
+      "desktopFold": {
+        "titleLines": 2,
+        "coreMaxBottom": 791.2,
+        "plugsHeadInFold": true,
+        "firstPlugInFold": false,
+        "pass": true,
+        "bulbCount": 24,
+        "plugCount": 35
+      },
+      "desktopContrast": 5.52,
+      "desktopFontMin": 13,
+      "desktopOverflow": 0,
+      "mobileFold": {
+        "titleLines": 2,
+        "coreMaxBottom": 730.1,
+        "plugsHeadInFold": true,
+        "firstPlugInFold": false,
+        "pass": true
+      },
+      "mobileContrast": 5.55,
+      "mobileTouchBelow44": 0
     }
   },
   "links": {
@@ -2278,6 +2340,11 @@
         "subText": "(23/24 · 95.8%)",
         "resultLabel": "24곳 중 23곳 (23/24 · 95.8%) 명부 미확인"
       }
+    },
+    "live": {
+      "available": false,
+      "reason": "market gap 실측 없음 — GenRank.com API 한도 소진(2026-12-31) · 첫 화면 정전은 저장 스냅샷으로 정상 동작",
+      "edition": "2026-53"
     }
   },
   "api": {
@@ -2297,9 +2364,9 @@
       "empty": 1
     },
     "health": {
-      "week": "2026-12-20",
-      "edition": "2026-52",
-      "methodology": "7.2"
+      "week": "2026-12-27",
+      "edition": "2026-53",
+      "methodology": "7.3"
     },
     "csvStatus": 200
   }
