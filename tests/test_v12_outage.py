@@ -319,6 +319,28 @@ def test_명부_단정_완화_문구가_화면과_데이터에_있다(web):
     assert "조회된 4개 광역시 명부" in html and "타 지역 동명·유사 상호는 별도로 있을 수 있습니다" in html
 
 
+def test_업체_페이지는_API_장애시_저장_스냅샷으로_200을_유지한다(monkeypatch):
+    """v12.0 — 429/5xx 로 업체 페이지를 못 만들면 스냅샷 페이지(측정일 명시)로 200. 24곳 직링크 dead-end 0."""
+    from sixeyes.genrank.errors import GenRankError
+    from sixeyes.web import app as appmod
+
+    monkeypatch.setattr(appmod, "_category_exists", lambda client, key: True)
+
+    def boom(*a, **k):
+        raise GenRankError("RATE_LIMIT", 429)
+
+    monkeypatch.setattr(appmod, "load_audit", boom)
+    app = appmod.create_app(Settings(api_key=None, mode="fixture"), clock=lambda: NOW)
+    client = TestClient(app)
+    page = client.get("/b/services-home-electrical/%EB%A7%88%EB%A6%B0%EC%A0%84%EA%B8%B0-busan")
+    assert page.status_code == 200
+    assert "저장 스냅샷" in page.text and "마린전기" in page.text
+    assert "2026-12-27" in page.text and "AI 언급 횟수이며 품질·시공 순위가 아닙니다" in page.text
+    assert 'href="https://www.genrank.com/ko-kr/e/' in page.text
+    # 스냅샷에 없는 토큰은 정직한 오류 안내로 남는다(가짜 업체 페이지 0)
+    assert client.get("/b/services-home-electrical/없는업체-1999").status_code in (404, 502)
+
+
 def test_api_health_핫픽스에_v12가_기록된다(web):
     health = web.get("/api/health").json()
     hot = health["callslip"]["hotfixes"]

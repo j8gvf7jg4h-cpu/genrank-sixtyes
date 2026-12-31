@@ -13,10 +13,14 @@
 from __future__ import annotations
 
 import html
+import re
 from typing import Any
+from urllib.parse import unquote
 
 from .. import outage
 from ..config import CONTEST_ENTRY_NO
+
+esc = html.escape
 
 SCHEMA = outage.SCHEMA
 
@@ -235,3 +239,73 @@ def render_outage_hero(model: outage.OutageModel | None) -> tuple[str, str, str]
         ),
         f"GENRANK 2027 · {CONTEST_ENTRY_NO} · 측정 주 {model.week_start} · 에디션 {model.edition}",
     )
+
+# --- v12.0 저장 스냅샷 업체 페이지(GenRank API 장애·한도 소진 시 200 유지) -------------
+outREGION = {"busan": "부산", "daegu": "대구", "daejeon": "대전", "gwangju": "광주"}
+
+
+def entity_page_payload(model: OutageModel, token: str) -> dict[str, Any] | None:
+    """토큰(slug/id) 또는 업체명 slug 로 스냅샷 전구 1곳을 찾는다. 없으면 None."""
+    want = unquote(str(token)).strip().lower()
+    bulbs = list(model.bulbs)
+    hit = None
+    for b in bulbs:
+        if str(b.get("token") or "").lower() == want or str(b.get("localUrl") or "").rsplit("/", 1)[-1].lower() == want:
+            hit = b
+            break
+    if hit is None:
+        for b in bulbs:
+            name_slug = re.sub(r"[^0-9a-z가-힣]+", "-", str(b["name"]).lower()).strip("-")
+            if name_slug and (name_slug in want or want in name_slug):
+                hit = b
+                break
+    if hit is None:
+        return None
+    idx = str(hit.get("idx") or hit.get("id") or "")
+    answers = [a for a in model.answers if idx in [str(e) for e in a.get("entities") or []]]
+    domains: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for a in answers:
+        for c in a.get("citations") or []:
+            dom = str(c.get("domain") or "")
+            if dom and dom not in seen:
+                seen.add(dom)
+                domains.append({"domain": dom, "url": str(c.get("url") or "")})
+    return {"bulb": hit, "answers": answers, "domains": domains, "edition": model.edition, "weekStart": model.week_start}
+
+
+def render_entity_page(model: OutageModel, token: str) -> str | None:
+    data = entity_page_payload(model, token)
+    if data is None:
+        return None
+    b = data["bulb"]
+    city = outREGION.get(b["region"], b["region"])
+    # 전구 상태는 스냅샷 계산값(초기 상태)으로 판단한다 — 켜짐/이번 주 0회.
+    st = next((x["state"] for x in outage.compute(model)["bulbs"] if str(x["idx"]) == str(b.get("idx"))), "on")
+    state_word = {"on": "켜짐", "off": "꺼짐", "empty": "이번 주 답변 0회(처음부터 꺼짐)"}.get(st, "켜짐")
+    rows = "".join(
+        f'<li><a href="{esc(a["link"])}" target="_blank" rel="noopener">{esc(a["modelLabel"])} · {esc(a["regionLabel"])} {a["rank"]}위</a>'
+        f'<span class="mono"> · 인용 {len(a.get("citations") or [])}건</span></li>'
+        for a in data["answers"]
+    )
+    doms = "".join(
+        f'<li><a href="{esc(d["url"])}" target="_blank" rel="noopener">{esc(d["domain"])}</a></li>' for d in data["domains"]
+    ) or "<li>이번 주 답변에 인용 출처가 없습니다.</li>"
+    body = f"""<main class="wrap slip" id="entity-snapshot">
+  <p class="cs-kicker mono">GENRANK 2027 · 0248 · 저장 스냅샷 {esc(data['edition'])} · 측정 주 {esc(data['weekStart'])}</p>
+  <h1 class="cs-h1">{esc(b['name'])} — {esc(city)} AI 답변 {(b.get("mentions4w") or 0)}회 언급 ({esc(state_word)})</h1>
+  <p class="og-honest" data-snapshot-fallback="1">지금 GenRank.com API를 불러오지 못해(한도·일시 장애) <strong>저장한 실측 스냅샷({esc(data['weekStart'])} 측정)</strong>으로 보여 줍니다. AI 언급 횟수이며 품질·시공 순위가 아닙니다.</p>
+  <ul class="og-entity-facts">
+    <li>도시·순위: {esc(city)} · AI {b['rank']}위</li>
+    <li>이번 주({esc(data['weekStart'])}) 답변 언급: {(b.get("mentions4w") or 0)}회</li>
+    <li>4주 합산 언급: {(b.get("mentions4w") or 0)}회 / 응답 {(b.get("trials4w") or 0)}회</li>
+    <li>전구 상태: {esc(state_word)}</li>
+  </ul>
+  <h2>이 업체를 부른 답변 {len(data['answers'])}개</h2>
+  <ul class="og-entity-answers">{rows}</ul>
+  <h2>이 답변들이 인용한 출처</h2>
+  <ul class="og-entity-domains">{doms}</ul>
+  <p><a class="cs-btn" href="{esc(b['entityUrl'])}" target="_blank" rel="noopener">GenRank.com 업체 원문 열기 ↗</a>
+     <a class="cs-btn cs-btn-ghost" href="/">첫 화면 「AI 추천 정전」으로 →</a></p>
+</main>"""
+    return body

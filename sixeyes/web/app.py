@@ -1344,6 +1344,7 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v12.0-health-served-issue-single-source",
                 "v12.0-q-live-bundle-fallback-200",
                 "v12.0-neutral-market-wording",
+        "v12.0-brand-snapshot-fallback-200",
             ],
             "discovery": [
                 "climate-kma-normals",
@@ -2380,6 +2381,21 @@ def create_app(
             # 먼저 overview로 바로 조회하고, 없으면 이름 검색으로 떨어진다.
             bundle = load_audit(app.state.client, audit_input, now=app.state.clock(), assume_token=True)
         except GenRankError as exc:
+            # v12.0 — API 한도·일시 장애로 업체 페이지를 못 만들면 저장 스냅샷(2026-53)으로 200 을 유지한다.
+            #          24곳 직링크가 429/502 로 죽어 dead-end 가 되지 않게 한다(가짜 데이터 0 — 스냅샷 값·측정일 명시).
+            snap_model = outage_web.model_or_none()
+            snap_page = outage_web.render_entity_page(snap_model, entity) if snap_model is not None else None
+            if snap_page is not None:
+                return HTMLResponse(
+                    render_callslip.layout(
+                        f"{render.category_display_name(key)} 업체 · 저장 스냅샷 — CallSlip",
+                        snap_page,
+                        description="GenRank.com API를 불러오지 못해 저장한 실측 스냅샷으로 보여 줍니다. AI 언급 횟수이며 품질·순위가 아닙니다.",
+                        path=f"/b/{key}/{quote(entity, safe='')}",
+                        mode_badge=f"저장 스냅샷 · {mode}",
+                    ),
+                    status_code=200,
+                )
             handled = _handled_error_response(exc, mode=mode, snapshot=_error_snapshot(app))
             if handled is not None:
                 return handled
