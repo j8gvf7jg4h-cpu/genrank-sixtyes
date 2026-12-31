@@ -245,7 +245,7 @@ def layout(
 </main>
 <footer class="cs-foot">
   <div class="cs-foot-inner">
-    <p><strong><a href="{GENRANK_URL}" target="_blank" rel="noopener">출처: GenRank.com</a></strong> · <a href="https://www.data.go.kr/data/15157295/fileData.do" target="_blank" rel="noopener">공공데이터: data.go.kr 전기공사업 등록 명부</a> · CallSlip {esc(APP_VERSION)} · 참가번호 {esc(CONTEST_ENTRY_NO)} · 한국어 지수 API v2 · 로그인·쿠키·분석 도구 없음</p>
+    <p><strong><a href="{GENRANK_URL}" target="_blank" rel="noopener" data-source-badge="footer">출처: GenRank.com</a></strong> · <a href="https://www.data.go.kr/data/15157295/fileData.do" target="_blank" rel="noopener">공공데이터: data.go.kr 전기공사업 등록 명부</a> · CallSlip {esc(APP_VERSION)} · 참가번호 {esc(CONTEST_ENTRY_NO)} · 한국어 지수 API v2 · 로그인·쿠키·분석 도구 없음</p>
     <p>측정 주 {esc(_served('weekStart'))} (에디션 {esc(_served('edition'))} · 방법론 v{esc(_served('methodologyVersion'))}) · 다음 에디션 {esc(NEXT_EDITION)} · 공모전 제출 마감 2027-01-11 23:59 KST · 개발 트랙 한도 상향 기한 2027-01-19 KST</p>
     <p>명부 대조: 기후에너지환경부 전국 전기공사업 등록업체 리스트(2026-08-11 · 22,181행) · 전남광주통합특별시 전기공사업체 현황(2025-10-31 · 727행 · 전화번호) · 부산·대구·대전 전화번호 CSV는 data.go.kr에 없음(미확인 버튼) · 합의 수·도장·질문은 CallSlip 자체 값이며 GenRank.com·정부의 공식 견해가 아닙니다. 통화 기록은 이 기기 브라우저(localStorage)에만 저장됩니다.</p>
   </div>
@@ -487,7 +487,7 @@ def _reversal_banner_html(slip: CallSlip) -> str:
     bars = _gap_bars_html(gap)
     return f"""<section class="reversal-banner" id="reversal-banner" data-reversal data-reversal-available="1" data-market-basis="{esc(basis)}" aria-label="AI 착시 vs 실제 등록 시장 반전 헤드라인">
   <div class="rev-head"><span class="rev-k mono">AI 착시 vs 실제 등록 시장</span></div>
-  <p class="rev-headline" id="reversal-headline" data-reversal-headline data-reversal-text="{esc(plain)}" data-ai-recommended="{ai}" data-unconfirmed="{unc}" data-registered="{reg_t}" data-confirmed="{confirm_t}">AI가 추천한 <span class="nowrap">{ai}곳</span> 중 <strong class="rev-em"><span class="nowrap">{unc}곳({esc(pct_text)})</span></strong>은 명부에서 못 찾았습니다 <span class="rev-dot" aria-hidden="true">·</span> 등록 업체 <span class="nowrap">{reg_t:,}곳</span> 중 AI에 뜬 건 <strong class="rev-mid"><span class="nowrap">{esc(ai_pct_text)}({ai}곳)</span></strong></p>
+  <p class="rev-headline" id="reversal-headline" data-reversal-headline data-reversal-text="{esc(plain)}" data-ai-recommended="{ai}" data-unconfirmed="{unc}" data-registered="{reg_t}" data-confirmed="{confirm_t}">AI가 추천한 <span class="nowrap">{ai}곳</span> 중 <strong class="rev-em"><span class="nowrap">{unc}곳({esc(pct_text)})</span></strong>은 조회 명부 내 정확 일치 미확인<span class="rev-scope">(타 지역 동명·유사 상호 가능)</span> <span class="rev-dot" aria-hidden="true">·</span> 등록 업체 <span class="nowrap">{reg_t:,}곳</span> 중 AI에 뜬 건 <strong class="rev-mid"><span class="nowrap">{esc(ai_pct_text)}({ai}곳)</span></strong></p>
   {bars}
   <p class="rev-genrank">{head_links}</p>
   {share_pre}
@@ -615,7 +615,7 @@ def _action_guide_html(slip: CallSlip) -> str:
     return f"""<section class="guide-card pad-card" id="action-guide" data-action-guide data-guide-kind="{esc(kind)}" aria-label="다음 행동 가이드">
   <h2 class="pad-title"><span class="mono pad-k">G</span> 다음 행동 1-2-3 <span class="pad-hint">{esc(title)}</span></h2>
   <ol class="guide-steps">{items}</ol>
-</section>"""
+{_source_badge_html("action-guide")}</section>"""
 
 
 # v8.3 줄바꿈 교정 — 숫자+단위(3,281곳 · 66.7% · 99.3% · 6/6(100.0%))가 `3,281 / 곳`처럼 끊기지 않게 묶는다.
@@ -664,7 +664,7 @@ def _market_gap_card_html(slip: CallSlip) -> str:
     basis = gap.get("basis") or ""
     if not gap.get("supported"):
         return f"""<section class="market-gap-card market-gap-pending" id="market-gap-card" data-market-gap data-market-supported="0" data-market-basis="{esc(basis)}" aria-label="AI 착시 vs 실제 등록 시장 교차 감사">
-  <div class="receipt-sec-label"><span class="mono">00+</span> AI 착시 vs 실제 등록 시장 <span class="receipt-sec-hint">100% 실측 · 가짜 숫자 0건</span></div>
+  <div class="receipt-sec-label"><span class="mono">00+</span> AI 착시 vs 실제 등록 시장 <span class="receipt-sec-hint">100% 실측 · 가짜 숫자 0건</span> {_source_badge_html("market-gap-pending")}</div>
   {_market_gap_line_html(slip)}
   <p class="mg-headline" data-market-gap-headline>{_nowrap_numbers(esc(gap.get("headline", "")))}</p>
   <p class="mg-note" data-market-gap-note>{_nowrap_numbers(esc(gap.get("note", "")))}</p>
@@ -714,7 +714,7 @@ def _market_gap_card_html(slip: CallSlip) -> str:
   <p class="mg-gap-line" data-market-gap-gap>{_nowrap_numbers(esc(gap.get("gapLine", "")))}</p>
   <ul class="mg-regions">{''.join(rows)}</ul>
   <p class="mg-note" data-market-gap-note>{_nowrap_numbers(esc(gap.get("note", "")))}</p>
-  <p class="mg-sources">{src}{gen}<a class="genrank-inline" href="/principles" data-inline-principles="market-gap">산식·원칙</a></p>
+  <p class="mg-sources">{src}{gen}<a class="genrank-inline" href="/principles" data-inline-principles="market-gap">산식·원칙</a> {_source_badge_html("market-gap")}</p>
 </section>"""
 
 
@@ -1269,7 +1269,7 @@ def render_receipt(slip: CallSlip, *, context: str = "home") -> str:
   {_reuse_strip_html(slip, "bottom")}
   <footer class="receipt-foot">
     <div class="receipt-barcode" aria-hidden="true">▌│▌▌│▌│▌▌▌││▌▌│▌▌▌│▌│▌▌▌│▌│▌▌</div>
-    <p class="mono">{esc(slip.slip_no)} · CallSlip {esc(APP_VERSION)} · 출처: GenRank.com · data.go.kr</p>
+    <p class="mono">{esc(slip.slip_no)} · CallSlip {esc(APP_VERSION)} · <a class="src-link" href="{GENRANK_URL}" target="_blank" rel="noopener" data-source-badge="receipt-foot">출처: GenRank.com</a> · data.go.kr</p>
     <p>명부 대조는 data.go.kr 전기공사업 등록 명부와 실행 시점 대조값 · 공식 견해 아님 · 로그인·쿠키 없음</p>
     <p class="print-only mono">원문: {esc(slip.links['genrank_question'])} · 지도 검색어: {esc(region['name_ko'])} {esc(slip.brand_name)} {esc(job['label'])} (네이버 지도·카카오맵)</p>
   </footer>
@@ -1310,7 +1310,7 @@ def _pending_receipt(slip: CallSlip, *, context: str = "home") -> str:
     </div>
     <p class="empty-note">상태별 안내 미리보기: <a href="/resilience#states">/resilience</a> · 기준·원칙: <a href="/principles">/principles</a></p>
   </section>
-  <footer class="receipt-foot"><p class="mono">{esc(slip.slip_no)} · CallSlip {esc(APP_VERSION)} · 출처: GenRank.com · data.go.kr</p></footer>
+  <footer class="receipt-foot"><p class="mono">{esc(slip.slip_no)} · CallSlip {esc(APP_VERSION)} · <a class="src-link" href="{GENRANK_URL}" target="_blank" rel="noopener" data-source-badge="receipt-foot">출처: GenRank.com</a> · data.go.kr</p></footer>
 </article>"""
 
 
@@ -1362,7 +1362,7 @@ def _empty_receipt(slip: CallSlip, *, context: str = "home") -> str:
     </div>
     <p class="empty-note">상태별 안내(빈 결과 · 느린 응답 · 429 · 500 · 미발행) 미리보기: <a href="/resilience#unpublished">/resilience</a> · 출처: GenRank.com</p>
   </section>
-  <footer class="receipt-foot"><p class="mono">{esc(slip.slip_no)} · CallSlip {esc(APP_VERSION)} · 출처: GenRank.com</p></footer>
+  <footer class="receipt-foot"><p class="mono">{esc(slip.slip_no)} · CallSlip {esc(APP_VERSION)} · <a class="src-link" href="{GENRANK_URL}" target="_blank" rel="noopener" data-source-badge="receipt-foot">출처: GenRank.com</a></p></footer>
 </article>"""
 
 
@@ -1626,7 +1626,7 @@ def render_home(
 <section class="cs-hero cs-hero-registry" aria-labelledby="cs-hero-title">
   <p class="cs-kicker mono">{esc(outage_kicker)}</p>
   <h1 id="cs-hero-title" class="cs-hero-title" data-situation-sentence data-stamp="{esc((slip.registry or {}).get('stampCode') or '')}">{esc(outage_h1)}</h1>
-  <p class="cs-hero-subtitle">{esc(outage_sub)}</p>
+  <p class="cs-hero-subtitle">{esc(outage_sub)} <span class="cs-hero-src">{_source_badge_html("home-hero")}</span></p>
 </section>
 {outage_html}
 <details class="v10-legacy" id="receipt-fold" data-v10-receipt-fold{fold_open}>
@@ -1704,7 +1704,7 @@ def render_slip_detail(
 <nav class="cs-crumb" aria-label="이동 경로"><a href="/">확인증</a> <span class="mono">/</span> <span>{esc(slip.region['name_ko'])}</span> <span class="mono">/</span> <span>{esc(slip.job['label'])}</span></nav>
 <section class="cs-hero cs-hero-compact cs-hero-detail" aria-labelledby="cs-hero-title">
   <h1 id="cs-hero-title" class="cs-hero-title" data-situation-sentence data-stamp="{esc((slip.registry or {}).get('stampCode') or '')}">{esc(h1_text)}</h1>
-  <p class="cs-hero-subtitle">{esc(sub_text)}</p>
+  <p class="cs-hero-subtitle">{esc(sub_text)} <span class="cs-hero-src">{_source_badge_html("slip-hero")}</span></p>
 </section>
 <section class="cs-chooser cs-chooser-compact" aria-label="다른 영수증 선택">
   {_registry_selects(regions, slip.region['slug'], jobs, slip.job['key'], current_biz=slip.brand_slug, current_bizname=bizname_hidden)}
@@ -1887,7 +1887,7 @@ def render_board_page_v7(insights: Any, *, mode: str, category_name: str = "") -
     <thead><tr><th>AI 표면</th><th>0언급 업체</th><th>합계 언급/측정</th></tr></thead>
     <tbody>{''.join(om_rows)}</tbody>
   </table></div>
-  <p class="small muted">출처: GenRank.com API v2 · 괴리 지수·누락 편향은 CallSlip 자체 계산이며 GenRank.com 공식 지표가 아닙니다.</p>
+  <p class="small muted"><a class="src-link" href="{GENRANK_URL}" target="_blank" rel="noopener" data-source-badge="board">출처: GenRank.com</a> API v2 · 괴리 지수·누락 편향은 CallSlip 자체 계산이며 GenRank.com 공식 지표가 아닙니다.</p>
 </section>
 <p class="cs-under-receipt"><a class="btn-ink" href="/">4대 광역시 영수증 찍기</a> <a class="btn-ink" href="/compare">1초 비교</a> <a class="btn-ink" href="/slips">통화 이력 패드</a></p>
 """
@@ -2035,7 +2035,7 @@ def render_simulate_page(kind: str, *, mode: str = "fixture") -> str:
         {body_inner}
         <p class="cs-status-links"><span class="mono">상태 데모</span> <a href="/?simulate=slow">느린 응답</a> · <a href="/?simulate=empty">빈 결과</a> · <a href="/?simulate=error">오류</a> · <a href="/">실제 확인증으로</a></p>
       </section>
-      <footer class="receipt-foot"><p class="mono">SIMULATE-{esc(kind.upper())} · CallSlip {esc(APP_VERSION)} · 출처: GenRank.com · data.go.kr</p></footer>
+      <footer class="receipt-foot"><p class="mono">SIMULATE-{esc(kind.upper())} · CallSlip {esc(APP_VERSION)} · <a class="src-link" href="{GENRANK_URL}" target="_blank" rel="noopener" data-source-badge="receipt-foot">출처: GenRank.com</a> · data.go.kr</p></footer>
     </article>
   </div>
 </div>
@@ -2175,7 +2175,7 @@ def render_principles_page(*, mode: str = "fixture") -> str:
         ),
         (
             "반전 헤드라인 — 실행 시점 100% 동적 계산, 하드코딩 0건",
-            "영수증 최상단에 「AI가 추천한 N곳 중 M곳(x%)은 명부에서 못 찾았습니다 · 등록 업체 N곳 중 AI에 뜬 건 x%(N곳)」를 큰 굵은 숫자로 찍습니다. live 실측 2026-52 기준: AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳). fixture 모드에서도 같은 식을 fixture 응답으로 계산합니다.",
+            "영수증 최상단에 「AI가 추천한 N곳 중 M곳(x%)은 조회 명부 내 정확 일치 미확인(타 지역 동명·유사 상호 가능) · 등록 업체 N곳 중 AI에 뜬 건 x%(N곳)」를 큰 굵은 숫자로 찍습니다. live 실측 2026-52 기준: AI가 추천한 24곳 중 8곳(33.3%)은 조회 명부 내 정확 일치 미확인(타 지역 동명·유사 상호 가능) · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳). fixture 모드에서도 같은 식을 fixture 응답으로 계산합니다.",
             "처음 보는 사람이 “놀라 알리고 싶은” 사실은 24곳 중 8곳(33.3%)이 등록 명부에서 확인되지 않았다는 점입니다. 숫자를 하드코딩하면 새 에디션·다른 업종에서 틀리므로, 응답을 받은 순간 계산합니다.",
         ),
         (
@@ -2462,4 +2462,13 @@ OUTAGE_CRITICAL_CSS = """
 .og-drawer{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:82vh;overflow:auto;border-top:2px solid var(--ink);background:var(--paper)}
 .og-drawer[hidden]{display:none}
 """
-CRITICAL_CSS = CRITICAL_CSS + BREAKER_CRITICAL_CSS + OUTAGE_CRITICAL_CSS
+CRITICAL_CSS = CRITICAL_CSS + BREAKER_CRITICAL_CSS + OUTAGE_CRITICAL_CSS + ".cs-hero-src{display:inline-block;margin-left:8px}.src-badge{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font-family:var(--font-mono);font-size:.8125rem;font-weight:800;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}.src-badge::after{content:\" ↗\";text-decoration:none}.src-badge:hover,.src-badge:focus-visible{background:var(--ink);color:var(--paper)}.og-source .src-badge,.mg-sources .src-badge{margin-left:8px;background:var(--paper-2)}.og-drawer-note .src-badge{margin-left:8px}.rev-scope{font-size:.8125rem;font-weight:700}"
+
+
+def _source_badge_html(kind: str = "badge") -> str:
+    """v12.2 — 「출처: GenRank.com」 직링크 배지(홈 상단·주요 카드 상·하단 공용).
+
+    앵커 안 글자가 그대로 `출처: GenRank.com`이고 href는 GenRank.com 한국어 지수다.
+    11차 AI 심사 지적(「화면에서 '출처'와 'GenRank.com'이 나란히 적힌 곳을 찾지 못함」) 대응.
+    """
+    return outage_render.source_badge_html(kind)

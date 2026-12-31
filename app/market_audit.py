@@ -491,8 +491,8 @@ def compute_market_gap(
         + " — 같은 업종에서도 지역별 격차"
     )
 
-    # v8.4 — 인과 반전 헤드라인: "AI가 추천한 N곳 중 M곳(x%)은 명부에서 못 찾았습니다 · 등록 업체 N곳 중 AI에 뜬 건 x%(N곳)"
-    # brief 공식: 명부에서 못 찾은 수 = AI 추천(ai_t) − 명부 등록 확인(conf_t) (24-16=8 → 8/24=33.3%).
+    # v8.4/v12.2 — 인과 반전 헤드라인: "AI가 추천한 N곳 중 M곳(x%)은 조회 명부 내 정확 일치 미확인(타 지역 동명·유사 상호 가능) · 등록 업체 N곳 중 AI에 뜬 건 x%(N곳)"
+    # brief 공식: 명부 내 정확 일치 미확인 수 = AI 추천(ai_t) − 명부 등록 확인(conf_t) (24-16=8 → 8/24=33.3%).
     # 100% 실행 시점 동적 계산 — 하드코딩 숫자 0건. fixture 모드에서는 fixture 응답으로 같은 식을 계산한다.
     unconfirmed_t = max(ai_t - conf_t, 0)
     unconfirmed_pct_t = _r1(unconfirmed_t / ai_t * 100) if ai_t else None
@@ -511,10 +511,10 @@ def compute_market_gap(
         "confirmedPct": conf_ment_t,
         "bigNumber": f"{unconfirmed_pct_t:.1f}%" if unconfirmed_pct_t is not None else "—",
         "headline": (
-            f"AI가 추천한 {ai_t}곳 중 {unconfirmed_t}곳({unconfirmed_text})은 명부에서 못 찾았습니다 · "
-            f"등록 업체 {reg_t:,}곳 중 AI에 뜬 건 {ai_pct_t_text}({ai_t}곳)"
+            f"AI가 추천한 {ai_t}곳 중 {unconfirmed_t}곳({unconfirmed_text})은 조회 명부 내 정확 일치 미확인"
+            f"(타 지역 동명·유사 상호 가능) · 등록 업체 {reg_t:,}곳 중 AI에 뜬 건 {ai_pct_t_text}({ai_t}곳)"
         ),
-        "formula": "명부 내 정확 일치 미확인 = AI 추천 수 − 명부 등록 확인 수 · 비율 = 못 찾음 ÷ AI 추천 × 100",
+        "formula": "명부 내 정확 일치 미확인 = AI 추천 수 − 명부 등록 확인 수 · 비율 = 미확인 ÷ AI 추천 × 100",
         "basis": basis,
         "weekStart": week_key,
     }

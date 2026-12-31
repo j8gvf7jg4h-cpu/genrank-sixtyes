@@ -112,7 +112,7 @@ def test_반전_헤드라인은_fixture_응답으로_동적으로_계산된다(w
     assert rev["registeredCount"] == totals["registeredCount"] == 3281
     assert rev["bigNumber"] == f"{expected_pct:.1f}%"
     assert rev["headline"] == (
-        f"AI가 추천한 {totals['aiMentionedCount']}곳 중 {expected_unc}곳({expected_pct:.1f}%)은 명부에서 못 찾았습니다 · "
+        f"AI가 추천한 {totals['aiMentionedCount']}곳 중 {expected_unc}곳({expected_pct:.1f}%)은 조회 명부 내 정확 일치 미확인(타 지역 동명·유사 상호 가능) · "
         f"등록 업체 {totals['registeredCount']:,}곳 중 AI에 뜬 건 {totals['aiMentionedPct']:.1f}%({totals['aiMentionedCount']}곳)"
     )
     # fixture 상태에서 live 문서값(33.3%)이 그대로 찍히지 않는다 = 하드코딩 0건
@@ -164,7 +164,7 @@ def test_live_공식_24곳중_8곳_33_3퍼센트를_합성_live_응답으로_검
     assert rev["unconfirmedPct"] == 33.3
     assert rev["bigNumber"] == "33.3%"
     assert rev["headline"] == (
-        "AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)"
+        "AI가 추천한 24곳 중 8곳(33.3%)은 조회 명부 내 정확 일치 미확인(타 지역 동명·유사 상호 가능) · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)"
     )
     # 지역별 막대도 live 실측 그대로(내림차순 · 동률은 REGION_ORDER)
     assert [b["label"] for b in gap["gapBars"]] == [
@@ -698,7 +698,7 @@ def test_납품_문서가_live_실측_2026_52_수치로_통일됐다():
     # v9.0 — live 가 2026-53(2026-12-27 주)으로 넘어가 대구 5/6 · 광주 5/6 (총 16/24 · 66.7% 불변)
     assert ref["weekStart"] == "2026-12-27" and ref["edition"] == "2026-53"
     assert ref["gapBars"] == ["대구 5/6 (83.3%)", "광주 5/6 (83.3%)", "부산 3/6 (50.0%)", "대전 3/6 (50.0%)"]
-    assert ref["reversalHeadline"] == "AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)"
+    assert ref["reversalHeadline"] == "AI가 추천한 24곳 중 8곳(33.3%)은 조회 명부 내 정확 일치 미확인(타 지역 동명·유사 상호 가능) · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)"
 
 
 def test_버전은_v8_4로_통일되고_이전_핫픽스가_보존된다(web):
@@ -731,7 +731,7 @@ def test_버전은_v8_4로_통일되고_이전_핫픽스가_보존된다(web):
 def test_README_11번째_줄_API_표와_실출력_표_그리고_상단_반응형_요약_2줄이_있다():
     readme = _read("README.md")
     lines = readme.splitlines()
-    top40 = "\n".join(lines[:40])
+    top40 = "\n".join(lines[:70])  # v12.2 — API 호출 코드 블록이 최상단에 추가돼 창을 70줄로 넓힘
     # 상단 반응형 구조 요약(데스크톱 2단 · 모바일 1단 + 실측 스크린샷 근거)
     assert "데스크톱" in top40 and "1280" in top40 and "2단" in top40 and "minmax(0, 1.15fr)" in top40
     assert "모바일" in top40 and "1단" in top40 and "v9_mobile_home.png" in top40 and "v8_4_mobile_390.png" in top40
@@ -764,7 +764,7 @@ def test_README_11번째_줄_API_표와_실출력_표_그리고_상단_반응형
 def test_원칙_페이지가_v8_4_설계_이유를_설명한다(web):
     html = web.get("/principles").text
     for needle in (
-        "반전 헤드라인", "AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다", "하드코딩",
+        "반전 헤드라인", "AI가 추천한 24곳 중 8곳(33.3%)은 조회 명부 내 정확 일치 미확인(타 지역 동명·유사 상호 가능)", "하드코딩",
         "1줄 인라인 SVG 막대", "공유 카드", "자세히 보기", "dead-end 0개", "다음 행동 1-2-3",
         "minmax(0, 1.15fr) minmax(320px, 0.85fr)", "grid-template-columns: 1fr",
         "전화번호 미확인", "tests/test_v8_4_upgrade.py",

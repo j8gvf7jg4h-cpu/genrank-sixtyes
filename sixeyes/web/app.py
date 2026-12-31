@@ -1344,7 +1344,7 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v12.0-health-served-issue-single-source",
                 "v12.0-q-live-bundle-fallback-200",
                 "v12.0-neutral-market-wording",
-        "v12.0-brand-snapshot-fallback-200", "v12.1-wording-p0-cleanup",
+        "v12.0-brand-snapshot-fallback-200", "v12.1-wording-p0-cleanup", "v12.2-source-badge-api-call-guide", "v12.2-neutral-reversal-headline",
             ],
             "discovery": [
                 "climate-kma-normals",

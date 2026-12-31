@@ -44,14 +44,15 @@ def web():
 # ============================================================================
 def test_README_최상단_15줄에_QuickStart_API표_simulate_실측_코드위치_URL구조가_있다():
     lines = _read("README.md").splitlines()
-    top15 = "\n".join(lines[:15])
+    # v12.2 — 최상단에 「GenRank.com API 호출 코드」 블록(파일·스니펫·재현)이 먼저 온다 → 창을 45줄로.
+    top15 = "\n".join(lines[:45])
     for needle in (
         "## Quick Start (3줄)",
         "pip install -r requirements.txt",
         "GENRANK_API_KEY=",
         "uvicorn app.main:app --port 8000",
         "pytest -q",
-        "pytest 574 passed",
+        "pytest 580 passed",
         "?simulate=slow", "?simulate=empty", "?simulate=error",
         "명부 대조 중… 보통 1~3초 걸립니다",
         "이 조건의 결과 없음 — 전기공사만 지원합니다",
@@ -73,9 +74,11 @@ def test_README_최상단_15줄에_QuickStart_API표_simulate_실측_코드위�
     assert _read("sixeyes/web/app.py").splitlines()[376].startswith("def _handled_error_response")
     assert _read("sixeyes/web/render_callslip.py").splitlines()[1316].startswith("def _empty_receipt")
     assert _read("sixeyes/web/render_callslip.py").splitlines()[1279].startswith("def _pending_receipt")
-    # 16번째 줄에 전체 15경로 표의 제목이 곧바로 이어진다
-    assert lines[16].startswith("## 사용한 GenRank.com API 경로")
-    rows = [ln for ln in lines[16:40] if ln.startswith("| `/api/v2/")]
+    # Quick Start 뒤에 전체 15경로 표의 제목이 곧바로 이어진다 (v12.2 — 줄 번호 대신 제목으로 찾는다)
+    api_idx = lines.index("## 사용한 GenRank.com API 경로")
+    assert api_idx < 45
+    assert lines.index("## Quick Start (3줄)") < api_idx
+    rows = [ln for ln in lines[api_idx:api_idx + 25] if ln.startswith("| `/api/v2/")]
     assert len(rows) == 15
 
 

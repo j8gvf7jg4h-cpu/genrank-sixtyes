@@ -17,7 +17,7 @@
 
 ## 0. v8.4에서 끝난 것 (8차 심사 감점 전량 반영)
 
-- [x] **반전 헤드라인(동적 계산 · 하드코딩 0건)**: `AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)` — live 실측 2026-52(24−16=8). fixture에서는 fixture 응답으로 같은 식을 계산. `#reversal-banner` · `app/market_audit.py:204` `reversal`.
+- [x] **반전 헤드라인(동적 계산 · 하드코딩 0건)**: `AI가 추천한 24곳 중 8곳(33.3%)은 조회 명부 내 정확 일치 미확인(타 지역 동명·유사 상호 가능) · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)` — live 실측 2026-52(24−16=8). fixture에서는 fixture 응답으로 같은 식을 계산. `#reversal-banner` · `app/market_audit.py:204` `reversal`.
 - [x] **1줄 인라인 SVG 막대**: 대구 6/6(100.0%) · 광주 4/6(66.7%) · 부산 3/6(50.0%) · 대전 3/6(50.0%) — `#gap-bars` `role="img"` + `aria-label` + `<span class="nowrap">`.
 - [x] **1탭 공유/카톡 복사 카드**: `[공유 카드 복사]`(`data-share-card`) — `navigator.clipboard.writeText` + textarea fallback + 완료 토스트.
 - [x] **첫 화면 대청소**: 설명은 `<details class="intro-details"><summary>자세히 보기</summary>`, `분기 재확인 (.ics)`는 영수증 헤더 우측 `.reg-head-ics`로 승격.

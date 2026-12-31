@@ -127,7 +127,7 @@ fixture는 2026-52 실측 요약으로 고정되어 있습니다. 새 주 기준
 
 ## v8.4 live 확인 포인트 (2026-12-24)
 
-- `GET /` 첫 HTML: `#reversal-banner`(live 실측 2026-52 — `AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)`, `data-market-basis="live"`) · `#gap-bars`(`대구 6/6 (100.0%)`·`광주 4/6 (66.7%)`·`부산 3/6 (50.0%)`·`대전 3/6 (50.0%)`) · `[data-share-card]` · `[data-promoted-ics]` · `[data-next-actions]`(`data-next-kind="not_found"` → `[등록번호 문의 문구 복사]`·`[공식 조회처 열기]`) · `DEMO FALLBACK` 배지 사라짐.
+- `GET /` 첫 HTML: `#reversal-banner`(live 실측 2026-52 — `AI가 추천한 24곳 중 8곳(33.3%)은 조회 명부 내 정확 일치 미확인(타 지역 동명·유사 상호 가능) · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)`, `data-market-basis="live"`) · `#gap-bars`(`대구 6/6 (100.0%)`·`광주 4/6 (66.7%)`·`부산 3/6 (50.0%)`·`대전 3/6 (50.0%)`) · `[data-share-card]` · `[data-promoted-ics]` · `[data-next-actions]`(`data-next-kind="not_found"` → `[등록번호 문의 문구 복사]`·`[공식 조회처 열기]`) · `DEMO FALLBACK` 배지 사라짐.
 - `GET /?region=gwangju&job=electrical&bizname=남광건설 주식회사` → `data-next-kind="call"` · `href="tel:0622323111"` · `[통화 기록 남기기]`.
 - `GET /?region=daegu&job=electrical&biz=daesung-electric` → `data-next-kind="find_number"` · `https://map.naver.com/p/search/...` · `[검색어 복사]` · `[분기 재확인]`.
 - `GET /api/market-gap.json?job=electrical` → `reversal{unconfirmedCount:8, unconfirmedPct:33.3, headline}` · `gapBars[4]`. 비전기 업종은 `supported:false`(`대조 준비 중`)·API 0회.

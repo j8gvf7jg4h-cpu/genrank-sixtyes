@@ -237,7 +237,7 @@ def test_실측_JSON이_v10_첫화면_두꺼비집과_접근성을_증명한다(
 # ============================================================================
 def test_README_상단에_스크린샷_3장과_토큰_표와_DESIGN_링크가_있다():
     readme = _read("README.md")
-    top = "\n".join(readme.splitlines()[:40])
+    top = "\n".join(readme.splitlines()[:70])  # v12.2 — 최상단 API 호출 코드 블록만큼 창을 넓힘
     for shot in ("docs/screenshots/v10_switch_off.png", "docs/screenshots/v10_trip_8red.png", "docs/screenshots/v10_card_open.png"):
         assert shot in top, shot
         f = PROJECT_ROOT / shot

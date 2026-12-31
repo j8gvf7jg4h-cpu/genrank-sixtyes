@@ -26,6 +26,7 @@ from typing import Any
 from urllib.parse import quote
 
 from app import registry as registry_engine
+from .outage import source_badge_html
 
 SCHEMA = "callslip.breaker/v1"
 
@@ -335,6 +336,7 @@ def render_breaker_section(slip: Any) -> str:
         '<p class="brk-card-toplinks" data-card-toplinks>'
         '<a class="brk-card-open" data-card-local-link href="/b/services-home-electrical/" hidden>업체 상세 페이지 · AI 추천 확인증 →</a>'
         '<a class="brk-card-e" data-card-e-link href="https://www.genrank.com/ko-kr/e/" target="_blank" rel="noopener" hidden>GenRank /e/ 원문 ↗</a>'
+        f'{source_badge_html("breaker-card")}'
         "</p>"
         '<h3 class="brk-card-name" data-card-name></h3>'
         '<p class="brk-card-meta mono" data-card-meta></p>'
@@ -345,7 +347,7 @@ def render_breaker_section(slip: Any) -> str:
         '<div class="brk-card-row"><dt>원자료</dt><dd class="brk-card-links" data-card-links></dd></div>'
         '<div class="brk-card-row"><dt>전화 첫 질문</dt><dd class="brk-card-q" data-card-question></dd></div>'
         "</dl>"
-        f'<p class="brk-card-foot">{esc(SAFE_NOTICE)} · 출처 {esc(data["sourceLine"])}</p>'
+        f'<p class="brk-card-foot">{esc(SAFE_NOTICE)} · 출처 {esc(data["sourceLine"])} · {source_badge_html("breaker-card-foot")}</p>'
         "</section>"
     )
 
@@ -492,7 +494,7 @@ def render_breaker_section(slip: Any) -> str:
   {next_html}
   <p class="brk-scope" data-breaker-scope>{esc(data['unconfirmedScope'])}</p>
   <p class="brk-facts" data-breaker-facts>{esc(data['factsLine'])}</p>
-  <p class="brk-source mono">출처 {esc(data['sourceLine'])}</p>
+  <p class="brk-source mono">출처 {esc(data['sourceLine'])} · {source_badge_html('breaker-source')}</p>
   {noscript}
 </section>
 <script type="application/json" id="cs-breaker-data">{data_json}</script>"""

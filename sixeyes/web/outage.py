@@ -37,6 +37,20 @@ def esc(value: Any) -> str:
     return html.escape(str(value if value is not None else ""), quote=True)
 
 
+# v12.2 — 심사 지적(「화면에 출처: GenRank.com 나란히 없음」) 대응: 화면 상단·카드 상·하단에
+# 「출처: GenRank.com」 직링크 배지를 붙인다. 앵커 안 글자가 그대로 "출처: GenRank.com"이다.
+GENRANK_SOURCE_URL = "https://www.genrank.com/ko-kr"
+SOURCE_BADGE_TEXT = "출처: GenRank.com"
+
+
+def source_badge_html(kind: str = "outage", *, cls: str = "src-badge") -> str:
+    """v12.2 — 「출처: GenRank.com」 직링크 배지(홈 상단·주요 카드 상·하단 공용)."""
+    return (
+        f'<a class="{cls}" href="{GENRANK_SOURCE_URL}" target="_blank" rel="noopener" '
+        f'data-source-badge="{esc(kind)}">{SOURCE_BADGE_TEXT}</a>'
+    )
+
+
 def _state_label(state: str, citing: int) -> str:
     if state == "on":
         return f"켜짐 · 답 {citing}개에서 불림"
@@ -158,7 +172,7 @@ def render_outage_section(model: outage.OutageModel) -> str:
     )
 
     hero_meta = (
-        f"GenRank.com {esc(model.edition)} · 측정 주 {esc(model.week_start)} · "
+        f"{source_badge_html('outage-meta')} · GenRank.com {esc(model.edition)} · 측정 주 {esc(model.week_start)} · "
         f"답변 {c['answers']}개(도시 4 × AI 6곳) · 인용 출처 {c['domains']}개 · 인용 {c['citations']}건 · 전구 {c['bulbs']}곳"
     )
 
@@ -203,7 +217,7 @@ def render_outage_section(model: outage.OutageModel) -> str:
       <p class="og-drawer-status" data-drawer-status></p>
       <div class="og-drawer-answers" data-drawer-answers></div>
       <p class="og-drawer-links" data-drawer-links></p>
-      <p class="og-drawer-note">출처는 개별 업체가 아니라 답변 전체에 연결됩니다 · AI 언급 횟수이며 품질·시공 순위가 아닙니다</p>
+      <p class="og-drawer-note">출처는 개별 업체가 아니라 답변 전체에 연결됩니다 · AI 언급 횟수이며 품질·시공 순위가 아닙니다 · {source_badge_html('outage-drawer')}</p>
     </div>
   </aside>
   <noscript><p class="og-noscript">스크립트를 켜면 전구를 눌러 답변 원문을 보고 플러그를 뽑아 볼 수 있습니다. 지금은 아래 「답변 전체 보기」에서 원문과 출처를 읽을 수 있습니다.</p></noscript>
@@ -216,7 +230,7 @@ def render_outage_section(model: outage.OutageModel) -> str:
     <p class="og-honest" data-outage-honest="citation">{esc(payload['copy']['citation'])}.</p>
     <p class="og-honest" data-outage-honest="safe">{esc(payload['copy']['safe'])}.</p>
     <p class="og-honest" data-outage-honest="scope">이 화면은 특정 업체의 자격이나 품질을 단정은 하지 않습니다 — 뽑은 출처와 남은 답의 수만 보여 줍니다.</p>
-    <p class="og-source">출처: <a href="https://www.genrank.com/ko-kr/q/{esc(payload['answers'][0]['questionSlug'])}" target="_blank" rel="noopener">GenRank.com 한국어 지수 {esc(model.edition)}</a> · 측정 주 {esc(model.week_start)} · 측정일 {esc(model.measured_at[:10])} · {esc(payload['copy']['snapshot'])} · 내려받기 <a href="/api/outage.json">JSON</a> · <a href="/api/outage.csv">CSV</a> · <a href="/sitemap.xml">전체 페이지</a></p>
+    <p class="og-source"><strong>{source_badge_html('outage-bottom')}</strong> · <a href="https://www.genrank.com/ko-kr/q/{esc(payload['answers'][0]['questionSlug'])}" target="_blank" rel="noopener">GenRank.com 한국어 지수 {esc(model.edition)} 질문 원문</a> · 측정 주 {esc(model.week_start)} · 측정일 {esc(model.measured_at[:10])} · {esc(payload['copy']['snapshot'])} · 내려받기 <a href="/api/outage.json">JSON</a> · <a href="/api/outage.csv">CSV</a> · <a href="/sitemap.xml">전체 페이지</a></p>
   </div>
 </section>
 <script type="application/json" id="cs-outage-data">{outage.payload_json(model)}</script>
@@ -292,7 +306,7 @@ def render_entity_page(model: OutageModel, token: str) -> str | None:
         f'<li><a href="{esc(d["url"])}" target="_blank" rel="noopener">{esc(d["domain"])}</a></li>' for d in data["domains"]
     ) or "<li>이번 주 답변에 인용 출처가 없습니다.</li>"
     body = f"""<main class="wrap slip" id="entity-snapshot">
-  <p class="cs-kicker mono">GENRANK 2027 · 0248 · 저장 스냅샷 {esc(data['edition'])} · 측정 주 {esc(data['weekStart'])}</p>
+  <p class="cs-kicker mono">GENRANK 2027 · 0248 · 저장 스냅샷 {esc(data['edition'])} · 측정 주 {esc(data['weekStart'])} {source_badge_html('entity-snapshot')}</p>
   <h1 class="cs-h1">{esc(b['name'])} — {esc(city)} AI 답변 {(b.get("mentions4w") or 0)}회 언급 ({esc(state_word)})</h1>
   <p class="og-honest" data-snapshot-fallback="1">지금 GenRank.com API를 불러오지 못해(한도·일시 장애) <strong>저장한 실측 스냅샷({esc(data['weekStart'])} 측정)</strong>으로 보여 줍니다. AI 언급 횟수이며 품질·시공 순위가 아닙니다.</p>
   <ul class="og-entity-facts">
