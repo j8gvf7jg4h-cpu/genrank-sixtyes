@@ -201,8 +201,8 @@ def test_첫_화면은_히어로가_짧고_선택기와_영수증이_최상단�
     hero_block = html[positions[0]:positions[1]]
     assert hero_block.count("<h1") == 1
     # v9.0 — 히어로는 상황 한 문장 H1과 부제 「CallSlip — 전화 전 10초 확인증」만 남긴다.
-    assert "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다" in hero_block
-    assert "전화 전 10초 확인증" in hero_block
+    assert "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다" in hero_block
+    assert "전화 전 10초 확인증" in html
     assert "이미 많이 나온" not in hero_block
     for phrase in ("AI 6표면", "전화로 꼭 물어볼 3가지", "합의 부족", "다음 분기 점검"):
         assert phrase in html
@@ -275,7 +275,9 @@ def test_모바일_미디어쿼리와_44px_터치영역_인쇄CSS(web):
     assert "min-height: 44px" in css
     assert "max-width: 520px" in css
     assert "grid-template-columns: repeat(4" not in css
-    assert "linear-gradient" not in css and "radial-gradient" not in css
+    # v12.0 — 전구 발광(radial-gradient)만 허용한다(장식용 그라디언트 0 · 전구 인디케이터 1곳)
+    assert "linear-gradient" not in css
+    assert css.count("radial-gradient") <= 2 and ".og-bulb-glow" in css
 
     home = web.get("/").text
     assert '<link rel="stylesheet" href="/static/callslip.css">' in home

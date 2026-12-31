@@ -12,7 +12,7 @@ data.go.kr에서 실제 다운로드한 두 파일데이터를 정규화한 것�
 
 결과 도장은 딱 3종(전기 업종) + 준비 중 1종(비전기 업종):
   - 등록 확인   : 명부에서 상호 + 지역 일치 확인 (등록번호·소재지·기준일·출처 표시)
-  - 명부에서 못 찾음 : 시공/업체명으로 보이나 등록 명부에서 일치 건 없음
+  - 명부 내 정확 일치 미확인 : 시공/업체명으로 보이나 등록 명부에서 일치 건 없음
   - 대조 불가   : 중개 플랫폼(숨고·미소·크몽·당근 등) 또는 업체명 정보 부족 / 동일 상호 후보 다수
   - 대조 준비 중 : 전기 외 업종 — 가짜·추정·샘플 숫자를 만들지 않는다
 
@@ -94,10 +94,12 @@ STAMPS: dict[str, dict[str, str]] = {
     },
     "not_found": {
         "code": "not_found",
-        "label": "명부에서 못 찾음",
-        "bracket": "[명부에서 못 찾음]",
-        "short": "못 찾음",
+        "label": "명부 내 정확 일치 미확인",
+        "bracket": "[명부 내 정확 일치 미확인]",
+        "short": "미확인",
         "tone": "danger",
+        # v12.0 — 단정 완화: 조회 범위(4개 광역시 명부)를 밝히고 타 지역 동명·유사 상호 가능성을 함께 적는다.
+        "scope": "조회된 4개 광역시 명부(data.go.kr 전기공사업) 내 정확 일치 미확인 — 타 지역 동명·유사 상호는 별도로 있을 수 있습니다",
     },
     "unverifiable": {
         "code": "unverifiable",
@@ -641,7 +643,7 @@ def region_summary(spot: Any, region_slug: str, job_key: str = SUPPORTED_JOB) ->
         detail = "가짜 숫자 없음"
     else:
         line = f"AI 언급 상위 {top_n}곳 중 등록 확인 {confirmed}곳"
-        detail = f"등록 확인 {confirmed} · 명부에서 못 찾음 {not_found} · 대조 불가 {unverifiable}"
+        detail = f"등록 확인 {confirmed} · 명부 내 정확 일치 미확인 {not_found} · 대조 불가 {unverifiable}"
     return {
         "jobSupported": True,
         "topN": top_n,

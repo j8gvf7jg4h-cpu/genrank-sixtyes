@@ -20,3 +20,6 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+
+# GitHub App 에 workflows 권한이 없어 push 가 거부된다 → ops/keepalive.yml 을 웹에서 한 번 복사한다
+.github/

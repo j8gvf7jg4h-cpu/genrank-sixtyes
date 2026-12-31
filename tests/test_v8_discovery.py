@@ -294,7 +294,9 @@ def test_영수증_최상단에_등록명부_어긋남_영수증이_오고_합�
     desc = re.search(r'<meta name="description" content="([^"]+)"', html).group(1)
     assert not re.search(r"\d/6", title)
     assert not re.search(r"\d/6", desc)
-    assert "등록 확인" in title and "명부" in title
+    # v12.0 — 홈 <title> 첫 문장은 첫 화면(전구·플러그) 문장이고, 명부 대조는 접힘 영수증이 맡는다
+    assert "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다" in title
+    assert "명부" in html and "등록 확인" in html
     # 첫 화면 요약 줄 — 실제 대조 계산값
     m = re.search(r'data-region-summary>([^<]+)<', html)
     assert m and m.group(1) == "AI 언급 상위 6곳 중 등록 확인 0곳"
@@ -304,10 +306,10 @@ def test_영수증_최상단에_등록명부_어긋남_영수증이_오고_합�
 
 
 def test_등록명부_도장_3종과_등록상세_전화버튼_규칙이_작동한다(web):
-    # 1) 명부에서 못 찾음 — 부산 AI 1위 KESCO (전국 명부에 KESCO 없음)
+    # 1) 명부 내 정확 일치 미확인 — 부산 AI 1위 KESCO (전국 명부에 KESCO 없음)
     home = web.get("/").text
     assert 'data-registry-stamp="not_found"' in home
-    assert "[명부에서 못 찾음]" in home
+    assert "[명부 내 정확 일치 미확인]" in home
     assert "전기공사업법 등록번호 직접 확인 권장" in home
     assert 'data-source="national_electrical"' in home
     assert "https://www.data.go.kr/data/15157295/fileData.do" in home
@@ -587,7 +589,7 @@ def test_v7_1_지역_선택기는_live에서도_4대_광역시_고정이다():
     assert "v7.1-fallback-ttl-60s" in health["callslip"]["hotfixes"]
     assert "v7.2-entities-uuid-restore" in health["callslip"]["hotfixes"]
     assert "v7.2-unpublished-gwangju-plumbing" in health["callslip"]["hotfixes"]
-    assert health["appVersion"] == "v11.0"
+    assert health["appVersion"] == "v12.0"
 
 
 # ============================================================================
@@ -612,14 +614,15 @@ def test_callslip_css_최상단에_디자인_토큰_명세가_있다():
         assert small not in css, small
     # 4타일 KPI·지도·그라디언트 금지 유지
     assert "repeat(4" not in css
-    assert "linear-gradient" not in css and "radial-gradient" not in css
+    assert "linear-gradient" not in css
+    assert css.count("radial-gradient") <= 2 and ".og-bulb-glow" in css
 
 
 def test_mobile_audit_실측_JSON이_세_뷰포트에서_기준을_통과한다():
     path = PROJECT_ROOT / "docs/mobile_audit.json"
     assert path.exists(), "docs/mobile_audit.json 필요(Playwright 실측)"
     data = json.loads(path.read_text(encoding="utf-8"))
-    assert data.get("schema") == "callslip.mobile_audit/v2" and data.get("appVersion") == "v11.0"
+    assert data.get("schema") == "callslip.mobile_audit/v2" and data.get("appVersion") == "v12.0"
     vps = data["viewports"]
     assert set(vps) >= {"375x812", "390x844", "1280x800"}
     for name in ("375x812", "390x844", "1280x800"):
@@ -692,7 +695,7 @@ def test_README에_모바일_실측_표와_등록명부_대조_설명이_있다(
     for needle in (
         "AI 추천 × 전기공사업 등록 명부 어긋남 영수증",
         "data.go.kr", "15157295", "15043913", "22,181행", "727행", "2026-08-11", "2025-10-31",
-        "부산·대구·대전", "전화번호", "정규화 일치", "등록 확인", "명부에서 못 찾음", "대조 불가", "대조 준비 중",
+        "부산·대구·대전", "전화번호", "정규화 일치", "등록 확인", "명부 내 정확 일치 미확인", "대조 불가", "대조 준비 중",
         "app/registry.py", "data/registry_electrical.csv.gz", "data/registry_sources.json",
         "docs/mobile_audit.json", "375×812", "390×844", "1280×900", "44px", "WCAG AA", "8px 배수",
         "v8_registry_mobile_390.png", "v8_registry_mobile_375.png", "v8_registry_desktop_home.png", "v8_registry_principles.png",
@@ -726,7 +729,7 @@ def test_미리보기_문서와_제출설명이_v8_registry를_설명한다():
     assert len(desc) <= 2000
     for needle in (
         "CallSlip", "AI 추천 × 전기공사업 등록 명부 어긋남 영수증", "data.go.kr", "22,181행", "727행",
-        "등록 확인", "명부에서 못 찾음", "대조 불가", "대조 준비 중", "전화번호 미확인",
+        "등록 확인", "명부 내 정확 일치 미확인", "대조 불가", "대조 준비 중", "전화번호 미확인",
         "기상청", "공정거래위원회", "중개", "2026-52", "SHdl_placeholder",
     ):
         if needle == "SHdl_placeholder":

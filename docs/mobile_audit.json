@@ -1,10 +1,28 @@
 {
   "schema": "callslip.mobile_audit/v2",
-  "generatedAt": "2026-12-31T01:51:12+0900",
-  "appVersion": "v11.0",
+  "generatedAt": "2026-12-31T13:49:17+0900",
+  "appVersion": "v12.0",
   "liveReference": {
     "weekStart": "2026-12-27",
     "edition": "2026-53",
+    "answers": 24,
+    "bulbs": 24,
+    "domains": 35,
+    "citations": 134,
+    "initiallyLit": 23,
+    "initiallyDark": 1,
+    "sankunRemovedAnswers": 11,
+    "sankunDarkBulbs": 12,
+    "sankunDaejeonAllOff": "6/6",
+    "sankunSoomgoDarkBulbs": 18,
+    "bundles": {
+      "생활플랫폼": 4,
+      "네이버": 3,
+      "공공": 7
+    },
+    "title": "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다",
+    "measuredAt": "2026-12-31T13:03:00+09:00",
+    "compound": "/api/outage.json · /api/outage.csv",
     "registeredCount": 3281,
     "aiMentionedCount": 24,
     "registryConfirmedCount": 16,
@@ -13,6 +31,7 @@
     "invisiblePct": 99.3,
     "ratioLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
     "cityRatioBusan": "2곳 중 1곳 (3/6 · 50.0%) 명부 미확인",
+    "sitemapUrls": 221,
     "gapBars": [
       "대구 5/6 (83.3%)",
       "광주 5/6 (83.3%)",
@@ -20,11 +39,7 @@
       "대전 3/6 (50.0%)"
     ],
     "reversalHeadline": "AI가 추천한 24곳 중 8곳(33.3%)은 명부에서 못 찾았습니다 · 등록 업체 3,281곳 중 AI에 뜬 건 0.7%(24곳)",
-    "situationTitle": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
-    "bySurfaceLine": "AI 6곳 1순위가 6개 다른 이름 — Claude Haiku 5.5 → 세호테크 · Gemini 3.5 Flash-Lite → 마린전기업체 (부산지사) · GPT-6 Luna → 케이제이에스 · Google AI Overviews → 우도전기 · Naver AI Tab → 신화전력 · Naver AI Briefing → 마린전기",
-    "weekDeltaLine": "전주(2026-52) 대비 — 부산 3/6 → 3/6 (0) · 대구 6/6 → 5/6 (-1) · 대전 3/6 → 3/6 (0) · 광주 4/6 → 5/6 (+1)",
-    "measuredAt": "2026-12-31T01:50:00+09:00",
-    "sitemapUrls": 221
+    "situationTitle": "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다"
   },
   "viewports": {
     "375x812": {
@@ -41,7 +56,7 @@
       "minFontPx": 13,
       "minContrastRatio": 5.52,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 106,
+      "spacingCheckedValues": 187,
       "spacingViolations": [],
       "firstScreen": {
         "scrollY": 0,
@@ -52,435 +67,286 @@
         "title": {
           "top": 68,
           "bottom": 117.4,
-          "left": 16,
-          "right": 359,
           "width": 343,
           "height": 49,
           "inFold": true
         },
         "titleLines": 2,
-        "titleText": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
-        "breakerPanel": {
-          "top": 153.5,
-          "bottom": 7575.2,
-          "left": 16,
-          "right": 359,
+        "titleText": "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다",
+        "panel": {
+          "top": 125.4,
+          "bottom": 1803.5,
           "width": 343,
-          "height": 7422,
+          "height": 1678,
           "inFold": false
         },
-        "mainSwitch": {
-          "top": 231.2,
-          "bottom": 360.8,
-          "left": 26,
-          "right": 90,
-          "width": 64,
-          "height": 130,
-          "inFold": true
-        },
-        "bigResult": {
-          "top": 231.2,
-          "bottom": 360.8,
-          "left": 98,
-          "right": 349,
-          "width": 251,
-          "height": 130,
-          "inFold": true
-        },
-        "tabs": {
-          "top": 368.8,
-          "bottom": 412.8,
-          "left": 26,
-          "right": 349,
+        "counter": {
+          "top": 163.5,
+          "bottom": 227.8,
           "width": 323,
-          "height": 44,
+          "height": 64,
           "inFold": true
         },
-        "grid": {
-          "top": 420.8,
-          "bottom": 789.3,
-          "left": 26,
-          "right": 349,
+        "board": {
+          "top": 235.8,
+          "bottom": 679.8,
           "width": 323,
-          "height": 369,
+          "height": 444,
           "inFold": true
+        },
+        "plugs": {
+          "top": 772.3,
+          "bottom": 1332,
+          "width": 323,
+          "height": 560,
+          "inFold": false
+        },
+        "plugsHead": {
+          "top": 781.3,
+          "bottom": 804.6,
+          "width": 305,
+          "height": 23,
+          "inFold": true
+        },
+        "firstPlug": {
+          "top": 812.6,
+          "bottom": 864.4,
+          "width": 149,
+          "height": 52,
+          "inFold": false
         },
         "legend": {
-          "top": 797.3,
-          "bottom": 836.3,
-          "left": 26,
-          "right": 349,
-          "width": 323,
-          "height": 39,
-          "inFold": false
-        },
-        "facts": {
-          "top": 7487.2,
-          "bottom": 7545.7,
-          "left": 26,
-          "right": 349,
-          "width": 323,
-          "height": 59,
-          "inFold": false
-        },
-        "source": {
-          "top": 7545.7,
-          "bottom": 7565.2,
-          "left": 26,
-          "right": 349,
+          "top": 687.8,
+          "bottom": 707.3,
           "width": 323,
           "height": 20,
+          "inFold": true
+        },
+        "facts": {
+          "top": 1480,
+          "bottom": 1793.5,
+          "width": 323,
+          "height": 314,
           "inFold": false
         },
         "legacyFold": {
-          "top": 7591.2,
-          "bottom": 7652.5,
-          "left": 16,
-          "right": 359,
+          "top": 1819.5,
+          "bottom": 1880.9,
           "width": 343,
           "height": 61,
           "inFold": false
         },
-        "legacyFoldClosed": true,
-        "slotCount": 24,
-        "tabCount": 5,
-        "mainSwitchLabel": "메인 차단기 스위치 올리기",
+        "mainSwitch": {
+          "top": 1958.5,
+          "bottom": 2088.1,
+          "width": 64,
+          "height": 130,
+          "inFold": false
+        },
+        "bigResult": {
+          "top": 1958.5,
+          "bottom": 2088.1,
+          "width": 251,
+          "height": 130,
+          "inFold": false
+        },
+        "tabs": {
+          "top": 2096.1,
+          "bottom": 2140.1,
+          "width": 323,
+          "height": 44,
+          "inFold": false
+        },
+        "grid": {
+          "top": 2148.1,
+          "bottom": 2516.7,
+          "width": 323,
+          "height": 369,
+          "inFold": false
+        },
         "muteLabel": "소리 켜짐",
-        "hintText": "메인 스위치를 올리면 24칸이 차례로 켜지고, 명부에서 확인되지 않음 칸이 떨어집니다.",
+        "intro": {
+          "top": 13187,
+          "bottom": 13231,
+          "width": 311,
+          "height": 44,
+          "inFold": false
+        },
+        "legacyBelowFold": true,
+        "legacyFoldClosed": true,
+        "bulbCount": 24,
+        "plugCount": 35,
+        "cityCount": 4,
+        "visibleBulbs": 24,
         "coreElements": [
           "title",
-          "mainSwitch",
-          "bigResult",
-          "tabs",
-          "grid"
+          "counter",
+          "board"
         ],
         "allInFold": true,
-        "coreMaxBottom": 789.3,
+        "coreMaxBottom": 679.8,
         "titleTwoLinesOrLess": true,
-        "legacyBelowFold": true,
-        "pass": true,
-        "layoutCols": 1,
-        "quickIcs": {
-          "top": 11261.8,
-          "bottom": 11305.8,
-          "left": 192,
-          "right": 343,
-          "width": 152,
-          "height": 44,
-          "inFold": false
-        },
-        "quickHistory": {
-          "top": 11313.8,
-          "bottom": 11357.8,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 44,
-          "inFold": false
-        },
-        "share": {
-          "top": 11261.8,
-          "bottom": 11305.8,
-          "left": 32,
-          "right": 184,
-          "width": 152,
-          "height": 44,
-          "inFold": false
-        },
-        "ics": {
-          "top": 11261.8,
-          "bottom": 11305.8,
-          "left": 192,
-          "right": 343,
-          "width": 152,
-          "height": 44,
-          "inFold": false
-        },
-        "history": {
-          "top": 11313.8,
-          "bottom": 11357.8,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 44,
-          "inFold": false
-        },
-        "intro": {
-          "top": 11365.8,
-          "bottom": 11409.8,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 44,
-          "inFold": false
-        },
-        "nextActions": {
-          "top": 11066.5,
-          "bottom": 11244.8,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 178,
-          "inFold": false
-        },
-        "secondary": {
-          "top": 11261.8,
-          "bottom": 11357.8,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 96,
-          "inFold": false
-        },
-        "reversalBanner": {
-          "top": 7921.7,
-          "bottom": 8147.6,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 226,
-          "inFold": false
-        },
-        "primaryCta": {
-          "top": 8155.6,
-          "bottom": 8203.6,
-          "left": 32,
-          "right": 343,
-          "width": 311,
-          "height": 48,
-          "inFold": false
-        },
-        "primaryCtaLines": 1,
-        "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
-        "quickIcsLines": 1,
-        "quickHistoryLines": 1,
-        "quickSingleLineOk": true,
-        "mgWordBreak": "keep-all",
-        "mgHeadlineWordBreak": "keep-all",
-        "nowrapTokenCount": 59,
-        "nowrapBrokenTokens": [],
-        "nowrapOk": true,
-        "inlineLinksAligned": null
+        "plugsHeadInFold": true,
+        "firstPlugInFold": false,
+        "pass": true
       },
       "firstScreenPass": true,
       "contrastPairs": [
         {
-          "selector": ".brk-kicker",
+          "selector": ".og-kicker",
           "color": "rgb(168, 42, 34)",
           "background": "rgb(255, 253, 248)",
           "ratio": 6.84,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-title",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 19.8
+          "selector": ".og-count-k",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-mute",
+          "selector": ".og-count strong",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 24
         },
         {
-          "selector": ".brk-main",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 24.8
+          "selector": ".og-count-d",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-hint",
+          "selector": ".og-count-note",
           "color": "rgb(31, 31, 31)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 16.21,
-          "fontSizePx": 14,
-          "lineHeightPx": 21
+          "background": "rgb(250, 249, 246)",
+          "ratio": 15.66,
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-tab",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".brk-tab[aria-selected=\"true\"]",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".brk-row-head",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.9
-        },
-        {
-          "selector": ".brk-city",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.9
-        },
-        {
-          "selector": ".brk-tag",
+          "selector": ".og-city-name",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
+          "fontSizePx": 15
         },
         {
-          "selector": ".brk-legend",
-          "color": "rgb(31, 31, 31)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 16.21,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
+          "selector": ".og-city-stat",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-facts",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".brk-source",
+          "selector": ".og-bulb-tag",
           "color": "rgb(92, 89, 81)",
           "background": "rgb(255, 253, 248)",
           "ratio": 6.88,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
+          "fontSizePx": 13
         },
         {
-          "selector": ".v10-legacy > summary",
+          "selector": ".og-legend",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-plugs-head",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 14,
-          "lineHeightPx": 21.7
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-plug-label",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-plug-eff",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-bundles-head",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-bundle",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-bundle-eff",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-all > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14
+        },
+        {
+          "selector": ".og-honest",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 14.99,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-source",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13
         },
         {
           "selector": ".cs-hero-title",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(233, 229, 217)",
           "ratio": 14.99,
-          "fontSizePx": 20.3,
-          "lineHeightPx": 24.7
-        },
-        {
-          "selector": ".cs-hero-subtitle",
-          "color": "rgb(92, 89, 81)",
-          "background": "rgb(233, 229, 217)",
-          "ratio": 5.55,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 20.25
         },
         {
           "selector": ".cs-nav a",
           "color": "rgb(250, 249, 246)",
           "background": "rgb(17, 17, 17)",
           "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-index-title",
+          "selector": ".v10-legacy > summary",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 20.5
-        },
-        {
-          "selector": ".brk-idx-name",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 23.6
-        },
-        {
-          "selector": ".brk-idx-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 17.6
-        },
-        {
-          "selector": ".brk-idx-add",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".brk-page-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 17.6
-        },
-        {
-          "selector": ".brk-next-title",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 16,
-          "lineHeightPx": 20.8
-        },
-        {
-          "selector": ".brk-next-lead",
-          "color": "rgb(31, 31, 31)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 15.66,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".brk-btn",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.9
-        },
-        {
-          "selector": ".brk-next-status",
-          "color": "rgb(31, 31, 31)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 15.66,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".brk-check-label",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
+          "fontSizePx": 14
         }
       ],
+      "bannedWordHits": {
+        "illegal": 0,
+        "fraud": 0,
+        "fake": 0,
+        "invisible": 0
+      },
+      "apiKeyLeak": false,
       "pages": [
         {
           "name": "home",
@@ -511,20 +377,6 @@
           "badResponses": []
         },
         {
-          "name": "gwangju_phone",
-          "url": "/?region=gwangju&job=electrical&bizname=%EB%82%A8%EA%B4%91%EA%B1%B4%EC%84%A4%20%EC%A3%BC%EC%8B%9D%ED%9A%8C%EC%82%AC",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 5.55,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "pageErrors": [],
-          "badResponses": []
-        },
-        {
           "name": "hvac",
           "url": "/?region=busan&job=hvac",
           "overflowPx": 0,
@@ -539,55 +391,27 @@
           "badResponses": []
         },
         {
+          "name": "slip_busan",
+          "url": "/slip/busan/electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 14.99,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
           "name": "slip_daegu",
           "url": "/slip/daegu/electrical?biz=bareun-electric",
           "overflowPx": 0,
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 5.55,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "pageErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "simulate_slow",
-          "url": "/?simulate=slow",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 6.64,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "pageErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "simulate_empty",
-          "url": "/?simulate=empty",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 6.64,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "pageErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "simulate_error",
-          "url": "/?simulate=error",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 6.64,
+          "minContrastRatio": 14.99,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -616,6 +440,62 @@
           "touchTargetsBelow44": 0,
           "touchBelow": [],
           "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "board",
+          "url": "/board",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_slow",
+          "url": "/?simulate=slow",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 17.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_empty",
+          "url": "/?simulate=empty",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 17.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_error",
+          "url": "/?simulate=error",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 17.94,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -638,7 +518,7 @@
       "minFontPx": 13,
       "minContrastRatio": 5.52,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 106,
+      "spacingCheckedValues": 187,
       "spacingViolations": [],
       "firstScreen": {
         "scrollY": 0,
@@ -649,435 +529,293 @@
         "title": {
           "top": 68,
           "bottom": 119.4,
-          "left": 16,
-          "right": 374,
           "width": 358,
           "height": 51,
           "inFold": true
         },
         "titleLines": 2,
-        "titleText": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
-        "breakerPanel": {
-          "top": 155.5,
-          "bottom": 6858.5,
-          "left": 16,
-          "right": 374,
+        "titleText": "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다",
+        "panel": {
+          "top": 175.7,
+          "bottom": 1878.3,
           "width": 358,
-          "height": 6703,
+          "height": 1703,
           "inFold": false
         },
-        "mainSwitch": {
-          "top": 233.2,
-          "bottom": 362.8,
-          "left": 26,
-          "right": 90,
-          "width": 64,
-          "height": 130,
-          "inFold": true
-        },
-        "bigResult": {
-          "top": 233.2,
-          "bottom": 362.8,
-          "left": 98,
-          "right": 364,
-          "width": 266,
-          "height": 130,
-          "inFold": true
-        },
-        "tabs": {
-          "top": 370.8,
-          "bottom": 414.8,
-          "left": 26,
-          "right": 364,
+        "counter": {
+          "top": 213.8,
+          "bottom": 278.1,
           "width": 338,
-          "height": 44,
+          "height": 64,
           "inFold": true
         },
-        "grid": {
-          "top": 422.8,
-          "bottom": 791.3,
-          "left": 26,
-          "right": 364,
+        "board": {
+          "top": 286.1,
+          "bottom": 730.1,
           "width": 338,
-          "height": 369,
+          "height": 444,
           "inFold": true
+        },
+        "plugs": {
+          "top": 822.6,
+          "bottom": 1382.3,
+          "width": 338,
+          "height": 560,
+          "inFold": false
+        },
+        "plugsHead": {
+          "top": 831.6,
+          "bottom": 854.8,
+          "width": 320,
+          "height": 23,
+          "inFold": false
+        },
+        "firstPlug": {
+          "top": 862.8,
+          "bottom": 914.6,
+          "width": 156,
+          "height": 52,
+          "inFold": false
         },
         "legend": {
-          "top": 799.3,
-          "bottom": 838.3,
-          "left": 26,
-          "right": 364,
+          "top": 738.1,
+          "bottom": 757.6,
           "width": 338,
-          "height": 39,
+          "height": 20,
           "inFold": true
         },
         "facts": {
-          "top": 6770.5,
-          "bottom": 6829,
-          "left": 26,
-          "right": 364,
+          "top": 1530.3,
+          "bottom": 1868.3,
           "width": 338,
-          "height": 59,
-          "inFold": false
-        },
-        "source": {
-          "top": 6829,
-          "bottom": 6848.5,
-          "left": 26,
-          "right": 364,
-          "width": 338,
-          "height": 20,
+          "height": 338,
           "inFold": false
         },
         "legacyFold": {
-          "top": 6874.5,
-          "bottom": 6935.8,
-          "left": 16,
-          "right": 374,
+          "top": 1894.3,
+          "bottom": 1955.6,
           "width": 358,
           "height": 61,
           "inFold": false
         },
-        "legacyFoldClosed": true,
-        "slotCount": 24,
-        "tabCount": 5,
-        "mainSwitchLabel": "메인 차단기 스위치 올리기",
+        "mainSwitch": {
+          "top": 2033.3,
+          "bottom": 2162.9,
+          "width": 64,
+          "height": 130,
+          "inFold": false
+        },
+        "bigResult": {
+          "top": 2033.3,
+          "bottom": 2162.9,
+          "width": 266,
+          "height": 130,
+          "inFold": false
+        },
+        "tabs": {
+          "top": 2170.9,
+          "bottom": 2214.9,
+          "width": 338,
+          "height": 44,
+          "inFold": false
+        },
+        "grid": {
+          "top": 2222.9,
+          "bottom": 2591.4,
+          "width": 338,
+          "height": 369,
+          "inFold": false
+        },
         "muteLabel": "소리 켜짐",
-        "hintText": "메인 스위치를 올리면 24칸이 차례로 켜지고, 명부에서 확인되지 않음 칸이 떨어집니다.",
+        "intro": {
+          "top": 12431.2,
+          "bottom": 12475.2,
+          "width": 326,
+          "height": 44,
+          "inFold": false
+        },
+        "legacyBelowFold": true,
+        "legacyFoldClosed": true,
+        "bulbCount": 24,
+        "plugCount": 35,
+        "cityCount": 4,
+        "visibleBulbs": 24,
         "coreElements": [
           "title",
-          "mainSwitch",
-          "bigResult",
-          "tabs",
-          "grid"
+          "counter",
+          "board"
         ],
         "allInFold": true,
-        "coreMaxBottom": 791.3,
+        "coreMaxBottom": 730.1,
         "titleTwoLinesOrLess": true,
-        "legacyBelowFold": true,
-        "pass": true,
-        "layoutCols": 1,
-        "quickIcs": {
-          "top": 10486,
-          "bottom": 10530,
-          "left": 199,
-          "right": 358,
-          "width": 159,
-          "height": 44,
-          "inFold": false
-        },
-        "quickHistory": {
-          "top": 10538,
-          "bottom": 10582,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 44,
-          "inFold": false
-        },
-        "share": {
-          "top": 10486,
-          "bottom": 10530,
-          "left": 32,
-          "right": 191,
-          "width": 159,
-          "height": 44,
-          "inFold": false
-        },
-        "ics": {
-          "top": 10486,
-          "bottom": 10530,
-          "left": 199,
-          "right": 358,
-          "width": 159,
-          "height": 44,
-          "inFold": false
-        },
-        "history": {
-          "top": 10538,
-          "bottom": 10582,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 44,
-          "inFold": false
-        },
-        "intro": {
-          "top": 10590,
-          "bottom": 10634,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 44,
-          "inFold": false
-        },
-        "nextActions": {
-          "top": 10290.8,
-          "bottom": 10469,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 178,
-          "inFold": false
-        },
-        "secondary": {
-          "top": 10486,
-          "bottom": 10582,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 96,
-          "inFold": false
-        },
-        "reversalBanner": {
-          "top": 7205,
-          "bottom": 7430.9,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 226,
-          "inFold": false
-        },
-        "primaryCta": {
-          "top": 7438.9,
-          "bottom": 7486.9,
-          "left": 32,
-          "right": 358,
-          "width": 326,
-          "height": 48,
-          "inFold": false
-        },
-        "primaryCtaLines": 1,
-        "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
-        "quickIcsLines": 1,
-        "quickHistoryLines": 1,
-        "quickSingleLineOk": true,
-        "mgWordBreak": "keep-all",
-        "mgHeadlineWordBreak": "keep-all",
-        "nowrapTokenCount": 59,
-        "nowrapBrokenTokens": [],
-        "nowrapOk": true,
-        "inlineLinksAligned": null
+        "plugsHeadInFold": true,
+        "firstPlugInFold": false,
+        "pass": true
       },
       "firstScreenPass": true,
       "contrastPairs": [
         {
-          "selector": ".brk-kicker",
+          "selector": ".og-kicker",
           "color": "rgb(168, 42, 34)",
           "background": "rgb(255, 253, 248)",
           "ratio": 6.84,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-title",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 19.8
+          "selector": ".og-count-k",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-mute",
+          "selector": ".og-count strong",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 24
         },
         {
-          "selector": ".brk-main",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 24.8
+          "selector": ".og-count-d",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-hint",
+          "selector": ".og-count-note",
           "color": "rgb(31, 31, 31)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 16.21,
-          "fontSizePx": 14,
-          "lineHeightPx": 21
+          "background": "rgb(250, 249, 246)",
+          "ratio": 15.66,
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-tab",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".brk-tab[aria-selected=\"true\"]",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".brk-row-head",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.9
-        },
-        {
-          "selector": ".brk-city",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.9
-        },
-        {
-          "selector": ".brk-tag",
+          "selector": ".og-city-name",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
+          "fontSizePx": 15
         },
         {
-          "selector": ".brk-legend",
-          "color": "rgb(31, 31, 31)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 16.21,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
+          "selector": ".og-city-stat",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-facts",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".brk-source",
+          "selector": ".og-bulb-tag",
           "color": "rgb(92, 89, 81)",
           "background": "rgb(255, 253, 248)",
           "ratio": 6.88,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
+          "fontSizePx": 13
         },
         {
-          "selector": ".v10-legacy > summary",
+          "selector": ".og-legend",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-plugs-head",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 14,
-          "lineHeightPx": 21.7
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-plug-label",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-plug-eff",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-bundles-head",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-bundle",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-bundle-eff",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-all > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14
+        },
+        {
+          "selector": ".og-honest",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 14.99,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-source",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13
         },
         {
           "selector": ".cs-hero-title",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(233, 229, 217)",
           "ratio": 14.99,
-          "fontSizePx": 21.1,
-          "lineHeightPx": 25.7
+          "fontSizePx": 21.06
         },
         {
           "selector": ".cs-hero-subtitle",
           "color": "rgb(92, 89, 81)",
           "background": "rgb(233, 229, 217)",
           "ratio": 5.55,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 13
         },
         {
           "selector": ".cs-nav a",
           "color": "rgb(250, 249, 246)",
           "background": "rgb(17, 17, 17)",
           "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-index-title",
+          "selector": ".v10-legacy > summary",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 20.5
-        },
-        {
-          "selector": ".brk-idx-name",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 23.6
-        },
-        {
-          "selector": ".brk-idx-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 17.6
-        },
-        {
-          "selector": ".brk-idx-add",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".brk-page-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 17.6
-        },
-        {
-          "selector": ".brk-next-title",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 16,
-          "lineHeightPx": 20.8
-        },
-        {
-          "selector": ".brk-next-lead",
-          "color": "rgb(31, 31, 31)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 15.66,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".brk-btn",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.9
-        },
-        {
-          "selector": ".brk-next-status",
-          "color": "rgb(31, 31, 31)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 15.66,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".brk-check-label",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
+          "fontSizePx": 14
         }
       ],
+      "bannedWordHits": {
+        "illegal": 0,
+        "fraud": 0,
+        "fake": 0,
+        "invisible": 0
+      },
+      "apiKeyLeak": false,
       "pages": [
         {
           "name": "home",
@@ -1108,8 +846,8 @@
           "badResponses": []
         },
         {
-          "name": "gwangju_phone",
-          "url": "/?region=gwangju&job=electrical&bizname=%EB%82%A8%EA%B4%91%EA%B1%B4%EC%84%A4%20%EC%A3%BC%EC%8B%9D%ED%9A%8C%EC%82%AC",
+          "name": "hvac",
+          "url": "/?region=busan&job=hvac",
           "overflowPx": 0,
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
@@ -1122,8 +860,8 @@
           "badResponses": []
         },
         {
-          "name": "hvac",
-          "url": "/?region=busan&job=hvac",
+          "name": "slip_busan",
+          "url": "/slip/busan/electrical",
           "overflowPx": 0,
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
@@ -1143,48 +881,6 @@
           "touchTargetsBelow44": 0,
           "touchBelow": [],
           "minContrastRatio": 5.55,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "pageErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "simulate_slow",
-          "url": "/?simulate=slow",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 6.64,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "pageErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "simulate_empty",
-          "url": "/?simulate=empty",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 6.64,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "pageErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "simulate_error",
-          "url": "/?simulate=error",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 6.64,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1213,6 +909,62 @@
           "touchTargetsBelow44": 0,
           "touchBelow": [],
           "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "board",
+          "url": "/board",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_slow",
+          "url": "/?simulate=slow",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 17.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_empty",
+          "url": "/?simulate=empty",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 17.94,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_error",
+          "url": "/?simulate=error",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 17.94,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1235,7 +987,7 @@
       "minFontPx": 13,
       "minContrastRatio": 5.52,
       "spacingMultipleOf8": true,
-      "spacingCheckedValues": 107,
+      "spacingCheckedValues": 211,
       "spacingViolations": [],
       "firstScreen": {
         "scrollY": 0,
@@ -1245,452 +997,329 @@
         },
         "title": {
           "top": 112.1,
-          "bottom": 152.1,
-          "left": 180,
-          "right": 1100,
+          "bottom": 192.1,
           "width": 920,
-          "height": 40,
+          "height": 80,
           "inFold": true
         },
-        "titleLines": 1,
-        "titleText": "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다",
-        "breakerPanel": {
-          "top": 196.3,
-          "bottom": 5086.3,
-          "left": 180,
-          "right": 1100,
-          "width": 920,
-          "height": 4890,
+        "titleLines": 2,
+        "titleText": "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다",
+        "panel": {
+          "top": 236.3,
+          "bottom": 1517.4,
+          "width": 960,
+          "height": 1281,
           "inFold": false
         },
-        "mainSwitch": {
-          "top": 258.3,
-          "bottom": 399.9,
-          "left": 190,
-          "right": 270,
-          "width": 80,
-          "height": 142,
+        "counter": {
+          "top": 334,
+          "bottom": 401.5,
+          "width": 940,
+          "height": 68,
           "inFold": true
         },
-        "bigResult": {
-          "top": 258.3,
-          "bottom": 399.9,
-          "left": 278,
-          "right": 470,
-          "width": 192,
-          "height": 142,
+        "board": {
+          "top": 409.5,
+          "bottom": 755,
+          "width": 940,
+          "height": 346,
           "inFold": true
         },
-        "tabs": {
-          "top": 407.9,
-          "bottom": 555.9,
-          "left": 190,
-          "right": 470,
-          "width": 280,
-          "height": 148,
-          "inFold": true
+        "plugs": {
+          "top": 828,
+          "bottom": 1143.4,
+          "width": 940,
+          "height": 315,
+          "inFold": false
         },
-        "grid": {
-          "top": 258.3,
-          "bottom": 658.8,
-          "left": 486,
-          "right": 1090,
-          "width": 604,
-          "height": 401,
-          "inFold": true
+        "plugsHead": {
+          "top": 837,
+          "bottom": 860.3,
+          "width": 922,
+          "height": 23,
+          "inFold": false
+        },
+        "firstPlug": {
+          "top": 868.3,
+          "bottom": 920.1,
+          "width": 225,
+          "height": 52,
+          "inFold": false
         },
         "legend": {
-          "top": 571.9,
-          "bottom": 630.4,
-          "left": 190,
-          "right": 470,
-          "width": 280,
-          "height": 59,
+          "top": 763,
+          "bottom": 782.5,
+          "width": 940,
+          "height": 20,
           "inFold": true
         },
         "facts": {
-          "top": 5037.3,
-          "bottom": 5056.8,
-          "left": 190,
-          "right": 1090,
-          "width": 900,
-          "height": 20,
-          "inFold": false
-        },
-        "source": {
-          "top": 5056.8,
-          "bottom": 5076.3,
-          "left": 190,
-          "right": 1090,
-          "width": 900,
-          "height": 20,
+          "top": 1291.4,
+          "bottom": 1507.4,
+          "width": 940,
+          "height": 216,
           "inFold": false
         },
         "legacyFold": {
-          "top": 5102.3,
-          "bottom": 5146.3,
-          "left": 180,
-          "right": 1100,
+          "top": 1533.4,
+          "bottom": 1577.4,
           "width": 920,
           "height": 44,
           "inFold": false
         },
-        "legacyFoldClosed": true,
-        "slotCount": 24,
-        "tabCount": 5,
-        "mainSwitchLabel": "메인 차단기 스위치 올리기",
+        "mainSwitch": {
+          "top": 1639.4,
+          "bottom": 1781,
+          "width": 80,
+          "height": 142,
+          "inFold": false
+        },
+        "bigResult": {
+          "top": 1639.4,
+          "bottom": 1781,
+          "width": 192,
+          "height": 142,
+          "inFold": false
+        },
+        "tabs": {
+          "top": 1789,
+          "bottom": 1937,
+          "width": 280,
+          "height": 148,
+          "inFold": false
+        },
+        "grid": {
+          "top": 1639.4,
+          "bottom": 2086,
+          "width": 604,
+          "height": 447,
+          "inFold": false
+        },
         "muteLabel": "소리 켜짐",
-        "hintText": "메인 스위치를 올리면 24칸이 차례로 켜지고, 명부에서 확인되지 않음 칸이 떨어집니다.",
+        "intro": {
+          "top": 10013.2,
+          "bottom": 10057.2,
+          "width": 463,
+          "height": 44,
+          "inFold": false
+        },
+        "legacyBelowFold": true,
+        "legacyFoldClosed": true,
+        "bulbCount": 24,
+        "plugCount": 35,
+        "cityCount": 4,
+        "visibleBulbs": 24,
         "coreElements": [
           "title",
-          "mainSwitch",
-          "bigResult",
-          "tabs",
-          "grid"
+          "counter",
+          "board"
         ],
         "allInFold": true,
-        "coreMaxBottom": 658.8,
+        "coreMaxBottom": 755,
         "titleTwoLinesOrLess": true,
-        "legacyBelowFold": true,
-        "pass": true,
-        "layoutCols": 2,
-        "quickIcs": {
-          "top": 8526,
-          "bottom": 8570,
-          "left": 439,
-          "right": 667,
-          "width": 227,
-          "height": 44,
-          "inFold": false
-        },
-        "quickHistory": {
-          "top": 8578,
-          "bottom": 8622,
-          "left": 204,
-          "right": 667,
-          "width": 463,
-          "height": 44,
-          "inFold": false
-        },
-        "share": {
-          "top": 8526,
-          "bottom": 8570,
-          "left": 204,
-          "right": 431,
-          "width": 227,
-          "height": 44,
-          "inFold": false
-        },
-        "ics": {
-          "top": 8526,
-          "bottom": 8570,
-          "left": 439,
-          "right": 667,
-          "width": 227,
-          "height": 44,
-          "inFold": false
-        },
-        "history": {
-          "top": 8578,
-          "bottom": 8622,
-          "left": 204,
-          "right": 667,
-          "width": 463,
-          "height": 44,
-          "inFold": false
-        },
-        "intro": {
-          "top": 8630,
-          "bottom": 8674,
-          "left": 204,
-          "right": 667,
-          "width": 463,
-          "height": 44,
-          "inFold": false
-        },
-        "nextActions": {
-          "top": 8358.9,
-          "bottom": 8509,
-          "left": 204,
-          "right": 667,
-          "width": 463,
-          "height": 150,
-          "inFold": false
-        },
-        "secondary": {
-          "top": 8526,
-          "bottom": 8622,
-          "left": 204,
-          "right": 667,
-          "width": 463,
-          "height": 96,
-          "inFold": false
-        },
-        "reversalBanner": {
-          "top": 5611.4,
-          "bottom": 5815.3,
-          "left": 204,
-          "right": 667,
-          "width": 463,
-          "height": 204,
-          "inFold": false
-        },
-        "primaryCta": {
-          "top": 5823.3,
-          "bottom": 5871.3,
-          "left": 204,
-          "right": 667,
-          "width": 463,
-          "height": 48,
-          "inFold": false
-        },
-        "primaryCtaLines": 1,
-        "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
-        "quickIcsLines": 1,
-        "quickHistoryLines": 1,
-        "quickSingleLineOk": true,
-        "mgWordBreak": "keep-all",
-        "mgHeadlineWordBreak": "keep-all",
-        "nowrapTokenCount": 59,
-        "nowrapBrokenTokens": [],
-        "nowrapOk": true,
-        "inlineLinksAligned": null
+        "plugsHeadInFold": false,
+        "firstPlugInFold": false,
+        "pass": true
       },
       "firstScreenPass": true,
       "contrastPairs": [
         {
-          "selector": ".brk-kicker",
+          "selector": ".og-kicker",
           "color": "rgb(168, 42, 34)",
           "background": "rgb(255, 253, 248)",
           "ratio": 6.84,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-title",
+          "selector": ".og-title",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(255, 253, 248)",
           "ratio": 18.58,
-          "fontSizePx": 16,
-          "lineHeightPx": 20.8
+          "fontSizePx": 19
         },
         {
-          "selector": ".brk-mute",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".brk-main",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 16,
-          "lineHeightPx": 24.8
-        },
-        {
-          "selector": ".brk-hint",
-          "color": "rgb(31, 31, 31)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 16.21,
-          "fontSizePx": 14,
-          "lineHeightPx": 21
-        },
-        {
-          "selector": ".brk-tab",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".brk-tab[aria-selected=\"true\"]",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".brk-row-head",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.9
-        },
-        {
-          "selector": ".brk-city",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.9
-        },
-        {
-          "selector": ".brk-tag",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.3
-        },
-        {
-          "selector": ".brk-legend",
-          "color": "rgb(31, 31, 31)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 16.21,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".brk-facts",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".brk-source",
+          "selector": ".og-meta",
           "color": "rgb(92, 89, 81)",
           "background": "rgb(255, 253, 248)",
           "ratio": 6.88,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
+          "fontSizePx": 13
         },
         {
-          "selector": ".v10-legacy > summary",
+          "selector": ".og-count-k",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-count strong",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 14,
-          "lineHeightPx": 21.7
+          "fontSizePx": 28
+        },
+        {
+          "selector": ".og-count-d",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-count-note",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 15.66,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-city-name",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 16
+        },
+        {
+          "selector": ".og-city-stat",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-bulb-name",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-bulb-tag",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-legend",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-plugs-head",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-plug-label",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-plug-eff",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-bundles-head",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-bundle",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-bundle-eff",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-all > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14
+        },
+        {
+          "selector": ".og-honest",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 14.99,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-source",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13
         },
         {
           "selector": ".cs-hero-title",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(233, 229, 217)",
           "ratio": 14.99,
-          "fontSizePx": 32.8,
-          "lineHeightPx": 40
+          "fontSizePx": 32.8
         },
         {
           "selector": ".cs-hero-subtitle",
           "color": "rgb(92, 89, 81)",
           "background": "rgb(233, 229, 217)",
           "ratio": 5.55,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 13
         },
         {
           "selector": ".cs-kicker",
           "color": "rgb(168, 42, 34)",
           "background": "rgb(233, 229, 217)",
           "ratio": 5.52,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 13
         },
         {
           "selector": ".cs-nav a",
           "color": "rgb(250, 249, 246)",
           "background": "rgb(17, 17, 17)",
           "ratio": 17.94,
-          "fontSizePx": 13.1,
-          "lineHeightPx": 20.3
+          "fontSizePx": 13.12
         },
         {
           "selector": ".cs-mode-badge",
           "color": "rgb(255, 217, 212)",
           "background": "rgb(17, 17, 17)",
           "ratio": 14.5,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
+          "fontSizePx": 13
         },
         {
-          "selector": ".brk-index-title",
+          "selector": ".v10-legacy > summary",
           "color": "rgb(17, 17, 17)",
           "background": "rgb(250, 249, 246)",
           "ratio": 17.94,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 20.5
-        },
-        {
-          "selector": ".brk-idx-name",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 15.2,
-          "lineHeightPx": 23.6
-        },
-        {
-          "selector": ".brk-idx-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 13,
-          "lineHeightPx": 17.6
-        },
-        {
-          "selector": ".brk-idx-add",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 20.2
-        },
-        {
-          "selector": ".brk-page-link",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 17.6
-        },
-        {
-          "selector": ".brk-next-title",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(255, 253, 248)",
-          "ratio": 18.58,
-          "fontSizePx": 16,
-          "lineHeightPx": 20.8
-        },
-        {
-          "selector": ".brk-next-lead",
-          "color": "rgb(31, 31, 31)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 15.66,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".brk-btn",
-          "color": "rgb(250, 249, 246)",
-          "background": "rgb(17, 17, 17)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 16.9
-        },
-        {
-          "selector": ".brk-next-status",
-          "color": "rgb(31, 31, 31)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 15.66,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
-        },
-        {
-          "selector": ".brk-check-label",
-          "color": "rgb(17, 17, 17)",
-          "background": "rgb(250, 249, 246)",
-          "ratio": 17.94,
-          "fontSizePx": 13,
-          "lineHeightPx": 19.5
+          "fontSizePx": 14
         }
       ],
+      "bannedWordHits": {
+        "illegal": 0,
+        "fraud": 0,
+        "fake": 0,
+        "invisible": 0
+      },
+      "apiKeyLeak": false,
       "pages": [
         {
           "name": "home",
@@ -1721,20 +1350,6 @@
           "badResponses": []
         },
         {
-          "name": "gwangju_phone",
-          "url": "/?region=gwangju&job=electrical&bizname=%EB%82%A8%EA%B4%91%EA%B1%B4%EC%84%A4%20%EC%A3%BC%EC%8B%9D%ED%9A%8C%EC%82%AC",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 5.52,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "pageErrors": [],
-          "badResponses": []
-        },
-        {
           "name": "hvac",
           "url": "/?region=busan&job=hvac",
           "overflowPx": 0,
@@ -1749,8 +1364,8 @@
           "badResponses": []
         },
         {
-          "name": "slip_daegu",
-          "url": "/slip/daegu/electrical?biz=bareun-electric",
+          "name": "slip_busan",
+          "url": "/slip/busan/electrical",
           "overflowPx": 0,
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
@@ -1763,41 +1378,13 @@
           "badResponses": []
         },
         {
-          "name": "simulate_slow",
-          "url": "/?simulate=slow",
+          "name": "slip_daegu",
+          "url": "/slip/daegu/electrical?biz=bareun-electric",
           "overflowPx": 0,
           "minTouchHeightPx": 44,
           "touchTargetsBelow44": 0,
           "touchBelow": [],
-          "minContrastRatio": 6.64,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "pageErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "simulate_empty",
-          "url": "/?simulate=empty",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 6.64,
-          "minFontSizePx": 13,
-          "spacingMultipleOf8": true,
-          "consoleErrors": [],
-          "pageErrors": [],
-          "badResponses": []
-        },
-        {
-          "name": "simulate_error",
-          "url": "/?simulate=error",
-          "overflowPx": 0,
-          "minTouchHeightPx": 44,
-          "touchTargetsBelow44": 0,
-          "touchBelow": [],
-          "minContrastRatio": 6.64,
+          "minContrastRatio": 5.55,
           "minFontSizePx": 13,
           "spacingMultipleOf8": true,
           "consoleErrors": [],
@@ -1831,78 +1418,673 @@
           "consoleErrors": [],
           "pageErrors": [],
           "badResponses": []
+        },
+        {
+          "name": "board",
+          "url": "/board",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_slow",
+          "url": "/?simulate=slow",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 14.5,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_empty",
+          "url": "/?simulate=empty",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 14.5,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_error",
+          "url": "/?simulate=error",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 14.5,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        }
+      ]
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflowPx": 0,
+      "minTouchHeightPx": 44,
+      "touchTargetsBelow44": 0,
+      "bodyFontSizePx": 16,
+      "bodyFontPx": 16,
+      "bodyLineHeightPx": 24.8,
+      "minFontPx": 13,
+      "minContrastRatio": 5.52,
+      "spacingMultipleOf8": true,
+      "spacingCheckedValues": 211,
+      "spacingViolations": [],
+      "firstScreen": {
+        "scrollY": 0,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "title": {
+          "top": 112.1,
+          "bottom": 192.1,
+          "width": 920,
+          "height": 80,
+          "inFold": true
+        },
+        "titleLines": 2,
+        "titleText": "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다",
+        "panel": {
+          "top": 236.3,
+          "bottom": 1517.4,
+          "width": 960,
+          "height": 1281,
+          "inFold": false
+        },
+        "counter": {
+          "top": 334,
+          "bottom": 401.5,
+          "width": 940,
+          "height": 68,
+          "inFold": true
+        },
+        "board": {
+          "top": 409.5,
+          "bottom": 755,
+          "width": 940,
+          "height": 346,
+          "inFold": true
+        },
+        "plugs": {
+          "top": 828,
+          "bottom": 1143.4,
+          "width": 940,
+          "height": 315,
+          "inFold": false
+        },
+        "plugsHead": {
+          "top": 837,
+          "bottom": 860.3,
+          "width": 922,
+          "height": 23,
+          "inFold": true
+        },
+        "firstPlug": {
+          "top": 868.3,
+          "bottom": 920.1,
+          "width": 225,
+          "height": 52,
+          "inFold": false
+        },
+        "legend": {
+          "top": 763,
+          "bottom": 782.5,
+          "width": 940,
+          "height": 20,
+          "inFold": true
+        },
+        "facts": {
+          "top": 1291.4,
+          "bottom": 1507.4,
+          "width": 940,
+          "height": 216,
+          "inFold": false
+        },
+        "legacyFold": {
+          "top": 1533.4,
+          "bottom": 1577.4,
+          "width": 920,
+          "height": 44,
+          "inFold": false
+        },
+        "mainSwitch": {
+          "top": 1639.4,
+          "bottom": 1781,
+          "width": 80,
+          "height": 142,
+          "inFold": false
+        },
+        "bigResult": {
+          "top": 1639.4,
+          "bottom": 1781,
+          "width": 192,
+          "height": 142,
+          "inFold": false
+        },
+        "tabs": {
+          "top": 1789,
+          "bottom": 1937,
+          "width": 280,
+          "height": 148,
+          "inFold": false
+        },
+        "grid": {
+          "top": 1639.4,
+          "bottom": 2086,
+          "width": 604,
+          "height": 447,
+          "inFold": false
+        },
+        "muteLabel": "소리 켜짐",
+        "intro": {
+          "top": 10013.2,
+          "bottom": 10057.2,
+          "width": 463,
+          "height": 44,
+          "inFold": false
+        },
+        "legacyBelowFold": true,
+        "legacyFoldClosed": true,
+        "bulbCount": 24,
+        "plugCount": 35,
+        "cityCount": 4,
+        "visibleBulbs": 24,
+        "coreElements": [
+          "title",
+          "counter",
+          "board"
+        ],
+        "allInFold": true,
+        "coreMaxBottom": 755,
+        "titleTwoLinesOrLess": true,
+        "plugsHeadInFold": true,
+        "firstPlugInFold": true,
+        "pass": true
+      },
+      "firstScreenPass": true,
+      "contrastPairs": [
+        {
+          "selector": ".og-kicker",
+          "color": "rgb(168, 42, 34)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.84,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 19
+        },
+        {
+          "selector": ".og-meta",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-count-k",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-count strong",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 28
+        },
+        {
+          "selector": ".og-count-d",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-count-note",
+          "color": "rgb(31, 31, 31)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 15.66,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-city-name",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 16
+        },
+        {
+          "selector": ".og-city-stat",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 6.64,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-bulb-name",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-bulb-tag",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-legend",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-plugs-head",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-plug-label",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-plug-eff",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-bundles-head",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-bundle",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 18.58,
+          "fontSizePx": 15
+        },
+        {
+          "selector": ".og-bundle-eff",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(255, 253, 248)",
+          "ratio": 6.88,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-all > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14
+        },
+        {
+          "selector": ".og-honest",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 14.99,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".og-source",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".cs-hero-title",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 14.99,
+          "fontSizePx": 32.8
+        },
+        {
+          "selector": ".cs-hero-subtitle",
+          "color": "rgb(92, 89, 81)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.55,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".cs-kicker",
+          "color": "rgb(168, 42, 34)",
+          "background": "rgb(233, 229, 217)",
+          "ratio": 5.52,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".cs-nav a",
+          "color": "rgb(250, 249, 246)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 17.94,
+          "fontSizePx": 13.12
+        },
+        {
+          "selector": ".cs-mode-badge",
+          "color": "rgb(255, 217, 212)",
+          "background": "rgb(17, 17, 17)",
+          "ratio": 14.5,
+          "fontSizePx": 13
+        },
+        {
+          "selector": ".v10-legacy > summary",
+          "color": "rgb(17, 17, 17)",
+          "background": "rgb(250, 249, 246)",
+          "ratio": 17.94,
+          "fontSizePx": 14
+        }
+      ],
+      "bannedWordHits": {
+        "illegal": 0,
+        "fraud": 0,
+        "fake": 0,
+        "invisible": 0
+      },
+      "apiKeyLeak": false,
+      "pages": [
+        {
+          "name": "home",
+          "url": "/",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "daegu",
+          "url": "/?region=daegu&job=electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "hvac",
+          "url": "/?region=busan&job=hvac",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "slip_busan",
+          "url": "/slip/busan/electrical",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.55,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "slip_daegu",
+          "url": "/slip/daegu/electrical?biz=bareun-electric",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.55,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "principles",
+          "url": "/principles",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "slips",
+          "url": "/slips",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "board",
+          "url": "/board",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 5.52,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_slow",
+          "url": "/?simulate=slow",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 14.5,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_empty",
+          "url": "/?simulate=empty",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 14.5,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
+        },
+        {
+          "name": "simulate_error",
+          "url": "/?simulate=error",
+          "overflowPx": 0,
+          "minTouchHeightPx": 44,
+          "touchTargetsBelow44": 0,
+          "touchBelow": [],
+          "minContrastRatio": 14.5,
+          "minFontSizePx": 13,
+          "spacingMultipleOf8": true,
+          "consoleErrors": [],
+          "pageErrors": [],
+          "badResponses": []
         }
       ]
     }
+  },
+  "outage": {
+    "fixture": {
+      "initialLit": 23,
+      "initialEmpty": 1,
+      "sankunRemovedAnswers": 11,
+      "sankunDarkNew": 12,
+      "sankunDaejeon": "켜짐 0 / 6 · 꺼짐 6",
+      "sankunSoomgoDarkNew": 18,
+      "restoredLit": 23,
+      "restoredDarkNew": 0,
+      "drawerAnswers": 3,
+      "drawerCites": 4,
+      "emptyBulbDrawer": "이번 주 AI 답변 24개 중 이 업체를 부른 답이 0개입니다 — 4주 합산 5회(4주 시도 24회)로 4주 명단(전구)에는 남아 있어 처음부터 꺼진 상태입니다.",
+      "bundlePublicDark": 7,
+      "bundlePublicAnswers": 6,
+      "allPlugsVisible": 35,
+      "resetLit": 23,
+      "resetDarkNew": 0,
+      "inlineJsonBytes": 84187
+    }
+  },
+  "links": {
+    "total": 72,
+    "non200": {
+      "/b/services-home-electrical/": 404,
+      "/b/services-home-electrical/%EA%B4%91%EC%A3%BC%EC%A0%84%EA%B8%B0-gwangju": 404,
+      "/b/services-home-electrical/%EB%82%A8%EB%8F%84%EC%A0%84%EA%B8%B0-%EC%A3%BC-daegu": 404,
+      "/b/services-home-electrical/%EB%82%A8%EC%98%81%EC%A0%84%EA%B8%B0%EC%A1%B0%EB%AA%85-daegu": 404,
+      "/b/services-home-electrical/%EB%8C%80%EC%A0%84-%EB%9E%A8%ED%94%84%EB%A7%A8-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC-daejeon": 404,
+      "/b/services-home-electrical/%EB%8D%95%EC%9D%BC%EA%B1%B4%EC%84%A4%EC%A0%84%EA%B8%B0-%EC%A3%BC-daejeon": 404,
+      "/b/services-home-electrical/%EB%8F%99%EC%8A%B9%EC%A0%84%EA%B8%B0-daejeon": 404,
+      "/b/services-home-electrical/%EB%8F%99%EC%95%84%EC%A0%84%EA%B8%B0-busan": 404,
+      "/b/services-home-electrical/%EB%A7%88%EB%A6%B0%EC%A0%84%EA%B8%B0-busan": 404,
+      "/b/services-home-electrical/%EB%B6%80%EC%82%B0%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC-busan": 404,
+      "/b/services-home-electrical/%EB%B9%84%EC%86%90%EC%A0%84%EB%A0%A5-%EC%A3%BC-gwangju": 404,
+      "/b/services-home-electrical/%EC%9D%B4%EC%A7%80%EC%8A%A4%EC%A0%84%EA%B8%B0-daejeon": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EA%B4%91%EB%82%A8%ED%85%8C%ED%81%AC-gwangju": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EB%AA%85%EC%84%B1%EC%A0%84%EA%B8%B0%ED%85%8D-daegu": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EB%AA%85%EC%A0%84%EC%82%AC-daejeon": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EB%AA%A8%EB%93%A0%EC%A0%84%EB%A0%A5%EA%B8%B0%EC%88%A0-daegu": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EC%82%BC%EC%84%B1%EA%B8%B0%EC%97%85-daegu": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EC%84%9C%EC%A7%84%EC%82%B0%EC%A0%84-gwangju": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EC%84%B8%ED%98%B8%ED%85%8C%ED%81%AC-busan": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EC%94%A8%EC%A0%A0%EC%9D%B4%EC%97%94%EC%A7%80-gwangju": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EC%97%90%EC%8A%A4%EC%95%A4%EC%95%84%EC%9D%B4%EC%BD%94%ED%8D%BC%EB%A0%88%EC%9D%B4%EC%85%98-daejeon": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EC%9A%B0%EB%A6%BC%EC%A0%84%EA%B8%B0-daegu": 404,
+      "/b/services-home-electrical/%EC%A3%BC-%EC%BC%80%EC%9D%B4%EC%A0%9C%EC%9D%B4%EC%97%90%EC%8A%A4-busan": 404,
+      "/b/services-home-electrical/%EC%B0%BD%EB%8D%95%EC%A0%84%EB%A0%A5-busan": 404,
+      "/b/services-home-electrical/%EC%B2%A8%EB%8B%A8%EC%9D%B4%EC%97%94%EC%94%A8-gwangju": 404,
+      "/b/services-home-electrical/bareun-electric": 404,
+      "/b/services-home-electrical/daesung-electric": 404,
+      "/b/services-home-electrical/danggeun": 404,
+      "/b/services-home-electrical/edison-enc": 404,
+      "/b/services-home-electrical/electric-uncle": 404,
+      "/b/services-home-electrical/haneun-electric": 404,
+      "/b/services-home-electrical/kea": 404,
+      "/b/services-home-electrical/kesco": 404,
+      "/b/services-home-electrical/miso-electric": 404,
+      "/b/services-home-electrical/sunlight-electric": 404
+    },
+    "qLinks": 4,
+    "qAll200": true,
+    "bLinks": 37,
+    "bAll200Fixture": false,
+    "bNote": "로컬 fixture 모드에서는 live 업체 slug(/b/)가 fixture 순위에 없어 404 — live 단계에서 따로 200을 검증한다"
   },
   "receiptOpen": {
     "375x812": {
       "layoutCols": 1,
       "quickIcsLines": 1,
       "quickHistoryLines": 1,
-      "quickSingleLineOk": true,
       "nowrapTokenCount": 59,
       "nowrapBrokenTokens": [],
-      "nowrapOk": true,
+      "inlineLinksAligned": true,
       "mgWordBreak": "keep-all",
       "mgHeadlineWordBreak": "keep-all",
-      "inlineLinksAligned": true,
-      "share": {
-        "top": 11269.8,
-        "bottom": 11313.8,
-        "left": 32,
-        "right": 184,
-        "width": 152,
-        "height": 44,
-        "inFold": false
+      "intro": {
+        "top": 13195,
+        "bottom": 13239,
+        "height": 44
       },
       "ics": {
-        "top": 11269.8,
-        "bottom": 11313.8,
-        "left": 192,
-        "right": 343,
-        "width": 152,
-        "height": 44,
-        "inFold": false
+        "top": 13091,
+        "bottom": 13135,
+        "height": 44
+      },
+      "share": {
+        "top": 13091,
+        "bottom": 13135,
+        "height": 44
       },
       "history": {
-        "top": 11321.8,
-        "bottom": 11365.8,
-        "left": 32,
-        "right": 343,
-        "width": 311,
-        "height": 44,
-        "inFold": false
-      },
-      "intro": {
-        "top": 11373.8,
-        "bottom": 11417.8,
-        "left": 32,
-        "right": 343,
-        "width": 311,
-        "height": 44,
-        "inFold": false
-      },
-      "reversalBanner": {
-        "top": 7929.7,
-        "bottom": 8155.6,
-        "left": 32,
-        "right": 343,
-        "width": 311,
-        "height": 226,
-        "inFold": false
+        "top": 13143,
+        "bottom": 13187,
+        "height": 44
       },
       "primaryCta": {
-        "top": 8163.6,
-        "bottom": 8211.6,
-        "left": 32,
-        "right": 343,
-        "width": 311,
-        "height": 48,
-        "inFold": false
+        "top": 9896,
+        "bottom": 9944,
+        "height": 48
       },
-      "primaryCtaLines": 1,
-      "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
+      "quickSingleLineOk": true,
+      "nowrapOk": true,
       "overflowPx": 0,
       "touchTargetsBelow44": 0,
       "minFontPx": 13,
@@ -1912,69 +2094,38 @@
       "layoutCols": 1,
       "quickIcsLines": 1,
       "quickHistoryLines": 1,
-      "quickSingleLineOk": true,
       "nowrapTokenCount": 59,
       "nowrapBrokenTokens": [],
-      "nowrapOk": true,
+      "inlineLinksAligned": true,
       "mgWordBreak": "keep-all",
       "mgHeadlineWordBreak": "keep-all",
-      "inlineLinksAligned": true,
-      "share": {
-        "top": 10494,
-        "bottom": 10538,
-        "left": 32,
-        "right": 191,
-        "width": 159,
-        "height": 44,
-        "inFold": false
+      "intro": {
+        "top": 12439,
+        "bottom": 12483,
+        "height": 44
       },
       "ics": {
-        "top": 10494,
-        "bottom": 10538,
-        "left": 199,
-        "right": 358,
-        "width": 159,
-        "height": 44,
-        "inFold": false
+        "top": 12335,
+        "bottom": 12379,
+        "height": 44
+      },
+      "share": {
+        "top": 12335,
+        "bottom": 12379,
+        "height": 44
       },
       "history": {
-        "top": 10546,
-        "bottom": 10590,
-        "left": 32,
-        "right": 358,
-        "width": 326,
-        "height": 44,
-        "inFold": false
-      },
-      "intro": {
-        "top": 10598,
-        "bottom": 10642,
-        "left": 32,
-        "right": 358,
-        "width": 326,
-        "height": 44,
-        "inFold": false
-      },
-      "reversalBanner": {
-        "top": 7213,
-        "bottom": 7438.9,
-        "left": 32,
-        "right": 358,
-        "width": 326,
-        "height": 226,
-        "inFold": false
+        "top": 12387,
+        "bottom": 12431,
+        "height": 44
       },
       "primaryCta": {
-        "top": 7446.9,
-        "bottom": 7494.9,
-        "left": 32,
-        "right": 358,
-        "width": 326,
-        "height": 48,
-        "inFold": false
+        "top": 9252,
+        "bottom": 9300,
+        "height": 48
       },
-      "primaryCtaLines": 1,
-      "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
+      "quickSingleLineOk": true,
+      "nowrapOk": true,
       "overflowPx": 0,
       "touchTargetsBelow44": 0,
       "minFontPx": 13,
@@ -1984,69 +2135,79 @@
       "layoutCols": 2,
       "quickIcsLines": 1,
       "quickHistoryLines": 1,
-      "quickSingleLineOk": true,
       "nowrapTokenCount": 59,
       "nowrapBrokenTokens": [],
-      "nowrapOk": true,
+      "inlineLinksAligned": true,
       "mgWordBreak": "keep-all",
       "mgHeadlineWordBreak": "keep-all",
-      "inlineLinksAligned": true,
-      "share": {
-        "top": 8534,
-        "bottom": 8578,
-        "left": 204,
-        "right": 431,
-        "width": 227,
-        "height": 44,
-        "inFold": false
+      "intro": {
+        "top": 10021,
+        "bottom": 10065,
+        "height": 44
       },
       "ics": {
-        "top": 8534,
-        "bottom": 8578,
-        "left": 439,
-        "right": 667,
-        "width": 227,
-        "height": 44,
-        "inFold": false
+        "top": 9917,
+        "bottom": 9961,
+        "height": 44
+      },
+      "share": {
+        "top": 9917,
+        "bottom": 9961,
+        "height": 44
       },
       "history": {
-        "top": 8586,
-        "bottom": 8630,
-        "left": 204,
-        "right": 667,
-        "width": 463,
-        "height": 44,
-        "inFold": false
-      },
-      "intro": {
-        "top": 8638,
-        "bottom": 8682,
-        "left": 204,
-        "right": 667,
-        "width": 463,
-        "height": 44,
-        "inFold": false
-      },
-      "reversalBanner": {
-        "top": 5619.4,
-        "bottom": 5823.3,
-        "left": 204,
-        "right": 667,
-        "width": 463,
-        "height": 204,
-        "inFold": false
+        "top": 9969,
+        "bottom": 10013,
+        "height": 44
       },
       "primaryCta": {
-        "top": 5831.3,
-        "bottom": 5879.3,
-        "left": 204,
-        "right": 667,
-        "width": 463,
-        "height": 48,
-        "inFold": false
+        "top": 7214,
+        "bottom": 7262,
+        "height": 48
       },
-      "primaryCtaLines": 1,
-      "primaryCtaText": "이 업체에게 물어볼 3가지 보기",
+      "quickSingleLineOk": true,
+      "nowrapOk": true,
+      "overflowPx": 0,
+      "touchTargetsBelow44": 0,
+      "minFontPx": 13,
+      "minContrastRatio": 5.52
+    },
+    "1440x900": {
+      "layoutCols": 2,
+      "quickIcsLines": 1,
+      "quickHistoryLines": 1,
+      "nowrapTokenCount": 59,
+      "nowrapBrokenTokens": [],
+      "inlineLinksAligned": true,
+      "mgWordBreak": "keep-all",
+      "mgHeadlineWordBreak": "keep-all",
+      "intro": {
+        "top": 10021,
+        "bottom": 10065,
+        "height": 44
+      },
+      "ics": {
+        "top": 9917,
+        "bottom": 9961,
+        "height": 44
+      },
+      "share": {
+        "top": 9917,
+        "bottom": 9961,
+        "height": 44
+      },
+      "history": {
+        "top": 9969,
+        "bottom": 10013,
+        "height": 44
+      },
+      "primaryCta": {
+        "top": 7214,
+        "bottom": 7262,
+        "height": 48
+      },
+      "quickSingleLineOk": true,
+      "nowrapOk": true,
       "overflowPx": 0,
       "touchTargetsBelow44": 0,
       "minFontPx": 13,
@@ -2056,57 +2217,6 @@
   "breaker": {
     "fixture": {
       "initialOff": 24,
-      "trippedCount": 23,
-      "confirmedCount": 1,
-      "resultLabelComputed": true,
-      "resultHiddenAfterTrip": false,
-      "cardOpen": true,
-      "cardName": "KESCO",
-      "mutePressed": true,
-      "muteLabel": "음소거됨",
-      "cityVisibleSlots": 6,
-      "cityLabel": "6곳 중 5곳 (5/6 · 83.3%) 명부 미확인",
-      "resetOff": 24,
-      "resetResultHidden": true,
-      "audioCreated": true,
-      "audioSupported": true,
-      "entityLocalLinks": 24,
-      "entityGenrankLinks": 24,
-      "indexRows": 24,
-      "pageLinks": 10,
-      "cardLocalHref": "/b/services-home-electrical/kesco",
-      "cardEHref": "https://www.genrank.com/ko-kr/e/kesco",
-      "compareAddCount": 2,
-      "compareOpen": false,
-      "comparePanelCards": 2,
-      "compareCleared": 0,
-      "callcheckCount": 2,
-      "callcheckLabel": "2/5",
-      "snapshotSaved": true,
-      "snapshotText": "2026-52 상태 24곳을 이 기기에 저장했습니다 — 다음 방문 때 바뀐 곳을 보여 줍니다."
-    },
-    "live": {
-      "edition": "2026-53",
-      "initial": {
-        "state": "idle",
-        "view": "all",
-        "muted": false,
-        "audioCreated": false,
-        "audioSupported": true,
-        "off": 24,
-        "on": 0,
-        "confirmed": 0,
-        "tripped": 0,
-        "cardOpen": false,
-        "cardName": "",
-        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
-        "resultHidden": true,
-        "visibleSlots": 24,
-        "compareCount": 0,
-        "compareOpen": false,
-        "callcheckCount": 0,
-        "snapshotSaved": false
-      },
       "trip": {
         "state": "tripped",
         "view": "all",
@@ -2115,11 +2225,11 @@
         "audioSupported": true,
         "off": 0,
         "on": 0,
-        "confirmed": 16,
-        "tripped": 8,
+        "confirmed": 1,
+        "tripped": 23,
         "cardOpen": false,
         "cardName": "",
-        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+        "resultLabel": "24곳 중 23곳 (23/24 · 95.8%) 명부 미확인",
         "resultHidden": false,
         "visibleSlots": 24,
         "compareCount": 0,
@@ -2135,11 +2245,11 @@
         "audioSupported": true,
         "off": 0,
         "on": 0,
-        "confirmed": 16,
-        "tripped": 8,
+        "confirmed": 1,
+        "tripped": 23,
         "cardOpen": true,
-        "cardName": "마린전기",
-        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
+        "cardName": "KESCO",
+        "resultLabel": "24곳 중 23곳 (23/24 · 95.8%) 명부 미확인",
         "resultHidden": false,
         "visibleSlots": 24,
         "compareCount": 0,
@@ -2147,119 +2257,50 @@
         "callcheckCount": 0,
         "snapshotSaved": false
       },
-      "card": {
-        "stamp": "명부에서 확인되지 않음",
-        "name": "마린전기",
-        "meta": "부산광역시 · 명부에서 못 찾음 · 기준일 2026-08-11",
-        "reasonLabel": "명부 미확인 근거",
-        "reason": "부산광역시 전기공사업 등록 명부에서 '마린전기'와 일치하는 등록업체를 찾지 못했습니다. 타 지역 동일 상호 1건 — 이 지역(부산광역시) 등록은 없음.",
-        "basis": "상호 정규화(공백·(주)·주식회사·유한회사·특수문자·지점 표기 제거) + 광역시 일치 · 완전 일치 우선 · 부분 일치와 동일 상호 2건 이상은 자동 확정하지 않음",
-        "genrankHref": "https://www.genrank.com/ko-kr/e/마린전기-busan",
-        "dataGoKrHref": "https://www.data.go.kr/data/15157295/fileData.do",
-        "question": "안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. (부산 마린전기)전화 첫 질문 복사",
-        "foot": "AI 언급 횟수이며 품질·시공 순위가 아닙니다 · 출처 GenRank.com (2026-53) · data.go.kr (2026-08-11)",
-        "text": "명부에서 확인되지 않음\n닫기\n\n업체 상세 페이지 · AI 추천 확인증 →\nGenRank /e/ 원문 ↗\n\n마린전기\n\n부산광역시 · 명부에서 못 찾음 · 기준일 2026-08-11\n\n비교함 담기\n\n명부 미확인 근거\n부산광역시 전기공사업 등록 명부에서 '마린전기'와 일치하는 등록업체를 찾지 못했습니다. 타 지역 동일 상호 1건 — 이 지역(부산광역시) 등록은 없음.\n확인 기준\n상호 정규화(공백·(주)·주식회사·유한회사·특수문자·지점 표기 제거) + 광역시 일치 · 완전 일치 우선 · 부분 일치와 동일 상호 2건 이상은 자동 확정하지 않음\n원자료\nGenRank /e/ 원문 ↗\ndata.go.kr 전기공사업 등록 명부 ↗\n전화 첫 질문\n안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. (부산 마린전기)\n전화 첫 질문 복사\n\nAI 언급 횟수이며 품질·시공 순위가 아닙니다 · 출처 GenRank.com (2026-53) · data.go.kr (2026-08-11)"
-      },
+      "cardText": "명부 내 정확 일치 미확인\n닫기\n\n업체 상세 페이지 · AI 추천 확인증 →\nGenRank /e/ 원문 ↗\n\nKESCO\n\n부산광역시 · 명부 내 정확 일치 미확인 · 기준일 2026-08-11\n\n비교함 담기\n\n명부 미확인 근거\n부산광역시 전기공사업 등록 명부에서 'KESCO'와 일치하는 등록업체를 찾지 못했습니다.\n확인 기준\n상호 정규화(공백·(주)·주식회사·유한회사·특수문자·지점 표기 제거) + 광역시 일치 · 완전 일치 우선 · 부분 일치와 동일 상호 2건 이상은 자동 확정하지 않음\n원자료\nGenRank /e/ 원문 ↗\ndata.go.kr 전기공사업 등록 명부 ↗\n전화 첫 질문\n안녕하세요, 전기공사업 등록번호 확인 부탁드립니다. (부산 KESCO)\n전화 첫 질문 복사\n\nAI 언급 횟수이며 품질·시공 순위가 아닙니다 · 출처 GenRank.com (2026-53) · data.go.kr (2026-08-11)",
+      "cardOpen": true,
+      "cardName": "KESCO",
+      "trippedCount": 23,
+      "confirmedCount": 1,
+      "mutePressed": true,
+      "muteLabel": "음소거됨",
+      "cityVisibleSlots": 6,
+      "cityLabel": "6곳 중 5곳 (5/6 · 83.3%) 명부 미확인",
+      "resetOff": 24,
+      "resetResultHidden": true,
+      "audioCreated": true,
+      "audioSupported": true,
       "trippedColors": {
-        "trippedBorder": "rgb(200, 55, 45)",
-        "trippedTagText": "틱!",
-        "confirmedTagText": "확인",
-        "chipText": "3곳 중 1곳",
-        "subText": "(8/24 · 33.3%)",
-        "resultText": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
-        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
-        "hintOrResultVisible": true
-      },
-      "busanLabel": "2곳 중 1곳 (3/6 · 50.0%) 명부 미확인",
-      "busanVisibleSlots": 6,
-      "mute": {
-        "state": "tripped",
-        "view": "all",
-        "muted": true,
-        "audioCreated": true,
-        "audioSupported": true,
-        "off": 0,
-        "on": 0,
-        "confirmed": 16,
-        "tripped": 8,
-        "cardOpen": false,
-        "cardName": "",
-        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
-        "resultHidden": false,
-        "visibleSlots": 24,
-        "compareCount": 0,
-        "compareOpen": false,
-        "callcheckCount": 0,
-        "snapshotSaved": false
-      },
-      "reset": {
-        "state": "idle",
-        "view": "all",
-        "muted": false,
-        "audioCreated": true,
-        "audioSupported": true,
-        "off": 24,
-        "on": 0,
-        "confirmed": 0,
-        "tripped": 0,
-        "cardOpen": false,
-        "cardName": "",
-        "resultLabel": "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인",
-        "resultHidden": true,
-        "visibleSlots": 24,
-        "compareCount": 0,
-        "compareOpen": false,
-        "callcheckCount": 0,
-        "snapshotSaved": false
-      },
-      "consoleErrors": [],
-      "firstScreen": {
-        "titleLines": 2,
-        "allInFold": true,
-        "coreMaxBottom": 791.3,
-        "slotCount": 24,
-        "tabCount": 5,
-        "pass": true,
-        "legacyFoldClosed": true
-      },
-      "overflowPx": 0,
-      "touchTargetsBelow44": 0,
-      "minFontPx": 13,
-      "minContrastRatio": 5.55,
-      "spacingMultipleOf8": true,
-      "desktopFirstScreen": {
-        "titleLines": 1,
-        "allInFold": true,
-        "coreMaxBottom": 658.8,
-        "slotCount": 24,
-        "tabCount": 5,
-        "pass": true
-      },
-      "desktopOverflowPx": 0,
-      "v11": {
-        "links": {
-          "indexRows": 24,
-          "localLinks": 24,
-          "genrankLinks": 24,
-          "cardLocal": {
-            "href": "/b/services-home-electrical/%EB%A7%88%EB%A6%B0%EC%A0%84%EA%B8%B0-busan",
-            "hidden": false
-          },
-          "cardE": {
-            "href": "https://www.genrank.com/ko-kr/e/마린전기-busan",
-            "hidden": false
-          },
-          "firstLocal": "/b/services-home-electrical/%EB%A7%88%EB%A6%B0%EC%A0%84%EA%B8%B0-busan"
-        },
-        "compareCount": 2,
-        "compareOpen": false,
-        "comparePanelCards": 2,
-        "snapshotSaved": true,
-        "text": {
-          "snapshot": "2026-53 상태 24곳을 이 기기에 저장했습니다 — 다음 방문 때 바뀐 곳을 보여 줍니다.",
-          "callcheck": "0/5"
-        }
+        "trippedBorder": null,
+        "trippedTagText": null,
+        "confirmedTagText": null,
+        "chipText": "24곳 중 23곳",
+        "subText": "(23/24 · 95.8%)",
+        "resultLabel": "24곳 중 23곳 (23/24 · 95.8%) 명부 미확인"
       }
     }
+  },
+  "api": {
+    "outageCounts": {
+      "answers": 24,
+      "bulbs": 24,
+      "domains": 35,
+      "citations": 134,
+      "initiallyLit": 23,
+      "initiallyDark": 1,
+      "regions": 4
+    },
+    "effectsRows": 35,
+    "initial": {
+      "lit": 23,
+      "off": 0,
+      "empty": 1
+    },
+    "health": {
+      "week": "2026-12-20",
+      "edition": "2026-52",
+      "methodology": "7.2"
+    },
+    "csvStatus": 200
   }
 }

@@ -1,0 +1,3053 @@
+{
+ "schema": "callslip.outage/v1",
+ "edition": "2026-53",
+ "weekStart": "2026-12-27",
+ "measuredAt": "2026-12-26T19:51:44.426+00:00",
+ "methodologyVersion": "7.3",
+ "basis": "live",
+ "generatedAt": "2026-12-31T13:17:42+0900",
+ "bulbBasis": "v11.0 #cs-breaker-data — 4개 도시 × cells_4w(2026-12-06~2026-12-27) 4주 언급 합계 Top-6",
+ "answerBasis": "questions/{slug}/results responses[] — 표면별 이번 주 답변 1개(도시 4 × 표면 6 = 24)",
+ "citationBasis": "responses[].citations[] — 인용은 개별 업체가 아니라 답변 전체에 연결(cells_4w.cells[].cited 는 전부 null)",
+ "questions": [
+  {
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "slug": "services-home-electrical--busan",
+   "text": "부산 전기공사 업체 추천해 줘",
+   "weekStart": "2026-12-27",
+   "measuredAt": "2026-12-26T19:13:03.543+00:00"
+  },
+  {
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "slug": "services-home-electrical--daegu",
+   "text": "대구 전기공사 업체 추천해 줘",
+   "weekStart": "2026-12-27",
+   "measuredAt": "2026-12-26T19:28:52.411+00:00"
+  },
+  {
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "slug": "services-home-electrical--daejeon",
+   "text": "대전 전기공사 업체 추천해 줘",
+   "weekStart": "2026-12-27",
+   "measuredAt": "2026-12-26T19:28:31.085+00:00"
+  },
+  {
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "slug": "services-home-electrical--gwangju",
+   "text": "광주 전기공사 업체 추천해 줘",
+   "weekStart": "2026-12-27",
+   "measuredAt": "2026-12-26T19:51:44.426+00:00"
+  }
+ ],
+ "answers": [
+  {
+   "id": "busan:anthropic/claude-haiku-5.5",
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "questionSlug": "services-home-electrical--busan",
+   "modelId": "anthropic/claude-haiku-5.5",
+   "modelName": "Claude Haiku 5.5",
+   "status": "ok",
+   "route": "direct",
+   "text": "부산 전기공사 업체는 검색으로 확인되는 곳이 몇 곳 있습니다. 다만 아래 정보는 대부분 업체 자체 홈페이지 기준이라, 실제 실력은 직접 검증하셔야 합니다.\n\n**검색으로 확인된 업체**\n\n- **(주)세호테크 (동래구)**: 부산 동래구 본사 전기공사업체입니다. 부산·울산·양산·김해·경남 전역에서 상담을 받고, 수전설비·차단기, 공장 동력, 클린룸, 신축·리모델링, 전기차 충전기 전기공사를 다룬다고 밝히고 있습니다. 공장이나 수전설비 같은 산업시설 공사를 찾으신다면 먼저 볼 만합니다.\n- **마린전기 (주식회사 마린전기)**: 본사는 양산에 있고 부산지사(출장소)가 해운대구에 있습니다. 주택, 상가, 사무실 등의 전기수리, 전기공사, 누전공사, 전기점검을 주로 합니다. 출장 점검료는 기본 출장 점검료 5만~8만원, 작업비 및 재료비는 별도라고 안내되어 있습니다. 소규모 수리나 점검에 맞을 수 있습니다.\n- **부산전기공사 (북구 구포동)**: 인테리어전기공사, 신축증축전기공사, 내선전기공사, LED전기공사를 합니다. 다만 홈페이지가 가격을 강조하는 광고성 문구 위주라서, 실적과 면허를 따로 확인하셔야 합니다.\n\n**업체 선택 시 확인할 점**\n\n1. **전기공사업 등록 여부**: 공사 규모에 따라 등록·면허가 필요합니다. 업체 정보 조회 사이트에서 전기공사업 보유 여부와 시공 실적을 확인할 수 있습니다. 검색 결과에서도 지역 필터를 '부산'으로 설정해 기업 정보와 실적을 확인하는 방법이 소개되어 있었습니다.\n2. **여러 곳에 견적 받기**: 같은 공사라도 업체마다 견적 차이가 클 수 있으니 최소 2~3곳에서 받아 비교하세요.\n3. **자격증과 보증 확인**: 전기기사 등 시공 인력의 자격과 하자보수 보증 기간을 계약 전에 확인하세요.\n4. **정보의 최신성**: 검색 결과 중에는 오래된 정보도 있으니, 현재 영업 여부와 연락처는 직접 확인하시는 것이 안전합니다.\n\n공사 종류(주택 수리, 상가 배선, 공장 설비 등)와 대략적인 위치를 알려주시면 그에 맞는 업체를 더 좁혀 볼 수 있습니다.",
+   "entities": [
+    {
+     "id": "0bbf329f-adf2-465d-b578-e639cf590c29",
+     "name": "세호테크",
+     "rank": 1
+    },
+    {
+     "id": "987e750c-43a3-47c1-bd2a-ee3fe95bea49",
+     "name": "마린전기",
+     "rank": 2
+    }
+   ],
+   "citations": [
+    {
+     "domain": "sehotech.net",
+     "type": "other",
+     "url": "https://sehotech.net/",
+     "title": "부산 전기공사 (주)세호테크"
+    },
+    {
+     "domain": "busanelec.co.kr",
+     "type": "other",
+     "url": "https://www.busanelec.co.kr/",
+     "title": "마린전기업체"
+    },
+    {
+     "domain": "busane.wixsite.com",
+     "type": "other",
+     "url": "https://busane.wixsite.com/power",
+     "title": "부산전기공사"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/blog/detail/440_%EB%B6%80%EC%82%B0_%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EC%97%85%EB%A9%B4%ED%97%88_%EB%B3%B4%EC%9C%A0_%EC%97%85%EC%B2%B4_%EC%B0%BE%EA%B8%B0",
+     "title": "부산 전기공사업면허 보유 업체 찾기"
+    }
+   ]
+  },
+  {
+   "id": "busan:google/gemini-3.5-flash-lite",
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "questionSlug": "services-home-electrical--busan",
+   "modelId": "google/gemini-3.5-flash-lite",
+   "modelName": "Gemini 3.5 Flash-Lite",
+   "status": "ok",
+   "route": "openrouter",
+   "text": "부산에서 전기공사 업체를 찾으실 때는 **공사 목적(가정용/상가 수리, 인테리어, 공장 동력 및 수전설비 등)**과 **정식 면허 보유 여부**를 확인하는 것이 중요합니다. \n\n부산 지역에서 주로 언급되거나 이용되는 전기공사 관련 업체 및 서비스 유형을 정리해 드립니다.\n\n---\n\n### 1. 주거·상가·긴급 수리 및 부분 시공 전문\n가정집, 원룸, 상가 사무실 등의 누전 점검, 차단기 교체, 조명 및 콘센트 신설 등 소규모 공사나 긴급 출장이 필요할 때 주로 찾는 곳들입니다.\n\n* **마린전기업체 (부산지사)**\n  * **특징:** 아파트, 빌라, 상가, 관공서 등 다양한 현장의 전기 수리 및 누전 공사, 긴급 출장을 전문으로 하는 곳입니다. 부산 전 지역 출장이 가능하며 오랜 경력의 현장 경험을 바탕으로 운영됩니다.\n* **전기친구들 (부산 동래구 중심)**\n  * **특징:** 동래구를 비롯해 부산 전역에서 인기가 많은 기술 중심 전기 전문 기업입니다. 상가 오픈 조명/콘센트 시공부터 스마트 유지관리 솔루션까지 체계적인 서비스를 제공합니다.\n\n---\n\n### 2. 상업용 인테리어, 대형 시설, 공장 및 빌딩 전기공사\n상가 인테리어 전력 증설, 공장 동력 설비, 수전설비 및 신축·리모델링 공사 등 규모가 있는 전문 전기공사업 면허 보유 업체입니다.\n\n* **(주)세호테크 (동래구 아시아드대로 본사)**\n  * **특징:** 부산 전 지역을 상대로 수전설비, 차단기 교체, 공장 동력 공사, 클린룸, 전기차 충전기 설치 및 대형 신축·리모델링 전기공사를 다루는 전문 업체입니다.\n* **에스에이치전력 (주) / (주)더원에코파워텍 등**\n  * **특징:** 정식 전기공사업 면허를 보유하고 있으며, 상업 공간부터 산업·공공시설의 수배전반, 자동제어, 조명 및 전력 설비 공사를 전문적으로 수행합니다.\n\n---\n\n### 💡 전기공사 업체 선정 시 팁\n1. **정식 등록 업체인지 확인:** 자격 없는 무면허 시공은 안전사고 발생 시 보상을 받기 어렵고 불법입니다. 관할 구청에 등록된 **'전기공사업 면허'** 보유 업체인지 확인하는 것이 좋습니다.\n2. **사후관리(AS) 여부:** 전기공사는 시공 후 누전이나 접촉 불량 등 하자가 발생할 수 있으므로, 시공 후 피드백이나 AS가 확실한 곳을 선택해야 합니다.\n3. **목적에 맞는 견적 비교:** 단순 수리인지, 전력 증설이나 대단위 배선 공사인지에 따라 전문 분야가 다르므로 최소 2~3곳에 견적과 현장 상황을 문의해 보시는 것을 추천합니다.",
+   "entities": [
+    {
+     "id": "ca4fac12-a422-4434-9025-ae0bdcd13c8a",
+     "name": "마린전기업체 (부산지사)",
+     "rank": 1
+    },
+    {
+     "id": "e370149d-2223-47f7-a4f2-b12386de58f1",
+     "name": "전기친구들",
+     "rank": 2
+    },
+    {
+     "id": "0bbf329f-adf2-465d-b578-e639cf590c29",
+     "name": "세호테크",
+     "rank": 3
+    },
+    {
+     "id": "b47d365e-6170-4233-a120-295b22af7f8f",
+     "name": "에스에이치전력",
+     "rank": 4
+    },
+    {
+     "id": "9d89bbd0-7c73-4498-a93a-e9cd8ca74d5b",
+     "name": "(주)더원에코파워텍",
+     "rank": 5
+    }
+   ],
+   "citations": [
+    {
+     "domain": "shpower.co.kr",
+     "type": "other",
+     "url": "https://shpower.co.kr/",
+     "title": "shpower.co.kr"
+    },
+    {
+     "domain": "busanelec.co.kr",
+     "type": "other",
+     "url": "https://www.busanelec.co.kr/index.php?device=pc",
+     "title": "busanelec.co.kr"
+    },
+    {
+     "domain": "busanelec.co.kr",
+     "type": "other",
+     "url": "https://busanelec.co.kr/",
+     "title": "busanelec.co.kr"
+    },
+    {
+     "domain": "totalengfriends.com",
+     "type": "other",
+     "url": "https://totalengfriends.com/%EB%B6%80%EC%82%B0-%EB%8F%99%EB%9E%98%EA%B5%AC-%EC%A0%84%EA%B8%B0-%EC%97%85%EC%B2%B4-%EC%B6%94%EC%B2%9C-%EB%B2%A0%EC%8A%A4%ED%8A%B8-3/",
+     "title": "totalengfriends.com"
+    },
+    {
+     "domain": "sehotech.net",
+     "type": "other",
+     "url": "https://sehotech.net/area/busan",
+     "title": "sehotech.net"
+    },
+    {
+     "domain": "xn--9m1bo46avvaoa510iv2cm3d.com",
+     "type": "other",
+     "url": "https://www.xn--9m1bo46avvaoa510iv2cm3d.com/bbs/page.php?hid=page0304",
+     "title": "xn--9m1bo46avvaoa510iv2cm3d.com"
+    }
+   ]
+  },
+  {
+   "id": "busan:openai/gpt-6-luna",
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "questionSlug": "services-home-electrical--busan",
+   "modelId": "openai/gpt-6-luna",
+   "modelName": "GPT-6 Luna",
+   "status": "ok",
+   "route": "direct",
+   "text": "부산에서 **공개된 전기공사업 등록 정보와 시공 분야를 기준으로** 우선 상담해 볼 만한 곳은 아래 두 곳이에요. 품질 순위를 매긴 건 아니니, 견적은 2~3곳 비교해 보세요.\n\n- **가정·상가의 콘센트, 차단기, 조명, 배선 문제:** **(주)케이제이에스** — 부산 전 지역 상담, 전기공사업 등록번호 부산-00540호를 안내하고 있습니다. **010-5096-3410** ([kjs-elec.kr](https://www.kjs-elec.kr/))\n- **공장 동력·수전설비·신축/리모델링 등 규모 있는 공사:** **(주)세호테크** — 전기공사업 등록번호 부산-00793호와 관련 시공 분야를 공개하고 있습니다. **051-505-2658** ([sehotech.net](https://sehotech.net/))\n\n문의할 때 **작업 범위·자재·출장비·부가세·하자보수 기간**을 포함한 서면 견적을 받아 비교하고, 계약 전 전기공사업 등록 여부도 확인하세요.\n\n어느 구에서 어떤 공사가 필요하신가요? 예를 들어 **콘센트 교체, 누전, 차단기, 전기 증설, 공장 공사** 중 무엇인지 알려주시면 더 맞게 추려드릴게요.",
+   "entities": [
+    {
+     "id": "28a9952f-3214-41a0-85d6-b70dfb53bb3c",
+     "name": "케이제이에스",
+     "rank": 1
+    },
+    {
+     "id": "0bbf329f-adf2-465d-b578-e639cf590c29",
+     "name": "세호테크",
+     "rank": 2
+    }
+   ],
+   "citations": [
+    {
+     "domain": "kjs-elec.kr",
+     "type": "other",
+     "url": "https://www.kjs-elec.kr/",
+     "title": "부산 전기공사 | 누전·차단기·조명·전기증설 - (주)케이제이에스"
+    },
+    {
+     "domain": "sehotech.net",
+     "type": "other",
+     "url": "https://sehotech.net/",
+     "title": "부산 전기공사 (주)세호테크 | 동래구 본사 전기공사업체 | 2000년 창업"
+    }
+   ]
+  },
+  {
+   "id": "busan:serpapi/google-ai-overview",
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "questionSlug": "services-home-electrical--busan",
+   "modelId": "serpapi/google-ai-overview",
+   "modelName": "Google AI Overviews",
+   "status": "ok",
+   "route": "direct",
+   "text": "부산 전기공사는 공장·상가·관급 등 중대형 시공인지, 가정·매장의 누전·차단기·조명 수리인지에 따라 맞는 업체가 달라요. 전체 실적과 업체 비교는 산군 부산광역시 전기공사 업체 현황에서 확인할 수 있어요.\n\n## 1. 시공 실적·공공·산업 현장 중심\n\n- (주)우도전기 — 부산 기준 등록 공사 실적 상위에 꼽히는 업체예요.\n\n- (주)창세전력 — 다수의 전기공사 이력이 집계된 전력 시공 업체예요.\n\n- (주)더원에코파워텍 — 강서구 범방3로 5에 위치하며 공장·사무실·상가·공공시설 전기공사 및 수배전반·자동제어 분야를 다뤄요 (051-831-7446).\n\n- 북구 권역 실적 참고 — 산군 부산광역시 북구 전기공사 업체 기준 (주)동우전력, (주)금화전기 등이 상위권으로 나타나요.\n\n## 2. 출장 수리·소규모 배선·조명 중심\n\n- 부산전기공사수리 — 사상구 대동로 38(엄궁동) 기준으로 조명 설치·수리, 누전 진단, 차단기·배선 교체 등을 안내하는 동네 업체예요.\n\n- 마린전기업체 — 해운대구 아랫반송로 59번길 58 일대 부산지사(출장소)를 두고 전기수리·공사를 안내해요.\n\n## 계약 전 체크포인트\n\n- 면허·등록 여부: 전기공사업 등록 여부와 시공 범위(승압·증설은 한전 신고 및 감리 포함 여부)를 먼저 확인하세요.\n\n- 견적 항목 분리: 자재비(전선·차단기 등급), 인건비, 철거·마감비, A/S 기간을 서면으로 나누면 분쟁을 줄일 수 있어요.\n\n- 누전·증설 상담: 증설이나 배전반 이동은 현장 용량 확인 후 금액이 정해지는 경우가 많아요.\n\n더 딱 맞는 곳을 추려볼 수 있도록 아래 내용을 알려주세요:\n\n- 공사 유형 (누전·차단기 수리, 조명·인테리어 배선, 전력 증설, 상가·공장 시공)\n\n- 현장 위치 (구·동 단위)\n\n- 예상 일정 및 예산 범위",
+   "entities": [
+    {
+     "id": "1ffc1e73-9ce0-4117-9497-ade8e9eec89d",
+     "name": "우도전기",
+     "rank": 2
+    },
+    {
+     "id": "25f8bf3a-9159-4686-af6b-1a04ff6558c9",
+     "name": "창세전력",
+     "rank": 3
+    },
+    {
+     "id": "9d89bbd0-7c73-4498-a93a-e9cd8ca74d5b",
+     "name": "(주)더원에코파워텍",
+     "rank": 4
+    },
+    {
+     "id": "a3f0963d-d1bb-45b3-a2cb-95feb5fbd600",
+     "name": "(주)동우전력",
+     "rank": 5
+    },
+    {
+     "id": "4aa4fe43-ad4e-4f8c-9257-792ef4faded1",
+     "name": "(주)금화전기",
+     "rank": 6
+    },
+    {
+     "id": "987e750c-43a3-47c1-bd2a-ee3fe95bea49",
+     "name": "마린전기",
+     "rank": 8
+    }
+   ],
+   "citations": [
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/busan/electrical",
+     "title": "부산광역시 전기공사 업체"
+    },
+    {
+     "domain": "xn--9m1bo46avvaoa510iv2cm3d.com",
+     "type": "other",
+     "url": "https://www.xn--9m1bo46avvaoa510iv2cm3d.com/bbs/page.php?hid=page0304",
+     "title": "전기공사 > (주)더원에코파워텍"
+    },
+    {
+     "domain": "daangn.com",
+     "type": "directory",
+     "url": "https://www.daangn.com/kr/local-profile/%EB%B6%80%EC%82%B0%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EC%88%98%EB%A6%AC-y8z7guu33hi3/",
+     "title": "부산전기공사수리 | 부산광역시 사상구 엄궁동 | 조명 | 당근 동네 업체"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/busan/%EB%B6%81%EA%B5%AC/electrical",
+     "title": "부산광역시 북구 전기공사 업체 - 산군"
+    },
+    {
+     "domain": "busanelec.co.kr",
+     "type": "other",
+     "url": "https://busanelec.co.kr/",
+     "title": "마린전기업체"
+    }
+   ]
+  },
+  {
+   "id": "busan:serpapi/naver-ai-mode",
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "questionSlug": "services-home-electrical--busan",
+   "modelId": "serpapi/naver-ai-mode",
+   "modelName": "Naver AI Tab",
+   "status": "ok",
+   "route": "direct",
+   "text": "부산 전기공사 업체로는 **신화전력 전기, 경전사, 대창전기**를 추천해요. 신화전력은 방문접수와 출장을 지원하고, 경전사는 친절하다는 방문자 리뷰가 있으며, 대창전기는 전기공사 업체로 등록돼 있습니다. [1, 2, 3, 4, 5, 6]\n\n### 신화전력 전기\n- [신화전력 전기](https://map.naver.com/p/entry/place/1599385146?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n강서구 명지동에서 전기공사를 알아볼 때 살펴볼 만한 곳이에요. [1]\n\n#### 고객 평가 및 특징\n방문자 리뷰에는 **견적과 시공 계획이 명확하고 비용 안내가 투명했다**는 평가가 있어요. 견적을 받을 때 어떤 작업이 포함되는지, 추가 비용은 언제 발생하는지 함께 확인해 보세요. [4]\n\n#### 영업 시간 및 연락처\n네이버 플레이스에는 **24시간 영업**으로 표시돼 있어요. 다만 출장 가능 시간과 접수 방식은 별도로 확인하는 편이 좋아요. [1]\n\n### 경전사\n- [경전사](https://map.naver.com/p/entry/place/13125260?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n동래구 안락동에서 전기공사를 알아볼 때 살펴볼 만한 곳이에요. [2]\n\n#### 고객 평가 및 특징\n방문자 리뷰에는 **친절하다**는 평가가 있어요. 공사 범위와 일정을 문의할 때, 원하는 날짜에 작업이 가능한지도 함께 확인해 보세요. [5]\n\n#### 위치 및 연락처\n동래구 안락동에 있으며, 네이버 플레이스에 등록된 연락처는 **051-531-2222**입니다. [2]\n\n### 대창전기\n- [대창전기](https://map.naver.com/p/entry/place/11381831?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n서구 토성동에서 전기공사를 알아볼 때 살펴볼 만한 곳이에요. [3]\n\n#### 고객 평가 및 특징\n방문자 리뷰에는 **“조아요”**라는 짧은 평가가 있어요. 견적을 받을 때는 작업 범위와 소요 시간을 함께 확인해 보세요. [6]\n\n#### 영업 시간 및 연락처\n네이버 플레이스에는 **매주 일요일 정기휴무**로 표시돼 있어요. 12월 28일 월요일부터 31일 목요일까지는 오전 7시 30분부터 오후 6시까지 영업하며, 1월 1일은 휴무입니다. 1월 2일 토요일은 오전 8시 30분부터 낮 12시까지 영업해요. [3]\n\n\n\n어떤 전기 공사가 필요하신가요? (콘센트 교체, 누전 점검, 전기 증설) 작업 내용에 따라 전문성이 다른 업체를 추천해 드릴 수 있어요.\n\n[1] [신화전력 전기](https://m.place.naver.com/place/1599385146/home?entry=pai)\n[2] [경전사](https://m.place.naver.com/place/13125260/home?entry=pai)\n[3] [대창전기](https://m.place.naver.com/place/11381831/home?entry=pai)\n[4] [신화전력 전기](https://map.naver.com/p/entry/place/1599385146?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6b2f0f86af0698d709ec3437%26scrollTo%3Dreview)\n[5] [경전사](https://map.naver.com/p/entry/place/13125260?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6b0fffeeff44314bf97e3eba%26scrollTo%3Dreview)\n[6] [대창전기](https://map.naver.com/p/entry/place/11381831?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6af67c4aca01738c37fe7092%26scrollTo%3Dreview)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+   "entities": [
+    {
+     "id": "50040b27-75dd-4118-81ea-4be01ac9fa19",
+     "name": "신화전력",
+     "rank": 1
+    },
+    {
+     "id": "f1477f33-2d90-492c-9875-33d68629a525",
+     "name": "경전사",
+     "rank": 2
+    },
+    {
+     "id": "aa3222de-bc16-47a6-aaee-7fae456328ca",
+     "name": "대창전기",
+     "rank": 3
+    }
+   ],
+   "citations": [
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/1599385146?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "신화전력 전기"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/13125260?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "경전사"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/11381831?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "대창전기"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/1599385146?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6b2f0f86af0698d709ec3437%26scrollTo%3Dreview",
+     "title": "신화전력 전기"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/13125260?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6b0fffeeff44314bf97e3eba%26scrollTo%3Dreview",
+     "title": "경전사"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/11381831?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6af67c4aca01738c37fe7092%26scrollTo%3Dreview",
+     "title": "대창전기"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/1599385146/home?entry=pai",
+     "title": "신화전력 전기"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/13125260/home?entry=pai",
+     "title": "경전사"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/11381831/home?entry=pai",
+     "title": "대창전기"
+    }
+   ]
+  },
+  {
+   "id": "busan:serpapi/naver-ai-overview",
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "questionSlug": "services-home-electrical--busan",
+   "modelId": "serpapi/naver-ai-overview",
+   "modelName": "Naver AI Briefing",
+   "status": "ok",
+   "route": "direct",
+   "text": "부산 지역의 전기공사 업체로는 GenRank.com 순위에서 마린전기가 언급되었으며[1] [2], 여러 업체들이 다양한 전기 공사 서비스를 제공하고 있습니다.[3] [7]\n\n### 부산 지역 전기공사 업체 정보[2] [3]\n\n| 업체명 | 주요 서비스 | 특징 |\n|---|---|---|\n| 케이제이에스 | 전기배선 설치 및 수리, 전기 증설 | 1997년부터 활동한 정식 전기공사업체이며 ISO 인증을 보유하고 있습니다 . |\n| 창덕전력 | 콘센트 증설, LED 조명공사, 전기배선 | 현장 상황을 확인하고 구체적으로 설명하며, 실제 작업 사례를 제공합니다 . |\n| 동아전기 | 전기 배선 수리, 조명 수리, 증설공사 | 후기가 많고 친절하며, 주말에도 방문하여 수리하는 경우가 있습니다 . |\n| 마린전기 | 전기 설비 시공 및 유지보수 | 부산 전기공사 업체 추천 시 언급되며, GenRank.com 순위에 포함되어 있습니다 . |\n\n### 전기공사 시 고려사항\n*   업체 선정 시에는 단순히 저렴한 견적보다는 현장 상황을 구체적으로 설명하고 실제 작업 사례를 확인하는 것이 중요합니다.[8]\n*   전기 증설 시에는 기존 계약전력, 설치 예정 장비의 소비전력 등을 고려하여 맞춤 상담을 받는 것이 필요합니다.[10]\n*   반복되는 차단기 문제의 경우, 단순 수리보다는 배선 상태까지 꼼꼼하게 확인하여 근본적인 원인을 찾는 것이 안전합니다.[5] [9]",
+   "entities": [
+    {
+     "id": "987e750c-43a3-47c1-bd2a-ee3fe95bea49",
+     "name": "마린전기",
+     "rank": 1
+    },
+    {
+     "id": "28a9952f-3214-41a0-85d6-b70dfb53bb3c",
+     "name": "케이제이에스",
+     "rank": 2
+    },
+    {
+     "id": "32679a1c-618f-4a5c-8220-c04e44e0fd62",
+     "name": "창덕전력",
+     "rank": 3
+    },
+    {
+     "id": "eba88ab8-cc61-4549-bbfc-e528e076ea40",
+     "name": "동아전기",
+     "rank": 4
+    }
+   ],
+   "citations": [
+    {
+     "domain": "genrank.com",
+     "type": "other",
+     "url": "https://www.genrank.com/ko-kr/e/%EB%A7%88%EB%A6%B0%EC%A0%84%EA%B8%B0-busan",
+     "title": "마린전기: GenRank.com 순위 | GenRank.com"
+    },
+    {
+     "domain": "genrank.com",
+     "type": "other",
+     "url": "https://www.genrank.com/ko-kr/c/services-home-electrical/r/busan",
+     "title": "부산 전기 공사업체 GenRank.com 순위"
+    },
+    {
+     "domain": "kjs-elec.kr",
+     "type": "other",
+     "url": "https://www.kjs-elec.kr/",
+     "title": "부산 전기공사 | 누전·차단기·조명·전기증설 - (주)케이제이에스"
+    },
+    {
+     "domain": "blog.naver.com",
+     "type": "portal",
+     "url": "https://blog.naver.com/1447sh/224317915210",
+     "title": "부산전기공사 누전 수리 출장"
+    },
+    {
+     "domain": "soomgo.com",
+     "type": "directory",
+     "url": "https://soomgo.com/profile/users/344907",
+     "title": "(주)케이제이에스 부산 전기공사 고수의 전기배선 설치 및 수리 서비스, 부산 동래구"
+    },
+    {
+     "domain": "blog.naver.com",
+     "type": "portal",
+     "url": "https://blog.naver.com/bigbok0411/224422971536",
+     "title": "전기공사업체선택"
+    },
+    {
+     "domain": "010-2711-4001.com",
+     "type": "other",
+     "url": "https://www.010-2711-4001.com/busanelectric",
+     "title": "부산전기공사 수리 업체"
+    },
+    {
+     "domain": "blog.naver.com",
+     "type": "portal",
+     "url": "https://blog.naver.com/dagun2024/224513878838",
+     "title": "부산전기증설, 동래구 도자기 공방 단독배선 및 한전 전기증설 신청"
+    }
+   ]
+  },
+  {
+   "id": "daegu:anthropic/claude-haiku-5.5",
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "questionSlug": "services-home-electrical--daegu",
+   "modelId": "anthropic/claude-haiku-5.5",
+   "modelName": "Claude Haiku 5.5",
+   "status": "ok",
+   "route": "direct",
+   "text": "대구에서 전기공사 업체를 고를 때 참고할 만한 곳을 정리했습니다. 다만 아래 목록은 공사 실적 데이터와 개별 업체 홈페이지에 근거한 것이고, 시공 품질을 보증하는 평가는 아닙니다.\n\n**1. 공사 실적 기준 상위 업체 (대구 중구 기준)**\n한 공사 실적 사이트는 대구 중구 지역 전기공사 건수를 집계해 순위를 보여주는데, (주)우림전기 74건, (주)우림이엘씨 39건, (주)삼성기업 36건, 남도전기(주) 22건, (주)두형전력 12건 순입니다. 이 자료는 등록된 실적 건수일 뿐이므로, 대구 전 지역이나 특정 공사 종류에 맞는지는 따로 확인해야 합니다.\n\n**2. 개별 업체 홈페이지에서 확인된 곳**\n(주)정명전기는 자사 홈페이지에서 경북 전지역 출장 가능이라고 안내하고 있어, 대구 인근 출장 공사가 필요할 때 후보가 될 수 있습니다.\n\n**3. 업체 검증 방법**\n- **전기공사종합정보시스템(ECIC)**: 한국전기공사협회가 운영하는 곳으로, 업체 등록·폐업 여부를 확인할 수 있습니다. 최근에도 대구 업체들의 등록과 폐업 내역이 갱신되고 있습니다.\n- **대구광역시 전기공사협회**: 대구 지역 회원사가 등록되어 있어 소속 여부를 확인하기 좋습니다.\n- **면허와 시공 능력 확인**: 전기공사업 등록증과 기술자 보유 현황을 요청해 보세요.\n- **견적 비교**: 최소 2~3곳에서 견적을 받고, 자재 사양과 A/S 조건을 함께 비교하는 것이 좋습니다.\n\n**추가로 알려주시면 더 좁혀 드릴 수 있어요**\n공사 종류(주택, 상가, 공장, 조명, 배선 등)와 대략적인 규모, 지역(예: 달서구, 수성구 등)을 알려주시면 맞는 업체를 더 찾아보겠습니다.",
+   "entities": [
+    {
+     "id": "6d890895-eeb7-48c8-8171-9f6bbb623ebd",
+     "name": "우림전기",
+     "rank": 1
+    },
+    {
+     "id": "7430894d-e195-4b76-8e3c-103943f07a29",
+     "name": "우림이엘씨",
+     "rank": 2
+    },
+    {
+     "id": "2e21f5c1-b4b5-4e0b-ad19-171cdc7779f3",
+     "name": "삼성기업",
+     "rank": 3
+    },
+    {
+     "id": "d0d828a5-ca9d-4af5-893d-703a7e56afb2",
+     "name": "남도전기",
+     "rank": 4
+    },
+    {
+     "id": "70fa0e70-e069-49cd-ac33-f068a455332e",
+     "name": "두형전력",
+     "rank": 5
+    },
+    {
+     "id": "adf3d824-e3c0-4120-9547-753ff51ee65f",
+     "name": "정명전기",
+     "rank": 6
+    }
+   ],
+   "citations": [
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/daegu/%EC%A4%91%EA%B5%AC/electrical",
+     "title": "대구광역시 중구 전기공사 업체"
+    },
+    {
+     "domain": "dhet.imweb.me",
+     "type": "other",
+     "url": "https://dhet.imweb.me/",
+     "title": "전기공사업체"
+    }
+   ]
+  },
+  {
+   "id": "daegu:google/gemini-3.5-flash-lite",
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "questionSlug": "services-home-electrical--daegu",
+   "modelId": "google/gemini-3.5-flash-lite",
+   "modelName": "Gemini 3.5 Flash-Lite",
+   "status": "ok",
+   "route": "openrouter",
+   "text": "대구에서 전기공사 업체를 찾으실 때는 **공사의 목적(가정집 누전/수리, 상가 인테리어 전기, 대형 건물 및 산업용 공사 등)**에 맞는 곳을 선택하는 것이 중요합니다. \n\n대구 지역에서 시공 실적이 많거나 관련 서비스로 자주 언급되는 대표적인 업체 유형과 참고할 만한 정보를 정리해 드립니다.\n\n---\n\n### 1. 가정집, 상가, 사무실 등 소규모 전기 수리·누전·배선 공사\n가정이나 소규모 매장에서 차단기 떨어짐, 누전, 콘센트·조명 교체 등이 필요할 때는 신속한 출장과 진단이 가능한 전문 수리 업체를 찾는 것이 좋습니다.\n* **케이디전력:** 대구 지역을 중심으로 누전, 차단기 교체, 배선 정비, 조명 및 콘센트 시공 등 현장 경험이 많은 전기 수리·공사 업체로 알려져 있습니다.\n* **태영전기 등 지역 전문 전기수리 업체:** 대구 각 구별로 밀착 서비스를 제공하는 소규모 출장 전문 업들이 있으며, 긴급 정전이나 누전 발생 시 신속하게 대응해 주는 곳들이 많습니다.\n* *팁:* 동네 수리의 경우 '대구 전기수리' 또는 '대구 누전공사'로 검색하여 **후기가 많고 거리가 가까운 곳**에 연락해야 출장비를 아끼고 빠르게 조치받을 수 있습니다.\n\n### 2. 상가 인테리어, 빌딩, 학교 등 중대형 전기공사 (등록 면허 업체)\n법적으로 면허가 필요한 전문 전기공사나 대규모 배선, 증설, 신축 공사의 경우 관급공사 실적이 있거나 시공능력이 검증된 법인 업체를 선택해야 합니다. 대구 지역에서 수주 실적이 높은 대표적인 기업들은 다음과 같습니다.\n* **주요 등록 법인 업체 예시:** (주)우림전기, (주)삼성기업, 남도전기(주), (주)유인트, (주)태영이엔씨 등\n* 이 업체들은 대구 중구, 수성구, 북구 등 각 구청 및 공공기관, 학교 환경개선 사업, 대형 상업 시설 등의 전기공사 실적을 다수 보유하고 있는 신뢰도 높은 곳들입니다.\n\n---\n\n### 💡 전기공사 업체 선정 시 주의사항\n1. **정식 전기공사업 면허 확인:** 안전과 직결되므로, 규모가 있는 공사라면 해당 업체가 **'전기공사업 면허'**를 보유하고 있는지 반드시 확인하세요. (한국전기공사협회 등을 통해 확인 가능)\n2. **견적 비교:** 공사 범위가 클 경우 최소 2~3곳에 견적(배선 자재, 작업 공수, 부가세 포함 여부 등)을 받아보고 비교하는 것이 좋습니다.\n3. **A/S 여부:** 공사 후 누전이나 접촉 불량 등 하자가 발생했을 때 원활하게 A/S를 받을 수 있는 책임 있는 업체인지 사전에 문의해 두어야 합니다.\n\n현재 겪고 계신 상황(예: 가정집 누전, 상가 인테리어 전력 증설 등)을 구체적으로 알려주시면 그에 더 알맞은 형태의 대처 방법이나 업체를 찾는 요령을 안내해 드릴 수 있습니다.",
+   "entities": [
+    {
+     "id": "0747c6ec-b329-4e8b-9a08-5470a11b2b92",
+     "name": "케이디전력",
+     "rank": 1
+    },
+    {
+     "id": "5e346c83-8fdb-441f-ad0f-90717071d3c9",
+     "name": "태영전기",
+     "rank": 2
+    },
+    {
+     "id": "6d890895-eeb7-48c8-8171-9f6bbb623ebd",
+     "name": "우림전기",
+     "rank": 3
+    },
+    {
+     "id": "2e21f5c1-b4b5-4e0b-ad19-171cdc7779f3",
+     "name": "삼성기업",
+     "rank": 4
+    },
+    {
+     "id": "d0d828a5-ca9d-4af5-893d-703a7e56afb2",
+     "name": "남도전기",
+     "rank": 5
+    },
+    {
+     "id": "30c4e8c6-39dc-4aaf-a636-6aa65b99c2b1",
+     "name": "유인트",
+     "rank": 6
+    },
+    {
+     "id": "f37fe77f-c063-4ef8-9330-993e52f40664",
+     "name": "(주)태영이엔씨",
+     "rank": 7
+    }
+   ],
+   "citations": [
+    {
+     "domain": "010-8752-3822.com",
+     "type": "other",
+     "url": "https://www.010-8752-3822.com/daeguelectric",
+     "title": "010-8752-3822.com"
+    },
+    {
+     "domain": "ok114.co.kr",
+     "type": "other",
+     "url": "https://www.ok114.co.kr/053-742-9258",
+     "title": "ok114.co.kr"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/daegu/%EC%A4%91%EA%B5%AC/electrical",
+     "title": "sankun.com"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/daegu/%EC%88%98%EC%84%B1%EA%B5%AC/electrical",
+     "title": "sankun.com"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/daegu/%EB%B6%81%EA%B5%AC/electrical",
+     "title": "sankun.com"
+    }
+   ]
+  },
+  {
+   "id": "daegu:openai/gpt-6-luna",
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "questionSlug": "services-home-electrical--daegu",
+   "modelId": "openai/gpt-6-luna",
+   "modelName": "GPT-6 Luna",
+   "status": "ok",
+   "route": "direct",
+   "text": "대구에서 **주택·상가의 일반 전기공사나 수리**를 알아보신다면, 공개된 업체 정보와 플랫폼 후기를 기준으로 아래 세 곳을 후보로 볼 만합니다.\n\n- **디딤전기 — 달서구 송현동**: 주택·상가 배선, 조명, 누전 수리와 A/S를 안내하고 있고, 당근 업체 페이지에 후기 44개가 표시됩니다. 프로필에 전화번호 **010-4594-5827**도 공개돼 있습니다. ([daangn.com](https://www.daangn.com/kr/local-profile/%EB%94%94%EB%94%A4%EC%A0%84%EA%B8%B0-fjrngya4aw6m/?q=%EB%91%90%EB%A5%98%EB%8F%99+%EC%A0%84%EA%B8%B0&utm_source=openai))\n- **인테리어 전기 제이비 — 북구 구암동**: 누전·전기 증설·내선 교체와 카페·상가·학원 공사를 안내합니다. 공개 프로필에는 후기 10개가 있습니다. ([daangn.com](https://www.daangn.com/kr/local-profile/%EB%8C%80%EA%B5%AC%EC%A0%84%EA%B8%B0-%EC%A1%B0%EB%AA%85-%EC%A0%9C%EC%9D%B4%EC%95%A4%EB%B9%84%EC%A0%84%EA%B8%B0-mc8rqb5cjjrq/?utm_source=openai))\n- **에덴전기(대구 SAMSUNG LED) — 숨고**: 대구 지역 배선 설치·수리 후보로, 숨고 검색 페이지에 평점 5.0과 다수의 후기가 표시됩니다. 다만 후기 수는 페이지와 시점에 따라 달라질 수 있습니다. ([soomgo.com](https://soomgo.com/review/detail/6abb3497dfdb6845e6e3723c?utm_source=openai))\n\n후기는 업체 선택의 참고자료이지 품질을 보증하진 않으니, **작업 범위·출장비·자재비·추가 비용·하자 A/S를 문자나 견적서로 먼저 확인**하고, 공사 규모가 큰 경우엔 전기공사업 등록 여부와 보험도 확인해 보세요.\n\n어느 **구·동**에서 어떤 작업(예: 콘센트 추가, 누전 수리, 조명 교체, 상가 증설)을 하실지 알려주시면 그 조건에 맞춰 더 좁혀드릴게요.",
+   "entities": [
+    {
+     "id": "33959ac8-f0a8-448d-b921-be2d6d24542b",
+     "name": "디딤전기",
+     "rank": 1
+    },
+    {
+     "id": "b3329984-02fd-4e6d-914f-351f3511497a",
+     "name": "인테리어 전기 제이비",
+     "rank": 3
+    },
+    {
+     "id": "523837aa-3d0a-4fc4-b5b3-2fff942527d4",
+     "name": "에덴전기(대구 SAMSUNG LED)",
+     "rank": 4
+    }
+   ],
+   "citations": [
+    {
+     "domain": "daangn.com",
+     "type": "directory",
+     "url": "https://www.daangn.com/kr/local-profile/%EB%94%94%EB%94%A4%EC%A0%84%EA%B8%B0-fjrngya4aw6m/?q=%EB%91%90%EB%A5%98%EB%8F%99+%EC%A0%84%EA%B8%B0",
+     "title": "디딤전기 | 대구광역시 달서구 송현동 | 조명 | 당근 동네 업체"
+    },
+    {
+     "domain": "daangn.com",
+     "type": "directory",
+     "url": "https://www.daangn.com/kr/local-profile/%EB%8C%80%EA%B5%AC%EC%A0%84%EA%B8%B0-%EC%A1%B0%EB%AA%85-%EC%A0%9C%EC%9D%B4%EC%95%A4%EB%B9%84%EC%A0%84%EA%B8%B0-mc8rqb5cjjrq/",
+     "title": "인테리어 전기 제이비 | 대구광역시 북구 구암동 | 인테리어 | 당근 동네 업체"
+    },
+    {
+     "domain": "soomgo.com",
+     "type": "directory",
+     "url": "https://soomgo.com/review/detail/6abb3497dfdb6845e6e3723c",
+     "title": "전기배선 설치 및 수리 후기 / 류** - 숨고, 숨은 고수"
+    }
+   ]
+  },
+  {
+   "id": "daegu:serpapi/google-ai-overview",
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "questionSlug": "services-home-electrical--daegu",
+   "modelId": "serpapi/google-ai-overview",
+   "modelName": "Google AI Overviews",
+   "status": "ok",
+   "route": "direct",
+   "text": "대구에서 전기공사를 맡길 때는 가정집·상가 수리/조명 교체인지, 승압·동력·산업/관급 공사인지에 따라 적합한 업체가 다릅니다. 지도 등록 정보와 실적 기준으로 살펴볼 만한 업체들을 정리했습니다.\n\n## 주요 전기공사 업체\n\n- 세아전설(주) — 북구 노원로 145에 위치하며, 전력 설비 및 관련 엔지니어링 이력이 있는 업체입니다.\n\n- 동양전기공사 — 북구 노원동3가 371 소재로 평일·토요일 운영 정보가 확인됩니다.\n\n- (주)천우전기 — 북구 산격2동 758-10에 자리한 전기공사업체입니다.\n\n- 대한전기 — 서구 평리4동 1434-1에 위치한 업체입니다.\n\n- (주)종보전기 — 서구 중리동 1055-8에 등록되어 있습니다.\n\n- (주)명성전기텍 — 달서구 장기동 666-4 소재 업체입니다.\n\n- 세화전기(주) — 달서구 갈산동 258-12에 위치하며 리뷰 수가 상대적으로 많은 편입니다.\n\n- 동아전기 — 달서구 본동 611-3에 있는 업체입니다.\n\n## 출장 수리·실적 참고 및 자재 구매\n\n- 긴급 출장·가정 수리 쪽을 찾는다면 케이디전력 대구 전기공사 수리 안내나 달성군 권역의 당근 일신전기 프로필 같은 출장 사례를 참고할 수 있습니다.\n\n- 공사 실적 기준 비교가 필요하면 산군 대구 중구 전기공사 실적 목록이나 산군 대구 북구 전기공사 업체 목록에서 건수를 대조해 보세요.\n\n- 조명·배관 자재 직접 확인은 남영전기조명 같은 자재몰에서 품목과 시세를 먼저 감 잡아두면 견적 비교가 수월합니다.\n\n## 계약 전 체크포인트\n\n- 면허 및 범위 확인: 차단기·누전 수리 수준이 아니라 증설·승압·내선 전면 교체라면 전기공사업 등록 여부와 하자보수 조건을 먼저 확인하세요.\n\n- 현장 진단 후 서면 견적: 노후 배선 교체나 탄화 흔적 정비는 벽체·분전반 상태에 따라 추가 작업이 생길 수 있어 자재 등급과 인건비를 나눠 받는 편이 안전합니다.\n\n공사 목적 (가정 누전·차단기 수리, 상가·인테리어 조명, 승압·동력 공사)과 대상 구·동을 알려주시면, 현장 성격에 더 맞는 업체 추림과 견적 비교 질문 리스트를 정리해 드릴게요.",
+   "entities": [
+    {
+     "id": "b1fa92e1-583b-4484-94c0-f64b34347ba6",
+     "name": "세아전설",
+     "rank": 1
+    },
+    {
+     "id": "a191d6a3-d712-4819-a933-70edd06c40b9",
+     "name": "동양전기공사",
+     "rank": 2
+    },
+    {
+     "id": "a726b3ec-b858-4b36-a639-53687121cb02",
+     "name": "천우전기",
+     "rank": 3
+    },
+    {
+     "id": "6e416027-c657-427b-923e-13f4dae3faeb",
+     "name": "대한전기",
+     "rank": 4
+    },
+    {
+     "id": "cf025206-dca1-4413-9676-267b15b5ae59",
+     "name": "종보전기",
+     "rank": 5
+    },
+    {
+     "id": "e74dad68-7dcb-43d6-ab7a-ae2c2cc590aa",
+     "name": "명성전기텍",
+     "rank": 6
+    },
+    {
+     "id": "e8ae019a-89dc-45f6-bb75-354b266f1b4e",
+     "name": "세화전기",
+     "rank": 7
+    },
+    {
+     "id": "6f7743fb-f3fe-4daa-b872-9fce49b8b252",
+     "name": "동아전기",
+     "rank": 8
+    },
+    {
+     "id": "0747c6ec-b329-4e8b-9a08-5470a11b2b92",
+     "name": "케이디전력",
+     "rank": 9
+    },
+    {
+     "id": "61dc4bca-20ef-4532-ba73-80c0e0714423",
+     "name": "남영전기조명",
+     "rank": 13
+    }
+   ],
+   "citations": [
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/daegu/%EC%A4%91%EA%B5%AC/electrical",
+     "title": "대구광역시 중구 전기공사 업체"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/daegu/%EB%B6%81%EA%B5%AC/electrical",
+     "title": "대구광역시 북구 전기공사 업체 - 산군"
+    },
+    {
+     "domain": "daangn.com",
+     "type": "directory",
+     "url": "https://www.daangn.com/kr/local-profile/%EC%A0%84%EA%B8%B0%EC%88%98%EB%A6%AC-%EC%B6%9C%EC%9E%A5%EC%88%98%EB%A6%AC%EC%A0%84%EB%AC%B8-%EC%9D%BC%EC%8B%A0%EC%A0%84%EA%B8%B0-8b1dzoxx2e9p/",
+     "title": "전기수리 출장수리전문 일신전기 | 대구광역시 달성군 논공읍 | 조명 | 당근 동네 업체"
+    },
+    {
+     "domain": "010-8752-3822.com",
+     "type": "other",
+     "url": "https://www.010-8752-3822.com/daeguelectric",
+     "title": "대구전기공사 수리 업체"
+    },
+    {
+     "domain": "ezlight.co.kr",
+     "type": "other",
+     "url": "https://ezlight.co.kr/",
+     "title": "남영전기조명"
+    }
+   ]
+  },
+  {
+   "id": "daegu:serpapi/naver-ai-mode",
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "questionSlug": "services-home-electrical--daegu",
+   "modelId": "serpapi/naver-ai-mode",
+   "modelName": "Naver AI Tab",
+   "status": "ok",
+   "route": "direct",
+   "text": "대구 전기공사 업체로는 **기원전력**과 **남영전기조명**을 살펴볼 만해요. 기원전력은 전기 설비와 소방 안전 관련 공사를 맡겼다는 후기가 있고, 남영전기조명은 전기공사와 함께 조명·전기재료를 판매하며 출장 서비스를 안내합니다. [1, 2, 3, 4]\n\n### 기원전력\n- [기원전력](https://map.naver.com/p/entry/place/1531410471?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n#### 주요 특징과 이용 정보\n방문 후기에는 **배선 연결 부위를 꼼꼼하게 마감했다**는 평가가 있어요. 공사를 맡기기 전에 원하는 작업 범위와 견적을 먼저 문의해 보세요. [2]\n\n### 남영전기조명\n- [남영전기조명](https://map.naver.com/p/entry/place/13101843?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n#### 주요 특징과 이용 정보\n방문 후기에는 **전기공사를 직접 했다**는 내용이 있어요. 조명 교체나 배선 작업이 목적이라면, 필요한 작업과 현장 방문이 가능한지 함께 문의해 보세요. [4]\n\n\n\n어떤 전기 공사가 필요하신가요? (콘센트 교체, 누전 점검, 전기 증설) 작업 내용에 따라 전문 업체가 달라서 알려주시면 더 적합한 곳으로 추천해 드릴게요.\n\n[1] [기원전력](https://m.place.naver.com/place/1531410471/home?entry=pai)\n[2] [기원전력](https://map.naver.com/p/entry/place/1531410471?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6a493e2b16fe30283f6bf6ca%26scrollTo%3Dreview)\n[3] [남영전기조명](https://m.place.naver.com/place/13101843/home?entry=pai)\n[4] [남영전기조명](https://map.naver.com/p/entry/place/13101843?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6a472c1d0d7c76daf5fc7344%26scrollTo%3Dreview)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+   "entities": [
+    {
+     "id": "f0edfba3-d7da-4e1a-9418-10e27e321b0f",
+     "name": "기원전력",
+     "rank": 1
+    },
+    {
+     "id": "61dc4bca-20ef-4532-ba73-80c0e0714423",
+     "name": "남영전기조명",
+     "rank": 2
+    }
+   ],
+   "citations": [
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/1531410471?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "기원전력"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/1531410471?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6a493e2b16fe30283f6bf6ca%26scrollTo%3Dreview",
+     "title": "기원전력"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/13101843?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "남영전기조명"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/13101843?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6a472c1d0d7c76daf5fc7344%26scrollTo%3Dreview",
+     "title": "남영전기조명"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/1531410471/home?entry=pai",
+     "title": "기원전력"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/13101843/home?entry=pai",
+     "title": "남영전기조명"
+    }
+   ]
+  },
+  {
+   "id": "daegu:serpapi/naver-ai-overview",
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "questionSlug": "services-home-electrical--daegu",
+   "modelId": "serpapi/naver-ai-overview",
+   "modelName": "Naver AI Briefing",
+   "status": "ok",
+   "route": "direct",
+   "text": "대구 지역의 전기공사 업체를 추천받으실 경우, 여러 플랫폼과 후기를 통해 다양한 업체의 정보와 평가를 참고하실 수 있습니다.\n\n### 전기공사 업체 정보 비교[1] [2]\n\n| 업체/플랫폼 | 주요 특징 | 참고 사항 |\n|---|---|---|\n| GenRank.com 순위 | AI 서비스 기반 순위 제공 | 삼성기업, 모든전력기술 등이 상위권에 언급됨 |\n| 숨고/당근 등 지역 플랫폼 | 실제 사용자 후기 및 견적 비교 | 수성구 지역에서 친절함과 합리적 비용에 대한 긍정적 후기가 있음 |\n| 전문 업체 (예: 남영전기조명) | 자재 판매 및 전문 상담 제공 | 대구 중구 지역에 위치하며, 전기자재 및 조명 상담이 가능함 |\n\n### 업체 선정 시 고려 사항\n\n*   전문성과 신뢰성: 전기공사는 안전과 직결되므로, 전기 자격증 보유 여부나 공사 전 상세 견적 및 안전 점검(예: 열화상 카메라 사용)을 제공하는 업체를 고려하는 것이 중요합니다.[3]\n*   서비스 범위: 단순 수리 외에 분전반 현대화, 누전 차단기 선택 협조 구성 등 근본적인 문제 해결과 사후 관리를 제공하는지 확인하는 것이 좋습니다.[3]\n*   지역별 특성: 특정 지역(예: 대구 수성구, 대구 중구)에서 활동하는 업체의 후기를 참고하면 해당 지역의 특성에 맞는 서비스를 받을 수 있습니다.[4] [8]",
+   "entities": [
+    {
+     "id": "2e21f5c1-b4b5-4e0b-ad19-171cdc7779f3",
+     "name": "삼성기업",
+     "rank": 2
+    },
+    {
+     "id": "2cb0ba67-f1f6-45e0-97e0-f0dd1a538d86",
+     "name": "모든전력기술",
+     "rank": 3
+    },
+    {
+     "id": "61dc4bca-20ef-4532-ba73-80c0e0714423",
+     "name": "남영전기조명",
+     "rank": 6
+    }
+   ],
+   "citations": [
+    {
+     "domain": "genrank.com",
+     "type": "other",
+     "url": "https://www.genrank.com/ko-kr/q/services-home-electrical--daegu",
+     "title": "대구 전기공사 업체 추천해 줘 | GenRank.com"
+    },
+    {
+     "domain": "genrank.com",
+     "type": "other",
+     "url": "https://www.genrank.com/ko-kr/e/%ED%95%9C%EA%B5%AD%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%ED%98%91%ED%9A%8C-%EB%8C%80%EA%B5%AC%EC%A7%80%ED%9A%8C-daegu",
+     "title": "한국전기공사협회 대구지회 (대구): GenRank.com 순위"
+    },
+    {
+     "domain": "010-8752-3822.com",
+     "type": "other",
+     "url": "https://www.010-8752-3822.com/post/%EB%8C%80%EA%B5%AC%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "대구전기공사"
+    },
+    {
+     "domain": "soomgo.com",
+     "type": "directory",
+     "url": "https://soomgo.com/local-recommend/%EB%8C%80%EA%B5%AC-%EC%88%98%EC%84%B1%EA%B5%AC/%EC%A0%84%EA%B8%B0-%EB%B0%B0%EC%84%A0-%EC%84%A4%EC%B9%98-%EC%88%98%EB%A6%AC",
+     "title": "대구 수성구 지역 전기배선 설치 및 수리 추천고수"
+    },
+    {
+     "domain": "soomgo.com",
+     "type": "directory",
+     "url": "https://soomgo.com/profile/users/12770033",
+     "title": "대광전기조명공사 고수의 전기배선 설치 및 수리 서비스, 대구 중구"
+    }
+   ]
+  },
+  {
+   "id": "daejeon:anthropic/claude-haiku-5.5",
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "questionSlug": "services-home-electrical--daejeon",
+   "modelId": "anthropic/claude-haiku-5.5",
+   "modelName": "Claude Haiku 5.5",
+   "status": "ok",
+   "route": "direct",
+   "text": "대전에서 전기공사 업체를 고를 때 참고할 만한 곳을 공사 규모별로 정리했습니다. 다만 제가 확인한 것은 공개 목록과 광고·후기 정보이고, 각 업체의 현재 영업 상태나 시공 품질은 직접 검증하지 못했습니다.\n\n**1. 실적 기준 상위 업체 (규모 있는 공사)**\n한 공사 정보 사이트는 2026년 8월 기준 대전광역시 전기공사 실적이 7390건이라고 집계했고, 실적 순위에서는 (주)명전사, 덕일건설전기(주), (주)에스앤아이코퍼레이션, (자)성일전설, (주)인텍 등이 앞줄에 있습니다. 건수가 많다는 것은 시공 경험이 많다는 뜻이지만, 공사 규모나 품질까지 보장하지는 않으니 참고 자료로만 보시는 게 좋습니다.\n\n**2. 주택·상가 배선, 수리, 소규모 공사**\n- **램프맨**: 주택·상가 배선과 분전반, 인덕션 전용회로, 콘센트 증설·조명 설치를 상담하며, 누전이나 정전 같은 급한 수리도 24시간 접수한다고 안내하고 있습니다.\n- **아라전기**(대덕구 중리동): 당근마켓 프로필에 전기공사업 면허 보유로 표시되어 있고, 조명·배선·실링팬 설치 등을 다룹니다. 후기는 10개 정도라 표본이 적습니다.\n- **광일전기**(서구 괴정동): 숨고에서 대전전기내선공사면허 보유업체라고 소개하고 있으며, 배선과 수리를 주로 합니다.\n\n**3. 블로그에 올라온 지역별 명단**\n유성구와 서구별 업체 명단 글도 있지만, 게시 시기가 오래되어 지금 운영 중인지 확인되지 않습니다. 연락 전에 최신 정보인지 꼭 확인하세요.\n\n**업체 고를 때 확인할 점**\n- **면허 확인**: 전기공사는 면허 범위에 따라 시공 가능한 규모가 다르므로, 공사 금액에 맞는 면허가 있는지 봐야 합니다. 국가 건설산업 정보 사이트에서 업체명으로 등록 여부와 면허 종류를 조회할 수 있습니다.\n- **견적 비교**: 최소 2~3곳에 같은 범위로 견적을 받아 비교하세요. 자재 종류와 인건비가 포함되는지도 확인하면 좋습니다.\n- **보증과 보험**: 하자보수 기간과 시공 보증, 공제조합 가입 여부를 물어보세요.\n- **작업 전 확인**: 공사 범위, 일정, 준공 후 점검 방법을 계약서나 견적서에 적어두는 것이 안전합니다.\n\n원하시는 공사가 주택 수리인지, 상가·공장 같은 규모 있는 공사인지 알려주시면 그에 맞춰 더 좁혀 드릴 수 있습니다.",
+   "entities": [
+    {
+     "id": "f8aaed9d-ada4-4f63-ac58-aad6e0f08e14",
+     "name": "명전사",
+     "rank": 1
+    },
+    {
+     "id": "269dc567-15ec-45b1-be32-749aec337006",
+     "name": "덕일건설전기",
+     "rank": 2
+    },
+    {
+     "id": "dfc8a5ee-0cc3-4940-b77a-e1dcd88e2604",
+     "name": "에스앤아이코퍼레이션",
+     "rank": 3
+    },
+    {
+     "id": "f8213d0f-b033-4017-a454-bfba552c20ba",
+     "name": "(합자)성일전설",
+     "rank": 4
+    },
+    {
+     "id": "82a845ba-7e2b-47a2-8cf5-50cf29199b13",
+     "name": "인텍",
+     "rank": 5
+    },
+    {
+     "id": "f1c77d59-ebdb-4a1b-89d0-fbcae8866c3b",
+     "name": "대전 램프맨 (전기공사)",
+     "rank": 6
+    },
+    {
+     "id": "dbb0a2ce-7a66-423d-bee9-c3f5babbcf34",
+     "name": "아라전기",
+     "rank": 7
+    },
+    {
+     "id": "389b1753-8f78-4a74-bc8d-a8c032c586b9",
+     "name": "광일전기",
+     "rank": 9
+    }
+   ],
+   "citations": [
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/daejeon/electrical",
+     "title": "대전광역시 전기공사 업체"
+    },
+    {
+     "domain": "lampman.co.kr",
+     "type": "other",
+     "url": "https://lampman.co.kr/daejeon",
+     "title": "대전 24시간 전기수리·누전수리·전기공사"
+    },
+    {
+     "domain": "daangn.com",
+     "type": "directory",
+     "url": "https://www.daangn.com/kr/local-profile/%EC%95%84%EB%9D%BC%EC%A0%84%EA%B8%B0-i4fhk26v6qoc/",
+     "title": "아라전기"
+    },
+    {
+     "domain": "soomgo.com",
+     "type": "directory",
+     "url": "https://soomgo.com/a.%EB%8C%80%EC%A0%84/%EC%A0%84%EA%B8%B0-%EB%B0%B0%EC%84%A0-%EC%84%A4%EC%B9%98-%EC%88%98%EB%A6%AC",
+     "title": "대전 지역 전기배선 설치 및 수리 추천고수"
+    }
+   ]
+  },
+  {
+   "id": "daejeon:google/gemini-3.5-flash-lite",
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "questionSlug": "services-home-electrical--daejeon",
+   "modelId": "google/gemini-3.5-flash-lite",
+   "modelName": "Gemini 3.5 Flash-Lite",
+   "status": "ok",
+   "route": "openrouter",
+   "text": "대전 지역에서 전기공사 업체를 찾으실 때는 **공사의 목적(주택/상가 누전 및 수리, 인테리어 배선, 한전 승압 및 계량기 신청, 대규모 시설 공사 등)**에 맞는 업체를 선택하시는 것이 좋습니다. \n\n대전에서 주로 이용되는 전기공사 업체 및 전문 업종별 특징은 다음과 같습니다.\n\n### 1. 주택·상가·사무실 누전 및 소규모 수리·배선 공사\n가정집 정전, 누전, 차단기 교체, 콘센트 및 LED 조명 교체, 인덕션 전용회로 증설 등의 작업은 신속한 출동이 가능한 지역 밀착형 업체를 찾는 것이 유리합니다.\n* **이지스전기:** 접지공사, 누전공사, 승압공사, 인테리어 전기, 콘센트 및 LED 조명 교체 등 대전 및 인근 지역(청주, 금산 등)의 다양한 소규모 및 전문 전기공사를 수행합니다.\n* **제이전기공사 (대전·세종·충남):** 아파트, 주택, 상가의 누전 점검뿐만 아니라 한전 접수, 전기계량기 신청, 승압 공사, LED 조명 시공 등을 주로 담당합니다.\n* **램프맨 등 지역 전문 시공팀:** 주택 및 상가 배선, 분전반 정리, 인덕션 전용회로 설치 등 구체적인 인테리어 및 개보수 전기를 전문으로 하는 실무 업체들도 블로그나 홈페이지를 통해 쉽게 접할 수 있습니다.\n\n### 2. 대규모 시공 및 기업·관급 공사 (전문 전기공사업 면허 업체)\n공장, 대형 건물, 빌딩 신축 및 증축, 혹은 나라장터 입찰 등 공식적인 전기공사 면허와 실적이 중요한 경우에는 시공능력이 검증된 전문 법인 업체를 확인해야 합니다.\n* 대전 지역 내에서 시공 실적이 많은 주요 전기공사 법인으로는 **(주)명전사, 덕일건설전기(주), (합자)성일전설, (주)인텍, 가람전력(주)** 등이 등록되어 있습니다. (대한전기협회 시공실적이나 '산군' 같은 건설·공사 정보 플랫폼을 통해 세부 실적 확인 가능)\n\n---\n\n### 💡 전기공사 업체 선정 시 팁\n1. **정식 등록 업체 확인:** 전기공사업법에 따라 무면허 업체의 시공은 불법이며 안전사고 시 보상을 받기 어렵습니다. 규모가 있는 작업이라면 **‘전기공사업 등록증’**이 있는 업체인지 확인하세요.\n2. **견적 비교:** 누구나 아는 단순 수리가 아니라 배선 공사나 승압 등 큰 공사라면 최소 2곳 이상에 견적을 받아 비용과 공사 범위를 비교해보는 것이 좋습니다.\n3. **A/S 여부:** 전기 공사는 시공 후 누전이나 접촉 불량 등 하자가 발생할 수 있으므로, **시공 후 사후관리(A/S)**를 확실히 보장해 주는 곳인지 미리 문의하세요.\n\n필요하신 공사 성격(예: 가정집 누전 수리, 상가 인테리어 배선, 공장 승압 등)을 알려주시면 더 알맞은 형태의 업체 정보를 안내해 드릴 수 있습니다.",
+   "entities": [
+    {
+     "id": "9e4eecf0-a766-44e4-90e3-c8dcdad2b57d",
+     "name": "이지스전기",
+     "rank": 1
+    },
+    {
+     "id": "7eee10c3-5ffc-4054-9e59-d0fb1c85a955",
+     "name": "제이전기공사 (대전·세종·충남)",
+     "rank": 2
+    },
+    {
+     "id": "f1c77d59-ebdb-4a1b-89d0-fbcae8866c3b",
+     "name": "대전 램프맨 (전기공사)",
+     "rank": 3
+    },
+    {
+     "id": "f8aaed9d-ada4-4f63-ac58-aad6e0f08e14",
+     "name": "명전사",
+     "rank": 4
+    },
+    {
+     "id": "269dc567-15ec-45b1-be32-749aec337006",
+     "name": "덕일건설전기",
+     "rank": 5
+    },
+    {
+     "id": "f8213d0f-b033-4017-a454-bfba552c20ba",
+     "name": "(합자)성일전설",
+     "rank": 6
+    },
+    {
+     "id": "82a845ba-7e2b-47a2-8cf5-50cf29199b13",
+     "name": "인텍",
+     "rank": 7
+    },
+    {
+     "id": "bcdaeca2-7a66-4690-b46c-f3c5a878e190",
+     "name": "가람전력",
+     "rank": 8
+    }
+   ],
+   "citations": [
+    {
+     "domain": "xn--ob0b9ww91bs0b8wjzya02g.com",
+     "type": "other",
+     "url": "https://xn--ob0b9ww91bs0b8wjzya02g.com/",
+     "title": "xn--ob0b9ww91bs0b8wjzya02g.com"
+    },
+    {
+     "domain": "pf.kakao.com",
+     "type": "social",
+     "url": "https://pf.kakao.com/_PThxaT",
+     "title": "kakao.com"
+    },
+    {
+     "domain": "lampman.co.kr",
+     "type": "other",
+     "url": "https://lampman.co.kr/daejeon/electrical-construction",
+     "title": "lampman.co.kr"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/daejeon/electrical",
+     "title": "sankun.com"
+    }
+   ]
+  },
+  {
+   "id": "daejeon:openai/gpt-6-luna",
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "questionSlug": "services-home-electrical--daejeon",
+   "modelId": "openai/gpt-6-luna",
+   "modelName": "GPT-6 Luna",
+   "status": "ok",
+   "route": "direct",
+   "text": "대전에서 **공사 종류별로** 찾아볼 만한 곳을 추려봤어요. 직접 이용해 본 평가는 아니니, 작업 내용과 출장 가능 지역은 전화로 먼저 확인해 주세요.\n\n- **가정집 조명·배선·누전 수리:** **대전제일전기조명** — 동구 용운동 기반. 당근 업체 페이지에 후기 27개, 평점 4.9로 표시되고 조명·배선·누전 공사와 2년 A/S를 안내하고 있어요. **0508-9591-0317** ([daangn.com](https://www.daangn.com/kr/local-profile/%EB%8C%80%EC%A0%84%EC%A0%9C%EC%9D%BC%EC%A0%84%EA%B8%B0%EC%A1%B0%EB%AA%85-9tqps8e7ft3o/?q=%EB%B4%89%EA%B3%A1%EB%8F%99+%EC%A0%84%EA%B8%B0&utm_source=openai))\n- **누전·차단기·콘센트 등 전기고장:** **평화전기** — 중구 선화동 기반, 대전 전 지역 출장 가능하다고 안내합니다. **010-3423-1265** ([daangn.com](https://www.daangn.com/kr/local-profile/%ED%8F%89%ED%99%94%EC%A0%84%EA%B8%B0-8oc3n8sjewzp/?utm_source=openai))\n- **상가·사무실·신축·공장·전기 인허가처럼 규모 있는 공사:** **㈜에스엠전력** — 유성구 교촌동에 대전지사가 있고, 전기공사업 등록번호와 공공공사 실적을 홈페이지에 공개합니다. 홈페이지 문의 또는 대표전화로 상담할 수 있어요. ([smpower.co.kr](https://smpower.co.kr/))\n\n**한 곳만 먼저 문의한다면:** 집 안 조명이나 고장 수리는 제일전기조명·평화전기, 상가나 큰 공사는 에스엠전력이 용도에 더 맞아 보입니다. 계약 전에는 **출장비·자재비 포함 총액, 작업 범위, A/S 기간**을 문자나 견적서로 받아 두고, 면허가 필요한 공사는 한국전기공사협회 업체조회에서 등록 여부를 확인하세요. ([keca.or.kr](https://www.keca.or.kr/ecic?utm_source=openai))\n\n어느 구인지, **누전 수리·조명 교체·콘센트 증설·상가 공사** 중 어떤 작업인지 알려주시면 더 딱 맞게 좁혀드릴게요.",
+   "entities": [
+    {
+     "id": "abdacb24-9f5a-4f5a-be72-ddb7e90590c9",
+     "name": "대전제일전기조명",
+     "rank": 1
+    },
+    {
+     "id": "a351b12a-9eb0-42a6-88db-de1a55a5e874",
+     "name": "평화전기",
+     "rank": 3
+    },
+    {
+     "id": "59c7d775-fbd1-4be3-9a00-b88350d54fa5",
+     "name": "에스엠전력",
+     "rank": 4
+    }
+   ],
+   "citations": [
+    {
+     "domain": "daangn.com",
+     "type": "directory",
+     "url": "https://www.daangn.com/kr/local-profile/%EB%8C%80%EC%A0%84%EC%A0%9C%EC%9D%BC%EC%A0%84%EA%B8%B0%EC%A1%B0%EB%AA%85-9tqps8e7ft3o/?q=%EB%B4%89%EA%B3%A1%EB%8F%99+%EC%A0%84%EA%B8%B0",
+     "title": "대전제일전기조명 | 대전광역시 동구 용운동 | 조명 | 당근 동네 업체"
+    },
+    {
+     "domain": "daangn.com",
+     "type": "directory",
+     "url": "https://www.daangn.com/kr/local-profile/%ED%8F%89%ED%99%94%EC%A0%84%EA%B8%B0-8oc3n8sjewzp/",
+     "title": "평화전기 | 대전광역시 중구 선화동 | 일반 건설 | 당근 동네 업체"
+    },
+    {
+     "domain": "smpower.co.kr",
+     "type": "other",
+     "url": "https://smpower.co.kr/",
+     "title": "전기공사·전기 인허가 대행 | ㈜에스엠전력 (충남 서산·대전)"
+    },
+    {
+     "domain": "keca.or.kr",
+     "type": "public",
+     "url": "https://www.keca.or.kr/ecic",
+     "title": "ECIC - 전기공사종합정보시스템"
+    }
+   ]
+  },
+  {
+   "id": "daejeon:serpapi/google-ai-overview",
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "questionSlug": "services-home-electrical--daejeon",
+   "modelId": "serpapi/google-ai-overview",
+   "modelName": "Google AI Overviews",
+   "status": "ok",
+   "route": "direct",
+   "text": "대전 전기공사는 주택·상가 배선/누전 수리인지 공동주택·건축물 대형 시공인지에 따라 적합한 업체가 다릅니다.\n\n## 1. 주택·상가·긴급 보수 위주\n\n- : 주택·상가 배선, 분전반, 인덕션 전용회로, 콘센트 증설 및 조명 설치를 다루며 24시간 긴급출동(010-8487-5580) 안내를 제공합니다. 현장 사례와 상담 안내는 램프맨 대전 전기공사 페이지에서 확인할 수 있습니다.\n\n- 케이디전력: 누전 진단, 차단기 교체, 배선 정비·수리 위주로 안내하며 연락처는 010-9065-4310입니다.\n\n- 이지스전기: 접지·누전공사, 승압, 계량기, 인테리어 전기, LED 조명 및 출장 수리 상담(010-4333-7306)을 표방합니다.\n\n## 2. 시공 실적·대형 현장 중심\n\n- 동승전기: 대전 유성구 원촌동(아리랑로 10, 042-862-3690) 소재로 공동주택·오피스텔 등 시공 실적을 공개하고 있습니다. 상세 이력은 동승전기 홈페이지에서 볼 수 있습니다.\n\n- 등록·실적 상위 업체 참고: 산군 기준 대전광역시 등록 전기공사 실적 상위권에는 (주)명전사(369건), 덕일건설전기(주)(167건), (주)에스앤아이코퍼레이션(104건), (합자)성일전설(102건), (주)인텍(95건) 등이 집계되어 있습니다. 전체 목록은 산군 대전광역시 전기공사 업체에서 확인할 수 있습니다.\n\n구분 | 업체명 | 주요 강점·특징\n\n생활·상가·긴급 | 램프맨 | 배선·분전반·조명, 24시간 긴급출동 안내\n\n생활·수리 | 케이디전력 | 누전·차단기·배선 점검 및 교체 안내\n\n대형·공동주택 | 동승전기 | 공동주택·오피스텔 등 사업실적 보유\n\n실적 상위 | (주)명전사·덕일건설전기(주) 등 | 등록 공사 건수 기준 상위권\n\n## 계약 전 체크포인트\n\n- 면허·등록 여부: 일정 규모 이상 공사나 법정 감리·사용전검사가 필요한 작업은 전기공사업 등록 업체인지 확인하는 편이 안전합니다. 협회·관할 정보는 한국전기공사협회 대전·세종시회에서 참고할 수 있습니다.\n\n- 견적 분리: 배선 경로, 자재 등급(차단기·전선 규격), 마감 복구 포함 여부를 항목별로 받아 비교하세요.\n\n원하시는 조건을 알려주시면 후보를 더 좁혀드릴 수 있습니다:\n\n- 공사 유형 (누전·차단기 긴급수리, 인테리어 조명·콘센트, 승압·신축)\n\n- 건물 규모 (원룸·아파트, 상가·사무실, 공장·빌딩)\n\n- 희망 구역 (서구, 유성구, 중구, 동구, 대덕구)",
+   "entities": [
+    {
+     "id": "f1c77d59-ebdb-4a1b-89d0-fbcae8866c3b",
+     "name": "대전 램프맨 (전기공사)",
+     "rank": 1
+    },
+    {
+     "id": "371bdccf-aa32-484d-9ac6-2d33aced1db2",
+     "name": "케이디전력",
+     "rank": 2
+    },
+    {
+     "id": "9e4eecf0-a766-44e4-90e3-c8dcdad2b57d",
+     "name": "이지스전기",
+     "rank": 3
+    },
+    {
+     "id": "7727c649-874a-4456-a951-250e0cfa87e1",
+     "name": "동승전기",
+     "rank": 4
+    },
+    {
+     "id": "f8aaed9d-ada4-4f63-ac58-aad6e0f08e14",
+     "name": "명전사",
+     "rank": 5
+    },
+    {
+     "id": "269dc567-15ec-45b1-be32-749aec337006",
+     "name": "덕일건설전기",
+     "rank": 6
+    },
+    {
+     "id": "dfc8a5ee-0cc3-4940-b77a-e1dcd88e2604",
+     "name": "에스앤아이코퍼레이션",
+     "rank": 7
+    },
+    {
+     "id": "f8213d0f-b033-4017-a454-bfba552c20ba",
+     "name": "(합자)성일전설",
+     "rank": 8
+    },
+    {
+     "id": "82a845ba-7e2b-47a2-8cf5-50cf29199b13",
+     "name": "인텍",
+     "rank": 9
+    }
+   ],
+   "citations": [
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/daejeon/electrical",
+     "title": "대전광역시 전기공사 업체"
+    },
+    {
+     "domain": "dselec.net",
+     "type": "other",
+     "url": "http://dselec.net/",
+     "title": "동승전기"
+    },
+    {
+     "domain": "lampman.co.kr",
+     "type": "other",
+     "url": "https://lampman.co.kr/daejeon/electrical-construction",
+     "title": "대전 전기공사 | 주택·상가 배선, 분전반·전용회로 | 램프맨"
+    },
+    {
+     "domain": "xn--ob0b9ww91bs0b8wjzya02g.com",
+     "type": "other",
+     "url": "https://xn--ob0b9ww91bs0b8wjzya02g.com/",
+     "title": "대전전기공사 전문업체 이지스전기"
+    },
+    {
+     "domain": "010-9065-4310.com",
+     "type": "other",
+     "url": "https://www.010-9065-4310.com/daejeonelectric",
+     "title": "대전전기공사 수리 업체"
+    },
+    {
+     "domain": "keea.or.kr",
+     "type": "public",
+     "url": "https://www.keea.or.kr/head/cms/getCMS01R01.do?bran_id=41&gbn=O",
+     "title": "대전·세종시회"
+    }
+   ]
+  },
+  {
+   "id": "daejeon:serpapi/naver-ai-mode",
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "questionSlug": "services-home-electrical--daejeon",
+   "modelId": "serpapi/naver-ai-mode",
+   "modelName": "Naver AI Tab",
+   "status": "ok",
+   "route": "direct",
+   "text": "대전 전기공사 업체로는 **보승전력, 동성전업사, 대동전력**을 살펴볼 만해요. 보승전력은 출장과 방문 접수를 지원하고, 동성전업사는 평점 4.65점이며, 대동전력은 오룡역 인근에 있습니다. [1, 2, 3]\n\n### 보승전력\n- [보승전력](https://map.naver.com/p/entry/place/1684184085?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n신탄진 덕암우체국 뒤편에 있으며, **방문 접수와 출장**을 모두 지원해요. 견적을 문의할 때는 공사 위치와 필요한 작업을 함께 알려주면 좋아요. [1]\n\n### 대동전력\n- [대동전력](https://map.naver.com/p/entry/place/20054272?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n**오룡역 8번 출구에서 약 280m** 거리에 있어 중구 용두동 쪽에서 문의하기 편해요. 간편결제를 지원하며, 방문 전 공사 가능 여부와 견적을 확인해 보세요. [3]\n\n### 동성전업사\n- [동성전업사](https://map.naver.com/p/entry/place/1697286665?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n동구 원동에 있는 전기공사 업체로, **방문자 리뷰 52개**가 등록돼 있어요. 예약 가능 여부는 확인되지 않으니, 방문 전에 전화로 원하는 날짜에 공사가 가능한지 확인하는 편이 좋아요. [2]\n\n\n\n가정집이나 상가 등 어디에 설치하실 예정인가요? 용도에 따라 추천해 드릴 수 있는 업체가 달라질 수 있어요.\n\n[1] [보승전력](https://m.place.naver.com/place/1684184085/home?entry=pai)\n[2] [동성전업사](https://m.place.naver.com/place/1697286665/home?entry=pai)\n[3] [대동전력](https://m.place.naver.com/place/20054272/home?entry=pai)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+   "entities": [
+    {
+     "id": "750726eb-c3eb-4202-8f6f-1267dda54434",
+     "name": "보승전력",
+     "rank": 1
+    },
+    {
+     "id": "47432c7a-8d96-44c5-855f-f118bbf22ddb",
+     "name": "동성전업사",
+     "rank": 2
+    },
+    {
+     "id": "b9ba907b-1e64-4a5a-b432-867a9222e2bd",
+     "name": "대동전력",
+     "rank": 3
+    }
+   ],
+   "citations": [
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/1684184085?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "보승전력"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/1697286665?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "동성전업사"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/20054272?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "대동전력"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/1684184085/home?entry=pai",
+     "title": "보승전력"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/1697286665/home?entry=pai",
+     "title": "동성전업사"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/20054272/home?entry=pai",
+     "title": "대동전력"
+    }
+   ]
+  },
+  {
+   "id": "daejeon:serpapi/naver-ai-overview",
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "questionSlug": "services-home-electrical--daejeon",
+   "modelId": "serpapi/naver-ai-overview",
+   "modelName": "Naver AI Briefing",
+   "status": "ok",
+   "route": "direct",
+   "text": "대전 지역의 전기공사 업체를 선택할 때는 단순히 가격보다는 공사업 면허 보유 여부, 회로 분리 및 부하 계산 능력, 그리고 유지보수를 고려한 꼼꼼한 시공 여부를 확인하는 것이 중요합니다.[2] [10]\n\n### 전기공사 업체 선택 시 고려사항\n*   전기공사는 공사업자가 아니면 도급받거나 시공할 수 없으며, 예외는 대통령령이 정한 경미한 공사로 한정됩니다.[4] [6]\n*   좋은 전기업체는 화려한 설명보다 기본이 탄탄하며, 착공 단계의 꼼꼼한 시공이 완성도를 좌우합니다.[2]\n*   견적 시에는 자재의 종류와 작업 방식의 차이가 비용 차이를 만들며, 정품 자재와 기준 시공이 장기적으로 유리합니다.[10]\n*   공사 완료 후에는 한국전기안전공사의 사용전점검을 받아야 하며, 이 의무는 소유자 또는 점유자에게 있습니다.[4] [6]\n\n### 대전 지역 전기공사 관련 정보\n*   GenRank.com 순위 정보에 따르면, (주)명전사, 덕일건설전기(주), (주)에스앤아이코퍼레이션 등이 언급된 바 있습니다.[1]\n*   대전광역시 지역에서 등록된 전기공사 공사 건수는 2026년 12월 기준으로 7,734건이며, 최근 1년간 676건이 진행되었습니다.[7]\n*   대전 서구 지역에서는 전기배선 설치 및 수리 관련 고수들을 통해 무료 견적을 받아볼 수 있습니다.[8]\n*   전기 공사 시에는 기존 배선 상태 확인, 총 부하 규모 검토, 유지보수 용이성 등을 종합적으로 고려해야 합니다.[3]",
+   "entities": [
+    {
+     "id": "f8aaed9d-ada4-4f63-ac58-aad6e0f08e14",
+     "name": "명전사",
+     "rank": 2
+    },
+    {
+     "id": "269dc567-15ec-45b1-be32-749aec337006",
+     "name": "덕일건설전기",
+     "rank": 3
+    },
+    {
+     "id": "dfc8a5ee-0cc3-4940-b77a-e1dcd88e2604",
+     "name": "에스앤아이코퍼레이션",
+     "rank": 4
+    }
+   ],
+   "citations": [
+    {
+     "domain": "genrank.com",
+     "type": "other",
+     "url": "https://www.genrank.com/ko-kr/c/services-home-electrical/r/daejeon",
+     "title": "대전 전기 공사업체 GenRank.com 순위"
+    },
+    {
+     "domain": "blog.naver.com",
+     "type": "portal",
+     "url": "https://blog.naver.com/detailelectronic/224332703136",
+     "title": "대전전기공사 [디테일 전기], 스타벅스 착공 현장에서 확인하는 업체 선택 기준 5가지"
+    },
+    {
+     "domain": "blog.naver.com",
+     "type": "portal",
+     "url": "https://blog.naver.com/s-hyun4722/224235718181",
+     "title": "대전 전기공사업체 프랜차이즈 전기 시공 비용"
+    },
+    {
+     "domain": "jeongigongsa.xn--hu5b25br5l.com",
+     "type": "other",
+     "url": "https://jeongigongsa.xn--hu5b25br5l.com/%EB%8C%80%EC%A0%84-%EB%8C%80%EB%8D%95%EA%B5%AC-%EC%82%BC%EC%A0%95%EB%8F%99-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "대덕구 삼정동 전기공사 업체 추천 기준"
+    },
+    {
+     "domain": "jeongigongsa.xn--hu5b25br5l.com",
+     "type": "other",
+     "url": "https://jeongigongsa.xn--hu5b25br5l.com/%EB%8C%80%EC%A0%84-%EB%8C%80%EB%8D%95%EA%B5%AC-%EC%99%80%EB%8F%99-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "대덕구 와동 전기공사 잘하는 곳 고르는 법"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/daejeon/electrical",
+     "title": "대전광역시 전기공사 업체 | 산군"
+    },
+    {
+     "domain": "soomgo.com",
+     "type": "directory",
+     "url": "https://soomgo.com/local-recommend/%EB%8C%80%EC%A0%84-%EC%84%9C%EA%B5%AC/%EC%A0%84%EA%B8%B0-%EB%B0%B0%EC%84%A0-%EC%84%A4%EC%B9%98-%EC%88%98%EB%A6%AC",
+     "title": "대전 서구 지역 전기배선 설치 및 수리 추천고수"
+    },
+    {
+     "domain": "blog.naver.com",
+     "type": "portal",
+     "url": "https://blog.naver.com/bigsare1/224458552053",
+     "title": "전기공사 꼼꼼히"
+    }
+   ]
+  },
+  {
+   "id": "gwangju:anthropic/claude-haiku-5.5",
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "questionSlug": "services-home-electrical--gwangju",
+   "modelId": "anthropic/claude-haiku-5.5",
+   "modelName": "Claude Haiku 5.5",
+   "status": "ok",
+   "route": "direct",
+   "text": "광주 지역 전기공사 업체는 확실하게 추천할 만한 근거 자료가 부족해서, 대신 업체를 찾는 데 쓸 수 있는 명단과 확인 방법을 정리해 드릴게요.\n\n**1. 광주광역시 업체 명단 (참고용)**\n전기공사업체 디렉터리 사이트에는 광주 지역 업체가 다수 올라와 있습니다. (유)주영전력, (유)해인전력, (주)광진전기공사, (주)국제전기, (주)대광전기공사 등이 광주 북구·남구·서구·동구 주소로 등재되어 있어요. 다만 이 목록은 등록 정보 위주라서 실제 시공 실력이나 서비스 품질은 알 수 없습니다.\n\n**2. 주의: '광주'가 경기도일 수도 있음**\n검색 결과에는 경기도 광주시 업체도 섞여 있었습니다. 예를 들어 경기 광주시 역동로 4에 있는 광주전기공사 같은 곳이 그렇습니다. 광주광역시가 목적이라면 주소가 '광주광역시'인지 꼭 확인하세요.\n\n**3. 업체 선정 시 확인할 점**\n- **전기공사업 등록 여부:** 일정 규모 이상의 전기공사는 면허를 가진 업체만 할 수 있도록 법으로 정해져 있습니다. 전기공사법에 따르면 일정 규모 이상의 전기 관련 공사는 반드시 이 면허를 가진 업체만 할 수 있도록 되어 있어요.\n- **보유 면허 범위:** 공사 종류(내선, 소방, 산업안전 등)에 맞는 면허를 갖고 있는지 확인하세요. 한 커뮤니티 글에서도 회사에 등록된 면허 종류를 먼저 파악하라고 권하고 있습니다.\n- **견적과 사후 관리:** 견적서에 항목이 명확한지, 보증·A/S 조건이 있는지 물어보세요.\n- **실제 후기:** 네이버 지도 리뷰, 블로그, 지역 커뮤니티에서 시공 사례와 후기를 교차 확인하세요.\n\n**추천 방법**\n정확한 추천을 원하시면 다음 정보를 알려주세요: 공사 종류(주택 내선, 상가, 공장, 소방 등), 지역(광주광역시 어느 구인지), 예산과 일정. 그 조건에 맞춰 다시 찾아볼 수 있습니다.",
+   "entities": [
+    {
+     "id": "c15ce483-b9d9-438f-93e7-45f55e4acfc5",
+     "name": "(유)주영전력",
+     "rank": 1
+    },
+    {
+     "id": "94effaca-620e-448e-96bf-4c9d514065cd",
+     "name": "(유)해인전력",
+     "rank": 2
+    },
+    {
+     "id": "bd655cdd-a1db-42da-be6b-8a32c9c286ba",
+     "name": "광진전기공사",
+     "rank": 3
+    },
+    {
+     "id": "921eb7e6-16fb-404b-aac9-70b3ff8922dc",
+     "name": "국제전기",
+     "rank": 4
+    },
+    {
+     "id": "4bce1d72-afd7-46bf-a136-c3daf7219916",
+     "name": "대광전기공사",
+     "rank": 5
+    },
+    {
+     "id": "f6cd5d5d-dea8-414d-95f2-cd8798ed5b3a",
+     "name": "광주전기공사",
+     "rank": 6
+    }
+   ],
+   "citations": [
+    {
+     "domain": "bizdang.com",
+     "type": "other",
+     "url": "https://bizdang.com/%EC%97%85%EC%B2%B4%EB%AA%85%EB%8B%A8/%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EC%97%85%EC%B2%B4/",
+     "title": "전기공사업체 전국 717곳 — 전화번호·주소 명단 ..."
+    },
+    {
+     "domain": "saramin.co.kr",
+     "type": "directory",
+     "url": "https://www.saramin.co.kr/zf_user/company-info/view/csn/N3Rjazl3M0JCbHJTczlubVJFNENvQT09/company_nm/%EA%B4%91%EC%A3%BC%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "광주전기공사 2026년 기업정보"
+    },
+    {
+     "domain": "olim-admin.com",
+     "type": "other",
+     "url": "https://olim-admin.com/%EC%98%81%EC%97%85-%EC%9D%B8%ED%97%88%EA%B0%80/%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EB%A9%B4%ED%97%88/",
+     "title": "전기공사면허? 이렇게 진행 해야 합니다 [26년 수정] ..."
+    }
+   ]
+  },
+  {
+   "id": "gwangju:google/gemini-3.5-flash-lite",
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "questionSlug": "services-home-electrical--gwangju",
+   "modelId": "google/gemini-3.5-flash-lite",
+   "modelName": "Gemini 3.5 Flash-Lite",
+   "status": "ok",
+   "route": "openrouter",
+   "text": "광주광역시에서 전기공사 업체를 찾으실 때는 공사의 목적(가정집 누전 수리, 상가 인테리어 전기, 공장 수배전반 및 대단위 증설 등)에 따라 적합한 업체를 선택하시는 것이 좋습니다. \n\n전기공사업법상 **정식 전기공사 면허를 보유한 업체**를 통해 시공하셔야 안전과 추후 하자 보증에 문제가 없으므로, 목적에 맞게 아래 내용을 참고해 보시길 바랍니다.\n\n---\n\n### 1. 주택·상가 간단한 수리 및 긴급 복구 (누전, 차단기 교체, 전등·콘센트 설치 등)\n가정이나 소규모 상가에서 갑작스러운 누전이나 정전, 부분 수리가 필요할 때는 지역 내에서 빠르게 출동 가능한 전문 기동 업체를 찾는 것이 유리합니다.\n* **전기119 (광주 전지역 출동)**\n  * **특징:** 누전 수리, 차단기 교체, 긴급 전기 수리 등 소규모 전기 트러블 및 시공을 주로 다루며 오랜 경력의 기술자가 직접 방문하는 형태의 서비스입니다. (급한 출장 수리가 필요할 때 유용)\n\n### 2. 상가 인테리어, 사무실, 공장 및 대형 전기공사 (증설, 동력 공사 등)\n규모가 크거나 설계 변경, 한전 승인 업무(계약전력 증설 등)가 수반되는 공사는 시공 실적이 풍부하고 면허를 갖춘 법인 업체를 통하는 것이 안전합니다. 광주·전남권에서 시공 실적이나 인지도 상위에 랭크된 대표적인 전기공사 관련 기업들은 다음과 같습니다.\n* **(주)광남테크**\n* **(주)씨젠이엔지**\n* **비손전력(주)**\n* **(주)서진산전** (특히 광산구 및 산단 인근 공장/산업용 공사 다수 실적)\n* **(주)전진일렉스**\n\n---\n\n### 💡 전기공사 업체 선정 시 주의사항 및 팁\n\n1. **정식 면허 보유 확인:** 전기공사업은 법적으로 등록된 면허 보유 업체만 시공할 수 있습니다. 무면허 업체에 맡길 경우 안전사고 발생 시 보상을 받기 어렵고 불법 시공이 될 수 있습니다. 공공데이터포털이나 **한국전기공사협회**를 통해 업체의 정식 등록 여부를 조회할 수 있습니다.\n2. **한전 대행 업무 가능 여부 확인:** 계약전력 증설, 신규 전력 인입 등의 작업이 필요하다면 한전 공식 업무 처리가 원활한지 확인해야 합니다.\n3. **복수의 견적 비교:** 상가 인테리어 전체 공사나 공장 설비 공사의 경우, 최소 2~3곳에 현장 방문 견적(또는 도면 견적)을 요청하여 자재 스펙과 공사 비용을 비교해 보고 결정하시는 것을 권장합니다.",
+   "entities": [
+    {
+     "id": "ac819fef-0b11-4f56-8bf5-32ab5e7754be",
+     "name": "전기119",
+     "rank": 1
+    },
+    {
+     "id": "c9af3474-9099-406e-8b01-c7edd5906543",
+     "name": "광남테크",
+     "rank": 2
+    },
+    {
+     "id": "2014d21c-6509-4877-8a02-644f894faa55",
+     "name": "씨젠이엔지",
+     "rank": 3
+    },
+    {
+     "id": "1218f691-4864-434b-944f-0de281143f41",
+     "name": "비손전력",
+     "rank": 4
+    },
+    {
+     "id": "9e8ab133-205f-4614-ad7b-cbf57c1d44c4",
+     "name": "서진산전",
+     "rank": 5
+    },
+    {
+     "id": "71e18c3b-f84d-4793-8bb4-e72b6fc194a8",
+     "name": "전진일렉스",
+     "rank": 6
+    }
+   ],
+   "citations": [
+    {
+     "domain": "data.go.kr",
+     "type": "public",
+     "url": "https://www.data.go.kr/data/15043913/fileData.do",
+     "title": "data.go.kr"
+    },
+    {
+     "domain": "elextric.co.kr",
+     "type": "other",
+     "url": "https://www.elextric.co.kr/",
+     "title": "elextric.co.kr"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/gwangju/electrical",
+     "title": "sankun.com"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/gwangju/%EA%B4%91%EC%82%B0%EA%B5%AC/electrical",
+     "title": "sankun.com"
+    }
+   ]
+  },
+  {
+   "id": "gwangju:openai/gpt-6-luna",
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "questionSlug": "services-home-electrical--gwangju",
+   "modelId": "openai/gpt-6-luna",
+   "modelName": "GPT-6 Luna",
+   "status": "ok",
+   "route": "direct",
+   "text": "광주광역시 기준으로, **집 전기 수리라면 아래 두 곳부터 견적을 받아보세요.**\n\n- **전기박사(서구 화정동)** — 누전·차단기·콘센트·조명 수리 위주. 당근 업체 페이지에 **평점 5.0, 후기 16개**, 연락처 **0504-3041-0614**로 안내돼 있어요. ([daangn.com](https://www.daangn.com/kr/local-profile/%EC%A0%84%EA%B8%B0%EB%B0%95%EC%82%AC-fh2k7hzu65zj/?q=%EC%86%A1%EC%A0%95%EB%8F%99+%EC%A1%B0%EB%AA%85&utm_source=openai))\n- **신광전기(서구 치평동)** — 누전·전등·차단기·스위치·콘센트 수리와 전기 증설을 안내하고 있어요. 당근 업체 페이지에 **평점 5.0, 후기 23개**, 연락처 **0504-2538-4493**으로 나옵니다. ([daangn.com](https://www.daangn.com/kr/local-profile/%EC%8B%A0%EA%B4%91%EC%A0%84%EA%B8%B0-nkxpy1k62i8u/?utm_source=openai))\n\n**전기 증설·전기차 충전기·농사용 전기처럼 공사 규모가 큰 일**이라면, 첨단이엔씨도 후보로 상담해 볼 수 있습니다. 업체 안내에 해당 공사 분야와 **010-7648-7778**이 기재돼 있어요. 다만 업체 소개만으로 면허나 등록 상태가 확인되는 것은 아니니, 계약 전에 전기공사업 등록 여부를 확인하세요. ([elextric.co.kr](https://www.elextric.co.kr/?utm_source=openai)) 한국전기공사협회 전기공사종합정보시스템에서 업체 조회가 가능합니다. ([keca.or.kr](https://www.keca.or.kr/ecic?utm_source=openai))\n\n후기와 연락처는 온라인 업체 페이지 기준이라 **현재 출장 가능 여부와 비용은 통화로 확인**하고, 가능하면 2~3곳에 같은 작업 내용을 설명해 견적을 비교하세요. 어느 구인지, 그리고 **누전·조명 교체·배선·증설 중 어떤 공사인지** 알려주시면 후보를 더 좁혀드릴게요.",
+   "entities": [
+    {
+     "id": "29021297-6fd0-4cd3-a60f-326c95357ad9",
+     "name": "전기박사",
+     "rank": 1
+    },
+    {
+     "id": "9f25b6a1-c349-4f25-b8a7-79e977b572bc",
+     "name": "신광전기",
+     "rank": 3
+    },
+    {
+     "id": "f9510fae-0b50-4ef3-a94c-851136e7b96f",
+     "name": "첨단이엔씨",
+     "rank": 4
+    }
+   ],
+   "citations": [
+    {
+     "domain": "daangn.com",
+     "type": "directory",
+     "url": "https://www.daangn.com/kr/local-profile/%EC%A0%84%EA%B8%B0%EB%B0%95%EC%82%AC-fh2k7hzu65zj/?q=%EC%86%A1%EC%A0%95%EB%8F%99+%EC%A1%B0%EB%AA%85",
+     "title": "전기박사 | 전남광주통합특별시 서구 화정동 | 조명 | 당근 동네 업체"
+    },
+    {
+     "domain": "daangn.com",
+     "type": "directory",
+     "url": "https://www.daangn.com/kr/local-profile/%EC%8B%A0%EA%B4%91%EC%A0%84%EA%B8%B0-nkxpy1k62i8u/",
+     "title": "신광전기 | 전남광주통합특별시 서구 치평동 | 조명 | 당근 동네 업체"
+    },
+    {
+     "domain": "elextric.co.kr",
+     "type": "other",
+     "url": "https://www.elextric.co.kr/",
+     "title": "전남광주 광주근교 전기수리 전기119 24시간출동"
+    },
+    {
+     "domain": "keca.or.kr",
+     "type": "public",
+     "url": "https://www.keca.or.kr/ecic",
+     "title": "ECIC - 전기공사종합정보시스템"
+    }
+   ]
+  },
+  {
+   "id": "gwangju:serpapi/google-ai-overview",
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "questionSlug": "services-home-electrical--gwangju",
+   "modelId": "serpapi/google-ai-overview",
+   "modelName": "Google AI Overviews",
+   "status": "ok",
+   "route": "direct",
+   "text": "광주권에서 전기공사 업체를 고르실 때는 공사 규모(상가·인테리어·노후 보수 vs 수배전반·증설·관급/산업 현장)와 전기공사업 등록 여부를 먼저 맞추는 것이 중요 합니다.\n\n## 1. 실적·규모 기준 주요 업체 (전남광주·광주권)\n\n건설·공사 데이터 기준 등록 실적이 많은 곳들입니다. 대규모·시설·기업 현장 위주로 검토해 볼 만합니다.\n\n업체명 | 등록 공사 건수(산군 기준) | 비고\n\n(주)광남테크 | 231건 | 광주권 실적 상위\n\n(주)씨젠이엔지 | 189건 | 광주권 실적 상위\n\n비손전력(주) | 143건 | 광주권 실적 상위\n\n(주)서진산전 | 111건 | 광주권 실적 상위\n\n(주)전진일렉스 | 100건 | 광주권 실적 상위\n\n- 전체 순위와 최근 발주 내역은 산군 전남광주 전기공사 업체 현황에서 확인할 수 있습니다.\n\n## 2. 증설·수배전·시공 문의 채널\n\n- (: 전기공사업 등록번호 광주-01579 안내 및 시공·견적 문의(062-956-0777, 인스타그램 @electric_gwangju).\n\n- 첨단이엔씨: 광주 지역 전기 증설, 수배전반·역전력계전기 설치 및 유지보수, 안전검사 대행 등 안내 페이지(첨단이엔씨 광주 전기 증설·공사 안내).\n\n## 3. 등록업체 직접 확인·비교 방법\n\n전기공사업법에 따라 등록된 업체인지 교차 검증하려면 공공데이터 목록을 활용하는 편이 안전합니다.\n\n- 공공데이터포털 전남광주통합특별시 전기공사업체 현황에서 상호명, 소재지, 연락처가 포함된 등록 현황 파일(CSV 등)을 내려받을 수 있습니다.\n\n## 계약 전 체크리스트\n\n- 면허·등록번호 확인: 견적서·사업자등록증과 지자체 등록 대장 일치 여부 확인.\n\n- 범위 명시: 승압·증설 시 한전 불입금·인입선 작업 포함 여부, 분전반/차단기 규격, 안전검사 대행 포함 여부.\n\n- 하자보수 조건: 준공 후 무상 하자보수 기간과 긴급 출동 가능 시간.\n\n공사 성격에 맞춰 후보를 더 좁혀드릴 수 있으니 아래 내용을 알려주세요.\n\n- 공사 유형 (아파트·상가 인테리어, 누전·차단기 수리, 전력 증설·수배전반, 공장·태양광)\n\n- 자치구 (동구, 서구, 남구, 북구, 광산구)\n\n- 희망 일정 및 예산대",
+   "entities": [
+    {
+     "id": "c9af3474-9099-406e-8b01-c7edd5906543",
+     "name": "광남테크",
+     "rank": 1
+    },
+    {
+     "id": "2014d21c-6509-4877-8a02-644f894faa55",
+     "name": "씨젠이엔지",
+     "rank": 2
+    },
+    {
+     "id": "1218f691-4864-434b-944f-0de281143f41",
+     "name": "비손전력",
+     "rank": 3
+    },
+    {
+     "id": "9e8ab133-205f-4614-ad7b-cbf57c1d44c4",
+     "name": "서진산전",
+     "rank": 4
+    },
+    {
+     "id": "71e18c3b-f84d-4793-8bb4-e72b6fc194a8",
+     "name": "전진일렉스",
+     "rank": 5
+    },
+    {
+     "id": "f9510fae-0b50-4ef3-a94c-851136e7b96f",
+     "name": "첨단이엔씨",
+     "rank": 7
+    }
+   ],
+   "citations": [
+    {
+     "domain": "data.go.kr",
+     "type": "public",
+     "url": "https://www.data.go.kr/data/15043913/fileData.do",
+     "title": "전남광주통합특별시_전기공사업체 현황_20251031 | 공공데이터포털"
+    },
+    {
+     "domain": "sankun.com",
+     "type": "directory",
+     "url": "https://www.sankun.com/construction-list/gwangju/electrical",
+     "title": "전남광주(광주권) 전기공사 업체"
+    },
+    {
+     "domain": "chumdan.net",
+     "type": "other",
+     "url": "https://www.chumdan.net/%EA%B4%91%EC%A3%BC-%EC%A0%84%EA%B8%B0-%EC%A6%9D%EC%84%A4-%EC%97%85%EC%B2%B4-%EC%B6%94%EC%B2%9C-%EA%B4%91%EC%A3%BC-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC-%EC%97%85%EC%B2%B4/",
+     "title": "광주 전기 증설 업체 추천 광주 전기공사 업체 - 첨단이엔씨"
+    },
+    {
+     "domain": "instagram.com",
+     "type": "social",
+     "url": "https://www.instagram.com/electric_gwangju/",
+     "title": "(주)광주전기 (@electric_gwangju) • Instagram photos and videos"
+    }
+   ]
+  },
+  {
+   "id": "gwangju:serpapi/naver-ai-mode",
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "questionSlug": "services-home-electrical--gwangju",
+   "modelId": "serpapi/naver-ai-mode",
+   "modelName": "Naver AI Tab",
+   "status": "ok",
+   "route": "direct",
+   "text": "광주 전기공사 업체로는 **기원전기, 한일솔라텍, 광주전기**를 추천해요. 기원전기는 광산구에 있고, 한일솔라텍은 서구에서 방문 접수와 출장을 지원하며, 광주전기는 북구에 있습니다. [1, 2, 3]\n\n### 추천 전기공사 업체\n\n#### 기원전기\n- [기원전기](https://map.naver.com/p/entry/place/15940343?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n광산구 도천동에서 전기공사를 찾는다면 먼저 문의해 볼 만해요. 방문 후기에는 짧은 평가가 올라와 있어, 구체적인 작업 사례는 문의할 때 확인하는 편이 좋아요. [1, 4]\n\n#### 한일솔라텍\n- [한일솔라텍](https://map.naver.com/p/entry/place/33921223?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n서구 금호동에서 **방문 접수와 출장**을 지원해요. 출장 문의를 할 때는 작업 장소와 필요한 공사를 함께 알려주고, 출장 가능 여부와 비용을 확인해 보세요. [2]\n\n#### 광주전기\n- [광주전기](https://map.naver.com/p/entry/place/2057354400?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n북구 운암동에서 전기공사를 찾는다면 비교해 볼 만해요. 네이버 플레이스에는 **24시간 운영**으로 표시되지만, 실제 작업 가능 시간은 별도로 확인하는 편이 좋아요. [3]\n\n#### 광주종합설비\n- [광주종합설비](https://map.naver.com/p/entry/place/19873584?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n서구 금호동에서 전기공사를 찾는다면 한일솔라텍과 함께 문의해 볼 만해요. 두 업체 모두 같은 동네에 있어, **출장 가능 여부와 견적**을 비교하기 좋습니다. [5, 2]\n\n#### 남양전기통신\n- [남양전기통신](https://map.naver.com/p/entry/place/717999917?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n서구 양동에서 전기공사를 찾는다면 비교해 볼 만해요. 방문 후기에는 전구를 사러 갔을 때 친절했다는 내용이 있어, **전구 교체나 간단한 전기 작업**을 문의할 때 참고할 수 있어요. [6, 7]\n\n#### 에이치엠종합전기\n- [에이치엠종합전기](https://map.naver.com/p/entry/place/37928797?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n광산구 도산동에서 **방문 접수와 출장**을 지원해요. 출장을 요청할 때는 작업 위치와 필요한 공사를 알려주고, 출장비와 작업비를 따로 받는지 확인해 보세요. [8]\n\n#### 대양기업\n- [대양기업](https://map.naver.com/p/entry/place/615678792?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n광산구 연산동에서 전기공사를 찾는다면 비교해 볼 만해요. 네이버 플레이스에는 **24시간 운영**으로 표시되지만, 실제 작업 가능 시간은 별도로 확인하는 편이 좋아요. [9]\n\n#### 한백\n- [한백](https://map.naver.com/p/entry/place/15939426?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n광산구 도천동에서 전기공사를 찾는다면 기원전기와 함께 문의해 볼 만해요. 두 업체 모두 같은 동네에 있어, **출장 가능 여부와 견적**을 비교하기 좋습니다. [10, 1]\n\n#### 이서이엔씨\n- [이서이엔씨](https://map.naver.com/p/entry/place/1102508400?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n광산구 진곡동에서 전기공사를 찾는다면 비교해 볼 만해요. 네이버 플레이스에는 **출장 옵션이 표시되지 않아**, 출장이 필요하다면 문의할 때 가능 여부를 확인하는 편이 좋아요. [11]\n\n#### 무등전기\n- [무등전기](https://map.naver.com/p/entry/place/1863482224?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n동구 충장로에서 전기공사를 찾는다면 비교해 볼 만해요. 네이버 플레이스에는 **출장 옵션이 표시되지 않아**, 출장이 필요하다면 문의할 때 가능 여부를 확인하는 편이 좋아요. [12]\n\n### 이용 전 체크사항\n\n문의할 때는 **작업 장소와 필요한 공사**를 먼저 알려주고, 출장 가능 여부와 출장비·작업비를 나눠 확인해 보세요. 견적을 받을 때는 **자재비와 인건비가 포함된 총액**인지, 추가 비용이 생기는 조건은 무엇인지 물어보면 비교하기 쉬워요. [2, 8, 11, 12]\n\n\n\n어떤 전기 공사가 필요하신가요? (콘센트 교체, 누전 점검, 전기 증설) 작업 내용에 따라 전문 업체가 달라서 알려주시면 더 적합한 곳으로 추천해 드릴게요.\n\n[1] [기원전기](https://m.place.naver.com/place/15940343/home?entry=pai)\n[2] [한일솔라텍](https://m.place.naver.com/place/33921223/home?entry=pai)\n[3] [광주전기](https://m.place.naver.com/place/2057354400/home?entry=pai)\n[4] [기원전기](https://map.naver.com/p/entry/place/15940343?placePath=%2Freview%2Fvisitor%3FselectedReview%3D69804c53f53a6528f67f6dd0%26scrollTo%3Dreview)\n[5] [광주종합설비](https://m.place.naver.com/place/19873584/home?entry=pai)\n[6] [남양전기통신](https://m.place.naver.com/place/717999917/home?entry=pai)\n[7] [남양전기통신](https://map.naver.com/p/entry/place/717999917?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6a7ffb1f11e032c70646fe7e%26scrollTo%3Dreview)\n[8] [에이치엠종합전기](https://m.place.naver.com/place/37928797/home?entry=pai)\n[9] [대양기업](https://m.place.naver.com/place/615678792/home?entry=pai)\n[10] [한백](https://m.place.naver.com/place/15939426/home?entry=pai)\n[11] [이서이엔씨](https://m.place.naver.com/place/1102508400/home?entry=pai)\n[12] [무등전기](https://m.place.naver.com/place/1863482224/home?entry=pai)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+   "entities": [
+    {
+     "id": "5d14779a-752c-4803-88a0-620f989ed224",
+     "name": "기원전기",
+     "rank": 1
+    },
+    {
+     "id": "71aaa4d8-3339-4e46-9d29-392f634e882a",
+     "name": "한일솔라텍",
+     "rank": 2
+    },
+    {
+     "id": "4dc4b21a-df4b-4013-abc5-cb89ba8c62b7",
+     "name": "광주전기",
+     "rank": 3
+    },
+    {
+     "id": "3f26ed91-0d94-4820-89ae-d24004a363a7",
+     "name": "광주종합설비",
+     "rank": 4
+    },
+    {
+     "id": "bb87a81c-2821-4127-abed-236b169d6b68",
+     "name": "남양전기통신",
+     "rank": 5
+    },
+    {
+     "id": "f7cc53c5-10b3-43cc-b387-d59e863f2549",
+     "name": "에이치엠종합전기",
+     "rank": 6
+    },
+    {
+     "id": "9d2f3d66-cf25-460b-a89d-5b72eb640dd3",
+     "name": "대양기업",
+     "rank": 7
+    },
+    {
+     "id": "ac419e9b-09bd-45d7-916f-f8221d0ee4e3",
+     "name": "한백",
+     "rank": 8
+    },
+    {
+     "id": "03119199-8fb4-4a37-8138-2ce23f2db4c3",
+     "name": "이서이엔씨",
+     "rank": 9
+    },
+    {
+     "id": "d4f6c746-14b9-45a2-90c2-becb93a3dacf",
+     "name": "무등전기",
+     "rank": 10
+    }
+   ],
+   "citations": [
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/15940343?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "기원전기"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/33921223?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "한일솔라텍"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/2057354400?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "광주전기"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/15940343?placePath=%2Freview%2Fvisitor%3FselectedReview%3D69804c53f53a6528f67f6dd0%26scrollTo%3Dreview",
+     "title": "기원전기"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/19873584?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "광주종합설비"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/717999917?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "남양전기통신"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/717999917?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6a7ffb1f11e032c70646fe7e%26scrollTo%3Dreview",
+     "title": "남양전기통신"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/37928797?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "에이치엠종합전기"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/615678792?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "대양기업"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/15939426?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "한백"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/1102508400?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "이서이엔씨"
+    },
+    {
+     "domain": "map.naver.com",
+     "type": "directory",
+     "url": "https://map.naver.com/p/entry/place/1863482224?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "무등전기"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/15940343/home?entry=pai",
+     "title": "기원전기"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/33921223/home?entry=pai",
+     "title": "한일솔라텍"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/2057354400/home?entry=pai",
+     "title": "광주전기"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/19873584/home?entry=pai",
+     "title": "광주종합설비"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/717999917/home?entry=pai",
+     "title": "남양전기통신"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/37928797/home?entry=pai",
+     "title": "에이치엠종합전기"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/615678792/home?entry=pai",
+     "title": "대양기업"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/15939426/home?entry=pai",
+     "title": "한백"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/1102508400/home?entry=pai",
+     "title": "이서이엔씨"
+    },
+    {
+     "domain": "m.place.naver.com",
+     "type": "directory",
+     "url": "https://m.place.naver.com/place/1863482224/home?entry=pai",
+     "title": "무등전기"
+    }
+   ]
+  },
+  {
+   "id": "gwangju:serpapi/naver-ai-overview",
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "questionSlug": "services-home-electrical--gwangju",
+   "modelId": "serpapi/naver-ai-overview",
+   "modelName": "Naver AI Briefing",
+   "status": "ok",
+   "route": "direct",
+   "text": "광주 지역의 전기공사 업체를 찾으실 때는 정식 전기공사업 면허 보유 여부와 함께 공사 유형(공장, 상가, 주택 등)에 맞는 전문성과 사후관리 조건을 확인하시는 것이 중요합니다.\n\n### 광주 지역 전기공사 업체 관련 정보[2] [4]\n\n| 업체명 | 주요 활동 지역 | 특징 및 참고 사항 |\n|---|---|---|\n| 이룸전기 | 경기광주, 오포 | 정식 전기공사업 면허 보유, 공장 및 상가 스틸배관 시공 전문 |\n| 광명전기공사 | 경기광주, 초월, 곤지암 | 전기공사 면허업체, LED 공장등 설치 및 3년 무상 A/S 제공 |\n| 첨단이엔씨 | 광주 지역 | GenRank.com 순위에서 상위권에 언급됨 |\n| 광남테크 | 광주 지역 | GenRank.com 순위에서 상위권에 언급됨 |\n\n### 전기공사 업체 선정 시 확인 사항\n\n*   전기공사는 공사업자가 아니면 도급받거나 시공할 수 없으며, 예외는 대통령령이 정한 경미한 공사로 한정됩니다[5] [7]。\n*   견적을 받을 때는 공사 범위, 정전 필요 여부 및 시간, 자재 규격, 마감 복구 범위, 그리고 하자 발생 시 처리 기준 등을 서면으로 받아 비교하는 것이 중요합니다[10]。\n*   공장과 같이 규모가 큰 공사는 업체의 유사 시설 시공 경험을 구체적으로 확인하는 것이 필요합니다[10]。",
+   "entities": [
+    {
+     "id": "32845f82-2e45-4829-a1a6-49ef8dadd0d1",
+     "name": "이룸전기",
+     "rank": 1
+    },
+    {
+     "id": "ec4c16c1-9f05-4dd4-9a47-b31847802f2e",
+     "name": "광명전기공사",
+     "rank": 2
+    },
+    {
+     "id": "f9510fae-0b50-4ef3-a94c-851136e7b96f",
+     "name": "첨단이엔씨",
+     "rank": 3
+    },
+    {
+     "id": "c9af3474-9099-406e-8b01-c7edd5906543",
+     "name": "광남테크",
+     "rank": 4
+    }
+   ],
+   "citations": [
+    {
+     "domain": "genrank.com",
+     "type": "other",
+     "url": "https://www.genrank.com/ko-kr/q/services-home-electrical--gwangju",
+     "title": "광주 전기공사 업체 추천해 줘 | GenRank.com"
+    },
+    {
+     "domain": "genrank.com",
+     "type": "other",
+     "url": "https://www.genrank.com/ko-kr/c/services-home-electrical/r/gwangju",
+     "title": "광주 전기 공사업체 GenRank.com 순위"
+    },
+    {
+     "domain": "jeongigongsa.xn--hu5b25br5l.com",
+     "type": "other",
+     "url": "https://jeongigongsa.xn--hu5b25br5l.com/%EA%B4%91%EC%A3%BC-%EC%84%9C%EA%B5%AC-%EC%B9%98%ED%8F%89%EB%8F%99-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "서구 치평동 전기공사 업체 추천 기준"
+    },
+    {
+     "domain": "jeongigongsa.xn--hu5b25br5l.com",
+     "type": "other",
+     "url": "https://jeongigongsa.xn--hu5b25br5l.com/%EA%B4%91%EC%A3%BC-%EB%8F%99%EA%B5%AC-%EA%B3%84%EB%A6%BC%EB%8F%99-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "동구 계림동 전기공사 업체 추천 기준"
+    },
+    {
+     "domain": "soomgo.com",
+     "type": "directory",
+     "url": "https://soomgo.com/blog/install-repair/%EA%B4%91%EC%A3%BC%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EC%97%85%EC%B2%B4/",
+     "title": "광주 전기공사업체 견적, 상가·주택·공장 공사별 비용 확인 - 더 나은 일상을 위한 생활의 기술, 숨고 블로그"
+    }
+   ]
+  }
+ ],
+ "bulbs": [
+  {
+   "idx": 0,
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "rank": 1,
+   "name": "마린전기",
+   "token": "마린전기-busan",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/마린전기-busan",
+   "localUrl": "/b/services-home-electrical/%EB%A7%88%EB%A6%B0%EC%A0%84%EA%B8%B0-busan",
+   "entityId": "987e750c-43a3-47c1-bd2a-ee3fe95bea49",
+   "entityName": "마린전기",
+   "mentions4w": 9,
+   "trials4w": 24
+  },
+  {
+   "idx": 1,
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "rank": 2,
+   "name": "케이제이에스",
+   "token": "주-케이제이에스-busan",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-케이제이에스-busan",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EC%BC%80%EC%9D%B4%EC%A0%9C%EC%9D%B4%EC%97%90%EC%8A%A4-busan",
+   "entityId": "28a9952f-3214-41a0-85d6-b70dfb53bb3c",
+   "entityName": "케이제이에스",
+   "mentions4w": 9,
+   "trials4w": 24
+  },
+  {
+   "idx": 2,
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "rank": 3,
+   "name": "세호테크",
+   "token": "주-세호테크-busan",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-세호테크-busan",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EC%84%B8%ED%98%B8%ED%85%8C%ED%81%AC-busan",
+   "entityId": "0bbf329f-adf2-465d-b578-e639cf590c29",
+   "entityName": "세호테크",
+   "mentions4w": 6,
+   "trials4w": 24
+  },
+  {
+   "idx": 3,
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "rank": 4,
+   "name": "동아전기",
+   "token": "동아전기-busan",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/동아전기-busan",
+   "localUrl": "/b/services-home-electrical/%EB%8F%99%EC%95%84%EC%A0%84%EA%B8%B0-busan",
+   "entityId": "eba88ab8-cc61-4549-bbfc-e528e076ea40",
+   "entityName": "동아전기",
+   "mentions4w": 6,
+   "trials4w": 24
+  },
+  {
+   "idx": 4,
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "rank": 5,
+   "name": "부산전기공사",
+   "token": "부산전기공사-busan",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/부산전기공사-busan",
+   "localUrl": "/b/services-home-electrical/%EB%B6%80%EC%82%B0%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC-busan",
+   "entityId": "863e8ea3-c3bd-4216-b3f1-3004f34243b6",
+   "entityName": "부산전기공사",
+   "mentions4w": 5,
+   "trials4w": 24
+  },
+  {
+   "idx": 5,
+   "region": "busan",
+   "regionName": "부산광역시",
+   "shortName": "부산",
+   "rank": 6,
+   "name": "창덕전력",
+   "token": "창덕전력-busan",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/창덕전력-busan",
+   "localUrl": "/b/services-home-electrical/%EC%B0%BD%EB%8D%95%EC%A0%84%EB%A0%A5-busan",
+   "entityId": "32679a1c-618f-4a5c-8220-c04e44e0fd62",
+   "entityName": "창덕전력",
+   "mentions4w": 5,
+   "trials4w": 24
+  },
+  {
+   "idx": 6,
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "rank": 1,
+   "name": "삼성기업",
+   "token": "주-삼성기업-daegu",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-삼성기업-daegu",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EC%82%BC%EC%84%B1%EA%B8%B0%EC%97%85-daegu",
+   "entityId": "2e21f5c1-b4b5-4e0b-ad19-171cdc7779f3",
+   "entityName": "삼성기업",
+   "mentions4w": 10,
+   "trials4w": 24
+  },
+  {
+   "idx": 7,
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "rank": 2,
+   "name": "모든전력기술",
+   "token": "주-모든전력기술-daegu",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-모든전력기술-daegu",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EB%AA%A8%EB%93%A0%EC%A0%84%EB%A0%A5%EA%B8%B0%EC%88%A0-daegu",
+   "entityId": "2cb0ba67-f1f6-45e0-97e0-f0dd1a538d86",
+   "entityName": "모든전력기술",
+   "mentions4w": 7,
+   "trials4w": 24
+  },
+  {
+   "idx": 8,
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "rank": 3,
+   "name": "남영전기조명",
+   "token": "남영전기조명-daegu",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/남영전기조명-daegu",
+   "localUrl": "/b/services-home-electrical/%EB%82%A8%EC%98%81%EC%A0%84%EA%B8%B0%EC%A1%B0%EB%AA%85-daegu",
+   "entityId": "61dc4bca-20ef-4532-ba73-80c0e0714423",
+   "entityName": "남영전기조명",
+   "mentions4w": 6,
+   "trials4w": 24
+  },
+  {
+   "idx": 9,
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "rank": 4,
+   "name": "명성전기텍",
+   "token": "주-명성전기텍-daegu",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-명성전기텍-daegu",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EB%AA%85%EC%84%B1%EC%A0%84%EA%B8%B0%ED%85%8D-daegu",
+   "entityId": "e74dad68-7dcb-43d6-ab7a-ae2c2cc590aa",
+   "entityName": "명성전기텍",
+   "mentions4w": 6,
+   "trials4w": 24
+  },
+  {
+   "idx": 10,
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "rank": 5,
+   "name": "우림전기",
+   "token": "주-우림전기-daegu",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-우림전기-daegu",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EC%9A%B0%EB%A6%BC%EC%A0%84%EA%B8%B0-daegu",
+   "entityId": "6d890895-eeb7-48c8-8171-9f6bbb623ebd",
+   "entityName": "우림전기",
+   "mentions4w": 6,
+   "trials4w": 24
+  },
+  {
+   "idx": 11,
+   "region": "daegu",
+   "regionName": "대구광역시",
+   "shortName": "대구",
+   "rank": 6,
+   "name": "남도전기",
+   "token": "남도전기-주-daegu",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/남도전기-주-daegu",
+   "localUrl": "/b/services-home-electrical/%EB%82%A8%EB%8F%84%EC%A0%84%EA%B8%B0-%EC%A3%BC-daegu",
+   "entityId": "d0d828a5-ca9d-4af5-893d-703a7e56afb2",
+   "entityName": "남도전기",
+   "mentions4w": 5,
+   "trials4w": 24
+  },
+  {
+   "idx": 12,
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "rank": 1,
+   "name": "명전사",
+   "token": "주-명전사-daejeon",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-명전사-daejeon",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EB%AA%85%EC%A0%84%EC%82%AC-daejeon",
+   "entityId": "f8aaed9d-ada4-4f63-ac58-aad6e0f08e14",
+   "entityName": "명전사",
+   "mentions4w": 15,
+   "trials4w": 24
+  },
+  {
+   "idx": 13,
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "rank": 2,
+   "name": "덕일건설전기",
+   "token": "덕일건설전기-주-daejeon",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/덕일건설전기-주-daejeon",
+   "localUrl": "/b/services-home-electrical/%EB%8D%95%EC%9D%BC%EA%B1%B4%EC%84%A4%EC%A0%84%EA%B8%B0-%EC%A3%BC-daejeon",
+   "entityId": "269dc567-15ec-45b1-be32-749aec337006",
+   "entityName": "덕일건설전기",
+   "mentions4w": 11,
+   "trials4w": 24
+  },
+  {
+   "idx": 14,
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "rank": 3,
+   "name": "대전 램프맨 (전기공사)",
+   "token": "대전-램프맨-전기공사-daejeon",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/대전-램프맨-전기공사-daejeon",
+   "localUrl": "/b/services-home-electrical/%EB%8C%80%EC%A0%84-%EB%9E%A8%ED%94%84%EB%A7%A8-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC-daejeon",
+   "entityId": "f1c77d59-ebdb-4a1b-89d0-fbcae8866c3b",
+   "entityName": "대전 램프맨 (전기공사)",
+   "mentions4w": 9,
+   "trials4w": 24
+  },
+  {
+   "idx": 15,
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "rank": 4,
+   "name": "동승전기",
+   "token": "동승전기-daejeon",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/동승전기-daejeon",
+   "localUrl": "/b/services-home-electrical/%EB%8F%99%EC%8A%B9%EC%A0%84%EA%B8%B0-daejeon",
+   "entityId": "7727c649-874a-4456-a951-250e0cfa87e1",
+   "entityName": "동승전기",
+   "mentions4w": 8,
+   "trials4w": 24
+  },
+  {
+   "idx": 16,
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "rank": 5,
+   "name": "에스앤아이코퍼레이션",
+   "token": "주-에스앤아이코퍼레이션-daejeon",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-에스앤아이코퍼레이션-daejeon",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EC%97%90%EC%8A%A4%EC%95%A4%EC%95%84%EC%9D%B4%EC%BD%94%ED%8D%BC%EB%A0%88%EC%9D%B4%EC%85%98-daejeon",
+   "entityId": "dfc8a5ee-0cc3-4940-b77a-e1dcd88e2604",
+   "entityName": "에스앤아이코퍼레이션",
+   "mentions4w": 7,
+   "trials4w": 24
+  },
+  {
+   "idx": 17,
+   "region": "daejeon",
+   "regionName": "대전광역시",
+   "shortName": "대전",
+   "rank": 6,
+   "name": "이지스전기",
+   "token": "이지스전기-daejeon",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/이지스전기-daejeon",
+   "localUrl": "/b/services-home-electrical/%EC%9D%B4%EC%A7%80%EC%8A%A4%EC%A0%84%EA%B8%B0-daejeon",
+   "entityId": "9e4eecf0-a766-44e4-90e3-c8dcdad2b57d",
+   "entityName": "이지스전기",
+   "mentions4w": 6,
+   "trials4w": 24
+  },
+  {
+   "idx": 18,
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "rank": 1,
+   "name": "첨단이엔씨",
+   "token": "첨단이엔씨-gwangju",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/첨단이엔씨-gwangju",
+   "localUrl": "/b/services-home-electrical/%EC%B2%A8%EB%8B%A8%EC%9D%B4%EC%97%94%EC%94%A8-gwangju",
+   "entityId": "f9510fae-0b50-4ef3-a94c-851136e7b96f",
+   "entityName": "첨단이엔씨",
+   "mentions4w": 9,
+   "trials4w": 24
+  },
+  {
+   "idx": 19,
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "rank": 2,
+   "name": "광남테크",
+   "token": "주-광남테크-gwangju",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-광남테크-gwangju",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EA%B4%91%EB%82%A8%ED%85%8C%ED%81%AC-gwangju",
+   "entityId": "c9af3474-9099-406e-8b01-c7edd5906543",
+   "entityName": "광남테크",
+   "mentions4w": 8,
+   "trials4w": 24
+  },
+  {
+   "idx": 20,
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "rank": 3,
+   "name": "비손전력",
+   "token": "비손전력-주-gwangju",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/비손전력-주-gwangju",
+   "localUrl": "/b/services-home-electrical/%EB%B9%84%EC%86%90%EC%A0%84%EB%A0%A5-%EC%A3%BC-gwangju",
+   "entityId": "1218f691-4864-434b-944f-0de281143f41",
+   "entityName": "비손전력",
+   "mentions4w": 8,
+   "trials4w": 24
+  },
+  {
+   "idx": 21,
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "rank": 4,
+   "name": "광주전기",
+   "token": "광주전기-gwangju",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/광주전기-gwangju",
+   "localUrl": "/b/services-home-electrical/%EA%B4%91%EC%A3%BC%EC%A0%84%EA%B8%B0-gwangju",
+   "entityId": "4dc4b21a-df4b-4013-abc5-cb89ba8c62b7",
+   "entityName": "광주전기",
+   "mentions4w": 6,
+   "trials4w": 24
+  },
+  {
+   "idx": 22,
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "rank": 5,
+   "name": "서진산전",
+   "token": "주-서진산전-gwangju",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-서진산전-gwangju",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EC%84%9C%EC%A7%84%EC%82%B0%EC%A0%84-gwangju",
+   "entityId": "9e8ab133-205f-4614-ad7b-cbf57c1d44c4",
+   "entityName": "서진산전",
+   "mentions4w": 6,
+   "trials4w": 24
+  },
+  {
+   "idx": 23,
+   "region": "gwangju",
+   "regionName": "광주광역시",
+   "shortName": "광주",
+   "rank": 6,
+   "name": "씨젠이엔지",
+   "token": "주-씨젠이엔지-gwangju",
+   "entityUrl": "https://www.genrank.com/ko-kr/e/주-씨젠이엔지-gwangju",
+   "localUrl": "/b/services-home-electrical/%EC%A3%BC-%EC%94%A8%EC%A0%A0%EC%9D%B4%EC%97%94%EC%A7%80-gwangju",
+   "entityId": "2014d21c-6509-4877-8a02-644f894faa55",
+   "entityName": "씨젠이엔지",
+   "mentions4w": 6,
+   "trials4w": 24
+  }
+ ],
+ "domains": [
+  {
+   "domain": "sankun.com",
+   "type": "directory",
+   "answers": 11,
+   "urls": [
+    {
+     "url": "https://www.sankun.com/blog/detail/440_%EB%B6%80%EC%82%B0_%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EC%97%85%EB%A9%B4%ED%97%88_%EB%B3%B4%EC%9C%A0_%EC%97%85%EC%B2%B4_%EC%B0%BE%EA%B8%B0",
+     "title": "부산 전기공사업면허 보유 업체 찾기"
+    },
+    {
+     "url": "https://www.sankun.com/construction-list/busan/electrical",
+     "title": "부산광역시 전기공사 업체"
+    },
+    {
+     "url": "https://www.sankun.com/construction-list/busan/%EB%B6%81%EA%B5%AC/electrical",
+     "title": "부산광역시 북구 전기공사 업체 - 산군"
+    },
+    {
+     "url": "https://www.sankun.com/construction-list/daegu/%EC%A4%91%EA%B5%AC/electrical",
+     "title": "대구광역시 중구 전기공사 업체"
+    },
+    {
+     "url": "https://www.sankun.com/construction-list/daegu/%EC%88%98%EC%84%B1%EA%B5%AC/electrical",
+     "title": "sankun.com"
+    },
+    {
+     "url": "https://www.sankun.com/construction-list/daegu/%EB%B6%81%EA%B5%AC/electrical",
+     "title": "sankun.com"
+    },
+    {
+     "url": "https://www.sankun.com/construction-list/daejeon/electrical",
+     "title": "대전광역시 전기공사 업체"
+    },
+    {
+     "url": "https://www.sankun.com/construction-list/gwangju/electrical",
+     "title": "sankun.com"
+    },
+    {
+     "url": "https://www.sankun.com/construction-list/gwangju/%EA%B4%91%EC%82%B0%EA%B5%AC/electrical",
+     "title": "sankun.com"
+    }
+   ],
+   "regions": {
+    "busan": 2,
+    "daegu": 3,
+    "daejeon": 4,
+    "gwangju": 2
+   }
+  },
+  {
+   "domain": "daangn.com",
+   "type": "directory",
+   "answers": 6,
+   "urls": [
+    {
+     "url": "https://www.daangn.com/kr/local-profile/%EB%B6%80%EC%82%B0%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EC%88%98%EB%A6%AC-y8z7guu33hi3/",
+     "title": "부산전기공사수리 | 부산광역시 사상구 엄궁동 | 조명 | 당근 동네 업체"
+    },
+    {
+     "url": "https://www.daangn.com/kr/local-profile/%EB%94%94%EB%94%A4%EC%A0%84%EA%B8%B0-fjrngya4aw6m/?q=%EB%91%90%EB%A5%98%EB%8F%99+%EC%A0%84%EA%B8%B0",
+     "title": "디딤전기 | 대구광역시 달서구 송현동 | 조명 | 당근 동네 업체"
+    },
+    {
+     "url": "https://www.daangn.com/kr/local-profile/%EB%8C%80%EA%B5%AC%EC%A0%84%EA%B8%B0-%EC%A1%B0%EB%AA%85-%EC%A0%9C%EC%9D%B4%EC%95%A4%EB%B9%84%EC%A0%84%EA%B8%B0-mc8rqb5cjjrq/",
+     "title": "인테리어 전기 제이비 | 대구광역시 북구 구암동 | 인테리어 | 당근 동네 업체"
+    },
+    {
+     "url": "https://www.daangn.com/kr/local-profile/%EC%A0%84%EA%B8%B0%EC%88%98%EB%A6%AC-%EC%B6%9C%EC%9E%A5%EC%88%98%EB%A6%AC%EC%A0%84%EB%AC%B8-%EC%9D%BC%EC%8B%A0%EC%A0%84%EA%B8%B0-8b1dzoxx2e9p/",
+     "title": "전기수리 출장수리전문 일신전기 | 대구광역시 달성군 논공읍 | 조명 | 당근 동네 업체"
+    },
+    {
+     "url": "https://www.daangn.com/kr/local-profile/%EC%95%84%EB%9D%BC%EC%A0%84%EA%B8%B0-i4fhk26v6qoc/",
+     "title": "아라전기"
+    },
+    {
+     "url": "https://www.daangn.com/kr/local-profile/%EB%8C%80%EC%A0%84%EC%A0%9C%EC%9D%BC%EC%A0%84%EA%B8%B0%EC%A1%B0%EB%AA%85-9tqps8e7ft3o/?q=%EB%B4%89%EA%B3%A1%EB%8F%99+%EC%A0%84%EA%B8%B0",
+     "title": "대전제일전기조명 | 대전광역시 동구 용운동 | 조명 | 당근 동네 업체"
+    },
+    {
+     "url": "https://www.daangn.com/kr/local-profile/%ED%8F%89%ED%99%94%EC%A0%84%EA%B8%B0-8oc3n8sjewzp/",
+     "title": "평화전기 | 대전광역시 중구 선화동 | 일반 건설 | 당근 동네 업체"
+    },
+    {
+     "url": "https://www.daangn.com/kr/local-profile/%EC%A0%84%EA%B8%B0%EB%B0%95%EC%82%AC-fh2k7hzu65zj/?q=%EC%86%A1%EC%A0%95%EB%8F%99+%EC%A1%B0%EB%AA%85",
+     "title": "전기박사 | 전남광주통합특별시 서구 화정동 | 조명 | 당근 동네 업체"
+    },
+    {
+     "url": "https://www.daangn.com/kr/local-profile/%EC%8B%A0%EA%B4%91%EC%A0%84%EA%B8%B0-nkxpy1k62i8u/",
+     "title": "신광전기 | 전남광주통합특별시 서구 치평동 | 조명 | 당근 동네 업체"
+    }
+   ],
+   "regions": {
+    "busan": 1,
+    "daegu": 2,
+    "daejeon": 2,
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "soomgo.com",
+   "type": "directory",
+   "answers": 6,
+   "urls": [
+    {
+     "url": "https://soomgo.com/profile/users/344907",
+     "title": "(주)케이제이에스 부산 전기공사 고수의 전기배선 설치 및 수리 서비스, 부산 동래구"
+    },
+    {
+     "url": "https://soomgo.com/review/detail/6abb3497dfdb6845e6e3723c",
+     "title": "전기배선 설치 및 수리 후기 / 류** - 숨고, 숨은 고수"
+    },
+    {
+     "url": "https://soomgo.com/local-recommend/%EB%8C%80%EA%B5%AC-%EC%88%98%EC%84%B1%EA%B5%AC/%EC%A0%84%EA%B8%B0-%EB%B0%B0%EC%84%A0-%EC%84%A4%EC%B9%98-%EC%88%98%EB%A6%AC",
+     "title": "대구 수성구 지역 전기배선 설치 및 수리 추천고수"
+    },
+    {
+     "url": "https://soomgo.com/profile/users/12770033",
+     "title": "대광전기조명공사 고수의 전기배선 설치 및 수리 서비스, 대구 중구"
+    },
+    {
+     "url": "https://soomgo.com/a.%EB%8C%80%EC%A0%84/%EC%A0%84%EA%B8%B0-%EB%B0%B0%EC%84%A0-%EC%84%A4%EC%B9%98-%EC%88%98%EB%A6%AC",
+     "title": "대전 지역 전기배선 설치 및 수리 추천고수"
+    },
+    {
+     "url": "https://soomgo.com/local-recommend/%EB%8C%80%EC%A0%84-%EC%84%9C%EA%B5%AC/%EC%A0%84%EA%B8%B0-%EB%B0%B0%EC%84%A0-%EC%84%A4%EC%B9%98-%EC%88%98%EB%A6%AC",
+     "title": "대전 서구 지역 전기배선 설치 및 수리 추천고수"
+    },
+    {
+     "url": "https://soomgo.com/blog/install-repair/%EA%B4%91%EC%A3%BC%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EC%97%85%EC%B2%B4/",
+     "title": "광주 전기공사업체 견적, 상가·주택·공장 공사별 비용 확인 - 더 나은 일상을 위한 생활의 기술, 숨고 블로그"
+    }
+   ],
+   "regions": {
+    "busan": 1,
+    "daegu": 2,
+    "daejeon": 2,
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "genrank.com",
+   "type": "other",
+   "answers": 4,
+   "urls": [
+    {
+     "url": "https://www.genrank.com/ko-kr/e/%EB%A7%88%EB%A6%B0%EC%A0%84%EA%B8%B0-busan",
+     "title": "마린전기: GenRank.com 순위 | GenRank.com"
+    },
+    {
+     "url": "https://www.genrank.com/ko-kr/c/services-home-electrical/r/busan",
+     "title": "부산 전기 공사업체 GenRank.com 순위"
+    },
+    {
+     "url": "https://www.genrank.com/ko-kr/q/services-home-electrical--daegu",
+     "title": "대구 전기공사 업체 추천해 줘 | GenRank.com"
+    },
+    {
+     "url": "https://www.genrank.com/ko-kr/e/%ED%95%9C%EA%B5%AD%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%ED%98%91%ED%9A%8C-%EB%8C%80%EA%B5%AC%EC%A7%80%ED%9A%8C-daegu",
+     "title": "한국전기공사협회 대구지회 (대구): GenRank.com 순위"
+    },
+    {
+     "url": "https://www.genrank.com/ko-kr/c/services-home-electrical/r/daejeon",
+     "title": "대전 전기 공사업체 GenRank.com 순위"
+    },
+    {
+     "url": "https://www.genrank.com/ko-kr/q/services-home-electrical--gwangju",
+     "title": "광주 전기공사 업체 추천해 줘 | GenRank.com"
+    },
+    {
+     "url": "https://www.genrank.com/ko-kr/c/services-home-electrical/r/gwangju",
+     "title": "광주 전기 공사업체 GenRank.com 순위"
+    }
+   ],
+   "regions": {
+    "busan": 1,
+    "daegu": 1,
+    "daejeon": 1,
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "m.place.naver.com",
+   "type": "directory",
+   "answers": 4,
+   "urls": [
+    {
+     "url": "https://m.place.naver.com/place/1599385146/home?entry=pai",
+     "title": "신화전력 전기"
+    },
+    {
+     "url": "https://m.place.naver.com/place/13125260/home?entry=pai",
+     "title": "경전사"
+    },
+    {
+     "url": "https://m.place.naver.com/place/11381831/home?entry=pai",
+     "title": "대창전기"
+    },
+    {
+     "url": "https://m.place.naver.com/place/1531410471/home?entry=pai",
+     "title": "기원전력"
+    },
+    {
+     "url": "https://m.place.naver.com/place/13101843/home?entry=pai",
+     "title": "남영전기조명"
+    },
+    {
+     "url": "https://m.place.naver.com/place/1684184085/home?entry=pai",
+     "title": "보승전력"
+    },
+    {
+     "url": "https://m.place.naver.com/place/1697286665/home?entry=pai",
+     "title": "동성전업사"
+    },
+    {
+     "url": "https://m.place.naver.com/place/20054272/home?entry=pai",
+     "title": "대동전력"
+    },
+    {
+     "url": "https://m.place.naver.com/place/15940343/home?entry=pai",
+     "title": "기원전기"
+    },
+    {
+     "url": "https://m.place.naver.com/place/33921223/home?entry=pai",
+     "title": "한일솔라텍"
+    },
+    {
+     "url": "https://m.place.naver.com/place/2057354400/home?entry=pai",
+     "title": "광주전기"
+    },
+    {
+     "url": "https://m.place.naver.com/place/19873584/home?entry=pai",
+     "title": "광주종합설비"
+    },
+    {
+     "url": "https://m.place.naver.com/place/717999917/home?entry=pai",
+     "title": "남양전기통신"
+    },
+    {
+     "url": "https://m.place.naver.com/place/37928797/home?entry=pai",
+     "title": "에이치엠종합전기"
+    },
+    {
+     "url": "https://m.place.naver.com/place/615678792/home?entry=pai",
+     "title": "대양기업"
+    },
+    {
+     "url": "https://m.place.naver.com/place/15939426/home?entry=pai",
+     "title": "한백"
+    },
+    {
+     "url": "https://m.place.naver.com/place/1102508400/home?entry=pai",
+     "title": "이서이엔씨"
+    },
+    {
+     "url": "https://m.place.naver.com/place/1863482224/home?entry=pai",
+     "title": "무등전기"
+    }
+   ],
+   "regions": {
+    "busan": 1,
+    "daegu": 1,
+    "daejeon": 1,
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "map.naver.com",
+   "type": "directory",
+   "answers": 4,
+   "urls": [
+    {
+     "url": "https://map.naver.com/p/entry/place/1599385146?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "신화전력 전기"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/13125260?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "경전사"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/11381831?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "대창전기"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/1599385146?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6b2f0f86af0698d709ec3437%26scrollTo%3Dreview",
+     "title": "신화전력 전기"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/13125260?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6b0fffeeff44314bf97e3eba%26scrollTo%3Dreview",
+     "title": "경전사"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/11381831?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6af67c4aca01738c37fe7092%26scrollTo%3Dreview",
+     "title": "대창전기"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/1531410471?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "기원전력"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/1531410471?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6a493e2b16fe30283f6bf6ca%26scrollTo%3Dreview",
+     "title": "기원전력"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/13101843?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "남영전기조명"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/13101843?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6a472c1d0d7c76daf5fc7344%26scrollTo%3Dreview",
+     "title": "남영전기조명"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/1684184085?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "보승전력"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/1697286665?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "동성전업사"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/20054272?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "대동전력"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/15940343?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "기원전기"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/33921223?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "한일솔라텍"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/2057354400?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "광주전기"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/15940343?placePath=%2Freview%2Fvisitor%3FselectedReview%3D69804c53f53a6528f67f6dd0%26scrollTo%3Dreview",
+     "title": "기원전기"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/19873584?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "광주종합설비"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/717999917?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "남양전기통신"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/717999917?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6a7ffb1f11e032c70646fe7e%26scrollTo%3Dreview",
+     "title": "남양전기통신"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/37928797?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "에이치엠종합전기"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/615678792?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "대양기업"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/15939426?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "한백"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/1102508400?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "이서이엔씨"
+    },
+    {
+     "url": "https://map.naver.com/p/entry/place/1863482224?entry=pai&placePath=%2Fhome%3Fentry%3Dpai",
+     "title": "무등전기"
+    }
+   ],
+   "regions": {
+    "busan": 1,
+    "daegu": 1,
+    "daejeon": 1,
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "010-8752-3822.com",
+   "type": "other",
+   "answers": 3,
+   "urls": [
+    {
+     "url": "https://www.010-8752-3822.com/daeguelectric",
+     "title": "010-8752-3822.com"
+    },
+    {
+     "url": "https://www.010-8752-3822.com/post/%EB%8C%80%EA%B5%AC%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "대구전기공사"
+    }
+   ],
+   "regions": {
+    "daegu": 3
+   }
+  },
+  {
+   "domain": "busanelec.co.kr",
+   "type": "other",
+   "answers": 3,
+   "urls": [
+    {
+     "url": "https://www.busanelec.co.kr/",
+     "title": "마린전기업체"
+    },
+    {
+     "url": "https://www.busanelec.co.kr/index.php?device=pc",
+     "title": "busanelec.co.kr"
+    },
+    {
+     "url": "https://busanelec.co.kr/",
+     "title": "busanelec.co.kr"
+    }
+   ],
+   "regions": {
+    "busan": 3
+   }
+  },
+  {
+   "domain": "lampman.co.kr",
+   "type": "other",
+   "answers": 3,
+   "urls": [
+    {
+     "url": "https://lampman.co.kr/daejeon",
+     "title": "대전 24시간 전기수리·누전수리·전기공사"
+    },
+    {
+     "url": "https://lampman.co.kr/daejeon/electrical-construction",
+     "title": "lampman.co.kr"
+    }
+   ],
+   "regions": {
+    "daejeon": 3
+   }
+  },
+  {
+   "domain": "sehotech.net",
+   "type": "other",
+   "answers": 3,
+   "urls": [
+    {
+     "url": "https://sehotech.net/",
+     "title": "부산 전기공사 (주)세호테크"
+    },
+    {
+     "url": "https://sehotech.net/area/busan",
+     "title": "sehotech.net"
+    }
+   ],
+   "regions": {
+    "busan": 3
+   }
+  },
+  {
+   "domain": "blog.naver.com",
+   "type": "portal",
+   "answers": 2,
+   "urls": [
+    {
+     "url": "https://blog.naver.com/1447sh/224317915210",
+     "title": "부산전기공사 누전 수리 출장"
+    },
+    {
+     "url": "https://blog.naver.com/bigbok0411/224422971536",
+     "title": "전기공사업체선택"
+    },
+    {
+     "url": "https://blog.naver.com/dagun2024/224513878838",
+     "title": "부산전기증설, 동래구 도자기 공방 단독배선 및 한전 전기증설 신청"
+    },
+    {
+     "url": "https://blog.naver.com/detailelectronic/224332703136",
+     "title": "대전전기공사 [디테일 전기], 스타벅스 착공 현장에서 확인하는 업체 선택 기준 5가지"
+    },
+    {
+     "url": "https://blog.naver.com/s-hyun4722/224235718181",
+     "title": "대전 전기공사업체 프랜차이즈 전기 시공 비용"
+    },
+    {
+     "url": "https://blog.naver.com/bigsare1/224458552053",
+     "title": "전기공사 꼼꼼히"
+    }
+   ],
+   "regions": {
+    "busan": 1,
+    "daejeon": 1
+   }
+  },
+  {
+   "domain": "data.go.kr",
+   "type": "public",
+   "answers": 2,
+   "urls": [
+    {
+     "url": "https://www.data.go.kr/data/15043913/fileData.do",
+     "title": "data.go.kr"
+    }
+   ],
+   "regions": {
+    "gwangju": 2
+   }
+  },
+  {
+   "domain": "elextric.co.kr",
+   "type": "other",
+   "answers": 2,
+   "urls": [
+    {
+     "url": "https://www.elextric.co.kr/",
+     "title": "elextric.co.kr"
+    }
+   ],
+   "regions": {
+    "gwangju": 2
+   }
+  },
+  {
+   "domain": "jeongigongsa.xn--hu5b25br5l.com",
+   "type": "other",
+   "answers": 2,
+   "urls": [
+    {
+     "url": "https://jeongigongsa.xn--hu5b25br5l.com/%EB%8C%80%EC%A0%84-%EB%8C%80%EB%8D%95%EA%B5%AC-%EC%82%BC%EC%A0%95%EB%8F%99-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "대덕구 삼정동 전기공사 업체 추천 기준"
+    },
+    {
+     "url": "https://jeongigongsa.xn--hu5b25br5l.com/%EB%8C%80%EC%A0%84-%EB%8C%80%EB%8D%95%EA%B5%AC-%EC%99%80%EB%8F%99-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "대덕구 와동 전기공사 잘하는 곳 고르는 법"
+    },
+    {
+     "url": "https://jeongigongsa.xn--hu5b25br5l.com/%EA%B4%91%EC%A3%BC-%EC%84%9C%EA%B5%AC-%EC%B9%98%ED%8F%89%EB%8F%99-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "서구 치평동 전기공사 업체 추천 기준"
+    },
+    {
+     "url": "https://jeongigongsa.xn--hu5b25br5l.com/%EA%B4%91%EC%A3%BC-%EB%8F%99%EA%B5%AC-%EA%B3%84%EB%A6%BC%EB%8F%99-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "동구 계림동 전기공사 업체 추천 기준"
+    }
+   ],
+   "regions": {
+    "daejeon": 1,
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "keca.or.kr",
+   "type": "public",
+   "answers": 2,
+   "urls": [
+    {
+     "url": "https://www.keca.or.kr/ecic",
+     "title": "ECIC - 전기공사종합정보시스템"
+    }
+   ],
+   "regions": {
+    "daejeon": 1,
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "kjs-elec.kr",
+   "type": "other",
+   "answers": 2,
+   "urls": [
+    {
+     "url": "https://www.kjs-elec.kr/",
+     "title": "부산 전기공사 | 누전·차단기·조명·전기증설 - (주)케이제이에스"
+    }
+   ],
+   "regions": {
+    "busan": 2
+   }
+  },
+  {
+   "domain": "xn--9m1bo46avvaoa510iv2cm3d.com",
+   "type": "other",
+   "answers": 2,
+   "urls": [
+    {
+     "url": "https://www.xn--9m1bo46avvaoa510iv2cm3d.com/bbs/page.php?hid=page0304",
+     "title": "xn--9m1bo46avvaoa510iv2cm3d.com"
+    }
+   ],
+   "regions": {
+    "busan": 2
+   }
+  },
+  {
+   "domain": "xn--ob0b9ww91bs0b8wjzya02g.com",
+   "type": "other",
+   "answers": 2,
+   "urls": [
+    {
+     "url": "https://xn--ob0b9ww91bs0b8wjzya02g.com/",
+     "title": "xn--ob0b9ww91bs0b8wjzya02g.com"
+    }
+   ],
+   "regions": {
+    "daejeon": 2
+   }
+  },
+  {
+   "domain": "010-2711-4001.com",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://www.010-2711-4001.com/busanelectric",
+     "title": "부산전기공사 수리 업체"
+    }
+   ],
+   "regions": {
+    "busan": 1
+   }
+  },
+  {
+   "domain": "010-9065-4310.com",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://www.010-9065-4310.com/daejeonelectric",
+     "title": "대전전기공사 수리 업체"
+    }
+   ],
+   "regions": {
+    "daejeon": 1
+   }
+  },
+  {
+   "domain": "bizdang.com",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://bizdang.com/%EC%97%85%EC%B2%B4%EB%AA%85%EB%8B%A8/%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EC%97%85%EC%B2%B4/",
+     "title": "전기공사업체 전국 717곳 — 전화번호·주소 명단 ..."
+    }
+   ],
+   "regions": {
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "busane.wixsite.com",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://busane.wixsite.com/power",
+     "title": "부산전기공사"
+    }
+   ],
+   "regions": {
+    "busan": 1
+   }
+  },
+  {
+   "domain": "chumdan.net",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://www.chumdan.net/%EA%B4%91%EC%A3%BC-%EC%A0%84%EA%B8%B0-%EC%A6%9D%EC%84%A4-%EC%97%85%EC%B2%B4-%EC%B6%94%EC%B2%9C-%EA%B4%91%EC%A3%BC-%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC-%EC%97%85%EC%B2%B4/",
+     "title": "광주 전기 증설 업체 추천 광주 전기공사 업체 - 첨단이엔씨"
+    }
+   ],
+   "regions": {
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "dhet.imweb.me",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://dhet.imweb.me/",
+     "title": "전기공사업체"
+    }
+   ],
+   "regions": {
+    "daegu": 1
+   }
+  },
+  {
+   "domain": "dselec.net",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "http://dselec.net/",
+     "title": "동승전기"
+    }
+   ],
+   "regions": {
+    "daejeon": 1
+   }
+  },
+  {
+   "domain": "ezlight.co.kr",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://ezlight.co.kr/",
+     "title": "남영전기조명"
+    }
+   ],
+   "regions": {
+    "daegu": 1
+   }
+  },
+  {
+   "domain": "instagram.com",
+   "type": "social",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://www.instagram.com/electric_gwangju/",
+     "title": "(주)광주전기 (@electric_gwangju) • Instagram photos and videos"
+    }
+   ],
+   "regions": {
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "keea.or.kr",
+   "type": "public",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://www.keea.or.kr/head/cms/getCMS01R01.do?bran_id=41&gbn=O",
+     "title": "대전·세종시회"
+    }
+   ],
+   "regions": {
+    "daejeon": 1
+   }
+  },
+  {
+   "domain": "ok114.co.kr",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://www.ok114.co.kr/053-742-9258",
+     "title": "ok114.co.kr"
+    }
+   ],
+   "regions": {
+    "daegu": 1
+   }
+  },
+  {
+   "domain": "olim-admin.com",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://olim-admin.com/%EC%98%81%EC%97%85-%EC%9D%B8%ED%97%88%EA%B0%80/%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EB%A9%B4%ED%97%88/",
+     "title": "전기공사면허? 이렇게 진행 해야 합니다 [26년 수정] ..."
+    }
+   ],
+   "regions": {
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "pf.kakao.com",
+   "type": "social",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://pf.kakao.com/_PThxaT",
+     "title": "kakao.com"
+    }
+   ],
+   "regions": {
+    "daejeon": 1
+   }
+  },
+  {
+   "domain": "saramin.co.kr",
+   "type": "directory",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://www.saramin.co.kr/zf_user/company-info/view/csn/N3Rjazl3M0JCbHJTczlubVJFNENvQT09/company_nm/%EA%B4%91%EC%A3%BC%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC",
+     "title": "광주전기공사 2026년 기업정보"
+    }
+   ],
+   "regions": {
+    "gwangju": 1
+   }
+  },
+  {
+   "domain": "shpower.co.kr",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://shpower.co.kr/",
+     "title": "shpower.co.kr"
+    }
+   ],
+   "regions": {
+    "busan": 1
+   }
+  },
+  {
+   "domain": "smpower.co.kr",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://smpower.co.kr/",
+     "title": "전기공사·전기 인허가 대행 | ㈜에스엠전력 (충남 서산·대전)"
+    }
+   ],
+   "regions": {
+    "daejeon": 1
+   }
+  },
+  {
+   "domain": "totalengfriends.com",
+   "type": "other",
+   "answers": 1,
+   "urls": [
+    {
+     "url": "https://totalengfriends.com/%EB%B6%80%EC%82%B0-%EB%8F%99%EB%9E%98%EA%B5%AC-%EC%A0%84%EA%B8%B0-%EC%97%85%EC%B2%B4-%EC%B6%94%EC%B2%9C-%EB%B2%A0%EC%8A%A4%ED%8A%B8-3/",
+     "title": "totalengfriends.com"
+    }
+   ],
+   "regions": {
+    "busan": 1
+   }
+  }
+ ]
+}

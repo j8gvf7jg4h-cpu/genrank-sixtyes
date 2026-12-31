@@ -500,7 +500,14 @@ def test_사이트맵에_v5_페이지가_들어간다(web):
     sm = web.get("/sitemap.xml").text
     assert "<loc>https://genrank-sixtyes.onrender.com/board</loc>" in sm
     assert "<loc>https://genrank-sixtyes.onrender.com/resilience</loc>" in sm
-    assert "/passport/YS-2026-12-20-services-home-electrical-hanra-electric</loc>" in sm
+    # v12.0 — 문서번호 하드코딩 대신 지금 계산된 표본의 실제 발급 경로를 넣는다(404 링크 0)
+    assert "/passport/YS-" in sm
+    import re as _re
+    pass_urls = [u for u in _re.findall(r"<loc>([^<]+)</loc>", sm) if "/passport/" in u]
+    assert pass_urls
+    for u in pass_urls:
+        path = "/" + u.split("/", 3)[3]
+        assert web.get(path).status_code == 200, path
 
 
 # --- 7. 상태별 폴백 UI --------------------------------------------------------

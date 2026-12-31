@@ -1211,6 +1211,312 @@
     return { syncCard: syncCard };
   }
 
+
+  /* ---------- v12.0 「AI 추천 정전: 출처 플러그를 뽑아보세요」 ----------
+     서버가 계산한 스냅샷 JSON(#cs-outage-data)을 읽어, 같은 식을 브라우저에서 다시 센다.
+     - 플러그(출처 도메인)를 뽑으면 그 출처를 인용한 답이 빠진다.
+     - 그 업체를 부른 답이 모두 빠지면 전구가 꺼진다(이번 주 답변 0회 전구는 처음부터 꺼짐).
+     - 다시 누르면 복구. 카운터·도시별 상태·플러그 라벨이 즉시 갱신된다. 서버 호출 0회. */
+  function initOutage() {
+    var root = document.querySelector("[data-outage-root]");
+    if (!root) return;
+    var dataEl = document.getElementById("cs-outage-data");
+    if (!dataEl) return;
+    var data = null;
+    try { data = JSON.parse(dataEl.textContent || "{}"); } catch (err) { return; }
+    if (!data || !data.bulbs || !data.answers || !data.bulbs.length) return;
+
+    var bulbs = data.bulbs;
+    var answers = data.answers;
+    var bulbByIdx = {};
+    bulbs.forEach(function (b) { bulbByIdx[b.idx] = b; });
+    var removed = {};          // domain -> true
+    var selectedBulb = null;
+    var drawer = root.querySelector("[data-outage-drawer]");
+    var board = root.querySelector("[data-outage-board]");
+    var noteEl = root.querySelector("[data-outage-note]");
+    var defaultNote = noteEl ? noteEl.textContent : "";
+    var resetBtn = root.querySelector("[data-outage-reset]");
+    var removedEl = root.querySelector("[data-outage-removed]");
+    var darkEl = root.querySelector("[data-outage-dark]");
+    var plugCountEl = root.querySelector("[data-outage-plug-count]");
+    var bulbsEls = $all("[data-bulb]", root);
+    var plugEls = $all("[data-plug]", root);
+    var bundleEls = $all("[data-bundle]", root);
+
+    function removedDomains() { return Object.keys(removed).sort(); }
+    function shortName(slug) {
+      var b = null;
+      bulbs.forEach(function (x) { if (x.region === slug && !b) b = x; });
+      return b ? b.shortName : slug;
+    }
+    function compute() {
+      var removedAnswers = {}, keptAnswers = {}, i;
+      answers.forEach(function (a) {
+        var hit = false;
+        for (i = 0; i < a.domains.length; i += 1) {
+          if (removed[a.domains[i]]) { hit = true; break; }
+        }
+        if (hit) removedAnswers[a.i] = true; else keptAnswers[a.i] = true;
+      });
+      var st = { bulbs: {}, regions: {}, lit: 0, off: 0, empty: 0, removedAnswers: removedAnswers, keptAnswers: keptAnswers, removedCount: 0, cityAllOff: [] };
+      Object.keys(removedAnswers).forEach(function () { st.removedCount += 1; });
+      data.regions.forEach(function (r) { st.regions[r.slug] = { lit: 0, off: 0, empty: 0, total: r.bulbs.length }; });
+      bulbs.forEach(function (b) {
+        var citing = b.citing || [];
+        var kept = [], gone = [];
+        citing.forEach(function (idx) { if (keptAnswers[idx]) kept.push(idx); else gone.push(idx); });
+        var state = citing.length === 0 ? "empty" : (kept.length === 0 ? "off" : "on");
+        st.bulbs[b.idx] = { state: state, citing: citing, kept: kept, gone: gone };
+        var reg = st.regions[b.region];
+        if (reg) {
+          if (state === "on") reg.lit += 1;
+          else if (state === "off") reg.off += 1;
+          else reg.empty += 1;
+        }
+        if (state === "on") st.lit += 1;
+        else if (state === "off") st.off += 1;
+        else st.empty += 1;
+      });
+      Object.keys(st.regions).forEach(function (slug) {
+        var r = st.regions[slug];
+        if (r.total > 0 && r.off === r.total) st.cityAllOff.push(slug);
+      });
+      return st;
+    }
+    function bulbsCiting(domainsList) {
+      var out = 0;
+      bulbs.forEach(function (b) {
+        var citing = b.citing || [];
+        if (!citing.length) return;
+        var allGone = citing.every(function (idx) {
+          var a = answers[idx];
+          if (!a) return false;
+          for (var k = 0; k < a.domains.length; k += 1) {
+            if (domainsList.indexOf(a.domains[k]) >= 0) return true;
+          }
+          return false;
+        });
+        if (allGone) out += 1;
+      });
+      return out;
+    }
+    function bulbLabel(b, state) {
+      var citing = (b.citing || []).length;
+      var base = b.shortName + " " + b.rank + "순위 " + b.name + " — ";
+      if (state === "on") return base + "켜짐 · 답 " + citing + "개에서 불림. 눌러서 원문 보기";
+      if (state === "off") return base + "꺼짐 · 이 업체를 부른 답 " + citing + "개가 모두 뽑힌 출처를 인용. 눌러서 확인";
+      return base + "처음부터 꺼짐 · 이번 주 답변 0회. 눌러서 확인";
+    }
+    function setText(el, text) { if (el) el.textContent = text; }
+
+    function render() {
+      var st = compute();
+      setText(plugCountEl, String(removedDomains().length));
+      setText(removedEl, String(st.removedCount));
+      setText(darkEl, String(st.off));
+      bulbsEls.forEach(function (el) {
+        var idx = parseInt(el.getAttribute("data-bulb"), 10);
+        var b = bulbByIdx[idx];
+        var s = st.bulbs[idx] ? st.bulbs[idx].state : "empty";
+        el.setAttribute("data-state", s);
+        var tag = el.querySelector("[data-bulb-tag]");
+        var citing = b ? (b.citing || []).length : 0;
+        if (tag) tag.textContent = s === "on" ? String(citing) : (s === "off" ? "꺼짐" : "0회");
+        if (b) el.setAttribute("aria-label", bulbLabel(b, s));
+      });
+      data.regions.forEach(function (r) {
+        var el = root.querySelector('[data-city-stat="' + r.slug + '"]');
+        var reg = st.regions[r.slug];
+        if (!el || !reg) return;
+        el.textContent = "켜짐 " + reg.lit + " / " + reg.total + (reg.off ? " · 꺼짐 " + reg.off : "") + (reg.empty ? " · 0회 " + reg.empty : "");
+      });
+      plugEls.forEach(function (el) {
+        var dom = el.getAttribute("data-plug");
+        var on = !!removed[dom];
+        el.setAttribute("aria-pressed", on ? "true" : "false");
+        var eff = el.querySelector(".og-plug-eff");
+        var original = el.getAttribute("data-eff");
+        if (!original) { original = eff ? eff.textContent : ""; el.setAttribute("data-eff", original); }
+        if (eff) eff.textContent = on ? "뽑힘" : original;
+      });
+      bundleEls.forEach(function (el) {
+        var key = el.getAttribute("data-bundle");
+        var bundle = (data.bundles || []).filter(function (x) { return x.key === key; })[0];
+        if (!bundle) return;
+        var all = bundle.domains.length > 0 && bundle.domains.every(function (d) { return !!removed[d]; });
+        el.setAttribute("aria-pressed", all ? "true" : "false");
+      });
+      if (resetBtn) resetBtn.hidden = removedDomains().length === 0;
+      if (noteEl) {
+        var doms = removedDomains();
+        if (!doms.length) {
+          noteEl.textContent = defaultNote;
+        } else {
+          var total = data.counts.initiallyLit;
+          var pieces = [doms.join(" + ") + " 플러그를 뽑았습니다 — 답 " + st.removedCount + "개가 빠져 켜져 있던 " + total + "곳 중 " + st.off + "곳이 꺼졌습니다."];
+          if (st.cityAllOff.length) {
+            pieces.push(st.cityAllOff.map(shortName).join("·") + " " + st.regions[st.cityAllOff[0]].total + "곳이 모두 꺼졌습니다.");
+          }
+          if (!st.off) pieces.push(data.copy.plugZero + ".");
+          noteEl.textContent = pieces.join(" ");
+        }
+      }
+      if (selectedBulb !== null) fillDrawer(selectedBulb, st);
+      return st;
+    }
+
+    function answerArticle(a, st) {
+      var isRemoved = !!st.removedAnswers[a.i];
+      var hitDoms = a.domains.filter(function (d) { return !!removed[d]; });
+      var cites = (a.citations || []).slice(0, 6).map(function (c) {
+        if (!c.url) return null;
+        return '<a class="og-cite" href="' + escAttr(c.url) + '" target="_blank" rel="noopener">' + escText(c.domain) + "</a>";
+      }).filter(Boolean).join("");
+      var metaBits = ["이 답이 인용한 출처 " + a.domains.length + "개"];
+      if (a.domains.length) metaBits.push(a.domains.slice(0, 4).join(" · ") + (a.domains.length > 4 ? " 외 " + (a.domains.length - 4) : ""));
+      if (isRemoved && hitDoms.length) metaBits.push("뽑은 출처 " + hitDoms.join(" · ") + " 를 인용해 빠짐");
+      var art = document.createElement("article");
+      art.className = "og-answer";
+      art.setAttribute("data-state", isRemoved ? "removed" : "kept");
+      art.setAttribute("data-answer-index", String(a.i));
+      art.innerHTML =
+        '<header class="og-answer-head"><span class="og-answer-model">' + escText(a.modelName) + " · " + escText(a.shortName) + "</span>" +
+        '<span class="og-answer-badge">' + (isRemoved ? "빠짐" : "유지") + "</span></header>" +
+        '<p class="og-answer-meta">' + escText(metaBits.join(" · ")) + "</p>" +
+        '<p class="og-answer-text">' + escText(a.text) + "</p>" +
+        '<p class="og-answer-cites">' + cites + "</p>";
+      return art;
+    }
+    function fillDrawer(idx, st) {
+      if (!drawer) return;
+      var b = bulbByIdx[idx];
+      if (!b) return;
+      var s = st.bulbs[idx] || { state: "empty", citing: [], kept: [], gone: [] };
+      var kicker = drawer.querySelector("[data-drawer-kicker]");
+      var title = drawer.querySelector("[data-drawer-title]");
+      var status = drawer.querySelector("[data-drawer-status]");
+      var answersEl = drawer.querySelector("[data-drawer-answers]");
+      var linksEl = drawer.querySelector("[data-drawer-links]");
+      setText(kicker, b.shortName + " · 4주 언급 " + b.rank + "순위 · AI 답변 " + (b.citing || []).length + "개에서 불림");
+      setText(title, b.name);
+      var statusText;
+      if (s.state === "empty") {
+        statusText = "이번 주 AI 답변 " + data.counts.answers + "개 중 이 업체를 부른 답이 0개입니다 — 4주 합산 " + b.mentions4w + "회(4주 시도 " + b.trials4w + "회)로 4주 명단(전구)에는 남아 있어 처음부터 꺼진 상태입니다.";
+      } else if (s.state === "off") {
+        statusText = "꺼짐 — 이 업체를 부른 답 " + s.citing.length + "개가 모두 뽑힌 출처를 인용했습니다. 플러그를 다시 꽂으면 이 전구도 다시 켜집니다.";
+      } else {
+        statusText = "켜짐 — 이 업체를 부른 답 " + s.citing.length + "개 중 " + s.kept.length + "개가 남아 있습니다.";
+      }
+      setText(status, statusText);
+      if (answersEl) {
+        answersEl.innerHTML = "";
+        if (!s.citing.length) {
+          var p = document.createElement("p");
+          p.className = "og-answer-meta";
+          p.textContent = "이 업체를 부른 이번 주 답변이 없어 원문을 보여 줄 답변이 없습니다.";
+          answersEl.appendChild(p);
+        } else {
+          s.citing.forEach(function (i) {
+            var a = null;
+            answers.forEach(function (x) { if (x.i === i) a = x; });
+            if (a) answersEl.appendChild(answerArticle(a, st));
+          });
+        }
+      }
+      if (linksEl) {
+        var localHref = b.localUrl || "";
+        var externalHref = b.entityUrl || "";
+        linksEl.innerHTML =
+          (localHref ? '<a href="' + escAttr(localHref) + '" data-drawer-local>업체별 확인 페이지</a>' : "") +
+          (externalHref ? '<a href="' + escAttr(externalHref) + '" target="_blank" rel="noopener" data-drawer-genrank>GenRank.com 원문 ↗</a>' : "") +
+          '<a href="/api/outage.json">이 계산 내려받기</a>';
+      }
+    }
+    function escText(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+      });
+    }
+    function escAttr(value) { return escText(value); }
+
+    function openDrawer(idx) {
+      var st = render();
+      selectedBulb = idx;
+      bulbsEls.forEach(function (el) {
+        el.setAttribute("aria-pressed", parseInt(el.getAttribute("data-bulb"), 10) === idx ? "true" : "false");
+      });
+      fillDrawer(idx, st);
+      if (drawer) {
+        drawer.hidden = false;
+        var closeBtn = drawer.querySelector("[data-drawer-close]");
+        if (closeBtn && closeBtn.focus) closeBtn.focus();
+      }
+    }
+    function closeDrawer() {
+      selectedBulb = null;
+      if (drawer) drawer.hidden = true;
+      bulbsEls.forEach(function (el) { el.setAttribute("aria-pressed", "false"); });
+    }
+
+    bulbsEls.forEach(function (el) {
+      el.addEventListener("click", function () {
+        var idx = parseInt(el.getAttribute("data-bulb"), 10);
+        if (selectedBulb === idx && drawer && !drawer.hidden) { closeDrawer(); return; }
+        openDrawer(idx);
+      });
+    });
+    plugEls.forEach(function (el) {
+      el.addEventListener("click", function () {
+        var dom = el.getAttribute("data-plug");
+        if (!dom) return;
+        if (removed[dom]) delete removed[dom]; else removed[dom] = true;
+        root.setAttribute("data-removed", removedDomains().join(","));
+        render();
+      });
+    });
+    bundleEls.forEach(function (el) {
+      el.addEventListener("click", function () {
+        var key = el.getAttribute("data-bundle");
+        var bundle = (data.bundles || []).filter(function (x) { return x.key === key; })[0];
+        if (!bundle) return;
+        var all = bundle.domains.every(function (d) { return !!removed[d]; });
+        bundle.domains.forEach(function (d) { if (all) delete removed[d]; else removed[d] = true; });
+        root.setAttribute("data-removed", removedDomains().join(","));
+        render();
+      });
+    });
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        removed = {};
+        root.setAttribute("data-removed", "");
+        render();
+        resetBtn.hidden = true;
+      });
+    }
+    if (drawer) {
+      var closeBtn = drawer.querySelector("[data-drawer-close]");
+      if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && drawer && !drawer.hidden) closeDrawer();
+      });
+    }
+    if (board) board.addEventListener("keydown", function (ev) {
+      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+      var idxs = bulbsEls.map(function (el) { return parseInt(el.getAttribute("data-bulb"), 10); });
+      var at = idxs.indexOf(selectedBulb);
+      if (at < 0) return;
+      var next = idxs[(at + (ev.key === "ArrowRight" ? 1 : -1) + idxs.length) % idxs.length];
+      openDrawer(next);
+      var el = root.querySelector('[data-bulb="' + next + '"]');
+      if (el && el.focus) el.focus();
+    });
+
+    render();
+    root.setAttribute("data-outage-ready", "1");
+    window.__callslipOutage = { render: render, open: openDrawer, close: closeDrawer };
+  }
+
   /* ---------- 시작 ---------- */
   function init() {
     bindCopyButtons();
@@ -1219,6 +1525,7 @@
     bindRegistryForm();
     initSimulateSlow();
     initBreaker();
+    initOutage();
     var payload = parseSlipData();
     if (payload) initSlipPage(payload);
     initSlipsPage();
@@ -1240,6 +1547,46 @@
     recheckEntry: recheckEntry,
     copyText: copyText,
     showCopyToast: showCopyToast,
+    outageState: function () {
+      var root = document.querySelector("[data-outage-root]");
+      if (!root) return null;
+      var drawer = document.querySelector("[data-outage-drawer]");
+      var counts = {
+        plugs: document.querySelectorAll('[data-plug][aria-pressed="true"]').length,
+        removed: 0, dark: 0, lit: 0, empty: 0
+      };
+      var removedEl = document.querySelector("[data-outage-removed]");
+      var darkEl = document.querySelector("[data-outage-dark]");
+      counts.removed = removedEl ? parseInt(removedEl.textContent, 10) : null;
+      counts.dark = darkEl ? parseInt(darkEl.textContent, 10) : null;
+      document.querySelectorAll("[data-bulb]").forEach(function (el) {
+        var s = el.getAttribute("data-state");
+        if (s === "on") counts.lit += 1;
+        else if (s === "off") counts.darkBulbs = (counts.darkBulbs || 0) + 1;
+        else counts.empty += 1;
+      });
+      var d = document.querySelector('[data-city-stat="daejeon"]');
+      return {
+        ready: root.getAttribute("data-outage-ready") === "1",
+        removedDomains: (root.getAttribute("data-removed") || "").split(",").filter(Boolean),
+        removedAnswers: counts.removed,
+        darkNew: counts.dark,
+        darkBulbs: counts.darkBulbs || 0,
+        lit: counts.lit,
+        empty: counts.empty,
+        bulbs: document.querySelectorAll("[data-bulb]").length,
+        plugs: document.querySelectorAll("[data-plug]").length,
+        bundles: document.querySelectorAll("[data-bundle]").length,
+        daejeon: d ? d.textContent : null,
+        note: (document.querySelector("[data-outage-note]") || {}).textContent || "",
+        drawerOpen: !!(drawer && !drawer.hidden),
+        drawerTitle: drawer && !drawer.hidden ? ((drawer.querySelector("[data-drawer-title]") || {}).textContent || "") : "",
+        drawerAnswers: drawer ? drawer.querySelectorAll("[data-answer-index]").length : 0,
+        drawerRemovedAnswers: drawer ? drawer.querySelectorAll('[data-answer-index][data-state="removed"]').length : 0,
+        resetVisible: !!(document.querySelector("[data-outage-reset]") && !document.querySelector("[data-outage-reset]").hidden),
+        inlineJsonBytes: (function () { var el = document.getElementById("cs-outage-data"); return el ? el.textContent.length : 0; })()
+      };
+    },
     breakerState: function () {
       var root = document.querySelector("[data-breaker-root]");
       if (!root) return null;

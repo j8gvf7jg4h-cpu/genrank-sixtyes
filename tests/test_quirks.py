@@ -19,7 +19,7 @@ from sixeyes.audit.surface import (
     summarize_question_cells,
     weights_differ,
 )
-from sixeyes.config import POHANG_REGION_ID
+from sixeyes.config import Settings, POHANG_REGION_ID
 from sixeyes.genrank.types import (
     MethodologyResponse,
     MatrixResponse,
@@ -270,7 +270,8 @@ def test_quirk8_지역_질문에만_gate가_있다(fixture_client):
 
 
 def test_quirk8_화면은_v7_3_질문_합산을_단정하지_않는다():
-    client = TestClient(create_app())
+    # v12.0 — 이 테스트는 문구 계약만 본다. 실제 키가 있는 환경에서도 결정적으로 돌도록 fixture 모드로 고정한다.
+    client = TestClient(create_app(Settings(api_key=None, mode="fixture")))
     html = client.get(
         "/audit",
         params={

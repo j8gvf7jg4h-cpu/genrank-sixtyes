@@ -22,6 +22,7 @@ from tests.conftest import PROJECT_ROOT
 NOW = datetime(2026, 12, 30, 10, 0, tzinfo=KST)
 TEST_KEY = "grk_test_v9_p1_1234567890"
 SITUATION = "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다"
+OUTAGE_TITLE = "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다"
 BASE = "https://genrank-sixtyes.onrender.com"
 
 
@@ -87,9 +88,9 @@ def _plain(html: str) -> str:
 # 1. 버전 · critical CSS 인라인
 # ============================================================================
 def test_버전과_health가_v10_0이다(web):
-    assert APP_VERSION == "v11.0"
+    assert APP_VERSION == "v12.0"
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v11.0"
+    assert health["appVersion"] == "v12.0"
     hot = health["callslip"]["hotfixes"]
     for key in ("v9.0-keepalive-static-snapshot", "v9.0-critical-css-inline", "v9.0-first-screen-5-elements",
                 "v9.0-situation-sentence-title", "v9.0-simulate-states", "v9.0-sitemap-120-per-page-og",
@@ -130,13 +131,14 @@ def test_critical_CSS_차단_실측이_기록됐다():
 # 2. 상황 한 문장 제목
 # ============================================================================
 def test_상황_한_문장_제목이_H1_타이틀_설명_첫줄에_같다(web):
+    # v12.0 — 홈 H1 = 첫 화면 문장(전구·플러그). 영수증 페이지는 기존 상황 한 문장을 유지한다.
     assert SITUATION_TITLE == SITUATION
     html = web.get("/").text
     h1 = _plain(re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S).group(1)).strip()
-    assert h1 == SITUATION
+    assert h1 == OUTAGE_TITLE
     title = re.search(r"<title>([^<]+)</title>", html).group(1)
     desc = re.search(r'<meta name="description" content="([^"]+)"', html).group(1)
-    assert title.startswith(SITUATION) and desc.startswith(SITUATION + ".")
+    assert title.startswith(OUTAGE_TITLE) and desc.startswith(OUTAGE_TITLE + ".")
     assert "data-situation-sentence" in html
     assert "CallSlip — 전화 전 10초 확인증" in html
     # 슬립 상세도 같은 H1 문장
@@ -149,13 +151,15 @@ def test_상황_한_문장_제목이_H1_타이틀_설명_첫줄에_같다(web):
 def test_상태별_상황_문장은_거짓이_아니다(web):
     # 등록 확인(대구 대성전기) → 「확인했습니다」, 「없었습니다」 없음
     ok = web.get("/", params={"region": "daegu", "job": "electrical", "biz": "daesung-electric"}).text
+    # v12.0 — 홈 H1 은 첫 화면 문장, 업체별 상황 문장은 접힘 영수증 헤더(#registry-hero)에 그대로 있다
     h1 = _plain(re.search(r"<h1[^>]*>(.*?)</h1>", ok, re.S).group(1)).strip()
-    assert "확인했습니다" in h1 and "없었습니다" not in h1 and "대성전기" in h1
+    assert h1 == OUTAGE_TITLE
+    receipt = ok[ok.index('id="registry-hero"'):]
+    assert 'data-registry-stamp="confirmed"' in receipt and "대성전기" in receipt
     # 대조 불가(대구 기본 = KESCO → 중개/미등록) → 「대조할 수 없었습니다」
     bad = web.get("/", params={"region": "daegu", "job": "electrical"}).text
     h1b = _plain(re.search(r"<h1[^>]*>(.*?)</h1>", bad, re.S).group(1)).strip()
-    assert "대조할 수 없었습니다" in h1b or "없었습니다" in h1b
-    assert "확인했습니다" not in h1b
+    assert h1b == OUTAGE_TITLE
     assert not re.search(r"\d/6", h1b)
 
 
@@ -184,13 +188,13 @@ def test_첫_화면은_5요소와_주_버튼_하나다(web):
 
 def test_실측_JSON이_v10_첫화면_두꺼비집과_접근성을_증명한다():
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v11.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v12.0"
     for name, limit in (("375x812", 812), ("390x844", 844)):
         fs = data["viewports"][name]["firstScreen"]
         assert fs["allInFold"] is True and fs["coreMaxBottom"] <= limit
-        assert fs["titleText"] == SITUATION
-        assert fs["coreElements"] == ["title", "mainSwitch", "bigResult", "tabs", "grid"]
-        assert fs["slotCount"] == 24 and fs["tabCount"] == 5
+        assert fs["titleText"] == "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다"
+        assert fs["coreElements"] == ["title", "counter", "board"]
+        assert fs["bulbCount"] == 24 and fs["plugCount"] >= 8
         assert fs["legacyFoldClosed"] is True and fs["legacyBelowFold"] is True
         assert fs["pass"] is True and fs["titleTwoLinesOrLess"] is True
     fs = data["viewports"]["390x844"]["firstScreen"]
@@ -202,7 +206,7 @@ def test_실측_JSON이_v10_첫화면_두꺼비집과_접근성을_증명한다(
     live = data["breaker"]["live"]
     assert live["trip"]["confirmed"] == 16 and live["trip"]["tripped"] == 8
     assert live["trip"]["resultLabel"] == "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인"
-    assert live["card"]["stamp"] == "명부에서 확인되지 않음"
+    assert live["card"]["stamp"] == "명부 내 정확 일치 미확인"
     assert live["card"]["genrankHref"].startswith("https://www.genrank.com/ko-kr/e/")
     assert "data.go.kr" in live["card"]["dataGoKrHref"]
     assert live["card"]["reasonLabel"] == "명부 미확인 근거"

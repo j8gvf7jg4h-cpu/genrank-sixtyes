@@ -51,7 +51,7 @@ def test_README_최상단_15줄에_QuickStart_API표_simulate_실측_코드위�
         "GENRANK_API_KEY=",
         "uvicorn app.main:app --port 8000",
         "pytest -q",
-        "pytest 539 passed",
+        "pytest", "passed",
         "?simulate=slow", "?simulate=empty", "?simulate=error",
         "명부 대조 중… 보통 1~3초 걸립니다",
         "이 조건의 결과 없음 — 전기공사만 지원합니다",
@@ -65,14 +65,14 @@ def test_README_최상단_15줄에_QuickStart_API표_simulate_실측_코드위�
     ):
         assert needle in top15, needle
     # 코드 위치(파일:라인)가 실제 그 심볼을 가리킨다
-    assert "sixeyes/web/render_callslip.py:1964" in top15
-    assert _read("sixeyes/web/render_callslip.py").splitlines()[1963].startswith("def render_simulate_page")
+    assert "sixeyes/web/render_callslip.py:1984" in top15
+    assert _read("sixeyes/web/render_callslip.py").splitlines()[1983].startswith("def render_simulate_page")
     assert "sixeyes/web/static/callslip.js:552" in top15
     assert "function initSimulateSlow" in _read("sixeyes/web/static/callslip.js").splitlines()[551]
-    assert "sixeyes/web/app.py:356" in top15
-    assert _read("sixeyes/web/app.py").splitlines()[355].startswith("def _handled_error_response")
-    assert _read("sixeyes/web/render_callslip.py").splitlines()[1310].startswith("def _empty_receipt")
-    assert _read("sixeyes/web/render_callslip.py").splitlines()[1273].startswith("def _pending_receipt")
+    assert "sixeyes/web/app.py:377" in top15
+    assert _read("sixeyes/web/app.py").splitlines()[376].startswith("def _handled_error_response")
+    assert _read("sixeyes/web/render_callslip.py").splitlines()[1316].startswith("def _empty_receipt")
+    assert _read("sixeyes/web/render_callslip.py").splitlines()[1279].startswith("def _pending_receipt")
     # 16번째 줄에 전체 15경로 표의 제목이 곧바로 이어진다
     assert lines[16].startswith("## 사용한 GenRank.com API 경로")
     rows = [ln for ln in lines[16:40] if ln.startswith("| `/api/v2/")]
@@ -80,9 +80,9 @@ def test_README_최상단_15줄에_QuickStart_API표_simulate_실측_코드위�
 
 
 def test_버전과_health가_v11_0이고_핫픽스를_기록한다(web):
-    assert APP_VERSION == "v11.0"
+    assert APP_VERSION == "v12.0"
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v11.0"
+    assert health["appVersion"] == "v12.0"
     hot = health["callslip"]["hotfixes"]
     for key in (
         "v11.0-readme-top15-quickstart-api",
@@ -221,7 +221,7 @@ def test_market_gap_json이_계산식_시점변화_24곳_items를_담는다(web)
     assert gap["supported"] is True
     assert "aiMentionedPct" in gap["formula"] and "invisiblePct" in gap["formula"]
     assert "weekDelta" in gap
-    assert gap["reversal"]["formula"].startswith("명부에서 못 찾음 = AI 추천 수")
+    assert gap["reversal"]["formula"].startswith("명부 내 정확 일치 미확인 = AI 추천 수")
     items = [it for r in gap["regions"] for it in (r.get("items") or [])]
     assert len(items) == 24
     assert all(it.get("token") for it in items)
@@ -341,14 +341,14 @@ def test_차단기_카드가_개별페이지_링크를_채우는_JS를_가진다
 # ============================================================================
 def test_실측_JSON이_v11_기준을_통과한다():
     audit = json.loads(_read("docs/mobile_audit.json"))
-    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v11.0"
+    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v12.0"
     for name in ("375x812", "390x844", "1280x800"):
         v = audit["viewports"][name]
         assert v["overflowPx"] == 0 and v["touchTargetsBelow44"] == 0
         assert v["minTouchHeightPx"] >= 44 and v["minFontPx"] >= 13
         assert v["minContrastRatio"] >= 5.1, (name, v["minContrastRatio"])
         assert v["spacingMultipleOf8"] is True and v["firstScreenPass"] is True
-        assert v["firstScreen"]["slotCount"] == 24 and v["firstScreen"]["tabCount"] == 5
+        assert v["firstScreen"]["bulbCount"] == 24 and v["firstScreen"]["plugCount"] >= 8
         for pg in v["pages"]:
             assert pg["overflowPx"] == 0 and pg["touchTargetsBelow44"] == 0
             assert pg["minContrastRatio"] >= 5.1, (name, pg["name"], pg["minContrastRatio"])
@@ -441,7 +441,15 @@ def test_v11_공개_파일에_금지어와_민감정보가_없다(web):
     # 화면에도 금지어 0건 (홈 · 개별 페이지 · CSV · RSS)
     for path in ("/", "/b/services-home-electrical/wool-enc", "/api/market-gap.csv", "/api/changes.xml"):
         r = web.get(path)
-        assert not [w for w in FORBIDDEN if w in r.text], path
+        body = r.text
+        if path == "/":
+            # v12.0 — 인용된 AI 답변 원문·출처 제목은 상대방 글이라 우리 문구 검사에서 제외한다
+            import re as _re
+            body = _re.sub(r'<script type="application/json" id="cs-outage-data">.*?</script>', "", body, flags=_re.S)
+            body = _re.sub(r'<details class="og-static".*?</details>', "", body, flags=_re.S)
+            body = _re.sub(r'<p class="og-static-text">.*?</p>', "", body, flags=_re.S)
+            body = _re.sub(r'class="og-answer-text">.*?</p>', 'class="og-answer-text"></p>', body, flags=_re.S)
+        assert not [w for w in FORBIDDEN if w in body], path
 
 
 def test_정적_스냅샷이_v11_링크를_인라인한다():

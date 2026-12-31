@@ -2,7 +2,7 @@
 
 - data.go.kr 실제 다운로드 공공데이터 번들: `data/registry_electrical.csv.gz` · `data/registry_sources.json`
   (기후에너지환경부 전국 22,181행 기준일 2026-08-11 · 전남광주통합특별시 727행 기준일 2025-10-31 전화번호)
-- 정규화 대조 3종 도장: `등록 확인` · `명부에서 못 찾음` · `대조 불가` (+ 비전기 업종 `대조 준비 중`, 가짜 숫자 0건)
+- 정규화 대조 3종 도장: `등록 확인` · `명부 내 정확 일치 미확인` · `대조 불가` (+ 비전기 업종 `대조 준비 중`, 가짜 숫자 0건)
 - 전화 버튼: 공공 명부에서 실제 번호가 확인된 곳만 `tel:` 활성화, 미확인은 disabled `전화번호 미확인`
 - 지역별 첫 화면 요약 줄: `AI 언급 상위 ○곳 중 등록 확인 ○곳`
 - 390×844 첫 화면 완결 · 16px/≥13px/44px/8px 배수(`docs/mobile_audit.json` 실측) · `/principles`
@@ -131,7 +131,7 @@ def test_정규화_규칙이_법인표기_공백_특수문자_지점을_일관_�
 
 
 # ============================================================================
-# 2. 대조 3종 도장 — 등록 확인 / 명부에서 못 찾음 / 대조 불가 (+ 대조 준비 중)
+# 2. 대조 3종 도장 — 등록 확인 / 명부 내 정확 일치 미확인 / 대조 불가 (+ 대조 준비 중)
 # ============================================================================
 def test_등록_확인_도장은_등록번호_소재지_기준일_출처와_일치근거를_표시한다(web):
     hit = registry_engine.lookup("대성전기", "daegu")
@@ -162,7 +162,7 @@ def test_등록_확인_도장은_등록번호_소재지_기준일_출처와_일�
 
 def test_명부에서_못_찾음_도장은_등록번호_직접_확인을_권장한다(web):
     hit = registry_engine.lookup("KESCO", "busan")
-    assert hit["stampCode"] == "not_found" and hit["stampLabel"] == "명부에서 못 찾음"
+    assert hit["stampCode"] == "not_found" and hit["stampLabel"] == "명부 내 정확 일치 미확인"
     assert hit["entry"] is None and hit["phone"] is None
     assert "전국" not in hit["reason"] or "찾지 못했습니다" in hit["reason"]
     # 타 지역 동일 상호는 후보로만 안내 (오탐 방지)
@@ -172,7 +172,7 @@ def test_명부에서_못_찾음_도장은_등록번호_직접_확인을_권장�
     assert "타 지역 동일 상호" in ed["candidateNote"]
     html = web.get("/").text
     assert 'data-registry-stamp="not_found"' in html
-    assert "[명부에서 못 찾음]" in html
+    assert "[명부 내 정확 일치 미확인]" in html
     assert "전기공사업법 등록번호 직접 확인 권장" in html
     assert "data.go.kr 전국 명부" in html
 
@@ -303,9 +303,9 @@ def test_지역별_요약_줄은_실제_대조_계산값과_일치한다(web):
         m = re.search(r'data-region-summary>([^<]+)<', html)
         assert m and m.group(1) == summary["line"], slug
         assert summary["line"] in html
-    # 부산 상세: 등록 확인 0 · 명부에서 못 찾음 4 · 대조 불가 2
+    # 부산 상세: 등록 확인 0 · 명부 내 정확 일치 미확인 4 · 대조 불가 2
     home = web.get("/").text
-    assert "등록 확인 0 · 명부에서 못 찾음 4 · 대조 불가 2" in home
+    assert "등록 확인 0 · 명부 내 정확 일치 미확인 4 · 대조 불가 2" in home
     assert "AI 언급 상위 6곳 중 등록 확인 0곳" in home
 
 
@@ -320,14 +320,13 @@ def test_AI_언급_수는_보조_details로_내려가고_헤드라인이_등록�
     # 헤드라인(제목·meta·h1)에 AI 언급 수(n/6)가 없다
     title = re.search(r"<title>([^<]+)</title>", html).group(1)
     desc = re.search(r'<meta name="description" content="([^"]+)"', html).group(1)
-    # v9.0 — 제목은 상황 한 문장으로 시작한다(부산 1순위 KESCO = 명부에서 못 찾음)
-    assert title.startswith("AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다")
-    assert "AI 언급 상위 6곳 중 등록 확인 0곳" in title
-    assert desc.startswith("AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다.")
+    # v12.0 — 홈 제목·H1 은 첫 화면(전구·플러그) 문장이고, 명부 대조 문장은 접힘 영수증 헤더가 맡는다
+    assert title.startswith("AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다")
+    assert desc.startswith("AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다")
     assert not re.search(r"\d/6", title)
     assert not re.search(r"\d/6", desc)
     h1 = re.search(r'<h1[^>]*id="cs-hero-title"[^>]*>(.*?)</h1>', html, re.S).group(1)
-    assert h1.strip() == "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다"
+    assert h1.strip() == "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다"
     assert not re.search(r"\d/6", h1)
 
 
@@ -336,7 +335,7 @@ def test_AI_언급_수는_보조_details로_내려가고_헤드라인이_등록�
 # ============================================================================
 def test_mobile_audit가_390x844_첫화면_두꺼비집_16px_13px_44px_8px_배수를_실측한다():
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v11.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v12.0"
     vps = data["viewports"]
     assert {"375x812", "390x844", "1280x800"} <= set(vps)
     for name in ("375x812", "390x844", "1280x800"):
@@ -354,18 +353,17 @@ def test_mobile_audit가_390x844_첫화면_두꺼비집_16px_13px_44px_8px_배�
             assert p["overflowPx"] == 0 and p["touchTargetsBelow44"] == 0
             assert p["consoleErrors"] == [] and p["pageErrors"] == [] and p["badResponses"] == []
             assert p["minFontSizePx"] >= 13
-    # v10.0 390×844 홈 첫 화면: H1 + 가상 두꺼비집(메인 스위치 · 큰 숫자 · 4도시 탭 · 24칸)이 fold 안.
+    # v12.0 390×844 홈 첫 화면: H1 + 카운터 + 전구 24곳 판이 fold 안(차단기는 접힘 안)
     fs = vps["390x844"]["firstScreen"]
     assert fs["viewport"] == {"width": 390, "height": 844}
     assert fs["scrollY"] == 0
     assert fs["titleLines"] <= 2 and fs["title"]["height"] > 0
-    assert fs["titleText"] == "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다"
-    for key in ("title", "mainSwitch", "bigResult", "tabs", "grid"):
+    assert fs["titleText"] == "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다"
+    for key in ("title", "counter", "board"):
         box = fs[key]
         assert box["inFold"] is True, key
         assert box["bottom"] <= 844, (key, box["bottom"])
-    assert fs["slotCount"] == 24 and fs["tabCount"] == 5
-    assert fs["muteLabel"] == "소리 켜짐"
+    assert fs["bulbCount"] == 24 and fs["plugCount"] >= 8
     assert fs["legacyFoldClosed"] is True
     assert fs["allInFold"] and fs["titleTwoLinesOrLess"] and fs["pass"]
     # 375×812도 첫 화면 완결 (핵심 요소 y+height ≤ 812)
@@ -412,7 +410,7 @@ def test_principles_화면이_규격과_이유를_설명하고_홈_README에서_
     html = resp.text
     for needle in (
         "390×844", "스크롤 0px", "16px", "13px", "12px 이하 금지", "44px", "8px 배수(8/16/24/32px)",
-        "전화 버튼", "tel:", "전화번호 미확인", "이유", "등록 확인", "명부에서 못 찾음", "대조 불가", "대조 준비 중",
+        "전화 버튼", "tel:", "전화번호 미확인", "이유", "등록 확인", "명부 내 정확 일치 미확인", "대조 불가", "대조 준비 중",
         "https://www.data.go.kr/data/15157295/fileData.do", "https://www.data.go.kr/data/15043913/fileData.do",
         "docs/mobile_audit.json", "tests/test_v8_registry.py",
     ):
@@ -450,7 +448,7 @@ def test_json_api가_등록명부_대조결과와_요약을_돌려준다(web):
 
 def test_api_health에_registry와_v7_1_v7_2_핫픽스가_유지된다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v11.0"
+    assert health["appVersion"] == "v12.0"
     cs = health["callslip"]
     assert cs["fallbackTtlSeconds"] == 60
     assert cs["regionsFixed"] == ["busan", "daegu", "daejeon", "gwangju"]
@@ -472,4 +470,4 @@ def test_api_health에_registry와_v7_1_v7_2_핫픽스가_유지된다(web):
     assert reg["regionalSearch"]["daejeon"]["phoneDatasetFound"] is False
     assert reg["regionalSearch"]["gwangju"]["phoneDatasetFound"] is True
     assert reg["jobsSupported"] == ["electrical"]
-    assert reg["stamps"] == ["등록 확인", "명부에서 못 찾음", "대조 불가", "대조 준비 중"]
+    assert reg["stamps"] == ["등록 확인", "명부 내 정확 일치 미확인", "대조 불가", "대조 준비 중"]

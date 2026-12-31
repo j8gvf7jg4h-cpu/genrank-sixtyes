@@ -32,6 +32,9 @@ from ..config import (
     SURFACE_ORDER,
 )
 from ..insight.callslip import SLIP_JOBS, CallSlip, SLIP_REGIONS, josa, slip_share_text
+from .. import outage
+from . import issue as issue_state
+from . import outage as outage_render
 from app.registry import INQUIRY_PHRASE, OFFICIAL_LOOKUP_URLS, normalize_name as registry_normalize_name
 
 SITE_NAME = "CallSlip — 전화 전 10초 확인증"
@@ -41,7 +44,7 @@ HOME_TITLE = "CallSlip · AI 추천 × 전기공사업 등록 명부 어긋남 �
 HOME_DESCRIPTION = (
     "부산·대구·대전·광주에서 전기공사·수리 업체에 전화 걸기 10초 전, AI가 추천한 상위 업체를 "
     "data.go.kr 전기공사업 등록 명부(전국 22,181행 · 광주 727행 전화번호)와 대조해 등록 확인·"
-    "명부에서 못 찾음·대조 불가를 찍는 영수증. 출처: GenRank.com · data.go.kr."
+    "명부 내 정확 일치 미확인·대조 불가를 찍는 영수증. 출처: GenRank.com · data.go.kr."
 )
 HERO_SENTENCE = (
     "부산·대구·대전·광주에서 에어컨·전기·보일러 고장으로 업체에 전화 걸기 10초 전인 "
@@ -49,12 +52,12 @@ HERO_SENTENCE = (
 )
 HERO_REGISTRY_SUB = (
     "지역과 업종을 고르면 AI 언급 상위 업체를 data.go.kr 전기공사업 등록 명부와 대조해 "
-    "등록 확인·명부에서 못 찾음·대조 불가를 찍어 드립니다. AI 언급 수(n/6)는 보조 근거로 내렸습니다. "
+    "등록 확인·명부 내 정확 일치 미확인·대조 불가를 찍어 드립니다. AI 언급 수(n/6)는 보조 근거로 내렸습니다. "
     "전화 버튼은 공공 명부에서 번호가 확인된 곳만 활성화합니다."
 )
 GENRANK_URL = "https://www.genrank.com/ko-kr"
 
-# v9.0 — 상황 한 문장 제목(작품 이름·H1·description 첫 줄이 같은 문장). 기본 부산/전기공사 1위는 명부에서 못 찾음이다.
+# v9.0 — 상황 한 문장 제목(작품 이름·H1·description 첫 줄이 같은 문장). 기본 부산/전기공사 1위는 명부 내 정확 일치 미확인이다.
 SITUATION_TITLE = "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다"
 SITUATION_TITLE_CONFIRMED = "AI가 1위로 추천한 전기업체, 등록 명부에서 확인했습니다"
 SITUATION_TITLE_UNVERIFIABLE = "AI가 1위로 추천한 전기업체, 등록 명부에서 대조할 수 없었습니다"
@@ -67,7 +70,7 @@ def situation_headline(slip: CallSlip) -> tuple[str, str]:
     """v9.0 — H1·<title>·description 첫 줄에 쓰는 상황 한 문장과 부제.
 
     선택 업체의 실제 등록 도장(stampCode)에 따라 문장이 달라진다(거짓 문장 0건).
-    기본 화면(부산 전기공사/수리 · AI 1순위 · 명부에서 못 찾음)은 정확히
+    기본 화면(부산 전기공사/수리 · AI 1순위 · 명부 내 정확 일치 미확인)은 정확히
     「AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다」가 나온다.
     """
     reg = slip.registry or {}
@@ -243,7 +246,7 @@ def layout(
 <footer class="cs-foot">
   <div class="cs-foot-inner">
     <p><strong><a href="{GENRANK_URL}" target="_blank" rel="noopener">출처: GenRank.com</a></strong> · <a href="https://www.data.go.kr/data/15157295/fileData.do" target="_blank" rel="noopener">공공데이터: data.go.kr 전기공사업 등록 명부</a> · CallSlip {esc(APP_VERSION)} · 참가번호 {esc(CONTEST_ENTRY_NO)} · 한국어 지수 API v2 · 로그인·쿠키·분석 도구 없음</p>
-    <p>측정 주 {esc(LATEST_COMPLETED_WEEK)} (에디션 {esc(_edition_guess())} · 방법론 v{esc(LATEST_METHODOLOGY)}) · 다음 에디션 {esc(NEXT_EDITION)} · 공모전 제출 마감 2027-01-11 23:59 KST · 개발 트랙 한도 상향 기한 2027-01-19 KST</p>
+    <p>측정 주 {esc(_served('weekStart'))} (에디션 {esc(_served('edition'))} · 방법론 v{esc(_served('methodologyVersion'))}) · 다음 에디션 {esc(NEXT_EDITION)} · 공모전 제출 마감 2027-01-11 23:59 KST · 개발 트랙 한도 상향 기한 2027-01-19 KST</p>
     <p>명부 대조: 기후에너지환경부 전국 전기공사업 등록업체 리스트(2026-08-11 · 22,181행) · 전남광주통합특별시 전기공사업체 현황(2025-10-31 · 727행 · 전화번호) · 부산·대구·대전 전화번호 CSV는 data.go.kr에 없음(미확인 버튼) · 합의 수·도장·질문은 CallSlip 자체 값이며 GenRank.com·정부의 공식 견해가 아닙니다. 통화 기록은 이 기기 브라우저(localStorage)에만 저장됩니다.</p>
   </div>
 </footer>
@@ -251,10 +254,13 @@ def layout(
 </html>"""
 
 
-def _edition_guess() -> str:
-    from ..config import LATEST_EDITION
+def _served(key: str) -> str:
+    """v12.0 — 푸터도 화면·`/api/health` 와 같은 단일 소스(`sixeyes/web/issue.py`)를 읽는다."""
+    return issue_state.served()[key]
 
-    return LATEST_EDITION
+
+def _edition_guess() -> str:
+    return _served("edition")
 
 
 # --- 영수증 본체 ---------------------------------------------------------------
@@ -493,7 +499,7 @@ def _next_actions_html(slip: CallSlip) -> str:
 
     - 등록 확인 + 전화 있음 : [바로 전화(tel:)] → [통화 기록 남기기(#call-log-form)]
     - 등록 확인 + 전화 없음 : [네이버 지도에서 번호 찾기(실제 검색 URL)] → [검색어 복사] → [분기 재확인(.ics)]
-    - 명부에서 못 찾음 : [등록번호 문의 문구 복사] → [공식 조회처 열기(data.go.kr 200 OK)]
+    - 명부 내 정확 일치 미확인 : [등록번호 문의 문구 복사] → [공식 조회처 열기(data.go.kr 200 OK)]
     - 대조 불가 : [등록번호 문의 문구 복사] → [공식 조회처 열기] → [네이버 지도에서 번호 찾기]
     """
     reg = slip.registry or {}
@@ -588,7 +594,7 @@ def _action_guide_html(slip: CallSlip) -> str:
             ("분기 재확인", ics_a),
         ]
     elif kind == "not_found":
-        title = "명부에서 못 찾음 · 등록번호 직접 확인"
+        title = "명부 내 정확 일치 미확인 · 등록번호 직접 확인"
         steps = [
             ("등록번호 문의", '<button type="button" class="btn-ink guide-link" data-copy-target="inquiry-copy-text" data-copy-label="등록번호 문의 문구 복사" data-copy-done="등록번호 문의 문구를 복사했습니다 — 업체에 붙여 넣어 보내세요.">문의 문구를 복사해 업체에 등록번호 질문</button>'),
             ("공식 조회처", f'<a class="btn-ghost guide-link" href="{esc(official)}" target="_blank" rel="noopener" data-action="official-lookup">공식 조회처 열기</a>'),
@@ -1576,42 +1582,56 @@ def render_home(
     jobs: tuple[dict[str, str], ...] = SLIP_JOBS,
     mode: str = "fixture",
 ) -> str:
+    """v12.0 첫 화면 — 「AI 추천 정전: 출처 플러그를 뽑아보세요」.
+
+    첫 화면 = H1 + 전구 24곳 + 멀티탭 플러그 8개(묶음 3 · 전체 35) + 실시간 카운터 + 정직 문구 3줄.
+    기존 「명부 대조 영수증 · 가상 두꺼비집(차단기) · AI 착시 통계」는 아래 접힘(`#receipt-fold`)으로 내렸다
+    (검색 노출·안정성을 위해 `/b/` 24링크·`sitemap.xml`·API 경로는 그대로 보존).
+    """
     badge = mode_badge_text(slip, mode)
     title_bit, desc_bit = _registry_title_bits(slip)
     h1_text, sub_text = situation_headline(slip)
-    if slip.brand_name:
-        # v9.0 — <title> 첫 문장 = H1 = description 첫 문장 (상황 한 문장)
-        title = f"{h1_text} — CallSlip · {slip.region['name_ko']} {slip.job['label']} · {title_bit}"
-    elif slip.pending:
-        title = f"{h1_text} — CallSlip · {slip.region['name_ko']} {slip.job['label']}"
-    else:
-        title = f"CallSlip · {slip.region['name_ko']} {slip.job['label']} — 미발행 · 실측 없음 안내"
     path = "/" if (slip.region["slug"] == "busan" and slip.job["key"] == "electrical") else f"/?region={slip.region['slug']}&job={slip.job['key']}"
-    if slip.brand_name:
+    outage_model = outage_render.model_or_none()
+    if outage_model is not None:
+        # v12.0 — 첫 화면이 말하는 측정 주·에디션·방법론을 그대로 푸터·/api/health 의 단일 소스로 기록한다.
+        issue_state.set_served(
+            week_start=outage_model.week_start,
+            edition=outage_model.edition,
+            methodology=outage_model.methodology,
+        )
+    outage_h1, outage_sub, outage_kicker = outage_render.render_outage_hero(outage_model)
+    if outage_model is None:
+        outage_kicker = f"GENRANK 2027 · {CONTEST_ENTRY_NO} · 측정 주 {slip.edition}"
+        title = f"{h1_text} — CallSlip · {slip.region['name_ko']} {slip.job['label']} · {title_bit}"
         description = f"{h1_text}. {slip.region['name_ko']} {slip.job['label']} · {desc_bit} 출처: GenRank.com · data.go.kr"
     elif slip.pending:
-        description = (
-            f"{slip.region['name_ko']} {slip.job['label']} — 대조 준비 중. CallSlip은 전기공사업(전기공사/수리) 업종만 "
-            f"GenRank.com AI 실측과 data.go.kr 전기공사업 등록 명부를 대조합니다. 비전기 업종 API 호출 0회."
-        )
+        title = f"{outage_h1} — {slip.region['name_ko']} {slip.job['label']} 대조 준비 중 · CallSlip"
+    elif slip.status == "unpublished":
+        title = f"{outage_h1} — {slip.region['name_ko']} {slip.job['label']} 미발행 · CallSlip"
     else:
+        title = f"{outage_h1} — CallSlip · GenRank.com {outage_model.edition} AI 답변 24개 인용 출처"
+    if outage_model is not None:
         description = (
-            f"{HERO_SENTENCE}. {slip.region['name_ko']} {slip.job['label']}은 아직 GenRank.com 지역 질문 결과가 "
-            f"발행되지 않아 숫자 없이 미발행으로 안내합니다. 다른 항목·지역 대안 링크 제공."
+            f"{outage_h1}. 부산·대구·대전·광주 질문 4개 × AI 6곳 = 답변 24개가 인용한 출처 "
+            f"{outage.state_payload(outage_model)['counts']['domains']}개를 하나씩 뽑아 남는 답이 없어진 업체의 전구가 꺼지는 체험. "
+            "출처: GenRank.com · data.go.kr."
         )
+    outage_html = outage_render.render_outage_section(outage_model) if outage_model is not None else ""
     reg_query = (slip.registry or {}).get("queriedName") or ""
     bizname_hidden = reg_query if (reg_query and reg_query != slip.brand_name) else ""
     breaker_html = _breaker_section_html(slip)
-    fold_open = "" if breaker_html else " open"
+    fold_open = "" if (breaker_html or outage_html) else " open"
     body = f"""
 <section class="cs-hero cs-hero-registry" aria-labelledby="cs-hero-title">
-  <p class="cs-kicker mono">GENRANK 2027 · {esc(CONTEST_ENTRY_NO)} · 측정 주 {esc(slip.edition)}</p>
-  <h1 id="cs-hero-title" class="cs-hero-title" data-situation-sentence data-stamp="{esc((slip.registry or {}).get('stampCode') or '')}">{esc(h1_text)}</h1>
-  <p class="cs-hero-subtitle">{esc(sub_text)}</p>
+  <p class="cs-kicker mono">{esc(outage_kicker)}</p>
+  <h1 id="cs-hero-title" class="cs-hero-title" data-situation-sentence data-stamp="{esc((slip.registry or {}).get('stampCode') or '')}">{esc(outage_h1)}</h1>
+  <p class="cs-hero-subtitle">{esc(outage_sub)}</p>
 </section>
-{breaker_html}
+{outage_html}
 <details class="v10-legacy" id="receipt-fold" data-v10-receipt-fold{fold_open}>
-  <summary>이전 확인증 영수증 · AI 착시 통계 · 상태 데모 펼치기</summary>
+  <summary>명부 대조 영수증 · 가상 두꺼비집(차단기) 체험 · AI 착시 통계 펼치기</summary>
+{breaker_html}
 <div class="cs-layout cs-layout-home" data-cs-layout data-layout="desktop-2col-mobile-1col">
   <div class="cs-col-main">
     <section class="cs-chooser" aria-label="지역과 업종 선택">
@@ -2165,7 +2185,7 @@ def render_principles_page(*, mode: str = "fixture") -> str:
         ),
         (
             "dead-end 0개 다음 행동 1-2-3 — 상태마다 클릭할 곳이 있다",
-            "등록 확인+전화 있음: [바로 전화(tel:)] → [통화 기록 남기기]. 등록 확인+번호 없음: [네이버 지도에서 번호 찾기(map.naver.com/p/search/<지역명>+<업체명>)] → [검색어 복사] → [분기 재확인(.ics)]. 명부에서 못 찾음: [등록번호 문의 문구 복사] → [공식 조회처 열기(data.go.kr, HTTP 200 확인)]. `disabled` 버튼으로 흐름이 막히는 구간을 없앴습니다.",
+            "등록 확인+전화 있음: [바로 전화(tel:)] → [통화 기록 남기기]. 등록 확인+번호 없음: [네이버 지도에서 번호 찾기(map.naver.com/p/search/<지역명>+<업체명>)] → [검색어 복사] → [분기 재확인(.ics)]. 명부 내 정확 일치 미확인: [등록번호 문의 문구 복사] → [공식 조회처 열기(data.go.kr, HTTP 200 확인)]. `disabled` 버튼으로 흐름이 막히는 구간을 없앴습니다.",
             "전화번호가 없다고 화면이 끝나면 사용자는 할 수 있는 게 없습니다. 대신 번호를 찾을 지도 검색, 문의 문구 복사, 공식 조회처 열기로 언제나 다음 수를 줍니다.",
         ),
         (
@@ -2200,7 +2220,7 @@ def render_principles_page(*, mode: str = "fixture") -> str:
         ),
         (
             "등록 도장은 딱 3종 + 준비 중",
-            "등록 확인(상호+지역 일치 · 등록번호·소재지·기준일·출처 표시) · 명부에서 못 찾음 · 대조 불가(중개 플랫폼·정보 부족·동일 상호 후보 다수) + 전기 외 업종은 대조 준비 중.",
+            "등록 확인(상호+지역 일치 · 등록번호·소재지·기준일·출처 표시) · 명부 내 정확 일치 미확인 · 대조 불가(중개 플랫폼·정보 부족·동일 상호 후보 다수) + 전기 외 업종은 대조 준비 중.",
             "상호+지역 일치만 확인하고 부분 일치·추정은 자동 확정하지 않습니다. 비전기 업종에 가짜·샘플 등록 건수를 만들지 않습니다.",
         ),
         (
@@ -2215,7 +2235,7 @@ def render_principles_page(*, mode: str = "fixture") -> str:
         ),
         (
             "AI 착시 vs 실제 등록 시장 — 100% 실측 교차 감사, 가짜 숫자 0건",
-            "4대 광역시 등록 전기공사업체 수(부산 1,063 · 대구 827 · 대전 664 · 광주 727, 전국 CSV 전남광주통합특별시 2,383 기준 병기)와 AI 언급 후보 전체를 교차 집계해 AI 노출률 · 명부 등록 확인 비율 · 투명인간 비율을 계산합니다. 비전기 업종은 대조 준비 중이며 숫자를 만들지 않습니다.",
+            "4대 광역시 등록 전기공사업체 수(부산 1,063 · 대구 827 · 대전 664 · 광주 727, 전국 CSV 전남광주통합특별시 2,383 기준 병기)와 AI 언급 후보 전체를 교차 집계해 AI 노출률 · 명부 등록 확인 비율 · AI 답변에 한 번도 나오지 않은 등록업체 수를 계산합니다. 비전기 업종은 대조 준비 중이며 숫자를 만들지 않습니다.",
             "“명부 1곳씩 검색”이 아니라 “AI 답변 전체를 지역별로 한 번에 감사(Audit)”하는 것이 차이입니다. 등록 수는 data.go.kr 번들 CSV 행 수, AI 언급은 GenRank.com 한국어 지수 응답에서 실행 시점에 계산하며, 연결(live)되면 즉시 자동 재계산합니다.",
         ),
         (
@@ -2225,7 +2245,7 @@ def render_principles_page(*, mode: str = "fixture") -> str:
         ),
         (
             "v9.0 — 상황 한 문장 제목(작품 이름 · H1 · description 첫 줄)",
-            "H1·<title>·meta description 첫 줄을 같은 상황 한 문장으로 맞춥니다. 기본 화면(부산 전기공사/수리 · AI 1순위 · 명부에서 못 찾음)은 「" + SITUATION_TITLE + "」, 부제는 「" + SITUATION_SUBTITLE + "」입니다. 등록 확인·대조 불가·준비 중 상태에서는 같은 틀의 해당 문장으로 바뀝니다(거짓 문장 0건).",
+            "H1·<title>·meta description 첫 줄을 같은 상황 한 문장으로 맞춥니다. 기본 화면(부산 전기공사/수리 · AI 1순위 · 명부 내 정확 일치 미확인)은 「" + SITUATION_TITLE + "」, 부제는 「" + SITUATION_SUBTITLE + "」입니다. 등록 확인·대조 불가·준비 중 상태에서는 같은 틀의 해당 문장으로 바뀝니다(거짓 문장 0건).",
             "상위 5작품 모두 서비스 설명이 아니라 상대를 한 문장으로 듭니다('AI가 추천한 곳에서 전화가 왔어요'). 첫인상에서 “나한테 무슨 일이 일어난 건지”가 먼저 읽히게 합니다.",
         ),
         (
@@ -2259,8 +2279,8 @@ def render_principles_page(*, mode: str = "fixture") -> str:
             "“등록 명부 대조는 흔한 발상”이라는 감점을 넘기려면 보고서가 아니라 손으로 만지는 3초 체험이어야 했습니다. 숫자는 전부 slip.market_gap에서 실행 시점에 계산하며(하드코딩 0건), 24칸 중 8칸 · 33.3%는 live 2026-53 실측입니다.",
         ),
         (
-            "v10.0 — 법적 안전 표현: 「명부에서 확인되지 않음」 · 「전화로 등록번호 확인」",
-            "차단기가 떨어진 칸은 「명부에서 확인되지 않음」으로만 표기하고, 카드에는 「명부 미확인 근거」와 확인 기준(상호 정규화 + 광역시 일치 · 완전 일치 우선 · 부분 일치는 자동 확정 안 함), 원자료(GenRank /e/ · data.go.kr 등록 명부), 「전화 첫 질문」을 둡니다. 화면 어디에도 단정 표현을 쓰지 않으며, 「AI 언급 횟수이며 품질·시공 순위가 아닙니다」와 출처 「GenRank.com (2026-53) · data.go.kr (2026-08-11)」를 고정합니다.",
+            "v10.0 — 법적 안전 표현: 「명부 내 정확 일치 미확인」 · 「전화로 등록번호 확인」",
+            "차단기가 떨어진 칸은 「명부 내 정확 일치 미확인」으로만 표기하고, 카드에는 「명부 미확인 근거」와 확인 기준(상호 정규화 + 광역시 일치 · 완전 일치 우선 · 부분 일치는 자동 확정 안 함), 원자료(GenRank /e/ · data.go.kr 등록 명부), 「전화 첫 질문」을 둡니다. 화면 어디에도 단정 표현을 쓰지 않으며, 「AI 언급 횟수이며 품질·시공 순위가 아닙니다」와 출처 「GenRank.com (2026-53) · data.go.kr (2026-08-11)」를 고정합니다.",
             "명부에서 그 이름을 찾지 못했다는 사실은 “등록이 없다”거나 “잘못된 업체”라는 뜻이 아닙니다. 사실만 말하고 확인은 전화로 등록번호를 묻는 다음 행동으로 잇습니다.",
         ),
         (
@@ -2406,4 +2426,40 @@ BREAKER_CRITICAL_CSS = """
 .brk-compare-empty{font-size:.8125rem;color:var(--muted)}
 @media (min-width:900px){.brk-index-wrap{grid-area:index}.brk-pages{grid-area:pages}.brk-next{grid-area:next}.brk-next-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 """
-CRITICAL_CSS = CRITICAL_CSS + BREAKER_CRITICAL_CSS
+OUTAGE_CRITICAL_CSS = """
+.og-panel{max-width:960px;margin:0 auto 16px;padding:8px;border:2px solid var(--ink);border-radius:2px;background:var(--paper-2);box-shadow:4px 4px 0 var(--ink)}
+.og-panel [hidden]{display:none!important}
+.og-kicker{margin:0;font-family:var(--font-mono);font-size:.8125rem;font-weight:800;color:var(--stamp-ink)}
+.og-title{margin:0 0 8px;font-size:1.0625rem;line-height:1.3;font-weight:800}
+.og-meta{margin:0 0 8px;font-family:var(--font-mono);font-size:.8125rem;color:var(--muted)}
+.og-counter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px;padding:8px;border:1.5px solid var(--ink);background:var(--paper)}
+.og-count{margin:0;display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+.og-count-k{flex:1 0 100%;font-size:.8125rem;font-weight:800;color:var(--muted)}
+.og-count strong{font-family:var(--font-mono);font-size:1.75rem;line-height:1.05;font-weight:900}
+.og-count-d{font-family:var(--font-mono);font-size:.8125rem;font-weight:800;color:var(--muted)}
+.og-count-note{grid-column:1/-1;margin:0;font-size:.8125rem;font-weight:700}
+.og-board{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 8px}
+.og-city{padding:8px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper)}
+.og-city-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}
+.og-city-name{font-size:1rem;font-weight:900}
+.og-city-stat{font-family:var(--font-mono);font-size:.8125rem;font-weight:800;color:var(--muted)}
+.og-bulbs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.og-bulb{display:flex;flex-direction:column;align-items:center;width:100%;min-height:88px;padding:8px 0;border:1.5px solid var(--rule);border-radius:2px;background:var(--paper-2);color:var(--ink);cursor:pointer}
+.og-bulb-svg{display:block;width:24px;height:32px}
+.og-bulb[data-state="off"]{background:var(--desk)}
+.og-bulb[data-state="empty"]{border-style:dashed}
+.og-bulb-name{margin:8px 0 0;font-size:.8125rem;line-height:1.2;font-weight:700;text-align:center}
+.og-bulb-tag{margin:8px 0 0;font-family:var(--font-mono);font-size:.8125rem;font-weight:800;color:var(--muted)}
+.og-plugs{padding:8px;border:1.5px solid var(--ink);background:var(--paper);margin:0 0 8px}
+.og-plug-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.og-plug{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px;border:1.5px solid var(--ink);background:var(--paper-2);text-align:left;cursor:pointer}
+.og-plug[aria-pressed="true"]{background:var(--desk);border-style:dashed}
+.og-plug-label{font-family:var(--font-mono);font-size:.8125rem;font-weight:800}
+.og-plug-eff{font-family:var(--font-mono);font-size:.8125rem;color:var(--muted)}
+.og-honesty{padding:8px;border:1.5px solid var(--ink);background:var(--desk)}
+.og-honest{margin:0 0 8px;font-size:.8125rem;line-height:1.5;font-weight:700}
+.og-source{margin:0;font-size:.8125rem;color:var(--muted)}
+.og-drawer{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:82vh;overflow:auto;border-top:2px solid var(--ink);background:var(--paper)}
+.og-drawer[hidden]{display:none}
+"""
+CRITICAL_CSS = CRITICAL_CSS + BREAKER_CRITICAL_CSS + OUTAGE_CRITICAL_CSS

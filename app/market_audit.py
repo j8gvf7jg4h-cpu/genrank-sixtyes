@@ -4,7 +4,7 @@
   - (기존) 명부 1곳씩 검색: 업체 하나를 data.go.kr 명부에서 대조하는 개별 조회.
   - (v8.2) AI 답변 전체를 지역별로 한 번에 감사(Audit): 각 광역시의 GenRank 한국어 지수
     AI 언급 후보 전체(상위 6곳)를 data.go.kr 전기공사업 등록 명부 전체와 교차 집계해
-    "AI 가시성(노출률) · 투명인간 비율 · AI 언급 업체의 명부 등록 확인 비율"을 계산한다.
+    "AI 가시성(노출률) · AI 답변에 한 번도 나오지 않은 등록업체 비율 · AI 언급 업체의 명부 등록 확인 비율"을 계산한다.
 
 원칙:
   - 모든 숫자는 실행 시점에 번들 CSV(`data/registry_electrical.csv.gz`)와 AI 응답(spot)에서
@@ -62,7 +62,7 @@ FRAME = (
 
 FORMULA = {
     "aiMentionedPct": "AI 언급 업체 수 ÷ 해당 광역시 등록 전기공사업체 수 × 100 (AI 가시성·노출률)",
-    "invisiblePct": "100 − AI 언급률 (AI가 한 번도 언급하지 않은 등록업체 = 투명인간 비율)",
+    "invisiblePct": "100 − AI 언급률 (AI 답변에 한 번도 나오지 않은 등록업체 비율)",
     "confirmRatePct": "명부 등록 확인 업체 수 ÷ AI 언급 업체 수 × 100 (AI 언급 업체의 명부 등록 확인 비율)",
     "confirmedOfRegisteredPct": "명부 등록 확인 업체 수 ÷ 해당 광역시 등록 전기공사업체 수 × 100",
 }
@@ -341,7 +341,7 @@ def _region_entry(
     entry["line"] = (
         f"{name} · 등록 {rc:,}곳 · AI 언급 {ai}곳({ai_pct_text}) · "
         f"명부 확인 {confirmed}/{ai}({conf_ment_text}) · "
-        f"투명인간 {invisible:,}곳({inv_pct_text})"
+        f"AI 답변에 한 번도 나오지 않은 등록업체 {invisible:,}곳"
     )
     if slug == "gwangju":
         alt = entry.get("nationalJeonnamGwangjuCount") or 0
@@ -349,7 +349,7 @@ def _region_entry(
     entry["headline"] = (
         f"{name} 등록 전기공사업체 {rc:,}곳 중 AI가 언급한 곳 {ai}곳({ai_pct_text}) · "
         f"AI가 언급하고 명부에서 확인된 곳 {confirmed}곳(AI 언급의 {conf_ment_text} · 등록의 {conf_reg_text}) — "
-        f"AI에서 보이지 않는 등록업체 {invisible:,}곳({inv_pct_text})"
+        f"AI 답변에 한 번도 나오지 않은 등록업체 {invisible:,}곳"
     )
     return entry
 
@@ -465,12 +465,12 @@ def compute_market_gap(
         f"{scope} 등록 전기공사업체 {reg_t:,}곳 중 AI가 한 번이라도 언급한 곳은 지역별 6곳씩 모두 {ai_t}곳"
         f"(중복 제외 {totals['distinctAiMentionedCount']}곳 · 등록의 {ai_pct_t_text}) · "
         f"AI가 언급하고 명부에서 확인된 곳 {conf_t}곳(AI 언급의 {conf_ment_t_text} · 등록의 {conf_reg_t_text}) — "
-        f"AI에서 보이지 않는 등록업체 {inv_t:,}곳({inv_pct_t_text})"
+        f"AI 답변에 한 번도 나오지 않은 등록업체 {inv_t:,}곳"
     )
     gap["oneLiner"] = (
         f"{scope} 등록 {reg_t:,}곳 중 AI 언급 {ai_t}곳({ai_pct_t_text}) · "
         f"명부에서 확인 {conf_t}곳(AI 언급의 {conf_ment_t_text}) — "
-        f"AI에서 보이지 않는 등록업체 {inv_pct_t_text}"
+        f"AI 답변에 한 번도 나오지 않은 등록업체 {inv_t:,}곳"
     )
     # 4대 광역시 신뢰도 격차 한 줄 — AI 언급 상위 업체의 명부 등록 확인 비율(실측값 그대로)
     ranked = sorted(
@@ -514,7 +514,7 @@ def compute_market_gap(
             f"AI가 추천한 {ai_t}곳 중 {unconfirmed_t}곳({unconfirmed_text})은 명부에서 못 찾았습니다 · "
             f"등록 업체 {reg_t:,}곳 중 AI에 뜬 건 {ai_pct_t_text}({ai_t}곳)"
         ),
-        "formula": "명부에서 못 찾음 = AI 추천 수 − 명부 등록 확인 수 · 비율 = 못 찾음 ÷ AI 추천 × 100",
+        "formula": "명부 내 정확 일치 미확인 = AI 추천 수 − 명부 등록 확인 수 · 비율 = 못 찾음 ÷ AI 추천 × 100",
         "basis": basis,
         "weekStart": week_key,
     }

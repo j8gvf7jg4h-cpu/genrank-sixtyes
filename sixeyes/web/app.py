@@ -20,6 +20,7 @@ import json
 import logging
 from contextlib import asynccontextmanager
 from dataclasses import replace
+from types import SimpleNamespace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -98,6 +99,9 @@ from ..genrank.types import (
     RankingsResponse,
     RegionsResponse,
 )
+from .. import outage as outage_engine
+from . import issue as issue_state
+from . import outage as outage_web
 from . import render, render_callslip, render_v6
 
 BASELINE_PATH = Path(__file__).resolve().parents[2] / "data" / "week_baseline.json"
@@ -185,6 +189,23 @@ def _bundled_question_text(slug: str) -> str:
 
 ELECTRICAL_QUESTION_SLUGS = _load_electrical_question_slugs()
 NON_ELECTRICAL_QUESTION_SLUGS = _load_non_electrical_question_slugs() - ELECTRICAL_QUESTION_SLUGS
+
+
+def _bundled_electrical_question(slug: str) -> Any | None:
+    """v12.0 — 번들 fixture 의 전기공사 질문 하나(오프라인 · API 0회). `/q/` 404 방지용."""
+    path = Path(__file__).resolve().parents[2] / "fixtures" / "questions_services-home-electrical.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    for q in data.get("questions") or []:
+        if str(q.get("slug") or "") == slug:
+            return SimpleNamespace(
+                slug=str(q.get("slug") or ""),
+                text=str(q.get("text") or ""),
+                status=str(q.get("status") or "active"),
+            )
+    return None
 
 
 def _fresh_electrical_questions(app: FastAPI) -> list[Any]:
@@ -997,6 +1018,8 @@ def _callslip_context(
         status=("pending" if pending else ("unpublished" if unpublished else ("fallback" if status == "fallback" else "ok"))),
         market_gap=market_gap,
     )
+    # v12.0 — 화면·푸터·/api/health 가 같은 측정 주·에디션·방법론을 말하도록 실제 렌더 값을 기록한다.
+    issue_state.set_served(week_start=slip.week_start, edition=slip.edition, methodology=slip.methodology)
     return slip, {
         "regions": regions,
         "spot": spot,
@@ -1167,6 +1190,61 @@ def _health_market_gap(app: FastAPI, mode: str) -> dict[str, Any]:
     return out
 
 
+def _served_passport_path(app: FastAPI) -> str | None:
+    """이미 계산해 둔 예시(프리워밍·직전 요청)에서 실제 발급되는 `/passport/{doc_id}`(API 호출 0회).
+
+    v12.0 — sitemap 에 문서번호를 하드코딩해 404 가 나던 결함을 고친다. sitemap 은 API 를 부르지 않으므로
+    캐시에 있는 표본만 쓰고, 없으면 이 URL 을 넣지 않는다(404 링크 0).
+    """
+    store = getattr(app.state, "example_cache", {}) or {}
+    for key in EXAMPLE_KEYS:
+        entry = store.get(key)
+        if not entry:
+            continue
+        try:
+            bundle, verdict = entry[0], entry[1]
+            from ..audit.passport import passport_epoch
+
+            epoch = passport_epoch(bundle, verdict)
+            doc_id = str(epoch.get("doc_id") or "")
+            if doc_id:
+                return f"/passport/{doc_id}"
+        except Exception:
+            continue
+    # fixture 모드(키 없음·테스트)에서는 번들 fixture 로 표본 1건을 계산한다 — 외부 API 호출 0.
+    if getattr(app.state, "mode", "fixture") != "live":
+        try:
+            from ..audit.bundle import load_audit
+            from ..audit.input import parse_audit_input
+            from ..audit.passport import passport_epoch
+            from ..audit.verdict import evaluate
+            from ..genrank.fixture_client import FixtureClient
+
+            now = app.state.clock()
+            client = FixtureClient(clock=app.state.clock)
+            audit_input = parse_audit_input({"entity": "한라전기", "category": ELECTRICAL_CATEGORY, "claim": "national_1st"})
+            bundle = load_audit(client, audit_input, now=now)
+            epoch = passport_epoch(bundle, evaluate(bundle))
+            doc_id = str(epoch.get("doc_id") or "")
+            if doc_id:
+                return f"/passport/{doc_id}"
+        except Exception:
+            return None
+    return None
+
+
+def _sync_served_issue_from_snapshot() -> dict[str, str]:
+    """v12.0 — 첫 화면이 서빙하는 정전 스냅샷의 측정 주·에디션·방법론을 단일 소스로 기록한다.
+
+    스냅샷이 없으면 설정 기본값을 그대로 둔다(500 금지). 주 1회 스냅샷을 갱신하면 화면·푸터·`/api/health`가
+    함께 새 주로 바뀐다.
+    """
+    model = outage_web.model_or_none()
+    if model is None:
+        return issue_state.served()
+    return issue_state.set_served(week_start=model.week_start, edition=model.edition, methodology=model.methodology)
+
+
 def _health_payload(app: FastAPI) -> dict[str, Any]:
     settings: Settings = app.state.settings
     client = app.state.client
@@ -1179,15 +1257,16 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
     cache = getattr(client, "cache", None)
     cache_stats = cache.stats() if cache is not None and hasattr(cache, "stats") else {"hits": 0, "misses": 0, "entries": 0}
     last_meta = app.state.last_meta
-    week_start = last_meta.get("week_start", LATEST_COMPLETED_WEEK)
+    served = _sync_served_issue_from_snapshot()
+    week_start = served["weekStart"]
     return {
         "configured": bool(settings.configured) and mode == "live",
         "mode": mode,
         "fixtureMode": mode == "fixture",
         "week": week_start,
-        "edition": edition_number(week_start),
+        "edition": served["edition"],
         "runInProgressWeek": last_meta.get("run_in_progress_week"),
-        "methodologyVersion": last_meta.get("methodology_version", LATEST_METHODOLOGY),
+        "methodologyVersion": served["methodologyVersion"],
         "nextMethodology": {"version": NEXT_METHODOLOGY, "effectiveFrom": NEXT_METHODOLOGY_EFFECTIVE},
         "sundayMode": snapshot["sundayMode"],
         "devTrackActive": bool(settings.dev_track and snapshot["devTrackActive"]),
@@ -1259,6 +1338,12 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v11.0-revisit-snapshot-ics-rss",
                 "v11.0-market-gap-csv-export",
                 "v11.0-twitter-meta-rss-alternate",
+                "v12.0-outage-plug-experience",
+                "v12.0-outage-citation-recompute",
+                "v12.0-outage-snapshot-api-csv",
+                "v12.0-health-served-issue-single-source",
+                "v12.0-q-live-bundle-fallback-200",
+                "v12.0-neutral-market-wording",
             ],
             "discovery": [
                 "climate-kma-normals",
@@ -1571,9 +1656,12 @@ def create_app(
     if client is None:
         client = FixtureClient(clock=clock) if settings.effective_mode == "fixture" else GenRankClient(settings, clock=clock)
     mode = getattr(client, "source", settings.effective_mode)
+    # v12.0 — 앱 인스턴스마다 측정 주·에디션 기록을 새로 시작한다(테스트·다중 앱 간 누수 방지).
+    issue_state.reset()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        _sync_served_issue_from_snapshot()
         _prewarm_examples(_app)
         _warm_insights(_app)
         _warm_slips(_app)
@@ -1703,6 +1791,32 @@ def create_app(
             media_type="text/csv; charset=utf-8",
             headers={
                 "Content-Disposition": f'attachment; filename="callslip-market-gap-{edition}.csv"',
+                "Cache-Control": "no-store",
+            },
+        )
+
+    @app.get("/api/outage.json")
+    def outage_json() -> JSONResponse:
+        """v12.0 — 「AI 추천 정전」 계산 전체(답변 24 · 인용 134 · 도메인 35 · 전구 24 + 도메인별 단독 효과).
+
+        화면과 같은 스냅샷·같은 산식으로 계산해 내려준다(재현·검증용). API 키·쿼터 호출 0회.
+        """
+        model = outage_web.model_or_none()
+        if model is None:
+            return JSONResponse({"error": "outage_snapshot_missing"}, status_code=503)
+        return JSONResponse(outage_engine.api_payload(model), headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/outage.csv")
+    def outage_csv() -> Response:
+        """v12.0 — 도메인 35행 · 전구 24행 · 묶음 3행 CSV(계산식·측정 주·출처 헤더 포함)."""
+        model = outage_web.model_or_none()
+        if model is None:
+            return JSONResponse({"error": "outage_snapshot_missing"}, status_code=503)
+        return Response(
+            content=outage_engine.csv_text(model),
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="callslip-outage-{model.edition}.csv"',
                 "Cache-Control": "no-store",
             },
         )
@@ -2209,6 +2323,28 @@ def create_app(
             for q in questions:
                 if getattr(q, "slug", None) == slug:
                     return HTMLResponse(render.render_question_page(cat["key"], cat["name_ko"], q, mode=mode))
+        # v12.0 결함 수정(쭈니 레드팀 2026-12-31): live 전국 질문 목록에 없는 번들 질문 slug
+        # (`/q/electrical-callout-repair-cheap` 등 3개)가 404 였다. 번들에 실제로 있는 전기공사 질문이면
+        # 질문 페이지를 200으로 보여 주고(질문 원문 + GenRank.com 원문 링크), 정말 없는 slug 만 404 로 남긴다.
+        bundled = _bundled_electrical_question(slug)
+        if bundled is not None:
+            cat_meta = next((c for c in REPRESENTATIVE_CATEGORIES if c["key"] == ELECTRICAL_CATEGORY), None)
+            return HTMLResponse(
+                render.render_question_page(
+                    ELECTRICAL_CATEGORY,
+                    cat_meta["name_ko"] if cat_meta else ELECTRICAL_CATEGORY,
+                    bundled,
+                    mode=mode,
+                ),
+                status_code=200,
+            )
+        if slug in ELECTRICAL_QUESTION_SLUGS or slug in NON_ELECTRICAL_QUESTION_SLUGS:
+            return HTMLResponse(
+                render_callslip.render_pending_page(
+                    name_ko="질문", kind="question", category_key=slug, mode=mode, path=f"/q/{slug}"
+                ),
+                status_code=200,
+            )
         return HTMLResponse(
             render.render_error("질문을 찾을 수 없습니다", "이 주소의 질문을 찾지 못했습니다. 접수 화면에서 업종과 질문을 다시 골라 주세요.", mode=mode, status=404),
             status_code=404,
@@ -2296,7 +2432,11 @@ def create_app(
         for r in SLIP_REGIONS:
             for j in SLIP_JOBS:
                 add(f"{base}/slip/{r['slug']}/{j['key']}")
-        add(f"{base}/passport/YS-{LATEST_COMPLETED_WEEK}-services-home-electrical-hanra-electric")
+        # v12.0 결함 수정(쭈니 레드팀 2026-12-31): 하드코딩한 문서번호(`YS-2026-12-20-…`)는 실제 발급본이 있는
+        # 주에만 200 이었다. 지금 서빙하는 표본에서 실제 발급 경로를 계산해 넣고, 없으면 넣지 않는다(404 링크 0).
+        passport_loc = _served_passport_path(app)
+        if passport_loc:
+            add(f"{base}{passport_loc}")
         # /c/ — 대표 7업종
         for cat in REPRESENTATIVE_CATEGORIES:
             add(f"{base}/c/{cat['key']}")

@@ -146,7 +146,9 @@ def test_교차_집계가_실제_등록명부와_AI_언급후보에서_정확히
     assert totals["invisiblePct"] == round(100 - totals["aiMentionedPct"], 1)  # 99.3
     assert totals["confirmedOfMentionedPct"] == round(1 / 24 * 100, 1)  # 4.2
     assert totals["invisibleCount"] == 3281 - 24 == 3257
-    assert "3,281곳" in gap["headline"] and "0.7%" in gap["headline"] and "99.3%" in gap["headline"]
+    assert "3,281곳" in gap["headline"] and "0.7%" in gap["headline"]
+    # v12.0 — 홈 가시 문구에서 「투명인간」·「99.3%」를 걷어내고 중립 표현으로 바꿨다
+    assert "AI 답변에 한 번도 나오지 않은 등록업체 3,257곳" in gap["headline"] and "99.3%" not in gap["headline"]
     assert "1곳" in gap["headline"] and "4.2%" in gap["headline"]
     assert "fixture" in gap["note"] and "live" in gap["note"]
 
@@ -171,7 +173,7 @@ def test_카드와_첫화면_1줄이_교차감사_수치를_그대로_보여준�
     line = _plain(line)
     assert "4대 광역시 등록 3,281곳 중 AI 언급 24곳(0.7%)" in line
     assert "명부에서 확인 1곳(AI 언급의 4.2%)" in line
-    assert "AI에서 보이지 않는 등록업체 99.3%" in line
+    assert "AI 답변에 한 번도 나오지 않은 등록업체 3,257곳" in line
     # v8.3 줄바꿈 교정 — 숫자+단위는 nowrap <span>으로 묶여 있다
     assert '<span class="nowrap">3,281곳</span>' in html
     assert 'class="nowrap"' in html
@@ -198,7 +200,10 @@ def test_카드와_첫화면_1줄이_교차감사_수치를_그대로_보여준�
         ):
             assert f'{attr}="{val}"' in tag, (slug, attr, tag)
     assert "전국 CSV 전남광주통합특별시 2,383곳 기준 병기" in plain_card
-    assert "명부 등록 확인 비율" in plain_card and "투명인간" in plain_card
+    assert "명부 등록 확인 비율" in plain_card
+    # v12.0 — 홈 가시 문구에서 걷어낸 말은 카드에도 없다
+    assert "투명인간" not in plain_card and "99.3%" not in plain_card
+    assert "AI 답변에 한 번도 나오지 않은 등록업체" in plain_card
     # 카드의 인라인 출처 링크(data.go.kr · GenRank · 원칙)
     assert 'data-reg-source="market-gap"' in card and 'data-inline-genrank="market-gap"' in card
     assert "data.go.kr 전국 명부" in card and "data.go.kr 광주 명부" in card
@@ -219,7 +224,7 @@ def test_4대_광역시_격차_한줄은_등록확인_비율_내림차순으로_
         assert word in plain, word
     # v8.3 — `3,281 / 곳` 같은 어색한 끊김 0건: 수치마다 nowrap 토큰
     assert '<span class="nowrap">3,281곳</span>' in html
-    assert '<span class="nowrap">99.3%</span>' in html
+    assert '<span class="nowrap">3,257곳</span>' in html
 
 
 # ============================================================================
@@ -457,7 +462,7 @@ def test_README_40_65줄에_실출력_200응답_title_meta_표와_오류_처리_
     status = readme[s4:e4]
     for word in ("빈 결과", "느린 응답", "429", "500", "gwangju/plumbing", "미발행"):
         assert word in status, word
-    for ref in ("sixeyes/web/render_callslip.py:1307", "sixeyes/web/render_callslip.py:1270", "sixeyes/web/static/callslip.js:390", "sixeyes/web/static/app.js:332", "sixeyes/web/app.py:352", "sixeyes/web/app.py:111"):
+    for ref in ("sixeyes/web/render_callslip.py:1317", "sixeyes/web/render_callslip.py:1280", "sixeyes/web/static/callslip.js:390", "sixeyes/web/static/app.js:332", "sixeyes/web/app.py:377", "sixeyes/web/app.py:119"):
         assert ref in status, ref
         rel, n = ref.split(":")
         src = (PROJECT_ROOT / rel).read_text(encoding="utf-8").splitlines()
@@ -507,7 +512,7 @@ def test_첫화면_전화버튼_아래_1줄_액션바에_ics와_기록_진입점
 def test_390x844_실측에_첫화면_두꺼비집_24칸과_접근성_기준이_포함된다():
     """v10.0 Playwright 실측(schema v2) — 첫 화면 가상 두꺼비집(제목·메인 스위치·큰 숫자·4도시 탭·24칸) in-fold · 접근성."""
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v11.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v12.0"
     vps = data["viewports"]
     assert {"375x812", "390x844", "1280x800"} <= set(vps)
     for name in ("375x812", "390x844", "1280x800"):
@@ -526,9 +531,9 @@ def test_390x844_실측에_첫화면_두꺼비집_24칸과_접근성_기준이_�
             assert p["consoleErrors"] == [] and p["pageErrors"] == [] and p["badResponses"] == [], (name, p["name"])
             assert p["minFontSizePx"] >= 13
         fs = v["firstScreen"]
-        assert fs["titleText"] == "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다"
-        assert fs["coreElements"] == ["title", "mainSwitch", "bigResult", "tabs", "grid"]
-        assert fs["slotCount"] == 24 and fs["tabCount"] == 5
+        assert fs["titleText"] == "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다"
+        assert fs["coreElements"] == ["title", "counter", "board"]
+        assert fs["bulbCount"] == 24 and fs["plugCount"] >= 8
         assert fs["legacyFoldClosed"] is True
         assert fs["titleLines"] <= 2
         if name != "1280x800":

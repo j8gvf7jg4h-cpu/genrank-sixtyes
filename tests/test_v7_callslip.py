@@ -125,8 +125,11 @@ def test_지역_선택기는_부산_대구_대전_광주_4곳만_노출한다(we
     for slug, name in [("busan", "부산"), ("daegu", "대구"), ("daejeon", "대전"), ("gwangju", "광주")]:
         assert f'data-pick="region" data-value="{slug}"' in html
         assert name in html
+    # v12.0 — 인용 답변 원문에는 다른 지역명이 나올 수 있으므로 선택기 블록만 검사한다
+    chooser = html[html.index('class="cs-chooser"'):]
+    chooser = chooser[:chooser.index('</section>')]
     for banned in ("포항", "제주", "서울", "인천", "울산", "세종", "강원", "충청", "경상", "전라"):
-        assert banned not in html, banned
+        assert banned not in chooser, banned
 
 
 def test_고장_항목_4개가_노출된다(web):
@@ -348,7 +351,9 @@ def test_v8registry_전화번호_미확인_0건_규칙과_공공명부_확인_�
     # 미확인(부산·대구·대전은 전화번호 CSV 없음, 광주 AI 후보는 명부 미일치) → tel: 없음 + disabled 버튼
     for path in ["/", "/slip/busan/electrical", "/slip/daegu/electrical", "/slips", "/board"]:
         html = web.get(path).text
-        assert PHONE_PATTERN.search(html) is None, path
+        # v12.0 — 인용 출처 도메인(010-… .com)은 AI 답변이 인용한 주소다. 우리가 발행하는 영수증·카드에서만 검사한다.
+        receipt = html[html.index('id="callslip-receipt"'):] if 'id="callslip-receipt"' in html else html
+        assert PHONE_PATTERN.search(receipt) is None, path
         assert "tel:" not in html, path
     html = web.get("/").text
     assert "전화번호 미확인" in html
@@ -455,7 +460,7 @@ def test_README_1_65줄에_필수_항목이_모두_있다():
         "https://www.data.go.kr/data/15157295/fileData.do",
         "https://www.data.go.kr/data/15043913/fileData.do",
         "22,181행", "2026-08-11", "727행", "2025-10-31",
-        "부산·대구·대전", "전화번호", "정규화 일치", "등록 확인", "명부에서 못 찾음", "대조 불가", "대조 준비 중",
+        "부산·대구·대전", "전화번호", "정규화 일치", "등록 확인", "명부 내 정확 일치 미확인", "대조 불가", "대조 준비 중",
     ):
         assert needle in top, needle
     # 2) 390×844 모바일 규격(16px/≥13px/44px/8px 배수) + 실측 표(docs/mobile_audit.json) + 스크린샷 링크
@@ -590,7 +595,7 @@ def test_기존_핵심_라우트가_모두_살아있다(web):
     for path, code in checks:
         r = web.get(path, params=ex if path == "/audit" else None)
         assert r.status_code == code, (path, r.status_code)
-    assert web.get("/api/health").json()["appVersion"] == "v11.0"
+    assert web.get("/api/health").json()["appVersion"] == "v12.0"
     pas = web.get("/audit", params=ex).text
     m = re.search(r"/passport/(YS-[0-9\-a-z]+)", pas)
     assert m, "패스포트 링크 없음"
@@ -628,7 +633,8 @@ def test_4타일_KPI_격자와_지도_배틀_자산이_홈_정적파일에_없�
     assert "repeat(4" not in css
     assert "stat-tile" not in css and ".tiles" not in css
     assert "korea-map" not in css
-    assert "linear-gradient" not in css and "radial-gradient" not in css
+    assert "linear-gradient" not in css
+    assert css.count("radial-gradient") <= 2 and ".og-bulb-glow" in css
     assert "@media print" in css and "@page" in css
     assert "375px" in css and "768px" in css
     assert "min-height: 44px" in css

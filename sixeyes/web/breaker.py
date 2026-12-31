@@ -13,7 +13,7 @@ v11.0 추가(비파괴):
 원칙
   - 모든 숫자는 실행 시점에 `slip.market_gap`(live 2026-53 실측 · fixture 스냅샷)에서 계산한다. 하드코딩 0건.
   - 단정 표현(금지어)을 쓰지 않는다(목록·검증은 tests/test_v10_breaker.py).
-    오직 「명부에서 확인되지 않음」 · 「전화로 등록번호 확인」 · 「AI 언급 횟수이며 품질·시공 순위가 아닙니다」.
+    오직 「명부 내 정확 일치 미확인」 · 「전화로 등록번호 확인」 · 「AI 언급 횟수이며 품질·시공 순위가 아닙니다」.
   - 출처 고정: `GenRank.com (2026-53) · data.go.kr (2026-08-11)` (에디션은 응답의 측정 주에서 읽는다).
   - 외부 오디오 파일 0 — Web Audio 합성음은 `callslip.js`의 `initBreaker`가 사용자 클릭 뒤 재생한다.
 """
@@ -30,7 +30,12 @@ from app import registry as registry_engine
 SCHEMA = "callslip.breaker/v1"
 
 # 법적 안전 표현(고정 문구) — 이 문구들만 쓴다.
-UNCONFIRMED_LABEL = "명부에서 확인되지 않음"
+UNCONFIRMED_LABEL = "명부 내 정확 일치 미확인"
+# v12.0 — 단정 완화 문구(조회 범위 + 타 지역 동명·유사 상호 가능성). 화면·카드·정적 JSON에 함께 싣는다.
+UNCONFIRMED_SCOPE = (
+    "조회된 4개 광역시 명부(data.go.kr 전기공사업 등록 명부) 내 정확 일치 미확인 — "
+    "타 지역 동명·유사 상호는 별도로 있을 수 있습니다"
+)
 CONFIRMED_LABEL = "등록 확인"
 SAFE_NOTICE = "AI 언급 횟수이며 품질·시공 순위가 아닙니다"
 PHONE_FIRST_LINE = "안녕하세요, 전기공사업 등록번호 확인 부탁드립니다."
@@ -152,6 +157,7 @@ def build_breaker_data(slip: Any) -> dict[str, Any]:
         "safeNotice": SAFE_NOTICE,
         "checkBasis": CHECK_BASIS,
         "unconfirmedLabel": UNCONFIRMED_LABEL,
+        "unconfirmedScope": UNCONFIRMED_SCOPE,
         "confirmedLabel": CONFIRMED_LABEL,
         "phoneFirstLine": PHONE_FIRST_LINE,
         "regions": [],
@@ -484,6 +490,7 @@ def render_breaker_section(slip: Any) -> str:
   </div>
   {pages_nav}
   {next_html}
+  <p class="brk-scope" data-breaker-scope>{esc(data['unconfirmedScope'])}</p>
   <p class="brk-facts" data-breaker-facts>{esc(data['factsLine'])}</p>
   <p class="brk-source mono">출처 {esc(data['sourceLine'])}</p>
   {noscript}

@@ -82,8 +82,11 @@ def test_첫_화면에_4개_고장_항목과_4개_지역_선택기가_있다(web
 def test_지역_선택기는_4대_광역시만_노출한다(web):
     html = web.get("/").text
     assert html.count('data-pick="region"') == 4
+    # v12.0 — 인용된 AI 답변 원문에는 다른 지역명이 나올 수 있다. 선택기 블록만 검사한다.
+    chooser = html[html.index('class="cs-chooser"'):]
+    chooser = chooser[:chooser.index('</section>')]
     for banned in ("포항", "제주", "서울", "인천", "울산", "세종", "강원", "충청", "경상", "전라"):
-        assert banned not in html, banned
+        assert banned not in chooser, banned
 
 
 def test_예시1_한라전기_포항_지역1위_검증서(web):
@@ -280,9 +283,10 @@ def test_health_JSON은_키없이도_fixture_모드로_뜬다(web):
     assert data["configured"] is False
     assert data["mode"] == "fixture"
     assert data["fixtureMode"] is True
-    assert data["week"] == "2026-12-20"
-    assert data["edition"] == "2026-52"
-    assert data["methodologyVersion"] == "7.2"
+    # v12.0 — /api/health 는 화면(첫 화면 정전 스냅샷)이 말하는 측정 주·에디션·방법론을 그대로 보고한다
+    assert data["week"] == "2026-12-27"
+    assert data["edition"] == "2026-53"
+    assert data["methodologyVersion"] == "7.3"
     assert data["nextMethodology"] == {"version": "7.3", "effectiveFrom": "2026-12-27"}
     assert data["devTrackUntil"] == "2027-01-19"
     assert data["contestDeadline"].startswith("2027-01-11T23:59")

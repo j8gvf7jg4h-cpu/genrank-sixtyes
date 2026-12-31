@@ -302,7 +302,7 @@ def test_mobile_audit에는_fixture_수치_문자열이_없다():
     for name in ("375x812", "390x844", "1280x800"):
         v = data["viewports"][name]
         fs = v["firstScreen"]
-        assert fs["slotCount"] == 24 and fs["tabCount"] == 5
+        assert fs["bulbCount"] == 24 and fs["plugCount"] >= 8
         assert fs["legacyFoldClosed"] is True
         assert v["pages"] and all(p["consoleErrors"] == [] and p["pageErrors"] == [] for p in v["pages"])
 
@@ -330,7 +330,7 @@ def test_첫화면_버튼_라벨이_1줄_고정_라벨이고_CSS가_nowrap이다
     assert ".nowrap { white-space: nowrap; }" in css
     # 숫자+단위 nowrap 토큰
     assert '<span class="nowrap">3,281곳</span>' in html
-    assert '<span class="nowrap">99.3%</span>' in html
+    assert '<span class="nowrap">3,257곳</span>' in html
     assert '<span class="nowrap">0.7%</span>' in html
     # 하단 기준·원칙 링크 44px 나란히 정렬 규칙
     assert ".reg-inline-links .src-link, .reg-inline-links .genrank-inline" in css
@@ -339,7 +339,7 @@ def test_첫화면_버튼_라벨이_1줄_고정_라벨이고_CSS가_nowrap이다
 
 def test_플레이그라이트_실측으로_버튼_1줄_keepall_끊김0건을_확인한다():
     data = json.loads(_read("docs/mobile_audit.json"))
-    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v11.0"
+    assert data["schema"] == "callslip.mobile_audit/v2" and data["appVersion"] == "v12.0"
     for name in ("375x812", "390x844", "1280x800"):
         ro = data["receiptOpen"][name]
         assert ro["quickIcsLines"] == 1 and ro["quickHistoryLines"] == 1, name
@@ -384,7 +384,7 @@ def test_requirements_상단_주석이_v8_4이다():
 
 def test_health가_v8_4와_핫픽스_보존을_기록한다(web):
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v11.0"
+    assert health["appVersion"] == "v12.0"
     hot = health["callslip"]["hotfixes"]
     for key in (
         "v9.0-keepalive-static-snapshot",

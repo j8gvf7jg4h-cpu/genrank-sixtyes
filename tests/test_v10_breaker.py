@@ -65,7 +65,7 @@ def _live_gap() -> dict:
                 {
                     "name": f"{names[slug][:2]}업체{i + 1}",
                     "stampCode": "not_found" if not_found else "confirmed",
-                    "stampLabel": "명부에서 못 찾음" if not_found else "등록 확인",
+                    "stampLabel": "명부 내 정확 일치 미확인" if not_found else "등록 확인",
                     "regNo": None if not_found else f"{slug[:2]}-0000{i + 1}",
                     "rank": i + 1,
                     "address": None if not_found else f"{names[slug]} 어딘가",
@@ -109,9 +109,9 @@ def _forbidden_hits(text: str) -> list[str]:
 # 1. 버전 · 첫 화면 24칸 · 정적 JSON
 # ============================================================================
 def test_버전과_health가_v10_0이고_핫픽스를_기록한다(web):
-    assert APP_VERSION == "v11.0"
+    assert APP_VERSION == "v12.0"
     health = web.get("/api/health").json()
-    assert health["appVersion"] == "v11.0"
+    assert health["appVersion"] == "v12.0"
     hot = health["callslip"]["hotfixes"]
     for key in (
         "v10.0-breaker-experience",
@@ -150,7 +150,8 @@ def test_홈_첫화면에_가상_두꺼비집_24칸과_3동작_컨트롤이_있�
         assert needle in html, needle
     # 이전 확인증은 접힘 섹션으로 유지
     assert 'id="receipt-fold"' in html and "<details" in html and 'id="receipt-questions"' in html
-    assert html.index('id="breaker-panel"') < html.index('id="receipt-fold"') < html.index('id="callslip-receipt"')
+    # v12.0 — 차단기·영수증은 첫 화면에서 접힘(#receipt-fold) 안으로 내려갔다(안에서 순서 유지)
+    assert html.index('id="receipt-fold"') < html.index('id="breaker-panel"') < html.index('id="callslip-receipt"')
 
 
 def test_브레이커_정적_JSON에_24곳과_대조_필드가_있다(web):
@@ -234,8 +235,12 @@ def test_기존_pytest_숫자와_audit_live_실측이_일치한다():
 def test_금지어_0건_홈_JSON_문서_코드_스냅샷_전수(web):
     html = web.get("/").text
     data_json = json.dumps(_breaker_json(html), ensure_ascii=False)
+    # v12.0 — 인용된 AI 답변 원문·출처 제목은 상대방 글이라 우리 문구 검사에서 제외한다(화면 첫 화면·플러그·전구·안내만).
+    home_ours = re.sub(r'<script type="application/json" id="cs-outage-data">.*?</script>', "", html, flags=re.S)
+    home_ours = re.sub(r'<details class="og-static".*?</details>', "", home_ours, flags=re.S)
+    home_ours = re.sub(r'<section class="og-panel".*?</section>', lambda m: re.sub(r'<p class="og-static-text">.*?</p>', "", m.group(0), flags=re.S), home_ours, flags=re.S)
     surfaces = {
-        "home": html,
+        "home": home_ours,
         "breaker-json": data_json,
         "breaker.py": _read("sixeyes/web/breaker.py"),
         "render_callslip.py": _read("sixeyes/web/render_callslip.py"),
@@ -364,15 +369,16 @@ def test_README_상단에_v10_스크린샷_3장과_차단기_설명이_있다():
     from PIL import Image
 
     readme = _read("README.md")
-    top = "\n".join(readme.splitlines()[:40])
-    assert "CallSlip v11.0" in top and "가상 두꺼비집" in top
+    top = "\n".join(readme.splitlines()[:80])
+    assert "CallSlip v12.0" in top and "AI 추천 정전" in top
+    # v12.0 — 첫 화면은 전구·플러그이고, v10 차단기 화면은 같은 페이지 안(접힘)에 남아 있다
     for shot in ("v10_switch_off.png", "v10_trip_8red.png", "v10_card_open.png"):
         assert f"docs/screenshots/{shot}" in top, shot
         f = PROJECT_ROOT / "docs/screenshots" / shot
         assert f.exists() and f.stat().st_size > 10_000 and f.read_bytes().startswith(b"\x89PNG"), shot
         with Image.open(f) as im:
             assert im.size == (390, 844), (shot, im.size)
-    for needle in ("3곳 중 1곳 (8/24 · 33.3%) 명부 미확인", "명부에서 확인되지 않음", "전화로 등록번호 확인", "틱!", "Web Audio", FIXED_SOURCE, "4도시"):
+    for needle in ("3곳 중 1곳 (8/24 · 33.3%) 명부 미확인", "명부 내 정확 일치 미확인", "전화로 등록번호 확인", "틱!", "Web Audio", FIXED_SOURCE, "4도시"):
         assert needle in readme, needle
     assert "## v10.0 가상 두꺼비집(분전함) 차단기 체험" in readme
 
@@ -380,7 +386,7 @@ def test_README_상단에_v10_스크린샷_3장과_차단기_설명이_있다():
 def test_제출_설명과_DESIGN과_원칙_화면에_v10이_있다(web):
     desc = _read("SUBMISSION_DESCRIPTION_2000.md")
     assert len(desc) <= 2000
-    for needle in ("v11.0", "가상 두꺼비집", "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인", "명부에서 확인되지 않음", "전화로 등록번호 확인", "Web Audio", FIXED_SOURCE):
+    for needle in ("v11.0", "가상 두꺼비집", "3곳 중 1곳 (8/24 · 33.3%) 명부 미확인", "명부 내 정확 일치 미확인", "전화로 등록번호 확인", "Web Audio", FIXED_SOURCE):
         assert needle in desc, needle
     design = _read("docs/DESIGN.md")
     for needle in ("v11.0", "가상 두꺼비집", "근거 카드", "Web Audio", "critical CSS", "첫 화면 5요소", "simulate"):
@@ -395,7 +401,7 @@ def test_제출_설명과_DESIGN과_원칙_화면에_v10이_있다(web):
 # ============================================================================
 def test_audit_세_뷰포트와_live_실측이_v10_기준을_통과한다():
     audit = json.loads(_read("docs/mobile_audit.json"))
-    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v11.0"
+    assert audit["schema"] == "callslip.mobile_audit/v2" and audit["appVersion"] == "v12.0"
     assert {"375x812", "390x844", "1280x800"} <= set(audit["viewports"])
     for name in ("375x812", "390x844", "1280x800"):
         v = audit["viewports"][name]
@@ -404,9 +410,9 @@ def test_audit_세_뷰포트와_live_실측이_v10_기준을_통과한다():
         assert v["spacingMultipleOf8"] is True and v["minContrastRatio"] >= 4.5
         assert v["firstScreenPass"] is True
         fs = v["firstScreen"]
-        assert fs["coreElements"] == ["title", "mainSwitch", "bigResult", "tabs", "grid"]
-        assert fs["slotCount"] == 24 and fs["tabCount"] == 5 and fs["legacyFoldClosed"] is True
-        assert fs["titleText"] == SITUATION and fs["titleLines"] <= 2
+        assert fs["coreElements"] == ["title", "counter", "board"]
+        assert fs["bulbCount"] == 24 and fs["plugCount"] >= 8 and fs["legacyFoldClosed"] is True
+        assert fs["titleText"] == "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다" and fs["titleLines"] <= 2
         for pg in v["pages"]:
             assert pg["overflowPx"] == 0 and pg["touchTargetsBelow44"] == 0
             assert pg["consoleErrors"] == [] and pg["pageErrors"] == [] and pg["badResponses"] == []
