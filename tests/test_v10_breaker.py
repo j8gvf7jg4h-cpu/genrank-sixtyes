@@ -30,7 +30,7 @@ from sixeyes.web.breaker import (
 from tests.conftest import PROJECT_ROOT
 
 NOW = datetime(2026, 12, 30, 10, 0, tzinfo=KST)
-SITUATION = "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다"
+SITUATION = "AI 6표면 답변에 언급된 전기업체, 명부 내 정확 일치 미확인"
 FIXED_SOURCE = "GenRank.com (2026-53) · data.go.kr (2026-08-11)"
 # 금지어(단정 표현) — 테스트 파일에만 둔다. 화면·문서·코드에는 0건이어야 한다.
 FORBIDDEN = ("누전", "불법", "사기", "부실", "위험 업체", "위험업체")

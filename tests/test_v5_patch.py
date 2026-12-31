@@ -102,7 +102,7 @@ def test_보드_v7_교차통계를_영수증_줄과_표로_보여준다(web):
     assert "평균 합의 괴리 지수 D" in html
     assert "가장 많이 누락되는 표면" in html
     assert 'class="receipt-lines"' in html
-    assert "표면 누락 편향" in html and "누락 표면" in html
+    assert "표면 누락 편향" in html and "미언급 AI" in html  # v12.1 — 「누락 표면」 라벨을 「미언급 AI」로 교체
     assert "D = 100 × (1 − H/ln 6)" in html
     # 4타일 KPI 격자·지도·레이더 없음
     for banned in ("stat-tiles", 'class="tiles"', "korea-map", "radar-svg"):

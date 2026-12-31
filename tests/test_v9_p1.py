@@ -21,7 +21,7 @@ from tests.conftest import PROJECT_ROOT
 
 NOW = datetime(2026, 12, 30, 10, 0, tzinfo=KST)
 TEST_KEY = "grk_test_v9_p1_1234567890"
-SITUATION = "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다"
+SITUATION = "AI 6표면 답변에 언급된 전기업체, 명부 내 정확 일치 미확인"
 OUTAGE_TITLE = "AI가 인용한 출처를 뽑아보세요 — 남는 답이 없어진 전구가 꺼집니다"
 BASE = "https://genrank-sixtyes.onrender.com"
 
@@ -149,14 +149,14 @@ def test_상황_한_문장_제목이_H1_타이틀_설명_첫줄에_같다(web):
 
 
 def test_상태별_상황_문장은_거짓이_아니다(web):
-    # 등록 확인(대구 대성전기) → 「확인했습니다」, 「없었습니다」 없음
+    # 등록 확인(대구 대성전기) → 등록 확인 도장, 미확인 문구 없음
     ok = web.get("/", params={"region": "daegu", "job": "electrical", "biz": "daesung-electric"}).text
     # v12.0 — 홈 H1 은 첫 화면 문장, 업체별 상황 문장은 접힘 영수증 헤더(#registry-hero)에 그대로 있다
     h1 = _plain(re.search(r"<h1[^>]*>(.*?)</h1>", ok, re.S).group(1)).strip()
     assert h1 == OUTAGE_TITLE
     receipt = ok[ok.index('id="registry-hero"'):]
     assert 'data-registry-stamp="confirmed"' in receipt and "대성전기" in receipt
-    # 대조 불가(대구 기본 = KESCO → 중개/미등록) → 「대조할 수 없었습니다」
+    # 대조 불가(대구 기본 = KESCO → 중개/미등록) → 「명부 대조 불가」
     bad = web.get("/", params={"region": "daegu", "job": "electrical"}).text
     h1b = _plain(re.search(r"<h1[^>]*>(.*?)</h1>", bad, re.S).group(1)).strip()
     assert h1b == OUTAGE_TITLE

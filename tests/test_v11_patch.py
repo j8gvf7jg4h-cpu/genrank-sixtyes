@@ -51,7 +51,7 @@ def test_README_최상단_15줄에_QuickStart_API표_simulate_실측_코드위�
         "GENRANK_API_KEY=",
         "uvicorn app.main:app --port 8000",
         "pytest -q",
-        "pytest 563 passed",
+        "pytest 571 passed",
         "?simulate=slow", "?simulate=empty", "?simulate=error",
         "명부 대조 중… 보통 1~3초 걸립니다",
         "이 조건의 결과 없음 — 전기공사만 지원합니다",

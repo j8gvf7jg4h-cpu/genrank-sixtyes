@@ -684,7 +684,12 @@ def test_납품_문서가_live_실측_2026_52_수치로_통일됐다():
         text = _read(rel)
         if rel == "SUBMISSION_DESCRIPTION_2000.md":
             continue  # v12.0 — 제출 설명은 정전 중심으로 다시 썼다(별도 계약 테스트로 검증)
-        for needle in LIVE_NEEDLES:
+        needles = LIVE_NEEDLES
+        if rel == "README.md":
+            # v12.1 — README는 「투명인간」·「99.3%」를 12.0 중립 문구로 교체했다
+            needles = tuple(n for n in LIVE_NEEDLES if n != "99.3%")
+            assert "99.3%" not in text and "투명인간" not in text
+        for needle in needles:
             assert needle in text, (rel, needle)
     audit = json.loads(_read("docs/mobile_audit.json"))
     ref = audit["liveReference"]

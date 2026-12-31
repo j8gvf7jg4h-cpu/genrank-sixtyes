@@ -285,9 +285,15 @@ def test_납품_문서가_live_실측_2026_52_수치로_통일됐다():
             # v12.0 — 제출 설명은 정전 중심으로 다시 썼다(별도 계약 테스트 tests/test_v12_outage.py 가 검증)
             continue
         text = _read(rel)
-        for needle in ("3,281", "24곳", "0.7%", "16곳", "66.7%", "3,257", "99.3%",
-                       "대구 6/6", "광주 4/6", "부산 3/6", "대전 3/6", "100.0%", "50.0%"):
+        # v12.1 — README는 「투명인간」·「99.3%」를 12.0 중립 문구(「AI 답변에 한 번도 나오지 않은 등록업체」)로 교체했다
+        needles = ("3,281", "24곳", "0.7%", "16곳", "66.7%", "3,257",
+                   "대구 6/6", "광주 4/6", "부산 3/6", "대전 3/6", "100.0%", "50.0%")
+        if rel != "README.md":
+            needles = needles + ("99.3%",)
+        for needle in needles:
             assert needle in text, (rel, needle)
+        if rel == "README.md":
+            assert "99.3%" not in text and "투명인간" not in text
 
 
 def test_제출_설명은_2000자_이하이고_v8_4_수치를_담는다():

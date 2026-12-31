@@ -248,7 +248,7 @@ def outlier_fact(spot: Any) -> dict[str, Any] | None:
             f"4주 합의는 {int(b.consensus)}/6곳·언급 {int(b.mentions)}회"
             + (f", 누락 {len(b.omitted_ids or [])}곳." if b.omitted_ids else ".")
         )
-        action = "한 AI의 1순위만 보고 전화하지 말고, GenRank 원문에서 그 업체의 4주 언급과 누락 표면을 대조하세요."
+        action = "한 AI의 1순위만 보고 전화하지 말고, GenRank 원문에서 그 업체의 4주 언급과 미언급 AI 표면을 대조하세요."
         kind = "lone_first"
         extra = {"surface": pick["surface"], "name": pick["name"], "consensus": int(b.consensus), "mentions": int(b.mentions)}
     else:

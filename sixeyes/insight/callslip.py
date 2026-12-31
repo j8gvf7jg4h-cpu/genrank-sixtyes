@@ -293,7 +293,7 @@ def build_call_questions(
     if omitted_names:
         q3 = (
             f"AI 응답에 나온 영업시간·시공 범위({job['scope_item']})가 현재도 맞는지 — "
-            f"AI 6곳 중 {missing}곳({omitted_text})이 빠뜨린 이유가 영업 종료·지역 제한은 아닌지, "
+            f"AI 6곳 중 {missing}곳({omitted_text})의 답변에 이 업체가 언급되지 않은 이유가 영업 종료·지역 제한은 아닌지, "
             f"세금계산서 발급과 하자보증 기간까지 확인"
         )
     else:

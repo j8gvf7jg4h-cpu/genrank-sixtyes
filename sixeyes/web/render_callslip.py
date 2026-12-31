@@ -57,21 +57,21 @@ HERO_REGISTRY_SUB = (
 )
 GENRANK_URL = "https://www.genrank.com/ko-kr"
 
-# v9.0 — 상황 한 문장 제목(작품 이름·H1·description 첫 줄이 같은 문장). 기본 부산/전기공사 1위는 명부 내 정확 일치 미확인이다.
-SITUATION_TITLE = "AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다"
-SITUATION_TITLE_CONFIRMED = "AI가 1위로 추천한 전기업체, 등록 명부에서 확인했습니다"
-SITUATION_TITLE_UNVERIFIABLE = "AI가 1위로 추천한 전기업체, 등록 명부에서 대조할 수 없었습니다"
-SITUATION_TITLE_PENDING = "AI가 1위로 추천한 전기업체, 등록 명부 대조는 준비 중입니다"
+# v12.1 — 관측 한정 상황 한 문장: AI 6표면 답변 언급 + 공공 명부 대조 도장만 말한다(AI 추천 순위·명부 미등록 단정 0건).
+SITUATION_TITLE = "AI 6표면 답변에 언급된 전기업체, 명부 내 정확 일치 미확인"
+SITUATION_TITLE_CONFIRMED = "AI 6표면 답변에 언급된 전기업체, 등록 명부에서 확인"
+SITUATION_TITLE_UNVERIFIABLE = "AI 6표면 답변에 언급된 전기업체, 명부 대조 불가"
+SITUATION_TITLE_PENDING = "AI 6표면 답변에 언급된 전기업체, 명부 대조 준비 중"
 SITUATION_SUBTITLE = "CallSlip — 전화 전 10초 확인증"
 PRIMARY_CTA_LABEL = "이 업체에게 물어볼 3가지 보기"
 
 
 def situation_headline(slip: CallSlip) -> tuple[str, str]:
-    """v9.0 — H1·<title>·description 첫 줄에 쓰는 상황 한 문장과 부제.
+    """v12.1 — H1·<title>·description 첫 줄에 쓰는 상황 한 문장과 부제.
 
     선택 업체의 실제 등록 도장(stampCode)에 따라 문장이 달라진다(거짓 문장 0건).
-    기본 화면(부산 전기공사/수리 · AI 1순위 · 명부 내 정확 일치 미확인)은 정확히
-    「AI가 1위로 추천한 전기업체, 등록 명부에 없었습니다」가 나온다.
+    기본 화면(부산 전기공사/수리 · 명부 내 정확 일치 미확인)은 정확히
+    「AI 6표면 답변에 언급된 전기업체, 명부 내 정확 일치 미확인」이 나온다(관측 한정 — AI 추천 순위·명부 미등록 단정 0건).
     """
     reg = slip.registry or {}
     code = reg.get("stampCode") or "unverifiable"
@@ -91,12 +91,12 @@ def situation_headline(slip: CallSlip) -> tuple[str, str]:
             return SITUATION_TITLE_PENDING, SITUATION_SUBTITLE
         return SITUATION_TITLE_UNVERIFIABLE, SITUATION_SUBTITLE
     if code == "not_found":
-        return f"{name}, 등록 명부에서 찾지 못했습니다", SITUATION_SUBTITLE
+        return f"{name}, 명부 내 정확 일치 미확인", SITUATION_SUBTITLE
     if code == "confirmed":
-        return f"{name}, 등록 명부에서 확인했습니다", SITUATION_SUBTITLE
+        return f"{name}, 등록 명부에서 확인", SITUATION_SUBTITLE
     if code == "pending":
-        return f"{name}, 등록 명부 대조는 준비 중입니다", SITUATION_SUBTITLE
-    return f"{name}, 등록 명부에서 대조할 수 없었습니다", SITUATION_SUBTITLE
+        return f"{name}, 명부 대조 준비 중", SITUATION_SUBTITLE
+    return f"{name}, 명부 대조 불가", SITUATION_SUBTITLE
 
 
 # v9.0 — 첫 HTML에 인라인하는 critical CSS(첫 화면용 2~4KB). 외부 CSS를 못 받아도 첫 화면 색·배치·타이포가 유지된다.
@@ -1434,7 +1434,7 @@ def _next_check_pad(slip: CallSlip) -> str:
     return f"""<section class="pad-card" id="pad-next" aria-label="다음 분기 점검">
   <h2 class="pad-title"><span class="mono pad-k">C</span> 다음 분기 점검</h2>
   <p class="pad-next-date mono">{esc(nc['label'])}</p>
-  <p>다음 분기 첫 월요일, 같은 지역·항목으로 영수증을 다시 찍어 <strong>AI 6표면 언급 수·누락 표면</strong>이 바뀌었는지 확인하도록 캘린더에 넣어 둡니다.</p>
+  <p>다음 분기 첫 월요일, 같은 지역·항목으로 영수증을 다시 찍어 <strong>AI 6표면 언급 수·표면별 언급 수</strong>가 바뀌었는지 확인하도록 캘린더에 넣어 둡니다.</p>
   <a class="btn-ink btn-ics" href="{esc(slip.links['ics_path'])}" download="callslip-next-check.ics" data-action="ics-pad">callslip-next-check.ics 다운로드</a>
 </section>"""
 
@@ -1500,7 +1500,7 @@ def _registry_title_bits(slip: CallSlip) -> tuple[str, str]:
         line = summary.get("line") or ""
         title_bit = f"{stamp} · {line}" if line else stamp
         desc_bit = (
-            f"AI 추천 1위 {name} — 명부 대조 결과 [{stamp}]. {line}. "
+            f"AI 6표면 답변에 언급된 업체 {name} — 명부 대조 결과 [{stamp}]. {line}. "
             f"data.go.kr 전기공사업 등록 명부(전국 22,181행 기준일 2026-08-11 · 광주 727행 기준일 2025-10-31·전화번호) 대조. "
             "AI 언급 수는 참고 근거로 내렸습니다. 전화 버튼은 공공 명부에서 번호가 확인된 곳만 활성화합니다."
         )
@@ -1848,7 +1848,7 @@ def render_board_page_v7(insights: Any, *, mode: str, category_name: str = "") -
             f'<td data-label="언급/측정" class="mono">{esc(r.mentions)}/{esc(r.trials)}</td>'
             f'<td data-label="합의"><span class="mono">[{esc("■ " * r.consensus + "□ " * max(0, 6 - r.consensus))}]</span> {esc(r.consensus)}/6</td>'
             f'<td data-label="괴리 D" class="mono">{esc(d_text)}</td>'
-            f'<td data-label="누락 표면">{esc(omitted)}</td>'
+            f'<td data-label="미언급 AI">{esc(omitted)}</td>'
             "</tr>"
         )
     om_rows = []
@@ -1875,9 +1875,9 @@ def render_board_page_v7(insights: Any, *, mode: str, category_name: str = "") -
   </ul>
 </section>
 <section class="pad-card" aria-label="상위 업체 합의">
-  <h2 class="pad-title"><span class="mono pad-k">2</span> 상위 업체 — 합의 · 괴리 · 누락 표면</h2>
+  <h2 class="pad-title"><span class="mono pad-k">2</span> 상위 업체 — 합의 · 괴리 · 미언급 AI</h2>
   <div class="table-wrap"><table class="data">
-    <thead><tr><th>순위</th><th>업체</th><th>언급/측정</th><th>합의</th><th>괴리 D</th><th>누락 표면</th></tr></thead>
+    <thead><tr><th>순위</th><th>업체</th><th>언급/측정</th><th>합의</th><th>괴리 D</th><th>미언급 AI</th></tr></thead>
     <tbody>{''.join(rows_html)}</tbody>
   </table></div>
 </section>
