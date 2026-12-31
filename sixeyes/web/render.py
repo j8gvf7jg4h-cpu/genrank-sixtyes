@@ -115,7 +115,7 @@ SITE_DESCRIPTION = (
     "출처: GenRank.com · 측정 주 2026-52 · 로그인 없음."
 )
 ABOUT_DESCRIPTION = (
-    "CallSlip이 GenRank.com 한국어 지수를 어떤 원칙으로 읽고 '확인됨·조건부·뒷받침되지 않음·확인 불가'로 "
+    "CallSlip이 GenRank.com 한국어 지수를 어떤 원칙으로 읽고 '확인됨·조건부·명부 내 정확 일치 미확인·대조 불가'로 "
     "판정하는지, 결정적 규칙 기반 판정서의 근거 5칸·빈칸 근거·업체 확인 체크리스트·발급번호와 용어·API 한도를 설명합니다. "
     f"측정 주 {LATEST_EDITION} · 방법론 v{LATEST_METHODOLOGY} · 출처: GenRank.com."
 )
@@ -2057,7 +2057,7 @@ def render_about(*, mode: str) -> str:
   <h2>무엇이 새로운가 — 이미 많이 나온 형식과 다른 점</h2>
   <p class="small">순위·언급률을 다시 보여 주는 리포트나 대시보드, AI 서비스별 합의를 견주는 화면이 아닙니다. 업체가 보낸 "AI 추천 1위"라는 <strong>주장을 입력으로 받아</strong> 이렇게 만듭니다.</p>
   <ul class="notes">
-    <li><strong>결정적 규칙 기반 판정서</strong> — 확인됨 / 조건부 / 뒷받침되지 않음 / 확인 불가를 LLM 추측 없이 숫자에서만 계산합니다.</li>
+    <li><strong>결정적 규칙 기반 판정서</strong> — 확인됨 / 조건부 / 명부 내 정확 일치 미확인 / 대조 불가를 LLM 추측 없이 숫자에서만 계산합니다.</li>
     <li><strong>빈칸 근거</strong> — 근거 5칸(순위·꾸준함·AI 합의·근거 출처·조건 일치)에서 없는 근거는 숨기지 않고 빈칸으로 표시합니다.</li>
     <li><strong>업체 확인 체크리스트</strong> — 계약 품의 전에 업체에 물어볼 질문과 확인 항목을 검증서에 남깁니다.</li>
     <li><strong>발급번호</strong> — 측정 주·방법론·발급번호로 같은 입력이면 같은 문서를 다시 열 수 있습니다.</li>
@@ -2079,7 +2079,7 @@ def render_about(*, mode: str) -> str:
       <tr><td data-label="용어">표면(AI 서비스)</td><td data-label="뜻">GPT-6 Luna · Naver AI Briefing · Claude Haiku 5.5 · Gemini 3.5 Flash-Lite · Google AI Overviews · Naver AI Tab 6곳. 응답의 model_id를 2026-52 정식 표면명으로 통일해 표시</td></tr>
       <tr><td data-label="용어">mentions / trials</td><td data-label="뜻">해당 AI 서비스가 받은 답변 중 브랜드를 언급한 답변 수 / 측정한 답변 수</td></tr>
       <tr><td data-label="용어">근거 5칸</td><td data-label="뜻">순위 · 꾸준함 · AI 합의 · 근거 출처 · 조건 일치</td></tr>
-      <tr><td data-label="용어">판정</td><td data-label="뜻">확인됨 / 조건부 / 뒷받침되지 않음 / 확인 불가 — 결정적 규칙으로 계산</td></tr>
+      <tr><td data-label="용어">판정</td><td data-label="뜻">확인됨 / 조건부 / 명부 내 정확 일치 미확인 / 대조 불가 — 결정적 규칙으로 계산</td></tr>
     </tbody>
   </table></div>
   <h2>한도</h2>

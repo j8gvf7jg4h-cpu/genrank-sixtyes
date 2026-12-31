@@ -51,7 +51,7 @@ def test_README_최상단_15줄에_QuickStart_API표_simulate_실측_코드위�
         "GENRANK_API_KEY=",
         "uvicorn app.main:app --port 8000",
         "pytest -q",
-        "pytest 571 passed",
+        "pytest 574 passed",
         "?simulate=slow", "?simulate=empty", "?simulate=error",
         "명부 대조 중… 보통 1~3초 걸립니다",
         "이 조건의 결과 없음 — 전기공사만 지원합니다",
@@ -60,7 +60,7 @@ def test_README_최상단_15줄에_QuickStart_API표_simulate_실측_코드위�
         "사용한 GenRank.com API 경로",
         "/api/v2/runs", "/api/v2/regions", "/api/v2/categories/{key}/questions", "/api/v2/questions/{slug}/results",
         "/api/v2/entities/search", "/api/v2/entities/{entity_id}/overview", "/api/v2/models", "/api/v2/methodology",
-        "/b/{slug}", "/q/{query}", "/slip/{id}", "sitemap.xml", "221 URL",
+        "/b/{slug}", "/q/{query}", "/slip/{id}", "sitemap.xml", "160 URL",
         "data.go.kr", "/api/market-gap.json", "/api/market-gap.csv", "/api/changes.xml",
     ):
         assert needle in top15, needle
@@ -194,7 +194,7 @@ def test_업체별_og_image_PNG와_개별페이지_200검증(web):
 def test_sitemap이_개별_URL_구조를_담고_robots가_전체_공개한다(web):
     sm = web.get("/sitemap.xml").text
     locs = re.findall(r"<loc>(.*?)</loc>", sm)
-    assert len(locs) >= 170
+    assert len(locs) >= 140
     assert sum(1 for u in locs if "/b/services-home-electrical/" in u) >= 12  # fixture 번들 기준(라이브 85)
     assert sum(1 for u in locs if "/q/" in u) >= 80
     assert sum(1 for u in locs if "/slip/" in u) == 16
@@ -407,7 +407,7 @@ def test_반응형_비교_이미지와_v11_스크린샷이_있다():
 def test_README와_DESIGN이_v11_실측표와_링크를_담는다():
     readme = _read("README.md")
     for needle in ("v11_responsive_pair.png", "375×812", "390×844", "1280×800", "5.52:1",
-                   "/b/{slug}` **85개**", "/q/{query}` **104개**", "/slip/{id}` **16개**", "221 URL",
+                   "/b/{slug}` **24개**", "/q/{query}` **104개**", "/slip/{id}` **16개**", "160 URL",
                    "v11.0 — 검색 노출", "다음 행동 3가지", "/api/changes.xml", "/api/market-gap.csv"):
         assert needle in readme, needle
     design = _read("docs/DESIGN.md")

@@ -95,3 +95,35 @@ def test_공개_README에_옛_문구가_0건이다():
     for banned in README_BANNED:
         assert banned not in readme, banned
     assert "AI 답변에 한 번도 나오지 않은 등록업체" in readme
+
+
+def test_about_페이지에_옛_판정_용어가_없다(web):
+    resp = web.get("/about")
+    assert resp.status_code == 200
+    assert "뒷받침되지 않음" not in resp.text
+    assert "명부 내 정확 일치 미확인" in resp.text
+    assert "출처: GenRank.com" in resp.text
+
+
+def test_사이트맵_b는_실제_전기공사_업체_24곳만_싣는다(web):
+    import json as _json
+    from urllib.parse import quote
+
+    sm = web.get("/sitemap.xml").text
+    locs = re.findall(r"<loc>([^<]+)</loc>", sm)
+    b_paths = [u.split("genrank-sixtyes.onrender.com", 1)[-1] for u in locs if "/b/" in u]
+    bulbs = _json.loads(_read("data/outage_2026-53.json"))["bulbs"]
+    expected = {f"/b/services-home-electrical/{quote(b['token'], safe='')}" for b in bulbs}
+    assert len(b_paths) == 24
+    assert set(b_paths) == expected
+    for banned in ("soomgo", "plumbing-example", "bosch-", "software-example", "ecount-erp", "toolbox-basic", "miso-electric"):
+        assert banned not in sm, banned
+
+
+def test_market_gap_json에_옛_문구가_없다(web):
+    resp = web.get("/api/market-gap.json?job=electrical")
+    assert resp.status_code == 200
+    text = resp.text
+    for banned in ("투명인간", "99.3%", "1위로 추천", "명부에 없었", "누락 표면", "뒷받침되지 않음"):
+        assert banned not in text, banned
+    assert "AI 답변에 한 번도 나오지 않은 등록업체 3,257곳" in text

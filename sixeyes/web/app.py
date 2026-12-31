@@ -1344,7 +1344,7 @@ def _health_payload(app: FastAPI) -> dict[str, Any]:
                 "v12.0-health-served-issue-single-source",
                 "v12.0-q-live-bundle-fallback-200",
                 "v12.0-neutral-market-wording",
-        "v12.0-brand-snapshot-fallback-200",
+        "v12.0-brand-snapshot-fallback-200", "v12.1-wording-p0-cleanup",
             ],
             "discovery": [
                 "climate-kma-normals",
@@ -2466,18 +2466,14 @@ def create_app(
         q_slugs.extend(sorted(NON_ELECTRICAL_QUESTION_SLUGS))
         for s in q_slugs:
             add(f"{base}/q/{quote(str(s), safe='')}")
-        # /b/ — 전기공사: live 상위 35곳(주간 캐시) + 번들 fixture / 비전기: 번들 fixture 토큰만(API 0회)
-        brand_pairs: list[tuple[str, str]] = []
-        for row in _safe_rankings(app.state.client, ELECTRICAL_CATEGORY, limit=100, top=SITEMAP_BRAND_LIMIT_LIVE):
-            token = row.slug or row.id
-            if token:
-                brand_pairs.append((ELECTRICAL_CATEGORY, str(token)))
-        for cat in REPRESENTATIVE_CATEGORIES:
-            key = cat["key"]
-            for token in _bundled_brand_tokens(key, limit=20):
-                brand_pairs.append((key, token))
-        for key, token in brand_pairs:
-            add(f"{base}/b/{key}/{quote(token, safe='')}")
+        # v12.1 — 공개 sitemap 의 /b/ 는 실제 전기공사업체 24곳(측정 주 스냅샷 전구)만 싣는다.
+        # 브랜드·플랫폼·placeholder(soomgo · bosch-* · plumbing-example-* 등)는 검색 색인 대상에서 뺀다.
+        outage_model = outage_web.model_or_none()
+        if outage_model is not None:
+            for bulb in outage_engine.state_payload(outage_model)["bulbs"]:
+                local = str(bulb.get("localUrl") or "")
+                if local.startswith("/b/"):
+                    add(f"{base}{local}")
         body = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

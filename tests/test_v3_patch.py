@@ -247,8 +247,8 @@ def test_sitemap에_대표_브랜드_URL과_lastmod가_있다(web):
     assert text.count("<lastmod>") == text.count("<url>")
     assert text.count("<url>") > 100
     assert "<lastmod>2026-12-20</lastmod>" in text
-    assert "/b/services-home-electrical/soomgo" in text
-    assert "/b/software-industry/" in text
+    assert "/b/services-home-electrical/%EB%A7%88%EB%A6%B0%EC%A0%84%EA%B8%B0-busan" in text  # v12.1 — 전구 24곳 실업체
+    assert "/b/services-home-plumbing/" not in text and "soomgo" not in text and "bosch-" not in text  # 브랜드·플랫폼·placeholder 제외
     # 업종·질문 URL에도 lastmod가 붙는다
     assert f"<loc>https://genrank-sixtyes.onrender.com/c/services-home-electrical</loc>" in text
     assert "/q/home-electrical-best-commercial-electrical-2</loc>" in text

@@ -280,7 +280,7 @@ def test_sitemap이_120개_이상이고_질문_업체_업종_슬립을_담는다
     assert sum("/slip/" in loc for loc in locs) == 16
     assert sum("/c/" in loc for loc in locs) == 7
     assert sum("/q/" in loc for loc in locs) >= 70
-    assert sum("/b/" in loc for loc in locs) >= 40
+    assert sum("/b/" in loc for loc in locs) == 24  # v12.1 — 실제 전기공사업체 24곳만(브랜드·플랫폼·placeholder 0)
     for needle in ("/q/home-electrical-best-commercial-electrical-2", "/q/plumbing-question-1", "/b/services-home-electrical/",
                    "/c/services-home-electrical", "/slip/busan/electrical", "/principles", "/resilience"):
         assert any(needle in loc for loc in locs), needle
