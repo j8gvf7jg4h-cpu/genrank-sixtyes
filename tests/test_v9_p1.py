@@ -491,11 +491,14 @@ def test_업체명_옆_GenRank_e_직링크가_첫화면과_후보_6곳에_있다
 def test_keepalive_워크플로가_2_5분_간격과_호출_경로를_갖는다():
     # GitHub App 에 workflows 권한이 없어 `.github/workflows/` push 가 거부되므로 같은 내용을 `ops/keepalive.yml` 에 둔다.
     # 사용자가 GitHub 웹에서 `.github/workflows/keepalive.yml` 로 한 번 복사하면 동작한다.
-    wf = PROJECT_ROOT / ".github/workflows/keepalive.yml"
+    # v12.0 — GitHub App 에 workflows 권한이 없어 `.github/` 는 저장소에 올리지 않는다(.gitignore).
+    #           같은 내용의 `ops/keepalive.yml` 만 검사한다(깨끗한 클론에서도 파일이 없어 실패하지 않게).
     ops = PROJECT_ROOT / "ops/keepalive.yml"
     assert ops.exists(), "ops/keepalive.yml 필요"
-    text = (wf if wf.exists() else ops).read_text(encoding="utf-8")
-    assert ops.read_text(encoding="utf-8").strip() == text.strip()
+    text = ops.read_text(encoding="utf-8")
+    wf = PROJECT_ROOT / ".github/workflows/keepalive.yml"
+    if wf.exists():
+        assert wf.read_text(encoding="utf-8").strip() == text.strip()
     assert "cron:" in text and "*/5 * * * *" in text and "2-59/5 * * * *" in text
     assert "workflow_dispatch" in text
     assert "https://genrank-sixtyes.onrender.com" in text
@@ -537,7 +540,7 @@ def test_응답속도_실측이_문서에_남아있다():
 # ============================================================================
 def test_공개_문서와_코드에_API키_grk_학교명_개인계정이_없다():
     scan = ["README.md", "SUBMISSION_DESCRIPTION_2000.md", "docs/DESIGN.md", "docs/index.html",
-            "shoot_v9.py", "scripts/build_static_snapshot.py", ".github/workflows/keepalive.yml",
+            "shoot_v9.py", "scripts/build_static_snapshot.py", "ops/keepalive.yml",
             "sixeyes/web/render_callslip.py", "sixeyes/web/app.py", "sixeyes/web/og.py", "app/market_audit.py"]
     scan += [p.relative_to(PROJECT_ROOT).as_posix() for p in (PROJECT_ROOT / "docs").rglob("*.json")]
     env_key = os.environ.get("GENRANK_API_KEY")
